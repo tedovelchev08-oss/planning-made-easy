@@ -99,15 +99,20 @@ As of 2026-11-28:
   migration 0022 ran on production, and the bold-to-medium change on the planner screens (behind
   sign-in).
 - **To do from the code audit, in this order** (owner back 2026-11-28):
-  1. **In PR #137:** plain addresses (`BrowserRouter`; old `/#/` links are rewritten in place by
+  1. **Done (#137, merged 2026-11-28):** plain addresses (`BrowserRouter`; old `/#/` links are rewritten in place by
      `src/lib/legacyHash.ts`, imported first in `main.tsx`; Supabase's `#access_token` links are
      left alone; `go()` navigates from outside the router; bridge v=14), and `/invite` served by
      `api/invite-page.ts` with the couple's names, date and place in the title and `og:` tags
      (open invitations only, never the guest's name). Never link with `#/` again. After merge:
      paste a fresh guest link into WhatsApp to see the preview (previews couldn't be seen on the
      preview deployment: its Supabase isn't configured, `/api/health` there is 503).
-  2. One end-to-end test in CI: sign up, add a guest, share, reply, test-mode purchase
-     (Playwright is installed and unused).
+  2. **In PR #138:** `e2e/money-path.spec.ts`, CI job "End-to-end" (about 20 s): sign up, set up
+     the wedding, add a guest, open to guests, a guest says yes from a second browser, the couple
+     sees it. Local Supabase (`supabase start`), Cloudflare's public Turnstile test keys, and the
+     real `/api` functions served by `vite` through `e2e/vercel-api.js` when `E2E_API=1`. The
+     checkout step runs only with a repo secret `STRIPE_TEST_SECRET_KEY` (sk_test_, owner to add).
+     A UI change that renames "Begin our plan", "Add a guest", "Share", the "Open to guests"
+     switch, "Joyfully accept" or "Send my answer" must update the spec.
   3. A dead-code and bundle-size gate in CI (`knip`, a size check on the first download).
   4. Partner presence on the existing realtime channel ("your partner is here").
   5. Translations: five locales are declared with about 22 phrases; finish or remove the choice.
