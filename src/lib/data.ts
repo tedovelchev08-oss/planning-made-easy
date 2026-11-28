@@ -29,18 +29,6 @@ export interface Wedding {
   slug: string;
 }
 
-export const LOCALES: { id: string; label: string; currency: string }[] = [
-  { id: "en-US", label: "English (US)", currency: "USD" },
-  { id: "en-GB", label: "English (UK)", currency: "GBP" },
-  { id: "de-DE", label: "Deutsch", currency: "EUR" },
-  { id: "es-ES", label: "Español", currency: "EUR" },
-  { id: "fr-FR", label: "Français", currency: "EUR" },
-  { id: "it-IT", label: "Italiano", currency: "EUR" },
-  { id: "pt-BR", label: "Português (BR)", currency: "BRL" },
-  { id: "sv-SE", label: "Svenska", currency: "SEK" },
-  { id: "ja-JP", label: "日本語", currency: "JPY" },
-];
-
 export interface Guest {
   id: string;
   name: string;
@@ -758,17 +746,6 @@ export const TIERS: {
  * adding real quotes here brings the whole section back with no other change.
  */
 export const TESTIMONIALS: { quote: string; names: string; city: string; stars: number }[] = [];
-
-/* ------------------------------ features ---------------------------- */
-
-export const FEATURES = [
-  { id: "guests", icon: "flow", title: "Guest Flow", body: "Know who's coming, who needs a nudge, and every important guest detail — meals, plus-ones, allergies, all in one gentle stream.", span: "wide" },
-  { id: "budget", icon: "budget", title: "Budget Clarity", body: "Understand commitments, actual spend and what's left — before the spreadsheet ever tempts you.", span: "wide" },
-  { id: "timeline", icon: "timeline", title: "Timeline", body: "Turn a giant wedding checklist into a calm weekly rhythm that knows what's next.", span: "third" },
-  { id: "vendors", icon: "vendors", title: "Vendor Hub", body: "Proposals, contracts, contacts and decisions — together at last.", span: "third" },
-  { id: "seating", icon: "seating", title: "Seating Studio", body: "Visually arrange tables and guests on a living canvas.", span: "third" },
-  { id: "world", icon: "world", title: "Wedding World", body: "Connect invitations, RSVPs, photos and memories into one world your guests step into — and you get to keep forever.", span: "banner" },
-] as const;
 
 /* ------------------------------ helpers ---------------------------- */
 

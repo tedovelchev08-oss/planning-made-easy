@@ -23,6 +23,7 @@ import { DesignFrame, Field, Modal, Pill, PlanTag, SafeImg, inputCls } from "../
 import type { CustomTemplate } from "../../lib/data";
 import { STUDIO_DESIGNS, designPath, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
 import { StudioDetails, StudioGallery, openStudioPreview, writePreview } from "./StudioDesigns";
+import { track } from "../../lib/report";
 
 /* ------------------------------ palette & font presets ------------------------------ */
 
@@ -957,6 +958,7 @@ export function ShareCard() {
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
+      track("share_link");
       playChime("place");
       toast("Link copied", "Paste it anywhere — WhatsApp, Instagram, a group chat…");
       setTimeout(() => setCopied(false), 2200);

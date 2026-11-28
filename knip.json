@@ -1,7 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/main.tsx",
     "api/*.ts",
     "scripts/*.mjs",
     "e2e/**/*.{ts,js}"
@@ -13,8 +12,7 @@
     "e2e/**/*.{ts,js}"
   ],
   "ignoreExportsUsedInFile": true,
-  "ignore": [
-    "src/lib/db-types.ts",
-    "src/vite-env.d.ts"
+  "ignoreDependencies": [
+    "tailwindcss"
   ]
 }

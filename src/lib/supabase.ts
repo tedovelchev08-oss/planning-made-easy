@@ -1,5 +1,4 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "./db-types";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -16,9 +15,8 @@ export const isSupabaseConfigured = Boolean(url && anonKey);
  * versions churn the GenericSchema constraints, and db-types.ts stays the
  * single typed contract through the mappers in api.ts. Regenerate strict
  * types with `supabase gen types typescript --local > src/lib/db-types.ts`
- * and re-thread <Database> here when you want full builder-level inference.
+ * and pass its Database type to createClient when you want full builder-level inference.
  */
-export type AppDatabase = Database;
 
 /**
  * Read before the client below consumes the URL. A password-reset email links

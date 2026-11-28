@@ -5,6 +5,7 @@ import { authApi } from "../lib/api";
 import { Turnstile, turnstileSiteKey, type TurnstileHandle } from "../components/Turnstile";
 import { WeddingDayPicker } from "./WeddingDayPicker";
 import "./auth.css";
+import { track } from "../lib/report";
 
 /**
  * Sign in, begin your plan, and the two password pages. Black silk with the
@@ -328,6 +329,7 @@ export function BeginPage() {
       });
       if (err) throw new Error(err.message);
       if (!data.session) { setSentTo(email.trim()); return; } // confirmation pending
+      track("signup");
       toast("Welcome to Twofold", "Your plan is ready to set up.");
     });
   };
