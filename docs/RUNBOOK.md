@@ -88,9 +88,9 @@ Ask for **the exact link** a guest used and **the exact message** they saw.
    ```sql
    select w.id, w.slug, w.plan, ic.is_live, ic.collect_rsvp
    from weddings w left join invitation_config ic on ic.wedding_id = w.id
-   where w.slug = '<slug>';   -- from a link like …/#/invite?slug=<slug>
+   where w.slug = '<slug>';   -- from a link like …/invite?slug=<slug>
    ```
-   For a personal link (`…/#/invite?token=…`): `select wedding_id, name from guests where rsvp_token = '<token>';`
+   For a personal link (`…/invite?token=…`): `select wedding_id, name from guests where rsvp_token = '<token>';`
 
 2. **Match the message:**
 

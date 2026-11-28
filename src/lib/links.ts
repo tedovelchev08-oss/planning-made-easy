@@ -37,7 +37,7 @@ export function guestLink(to: { slug?: string; token?: string; src?: string } = 
   else if (to.slug) q.set("slug", to.slug);
   if (to.src && (to.token || to.slug)) q.set("src", to.src);
   const qs = q.toString();
-  return `${siteUrl()}/#/invite${qs ? `?${qs}` : ""}`;
+  return `${siteUrl()}/invite${qs ? `?${qs}` : ""}`;
 }
 
 /** Leave the app for another page on this site, without a history entry (so Back doesn't bounce). */

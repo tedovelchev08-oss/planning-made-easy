@@ -109,7 +109,7 @@
       .then(function (res) {
         if (res.status === 409) {
           // the couple uses one of Luma's own designs: show that page instead
-          window.location.replace('/#/invite' + window.location.search);
+          window.location.replace('/invite' + window.location.search);
           return new Promise(function () {});
         }
         if (res.status === 404) return notice('We couldn’t find this invitation', 'Please check the link the couple sent you.');

@@ -198,8 +198,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const session = await s.checkout.sessions.create({
       mode: "payment", // one-time purchase — the whole pricing model
       line_items: [{ price: await priceFor(s, price, tax), quantity: 1 }],
-      success_url: `${base}/#/planner?checkout=success`,
-      cancel_url: `${base}/#/planner?checkout=cancelled`,
+      success_url: `${base}/planner?checkout=success`,
+      cancel_url: `${base}/planner?checkout=cancelled`,
       client_reference_id: userId,
       metadata: { tier, user_id: userId, wedding_id },
       payment_intent_data: { metadata: { tier, user_id: userId, wedding_id } },

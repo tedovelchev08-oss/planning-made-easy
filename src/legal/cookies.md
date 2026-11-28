@@ -2,7 +2,7 @@
 
 **Last updated: October 16, 2026**
 
-This policy explains what Twofold stores on your device and why. It is part of our [privacy policy](#/privacy).
+This policy explains what Twofold stores on your device and why. It is part of our [privacy policy](/privacy).
 
 ## The short version
 

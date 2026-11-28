@@ -423,9 +423,9 @@ export function CheckoutModal() {
                   this only points to them, opening a new tab so checkout isn't lost */}
               <p className="text-center text-[0.7rem] text-ink-mute">
                 Please read our{" "}
-                <a href="#/terms" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Terms</a>
+                <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Terms</a>
                 {" "}and{" "}
-                <a href="#/refunds" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Refund policy</a>
+                <a href="/refunds" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Refund policy</a>
                 {" "}before you pay.
               </p>
             </div>
@@ -469,22 +469,14 @@ export function CheckoutReturnGate() {
   const startedRef = useRef(false);
   const timerRef = useRef<number | undefined>(undefined);
 
-  const readParam = (): string | null => {
-    const h = window.location.hash;
-    const qIndex = h.indexOf("?");
-    if (qIndex === -1) return null;
-    return new URLSearchParams(h.slice(qIndex + 1)).get("checkout");
-  };
+  const readParam = (): string | null => new URLSearchParams(window.location.search).get("checkout");
 
   const stripParam = () => {
-    const h = window.location.hash;
-    const qIndex = h.indexOf("?");
-    if (qIndex === -1) return;
-    const path = h.slice(0, qIndex);
-    const q = new URLSearchParams(h.slice(qIndex + 1));
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has("checkout")) return;
     q.delete("checkout");
     const rest = q.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${path}${rest ? "?" + rest : ""}`);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest ? "?" + rest : ""}`);
   };
 
   useEffect(() => {
@@ -911,7 +903,7 @@ export class ErrorBoundary extends React.Component<BoundaryProps, BoundaryState>
               <RefreshCw size={16} /> Reload the planner
             </button>
             <a
-              href="#/"
+              href="/"
               onClick={() => { this.setState({ error: null }); }}
               className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white/50 px-7 py-4 text-[0.92rem] font-medium text-ink transition-all duration-300 hover:border-ink/45 hover:bg-white/80"
             >

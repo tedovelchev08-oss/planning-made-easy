@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { captureError, redactToken } from "./report";
 
 /**
- * A guest's personal link is #/invite?token=<uuid>. That token alone lets
+ * A guest's personal link is /invite?token=<uuid>. That token alone lets
  * anyone read and answer the invitation, so an error on that page must
  * never send it to the log.
  */
@@ -26,16 +26,16 @@ describe("captureError on a guest's personal link", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "error").mockImplementation(() => {});
-    window.location.hash = `#/invite?token=${TOKEN}&src=email`;
+    window.history.replaceState(null, "", `/invite?token=${TOKEN}&src=email`);
   });
-  afterEach(() => { window.location.hash = ""; fetchMock.mockClear(); });
+  afterEach(() => { window.history.replaceState(null, "", "/"); fetchMock.mockClear(); });
 
   it("sends the route with the token redacted", async () => {
     captureError(new Error("invitation render failed"));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const body = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string;
     expect(body).not.toContain(TOKEN);
-    expect(JSON.parse(body).route).toBe("#/invite?token=[redacted]&src=email");
+    expect(JSON.parse(body).route).toBe("/invite?token=[redacted]&src=email");
   });
 });
 

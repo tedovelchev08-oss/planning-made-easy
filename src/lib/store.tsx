@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from "./supabase";
 import { guestLimit, type Feature } from "./plans";
 import { starterTasks } from "./starterTasks";
 import { localPhoto } from "./images";
+import { go } from "./go";
 import {
   type Queue, bucketOf, clearQueue, countQueue, emptyQueue, loadQueue, mergeUnder, persistQueue, retryDelay, sendQueue,
 } from "./syncQueue";
@@ -183,7 +184,7 @@ const placeholderDb = (): Db =>
 function bootMode(): Mode {
   if (typeof window !== "undefined") {
     if (window.location.search.includes("demo=1")) return "demo";
-    if (window.location.hash.startsWith("#/demo")) return "demo";
+    if (window.location.pathname.startsWith("/demo")) return "demo";
   }
   return isSupabaseConfigured ? "cloud" : "demo";
 }
@@ -258,7 +259,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const closeUpgrade = useCallback(() => setUpgrade(null), []);
   const [signupEmail, setSignupEmail] = useState<string | null>(null);
   const openAuth = useCallback((view: "sign-in" | "begin" = "sign-in") => {
-    window.location.hash = view === "begin" ? "/begin" : "/sign-in";
+    go(view === "begin" ? "/begin" : "/sign-in");
   }, []);
   const startSignup = useCallback((email: string) => { setSignupEmail(email); openAuth("begin"); }, [openAuth]);
   const [checkout, setCheckout] = useState<Plan | null>(null);
@@ -565,7 +566,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         subscription = authApi.onAuthChange((id, email, event) => {
           // a reset link signed them in: the next step is choosing the new password
-          if (event === "PASSWORD_RECOVERY") window.location.hash = "/new-password";
+          if (event === "PASSWORD_RECOVERY") go("/new-password");
           if (id) {
             setUser({ name: email?.split("@")[0] ?? "You", email: email ?? "" });
             // Supabase reports SIGNED_IN / TOKEN_REFRESHED for the same person

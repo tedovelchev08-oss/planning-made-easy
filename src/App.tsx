@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from "react";
-import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./lib/store";
 import { I18nProvider } from "./lib/i18n";
 import Home from "./pages/Home";
@@ -82,7 +82,7 @@ function Localised({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <AppProvider>
-      <HashRouter>
+      <BrowserRouter>
         <ScrollToTop />
         <AuthLinks reset={arrivedFromResetLink} linkError={arrivedWithLinkError} />
         <SkipLink />
@@ -131,7 +131,7 @@ export default function App() {
         {/* confirms the entitlement after returning from Stripe (B2) */}
         <CheckoutReturnGate />
         <OnboardingModal />
-      </HashRouter>
+      </BrowserRouter>
     </AppProvider>
   );
 }

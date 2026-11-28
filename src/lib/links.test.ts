@@ -17,7 +17,7 @@ describe("siteUrl", () => {
 });
 
 describe("guestLink — every link resolves to the real guest route", () => {
-  const base = () => `${window.location.origin}/#/invite`;
+  const base = () => `${window.location.origin}/invite`;
 
   it("builds the open link from a slug", () => {
     expect(guestLink({ slug: "maya-theo" })).toBe(`${base()}?slug=maya-theo`);

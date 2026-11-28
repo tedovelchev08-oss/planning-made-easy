@@ -1,3 +1,5 @@
+// first: rewrites an old /#/ address before anything reads it
+import "./lib/legacyHash";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
