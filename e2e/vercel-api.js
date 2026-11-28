@@ -14,7 +14,9 @@ export function vercelApi() {
         const url = new URL(req.url ?? "/", "http://localhost");
         if (!url.pathname.startsWith("/api/")) return next();
         const name = url.pathname.slice("/api/".length);
-        if (!/^[a-z-]+$/.test(name)) { res.statusCode = 404; return res.end(); }
+        // only a function's own address: the app itself imports api/_lib/*.ts
+        // through Vite, and those requests must reach Vite untouched
+        if (!/^[a-z-]+$/.test(name)) return next();
 
         let mod;
         try {
