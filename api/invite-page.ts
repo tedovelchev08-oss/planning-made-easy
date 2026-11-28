@@ -30,13 +30,17 @@ export interface Preview { title: string; description: string }
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 /** "Saturday 12 June 2027", in English, on the wedding's own calendar day. */
 export function longDate(iso: string): string | null {
   const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
   if (!day) return null;
   const d = new Date(Date.UTC(+day[1], +day[2] - 1, +day[3]));
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  // spelled out by hand: Intl's punctuation differs between Node versions ("Saturday, 12 June")
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 /** What the preview says for an open invitation. */
