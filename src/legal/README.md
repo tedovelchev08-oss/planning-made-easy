@@ -1,6 +1,6 @@
 # Legal pages
 
-`privacy.md`, `terms.md`, `refunds.md` and `cookies.md` render at `#/privacy`, `#/terms`, `#/refunds` and `#/cookies`.
+`privacy.md`, `terms.md`, `refunds.md` and `cookies.md` render at `/privacy`, `/terms`, `/refunds` and `/cookies`.
 The cookie policy can draw on section 2a of `docs/DATA-INVENTORY.md` (Twofold sets no cookies;
 it lists every browser-storage key).
 

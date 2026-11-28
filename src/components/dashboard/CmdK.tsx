@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../../lib/store";
 import { guestLink } from "../../lib/links";
+import { go } from "../../lib/go";
 import { playChime } from "../../lib/sound";
 
 interface Item {
@@ -76,7 +77,7 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
           onClose();
         },
       },
-      { id: "a-guest", group: "Actions", label: "Open the guest page", hint: "what guests see", icon: <ExternalLink size={15} />, run: () => { window.location.hash = "#/invite"; onClose(); } },
+      { id: "a-guest", group: "Actions", label: "Open the guest page", hint: "what guests see", icon: <ExternalLink size={15} />, run: () => { go("/invite"); onClose(); } },
       { id: "a-rsvps", group: "Actions", label: "Review new RSVPs", hint: "link answers waiting", icon: <BellRing size={15} />, run: nav("/planner/invitation?tab=replies") },
     ];
     out.push(...actions.filter((a) => !ql || a.label.toLowerCase().includes(ql)));

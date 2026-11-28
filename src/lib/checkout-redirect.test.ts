@@ -105,8 +105,8 @@ describe("the handler hands Stripe only allowed return URLs", () => {
     const res = await checkout({ origin: "https://evil.example" });
     expect(res.statusCode).toBe(200);
     const args = (sessionsCreate.mock.calls[0] as unknown as [{ success_url: string; cancel_url: string }])[0];
-    expect(args.success_url).toBe(`${LUMA}/#/planner?checkout=success`);
-    expect(args.cancel_url).toBe(`${LUMA}/#/planner?checkout=cancelled`);
+    expect(args.success_url).toBe(`${LUMA}/planner?checkout=success`);
+    expect(args.cancel_url).toBe(`${LUMA}/planner?checkout=cancelled`);
   });
 
   it("a Referer is no longer used at all", async () => {

@@ -104,7 +104,7 @@ Some of our service providers (Supabase, Vercel, Stripe and Cloudflare) are base
 
 These are strictly necessary for features you use, so we don't ask for consent for them. Twofold uses no analytics or advertising trackers.
 
-Cloudflare Turnstile (on the guest answer page) and Stripe (on its own payment page) may store their own data on your device for security and fraud prevention, under their own policies. See also our [cookie policy](#/cookies).
+Cloudflare Turnstile (on the guest answer page) and Stripe (on its own payment page) may store their own data on your device for security and fraud prevention, under their own policies. See also our [cookie policy](/cookies).
 
 ## 9. How long do we keep information?
 

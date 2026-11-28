@@ -19,7 +19,7 @@ type Props = Record<string, string | number | boolean | null | undefined>;
 const FUNNEL_KEY = "luma:funnel";
 
 /**
- * A guest's personal link is #/invite?token=<uuid>, and that token is the
+ * A guest's personal link is /invite?token=<uuid>, and that token is the
  * only thing needed to read and answer their invitation. Anything that
  * leaves the browser (the route, Sentry URLs and breadcrumbs) goes through
  * this first, so logs never hold a working token.
@@ -27,7 +27,7 @@ const FUNNEL_KEY = "luma:funnel";
 export const redactToken = (text: string): string => text.replace(/([?&#]token=)[^&#\s"]*/gi, "$1[redacted]");
 
 /** Where the visitor is, safe to log. */
-const currentRoute = () => redactToken(window.location.hash || "/");
+const currentRoute = () => redactToken(`${window.location.pathname}${window.location.search}`);
 const dsn = (import.meta.env.VITE_SENTRY_DSN as string | undefined)?.trim();
 
 let sentryOn = false;

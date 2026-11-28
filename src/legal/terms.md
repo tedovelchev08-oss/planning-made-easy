@@ -4,7 +4,7 @@
 
 These terms are an agreement between you and **Teodor Yovchev Velchev**, doing business as **Twofold** ("**we**", "**us**", "**our**"), Sofia, Bulgaria, for the use of Twofold, the online wedding planner at [planning-made-easy.vercel.app](https://planning-made-easy.vercel.app) (the "**Services**").
 
-By creating an account or buying a plan, you agree to these terms. If you don't agree, please don't use the Services. Our [privacy policy](#/privacy) explains how we handle personal information, and our [refund policy](#/refunds) explains refunds.
+By creating an account or buying a plan, you agree to these terms. If you don't agree, please don't use the Services. Our [privacy policy](/privacy) explains how we handle personal information, and our [refund policy](/refunds) explains refunds.
 
 Questions: **lumaplanning.support@gmail.com**
 
@@ -32,7 +32,7 @@ The plan pages in the app show the full, current list of features for each plan.
 - A paid plan applies to **one wedding**, for both its owner and partner.
 - Payments are **one-time**. There is no subscription and nothing renews automatically.
 - If you already have Celebration, upgrading to Luxe costs only the difference.
-- A paid plan stays active for the wedding for as long as we provide the Services, unless it is refunded (see the [refund policy](#/refunds)).
+- A paid plan stays active for the wedding for as long as we provide the Services, unless it is refunded (see the [refund policy](/refunds)).
 - The free plan stays free. We may change what future plans include, but we won't take away features from a plan you have already paid for.
 
 ## 4. Prices and payment
@@ -44,7 +44,7 @@ The plan pages in the app show the full, current list of features for each plan.
 
 ## 5. Right of withdrawal and refunds
 
-If you are a consumer in the EU or UK, you have **14 days** from your purchase to withdraw from it and get a full refund, without giving a reason. Our [refund policy](#/refunds) explains how this works and what happens to your plan.
+If you are a consumer in the EU or UK, you have **14 days** from your purchase to withdraw from it and get a full refund, without giving a reason. Our [refund policy](/refunds) explains how this works and what happens to your plan.
 
 ## 6. Your content
 

@@ -12,6 +12,7 @@ import { downloadExport } from "../../lib/exportData";
 import { deleteAccount } from "../../lib/api";
 import { fmtDate, initials, planLabel } from "../../lib/data";
 import { useT } from "../../lib/i18n";
+import { go } from "../../lib/go";
 import { Logo, Modal, Pill, btn } from "../ui";
 import CmdK from "./CmdK";
 import Reminders from "./Reminders";
@@ -136,7 +137,7 @@ export default function Shell() {
   // "Signed out" and leave Maya & Theo on screen. There it leaves the demo.
   const leaveLabel = mode === "demo" ? "Leave demo" : "Sign out";
   const leave = async (farewell: string) => {
-    if (mode === "demo") { signOut(); window.location.hash = "#/"; return; }
+    if (mode === "demo") { signOut(); go("/"); return; }
     // Signing out clears unsaved edits from this device (it may be shared),
     // so send them first, and ask before throwing away any that won't go.
     const left = await saveNow();
@@ -163,12 +164,12 @@ export default function Shell() {
   const dockActions: { label: string; icon: React.ReactNode; run: () => void }[] = [
     { label: "Add guest", icon: <Users size={19} />, run: () => { window.dispatchEvent(new CustomEvent("luma:guest-add")); setDrawerLike("/planner/guests"); } },
     { label: "Invite link", icon: <Link2 size={19} />, run: () => { copyLink(); setDockOpen(false); } },
-    { label: "Guest page", icon: <ExternalLink size={19} />, run: () => { window.location.hash = "#/invite"; setDockOpen(false); } },
+    { label: "Guest page", icon: <ExternalLink size={19} />, run: () => { go("/invite"); setDockOpen(false); } },
     { label: "RSVPs", icon: <BellRing size={19} />, run: () => setDrawerLike("/planner/invitation?tab=replies") },
     { label: "New task", icon: <Clock3 size={19} />, run: () => setDrawerLike("/planner/timeline") },
     { label: "Seating", icon: <Armchair size={19} />, run: () => setDrawerLike("/planner/seating") },
   ];
-  const setDrawerLike = (to: string) => { setDockOpen(false); window.location.hash = `#${to}`; };
+  const setDrawerLike = (to: string) => { setDockOpen(false); go(to); };
 
   const sidebar = (
     <nav className="pl-nav flex flex-col gap-0.5 px-3 py-2" aria-label="Planner modules">

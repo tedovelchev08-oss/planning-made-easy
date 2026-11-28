@@ -38,7 +38,7 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-11-15 (evening):
+As of 2026-11-28:
 
 - **main** is at PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
   link, open-to-guests switch) and the Registry in the Silk desk look. The separate wedding
@@ -91,18 +91,21 @@ As of 2026-11-15 (evening):
   `custom_templates` size; passwords need ten characters), #133 (dead code, `netlify.toml` gone,
   lint/test tools in `devDependencies`, package named `twofold`), #134 (`lazyPage()`: only the
   landing page ships in the first download, 297 KB to 202 KB), #135 (`useToasts()` / `useSync()`
-  are their own contexts; `useApp()` no longer carries toasts or the save status). Next PR: no
-  inline script on app pages (`vercel.json`; `/designs/` keeps it), the retired website out of
-  the data layer (the `website_config` table stays), bold becomes medium in the planner chrome.
+  are their own contexts; `useApp()` no longer carries toasts or the save status), #136 (merged
+  2026-11-28: no inline script on app pages, `/designs/` keeps it; the retired website out of the
+  data layer, the `website_config` table stays; bold becomes medium in the planner chrome).
   **Unverified before Stripe goes live:** that the webhook reads the raw body on Vercel (send a
   Stripe test event; it logs a clear line if the body arrives empty). Also not checked: that
   migration 0022 ran on production, and the bold-to-medium change on the planner screens (behind
   sign-in).
-- **To do from the code audit, in this order** (owner away on holiday from 2026-11-16; nothing
-  below is started):
-  1. Real addresses without `#` (`BrowserRouter`; the Vercel rewrite exists) with a redirect for
-     old `#` links, then per-couple link previews (names, date, the design's look). The biggest
-     one: it touches every link, the Stripe return address and the sign-in emails.
+- **To do from the code audit, in this order** (owner back 2026-11-28):
+  1. **In PR #137:** plain addresses (`BrowserRouter`; old `/#/` links are rewritten in place by
+     `src/lib/legacyHash.ts`, imported first in `main.tsx`; Supabase's `#access_token` links are
+     left alone; `go()` navigates from outside the router; bridge v=14), and `/invite` served by
+     `api/invite-page.ts` with the couple's names, date and place in the title and `og:` tags
+     (open invitations only, never the guest's name). Never link with `#/` again. After merge:
+     paste a fresh guest link into WhatsApp to see the preview (previews couldn't be seen on the
+     preview deployment: its Supabase isn't configured, `/api/health` there is 503).
   2. One end-to-end test in CI: sign up, add a guest, share, reply, test-mode purchase
      (Playwright is installed and unused).
   3. A dead-code and bundle-size gate in CI (`knip`, a size check on the first download).

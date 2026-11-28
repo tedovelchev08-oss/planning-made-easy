@@ -2,7 +2,7 @@
 
 **Last updated: October 16, 2026**
 
-This policy explains when and how you can get your money back for a Twofold plan. It is part of our [terms of service](#/terms).
+This policy explains when and how you can get your money back for a Twofold plan. It is part of our [terms of service](/terms).
 
 ## The short version
 

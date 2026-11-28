@@ -12,7 +12,7 @@ import { usePrefersReducedMotion } from "../lib/store";
  * consent banner, and it must never become one that pretends there's a
  * choice.
  *
- * Not shown on a guest's invitation (#/invite): that page is the couple's
+ * Not shown on a guest's invitation (/invite): that page is the couple's
  * design, and guests only answer an RSVP there.
  */
 export const NOTICE_KEY = "luma.notice.cookies";
