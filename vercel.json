@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/invite",
+      "destination": "/api/invite-page"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
