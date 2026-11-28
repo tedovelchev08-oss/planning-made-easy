@@ -11,3 +11,7 @@ founder/
 .impeccable/review/
 .impeccable/live/
 .impeccable/questions/
+
+# Playwright
+/test-results/
+/playwright-report/
