@@ -1,0 +1,138 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/**
+ * The path a paying couple and their guests walk, in a real browser against a
+ * real (local) Supabase and the real /api functions:
+ *
+ *   sign up → set up the wedding → add a guest → open the invitation to
+ *   guests → a guest opens the link and says yes → the couple sees the reply
+ *
+ * The purchase step runs only when a Stripe TEST key is configured
+ * (STRIPE_SECRET_KEY starting sk_test_); it stops at Stripe's checkout page,
+ * which is where our code hands over.
+ */
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? "";
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+
+/** Read the database as the service role. Local Supabase only: never point this at production. */
+async function admin<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(SUPABASE_URL)) throw new Error("e2e runs against a local Supabase only");
+  const res = await fetch(`${SUPABASE_URL}${path}`, {
+    ...init,
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
+  return (await res.json()) as T;
+}
+
+/** Closes whatever greets a first visit (the cookie note, the invitation walk-through). */
+async function dismissGreetings(page: Page) {
+  for (const name of ["Got it", "Close the walk-through"]) {
+    const b = page.getByRole("button", { name });
+    if (await b.isVisible().catch(() => false)) await b.click();
+  }
+}
+
+test("a couple signs up, invites a guest, and sees the guest's yes", async ({ page, browser }) => {
+  const email = `e2e-${Date.now()}@example.com`;
+  const password = "e2e-password-2027";
+
+  // 1. sign up
+  await page.goto("/begin");
+  await page.locator("#auth-a").fill("Ana");
+  await page.locator("#auth-b").fill("Boris");
+  await page.locator("#auth-email").fill(email);
+  await page.locator("#auth-password").fill(password);
+  await page.getByRole("button", { name: "Begin our plan" }).click();
+
+  // local Supabase may ask for email confirmation: confirm as the admin and sign in
+  const inbox = page.getByRole("heading", { name: "Check your inbox" });
+  const setup = page.getByRole("dialog", { name: "Set up your wedding" });
+  await expect(inbox.or(setup)).toBeVisible();
+  if (await inbox.isVisible()) {
+    const { users } = await admin<{ users: { id: string; email: string }[] }>("/auth/v1/admin/users?per_page=200");
+    const user = users.find((u) => u.email === email)!;
+    await admin(`/auth/v1/admin/users/${user.id}`, { method: "PUT", body: JSON.stringify({ email_confirm: true }) });
+    await page.goto("/sign-in");
+    await page.locator("#auth-email").fill(email);
+    await page.locator("#auth-password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+  }
+
+  // 2. set up the wedding (names come from sign-up)
+  await expect(setup).toBeVisible();
+  await expect(setup.getByPlaceholder("Maya & Theo")).toHaveValue("Ana & Boris");
+  const nextYear = new Date().getFullYear() + 1;
+  await setup.locator('input[type="date"]').fill(`${nextYear}-06-12`);
+  await setup.getByPlaceholder("The Glasshouse, New York").fill("Villa Lago, Lake Como");
+  await setup.locator('button[type="submit"]').click();
+  await expect(setup).toBeHidden();
+  await dismissGreetings(page);
+
+  // 3. add a guest
+  await page.goto("/planner/guests");
+  await dismissGreetings(page);
+  await page.getByRole("button", { name: "Add a guest" }).first().click();
+  await page.getByPlaceholder("Ava Andersson").fill("Priya Shah");
+  await page.getByRole("button", { name: "Add guest" }).click();
+  await expect(page.getByText("Priya Shah").first()).toBeVisible();
+
+  // 4. open the invitation to guests
+  await page.goto("/planner/invitation");
+  await dismissGreetings(page);
+  await page.getByRole("button", { name: "Share" }).first().click();
+  const open = page.getByRole("switch", { name: /Open to guests/ });
+  await expect(open).toHaveAttribute("aria-checked", "false");
+  await open.click();
+  await expect(open).toHaveAttribute("aria-checked", "true");
+
+  // the edits reach the database (the save queue flushes within a second or two)
+  const { users } = await admin<{ users: { id: string; email: string }[] }>("/auth/v1/admin/users?per_page=200");
+  const ownerId = users.find((u) => u.email === email)!.id;
+  let wedding = { id: "", slug: "" };
+  await expect
+    .poll(async () => {
+      wedding = (await admin<{ id: string; slug: string }[]>(`/rest/v1/weddings?select=id,slug&owner_id=eq.${ownerId}`))[0] ?? wedding;
+      return wedding.slug;
+    }, { timeout: 20_000 })
+    .not.toBe("");
+  await expect
+    .poll(async () => (await admin<{ is_live: boolean }[]>(`/rest/v1/invitation_config?select=is_live&wedding_id=eq.${wedding.id}`))[0]?.is_live, { timeout: 20_000 })
+    .toBe(true);
+
+  // 5. a guest, on their own phone, opens the link and says yes
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
+  await guest.goto(`/invite?slug=${wedding.slug}&src=whatsapp`);
+  await dismissGreetings(guest);
+  await expect(guest.getByRole("heading", { name: "Will you join us?" })).toBeVisible();
+  await guest.getByPlaceholder("As it appears on the invitation").fill("Priya Shah");
+  await guest.getByRole("button", { name: "Joyfully accept" }).click();
+  await guest.getByRole("button", { name: /Send my answer/ }).click();
+  await expect(guest.getByRole("heading", { name: "You're on the list!" })).toBeVisible();
+  await guestContext.close();
+
+  // 6. the couple sees the reply
+  await expect
+    .poll(async () => (await admin<{ name: string; answer: string }[]>(`/rest/v1/rsvps?select=name,answer&wedding_id=eq.${wedding.id}`)).map((r) => `${r.name}:${r.answer}`), { timeout: 20_000 })
+    .toContain("Priya Shah:yes");
+  await page.goto("/planner/invitation?tab=replies");
+  await dismissGreetings(page);
+  await expect(page.getByText("Priya Shah").first()).toBeVisible();
+
+  // 7. paying: only with a Stripe test key, and only as far as Stripe's own page
+  if ((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_")) {
+    const res = await page.evaluate(async (wid) => {
+      const raw = Object.entries(localStorage).find(([k]) => k.startsWith("sb-") && k.endsWith("-auth-token"))?.[1];
+      const jwt = raw ? (JSON.parse(raw) as { access_token: string }).access_token : "";
+      const r = await fetch("/api/create-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
+        body: JSON.stringify({ tier: "celebration", wedding_id: wid, currency: "eur" }),
+      });
+      return { status: r.status, body: (await r.json()) as { url?: string } };
+    }, wedding.id);
+    expect(res.status).toBe(200);
+    expect(res.body.url).toMatch(/^https:\/\/checkout\.stripe\.com\//);
+  }
+});
