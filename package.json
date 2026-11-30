@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "test": "vitest",
     "test:run": "vitest run",
-    "check:legal": "node scripts/check-legal.mjs"
+    "check:legal": "node scripts/check-legal.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:dead": "npx --yes knip@6.44.0"
   },
   "dependencies": {
     "@sentry/react": "^10.73.0",

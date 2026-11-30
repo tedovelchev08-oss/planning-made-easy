@@ -969,8 +969,3 @@ export function useMediaQuery(query: string) {
   }, [query]);
   return match;
 }
-
-export const greeting = () => {
-  const h = new Date().getHours();
-  return h < 5 ? "Hello again" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-};

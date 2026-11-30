@@ -7,6 +7,7 @@ import { parseCsvLine, toCsvRow } from "../../lib/csv";
 import { FREE_GUEST_WARN_AT, PLANS, can, formatPrice, guestLimit } from "../../lib/plans";
 import { useCurrency } from "../../lib/currency";
 import { EmptyState, Field, Modal, btn, inputCls, selectCls } from "../ui";
+import { track } from "../../lib/report";
 
 const RSVPS: Rsvp[] = ["confirmed", "pending", "declined"];
 
@@ -135,6 +136,7 @@ export default function Guests() {
       const id = `g-${Date.now()}`;
       const host = { ...editing, id };
       setDb((d) => ({ ...d, guests: reconcilePlusOne([host, ...d.guests], id, host) }));
+      track("first_guest"); // recorded once per browser
       toast(`${editing.name} added`, plusOneDraft.name.trim() ? "Plus-one saved as a real guest." : "Your guest list just grew warmer.");
     } else {
       setDb((d) => ({

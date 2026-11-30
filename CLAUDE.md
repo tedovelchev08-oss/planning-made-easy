@@ -38,7 +38,7 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-11-28:
+As of 2026-11-30:
 
 - **main** is at PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
   link, open-to-guests switch) and the Registry in the Silk desk look. The separate wedding
@@ -106,15 +106,20 @@ As of 2026-11-28:
      (open invitations only, never the guest's name). Never link with `#/` again. After merge:
      paste a fresh guest link into WhatsApp to see the preview (previews couldn't be seen on the
      preview deployment: its Supabase isn't configured, `/api/health` there is 503).
-  2. **In PR #138:** `e2e/money-path.spec.ts`, CI job "End-to-end" (about 20 s): sign up, set up
+  2. **Done (#138, merged 2026-11-28):** `e2e/money-path.spec.ts`, CI job "End-to-end" (about 20 s): sign up, set up
      the wedding, add a guest, open to guests, a guest says yes from a second browser, the couple
      sees it. Local Supabase (`supabase start`), Cloudflare's public Turnstile test keys, and the
      real `/api` functions served by `vite` through `e2e/vercel-api.js` when `E2E_API=1`. The
      checkout step runs only with a repo secret `STRIPE_TEST_SECRET_KEY` (sk_test_, owner to add).
      A UI change that renames "Begin our plan", "Add a guest", "Share", the "Open to guests"
      switch, "Joyfully accept" or "Send my answer" must update the spec.
-  3. A dead-code and bundle-size gate in CI (`knip`, a size check on the first download).
-  4. **In PR #140:** partner presence. A chip in the planner bar, "Boris is on Seating" (or "is
+  3. **Done (#139, merged 2026-11-30):** CI fails if the landing page's first download (entry script, preloads,
+     CSS, gzipped) passes 230 KB (`scripts/check-bundle.mjs`, `BUDGET_KB`; it was 217 KB), or if
+     knip (`npm run check:dead`, pinned knip@6.44.0 via npx, config `knip.json`) finds an unused
+     file, export or dependency. Exports used only inside their own file are allowed. It found
+     the funnel tracker `track()` was never called: signup, first_guest, share_link and purchase
+     now report (`first_rsvp` still doesn't).
+  4. **Done (#140, merged 2026-11-30):** partner presence. A chip in the planner bar, "Boris is on Seating" (or "is
      here too"), from Supabase Realtime presence on a PRIVATE channel `presence:<wedding id>`.
      Migration 0023: `can_use_presence(topic)` (members only, malformed topics refused) and two
      policies on `realtime.messages`; pgTAP block20. Client: `joinPresence()` in `api.ts`,
