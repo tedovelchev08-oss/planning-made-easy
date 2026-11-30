@@ -114,7 +114,13 @@ As of 2026-11-28:
      A UI change that renames "Begin our plan", "Add a guest", "Share", the "Open to guests"
      switch, "Joyfully accept" or "Send my answer" must update the spec.
   3. A dead-code and bundle-size gate in CI (`knip`, a size check on the first download).
-  4. Partner presence on the existing realtime channel ("your partner is here").
+  4. **In PR #140:** partner presence. A chip in the planner bar, "Boris is on Seating" (or "is
+     here too"), from Supabase Realtime presence on a PRIVATE channel `presence:<wedding id>`.
+     Migration 0023: `can_use_presence(topic)` (members only, malformed topics refused) and two
+     policies on `realtime.messages`; pgTAP block20. Client: `joinPresence()` in `api.ts`,
+     `usePresence()` in `store.tsx` (its own context), `PresenceChip` and `pageName()` in
+     `Shell.tsx`. Shares only a first name (sign-up's `partner_a`) and the page path. The
+     end-to-end test now signs a second member in and checks each sees the other.
   5. Translations: five locales are declared with about 22 phrases; finish or remove the choice.
   6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
