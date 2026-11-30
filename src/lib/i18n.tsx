@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useMemo } from "react";
-import { GUEST_TEXT } from "./i18n-guest";
-import { PLANNER_TEXT } from "./i18n-planner";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import englishText from "./text/en";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in dictionaries, not inlined in JSX.            */
@@ -143,13 +142,63 @@ const it: Dict = {
   "onboard.essential": "Iniziate con Engaged, gratis — aggiornate quando volete con un unico pagamento, senza abbonamento.",
 };
 
+/*
+ * English is built in: it is every other language's fallback. The rest of
+ * each language (the guest page and the planner, src/lib/text/<lang>.ts)
+ * arrives only when a wedding speaks it, so a visitor reading English never
+ * downloads French, Spanish, German and Italian. Until it has arrived, a line
+ * shows in English for a moment; useLocale() redraws when it lands.
+ */
 const dictionaries: Record<Locale, Dict> = {
-  "en-US": { ...en, ...GUEST_TEXT.en, ...PLANNER_TEXT.en },
-  "fr-FR": { ...fr, ...GUEST_TEXT.fr, ...PLANNER_TEXT.fr },
-  "es-ES": { ...es, ...GUEST_TEXT.es, ...PLANNER_TEXT.es },
-  "de-DE": { ...de, ...GUEST_TEXT.de, ...PLANNER_TEXT.de },
-  "it-IT": { ...it, ...GUEST_TEXT.it, ...PLANNER_TEXT.it },
+  "en-US": { ...en, ...englishText },
+  "fr-FR": fr,
+  "es-ES": es,
+  "de-DE": de,
+  "it-IT": it,
 };
+
+const LOADERS: Record<string, () => Promise<{ default: Dict }>> = {
+  fr: () => import("./text/fr"),
+  es: () => import("./text/es"),
+  de: () => import("./text/de"),
+  it: () => import("./text/it"),
+};
+const loaded = new Map<string, Promise<void>>();
+const arrived = new Set<string>();
+const languageOf = (locale: string | null | undefined): string => (locale ?? "").slice(0, 2).toLowerCase();
+
+/** Fetches a language's lines once; resolves at once for English or one already here. */
+export function loadLocale(locale: string | null | undefined): Promise<void> {
+  const lang = languageOf(locale);
+  const load = LOADERS[lang];
+  if (!load) return Promise.resolve();
+  let p = loaded.get(lang);
+  if (!p) {
+    const target = (Object.keys(dictionaries) as Locale[]).find((l) => l.startsWith(`${lang}-`))!;
+    p = load()
+      .then((m) => { dictionaries[target] = { ...dictionaries[target], ...m.default }; arrived.add(lang); })
+      .catch(() => { loaded.delete(lang); }); // offline: English for now, try again next time
+    loaded.set(lang, p);
+  }
+  return p;
+}
+
+/** True once a language's lines are here (always for English and unknown languages). */
+const isLoaded = (locale: string | null | undefined) => {
+  const lang = languageOf(locale);
+  return !LOADERS[lang] || arrived.has(lang);
+};
+
+/** Loads the locale's lines and redraws the caller when they arrive. */
+export function useLocale(locale: string | null | undefined): void {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (isLoaded(locale)) return;
+    let alive = true;
+    void loadLocale(locale).then(() => { if (alive) bump((n) => n + 1); });
+    return () => { alive = false; };
+  }, [locale]);
+}
 
 /** "fr-CA" or "fr" reads French: the closest dictionary by language, English otherwise. */
 export function dictionaryFor(locale: string | null | undefined): Dict {
@@ -177,9 +226,13 @@ const Ctx = createContext<I18nCtx>({ locale: "en-US", t: (k, v) => translate("en
 
 /** Provides t() bound to the wedding's locale. */
 export function I18nProvider({ locale, children }: { locale: string; children: React.ReactNode }) {
+  useLocale(locale);
+  const ready = isLoaded(locale);
   const value = useMemo<I18nCtx>(
     () => ({ locale, t: (key, vars) => translate(locale, key, vars) }),
-    [locale],
+    // a new t once the language's lines arrive, so everything reading it redraws
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, ready],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

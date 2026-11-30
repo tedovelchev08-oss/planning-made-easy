@@ -1,0 +1,58 @@
+import { describe, it, expect } from "vitest";
+import en from "./text/en";
+import fr from "./text/fr";
+import es from "./text/es";
+import de from "./text/de";
+import it_ from "./text/it";
+import { dictionaryFor, loadLocale, translate } from "./i18n";
+import { MEALS, PHASES } from "./data";
+
+/**
+ * The guest page and the planner speak the couple's language: every language
+ * has every line, and the ones that aren't English arrive only when needed.
+ */
+const LANGS = { fr, es, de, it: it_ };
+const tokens = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+
+describe("translations", () => {
+  const keys = Object.keys(en);
+
+  for (const [lang, text] of Object.entries(LANGS)) {
+    it(`${lang} has every line, with the same {tokens}`, () => {
+      expect(Object.keys(text).sort()).toEqual([...keys].sort());
+      for (const k of keys) {
+        expect(tokens(text[k]), `${lang} ${k}`).toEqual(tokens(en[k]));
+        expect(text[k].trim(), `${lang} ${k}`).not.toBe("");
+      }
+    });
+  }
+
+  it("names every meal and every timeline stage", () => {
+    MEALS.forEach((_, i) => expect(en[`meal.${i}`]).toBeTruthy());
+    for (const p of PHASES) {
+      expect(en[`tl.${p.id}`]).toBeTruthy();
+      expect(en[`tl.${p.id}.hint`]).toBeTruthy();
+    }
+  });
+
+  it("English is there from the start; another language once it has loaded", async () => {
+    expect(translate("en-GB", "guest.join")).toBe("Will you join us?");
+    await loadLocale("it-IT");
+    expect(translate("it-IT", "guest.join")).toBe("Sarai dei nostri?");
+    await loadLocale("fr-CA");
+    expect(translate("fr-CA", "guest.join")).toBe("Serez-vous des nôtres ?");
+    await loadLocale("de");
+    expect(translate("de", "ov.daysToGo", { n: 40 })).toBe("noch 40 Tage");
+  });
+
+  it("a language Twofold doesn't speak reads English", async () => {
+    await loadLocale("pt-BR");
+    expect(translate("pt-BR", "guest.join")).toBe("Will you join us?");
+    expect(dictionaryFor(undefined)["guest.join"]).toBe("Will you join us?");
+  });
+
+  it("fills in names", async () => {
+    await loadLocale("es-ES");
+    expect(translate("es-ES", "guest.done.seatPlus", { name: "Priya", plus: "Sam" })).toBe("Priya, te guardamos un sitio, y otro para Sam.");
+  });
+});

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Heart, Loader2, Play, Sparkles, StopCircle } from "lucide-react";
-import { translate } from "../lib/i18n";
+import { translate, useLocale } from "../lib/i18n";
 import { MEALS, RsvpSource, configureFormat, fmtDate, seedTemplates } from "../lib/data";
 import { useApp, usePrefersReducedMotion, type InvitationConfig } from "../lib/store";
 import { getGuestByToken, getPublicInvitation, submitRsvp, type PublicInvitation } from "../lib/api";
@@ -24,6 +24,7 @@ type PublicCustom = { id: string; name: string; dataUrl?: string | null; html?: 
 const browserLocale = () => (typeof navigator === "undefined" ? "en-US" : navigator.language || "en-US");
 
 function PageSkeleton() {
+  useLocale(browserLocale());
   const t = (k: string) => translate(browserLocale(), k);
   return (
     <div className="flex min-h-[100svh] flex-col items-center justify-center bg-cream px-6">
@@ -41,6 +42,7 @@ function PageSkeleton() {
 }
 
 function MissingInvite() {
+  useLocale(browserLocale());
   const t = (k: string) => translate(browserLocale(), k);
   return (
     <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-cream px-6 text-center">
@@ -60,6 +62,7 @@ function MissingInvite() {
 
 /** The couple hasn't opened their invitation yet (0011): say so, show nothing else. */
 function ClosedInvite() {
+  useLocale(browserLocale());
   const t = (k: string) => translate(browserLocale(), k);
   return (
     <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-cream px-6 text-center">
@@ -185,6 +188,7 @@ export default function GuestInvite() {
   const names = pub ? pub.names : db.wedding.names;
   // guests read the invitation in the couple's language
   const locale = (pub ? pub.locale : db.wedding.locale) || "en-US";
+  useLocale(locale);
   const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
   const mealLabel = (m: string | null) => (m ? t(`meal.${MEALS.indexOf(m)}`) : "");
   const dateIso = pub ? pub.date : db.wedding.date;
