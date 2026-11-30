@@ -4,6 +4,7 @@ import { Check, ChevronDown, FileText, Mail, Phone, Plus, X } from "lucide-react
 import { Vendor, VendorStatus, VENDOR_CATEGORIES, fmtDate, fmtMoney, toDayKey } from "../../lib/data";
 import { useApp } from "../../lib/store";
 import { Field, Modal, btn, inputCls, selectCls } from "../ui";
+import { useT } from "../../lib/i18n";
 
 const STATUSES: VendorStatus[] = ["Inquiry", "Proposal", "Booked", "Declined"];
 
@@ -14,6 +15,10 @@ const blank = (): Vendor => ({
 
 export default function Vendors() {
   const { db, setDb, toast } = useApp();
+  const { t } = useT();
+  /** a status, a kind of vendor: shown in the couple's language, stored in English */
+  const statusName = (st: VendorStatus) => t(`vn.st.${st}`);
+  const catName = (c: string) => (VENDOR_CATEGORIES.includes(c) ? t(`vc.${VENDOR_CATEGORIES.indexOf(c)}`) : c);
   const [statusFilter, setStatusFilter] = useState<"all" | VendorStatus>("all");
   const [catFilter, setCatFilter] = useState("all");
   const [editing, setEditing] = useState<Vendor | null>(null);
@@ -49,13 +54,13 @@ export default function Vendors() {
 
   const save = () => {
     if (!editing) return;
-    if (!editing.company.trim()) { toast("Which company?", "Give the vendor a name to save.", "warn"); return; }
+    if (!editing.company.trim()) { toast(t("vn.needCompany"), t("vn.needCompany.body"), "warn"); return; }
     if (isNew) {
       setDb((d) => ({ ...d, vendors: [{ ...editing, id: `v-${Date.now()}` }, ...d.vendors] }));
-      toast(`${editing.company} added`, "They're in the hub now.");
+      toast(t("vn.added", { name: editing.company }), t("vn.added.body"));
     } else {
       update(editing);
-      toast("Vendor updated");
+      toast(t("vn.updated"));
     }
     setEditing(null);
   };
@@ -72,35 +77,35 @@ export default function Vendors() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[40px] leading-none sm:text-[46px]">Vendors</h1>
+          <h1 className="font-display text-[40px] leading-none sm:text-[46px]">{t("vn.title")}</h1>
           <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">
-            {fmtMoney(bookedSpend)} booked{proposals > 0 && <> · {proposals} {proposals === 1 ? "proposal waits" : "proposals wait"} for a decision</>}
+            {t("vn.sub", { amount: fmtMoney(bookedSpend) })}{proposals > 0 && <> · {proposals === 1 ? t("vn.waitOne") : t("vn.wait", { n: proposals })}</>}
           </p>
         </div>
         <button onClick={() => { setIsNew(true); setEditing(blank()); }} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
-          <Plus size={15} strokeWidth={1.8} /> Add a vendor
+          <Plus size={15} strokeWidth={1.8} /> {t("vn.add")}
         </button>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter by status">
+        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label={t("vn.filter")}>
           {(["all", ...STATUSES] as const).map((st) => (
             <button key={st} role="tab" aria-selected={statusFilter === st} onClick={() => setStatusFilter(st)}
               className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] transition cursor-pointer ${statusFilter === st ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-[rgb(28_26_23/.3)]"}`}>
-              {st === "all" ? "Everyone" : st === "Proposal" ? "Proposals" : st === "Inquiry" ? "Asked" : st}
+              {st === "all" ? t("vn.everyone") : st === "Proposal" ? t("vn.st.Proposals") : statusName(st)}
             </button>
           ))}
         </div>
-        <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="h-10 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] sm:ml-auto cursor-pointer" aria-label="Filter by category">
-          <option value="all">Every kind</option>
-          {VENDOR_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="h-10 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] sm:ml-auto cursor-pointer" aria-label={t("vn.cat.filter")}>
+          <option value="all">{t("vn.cat.all")}</option>
+          {VENDOR_CATEGORIES.map((c) => <option key={c} value={c}>{catName(c)}</option>)}
         </select>
       </div>
 
       {sorted.length === 0 ? (
         <div className="rounded-[3px] border border-dashed border-[rgb(28_26_23/.2)] px-8 py-14 text-center">
-          <p className="font-display text-[24px]">No vendors here</p>
-          <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">Try another filter, or add the vendor you're talking to.</p>
+          <p className="font-display text-[24px]">{t("vn.none")}</p>
+          <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">{t("vn.none.body")}</p>
         </div>
       ) : (
         <ul className="pl-card">
@@ -112,31 +117,31 @@ export default function Vendors() {
                 <div className="grid gap-x-6 gap-y-2 md:grid-cols-[minmax(0,1.5fr)_150px_minmax(0,1.4fr)_220px] md:items-center">
                   {/* who */}
                   <div className="min-w-0">
-                    <button onClick={() => { setIsNew(false); setEditing({ ...v }); }} className="block max-w-full truncate text-left font-display text-[22px] leading-tight hover:underline hover:decoration-[rgb(28_26_23/.3)] hover:underline-offset-4 cursor-pointer" aria-label={`Edit ${v.company}`}>
+                    <button onClick={() => { setIsNew(false); setEditing({ ...v }); }} className="block max-w-full truncate text-left font-display text-[22px] leading-tight hover:underline hover:decoration-[rgb(28_26_23/.3)] hover:underline-offset-4 cursor-pointer" aria-label={t("vn.edit", { name: v.company })}>
                       {v.company}
                     </button>
-                    <p className="mt-0.5 truncate text-[13px] text-[var(--pl-ink-2)]">{[v.category, v.contact].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-0.5 truncate text-[13px] text-[var(--pl-ink-2)]">{[catName(v.category), v.contact].filter(Boolean).join(" · ")}</p>
                   </div>
 
                   {/* where it stands */}
                   <div className="relative">
-                    <button onClick={() => setMenuFor(menuFor === v.id ? null : v.id)} aria-label={`Change status of ${v.company}`} aria-expanded={menuFor === v.id}
+                    <button onClick={() => setMenuFor(menuFor === v.id ? null : v.id)} aria-label={t("vn.status", { name: v.company })} aria-expanded={menuFor === v.id}
                       className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-[rgb(28_26_23/.3)] cursor-pointer">
                       <span className={`h-[7px] w-[7px] rounded-full ${STATUS_DOT[v.status]}`} aria-hidden="true" />
-                      {v.status === "Inquiry" ? "Asked" : v.status}
+                      {statusName(v.status)}
                       <ChevronDown size={13} strokeWidth={1.6} className="text-[var(--pl-ink-2)]" />
                     </button>
                     <AnimatePresence>
                       {menuFor === v.id && (
                         <>
-                          <motion.button className="fixed inset-0 z-20 cursor-default" exit={{ pointerEvents: "none" }} aria-label="Close menu" onClick={() => setMenuFor(null)} />
+                          <motion.button className="fixed inset-0 z-20 cursor-default" exit={{ pointerEvents: "none" }} aria-label={t("pl.menu.close")} onClick={() => setMenuFor(null)} />
                           <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                             className="absolute left-0 z-30 mt-1.5 w-40 overflow-hidden rounded-[3px] bg-[var(--pl-card)] shadow-[0_18px_40px_-16px_rgb(0_0_0/.45)] ring-1 ring-[var(--pl-line)]">
                             {STATUSES.map((st) => (
-                              <button key={st} onClick={() => { update({ ...v, status: st }); setMenuFor(null); toast(`${v.company}: ${st === "Inquiry" ? "asked" : st.toLowerCase()}`); }}
+                              <button key={st} onClick={() => { update({ ...v, status: st }); setMenuFor(null); toast(t("vn.statusSet", { name: v.company, status: statusName(st) })); }}
                                 className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[14px] transition hover:bg-[rgb(28_26_23/.05)] cursor-pointer ${v.status === st ? "text-[var(--pl-bronze)]" : ""}`}>
                                 <span className={`h-[7px] w-[7px] rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
-                                {st === "Inquiry" ? "Asked" : st}
+                                {statusName(st)}
                               </button>
                             ))}
                           </motion.div>
@@ -150,10 +155,10 @@ export default function Vendors() {
                     <p className="font-display text-[22px] leading-tight tabular-nums">{fmtMoney(v.price)}</p>
                     <p className="text-[13px] text-[var(--pl-ink-2)]">
                       {v.payments.length === 0
-                        ? (v.status === "Booked" ? "No payments scheduled yet" : v.notes ? v.notes : "—")
+                        ? (v.status === "Booked" ? t("vn.noPayments") : v.notes ? v.notes : "—")
                         : next
-                          ? `${fmtMoney(paidSum)} paid · next ${fmtMoney(next.amount)} on ${fmtDue(next.due)}`
-                          : "Paid in full"}
+                          ? t("vn.next", { paid: fmtMoney(paidSum), amount: fmtMoney(next.amount), date: fmtDue(next.due) })
+                          : t("vn.paidFull")}
                     </p>
                     {v.payments.length > 0 && (
                       <div className="mt-2 flex h-[3px] max-w-[260px] overflow-hidden rounded-full bg-[rgb(28_26_23/.1)]" aria-hidden="true">
@@ -165,15 +170,15 @@ export default function Vendors() {
                   {/* contract and contact */}
                   <div className="flex items-center gap-1 md:justify-end">
                     <button
-                      onClick={() => { update({ ...v, contract: !v.contract }); toast(v.contract ? "Contract unsigned" : "Contract signed", v.contract ? undefined : "Noted against this vendor."); }}
+                      onClick={() => { update({ ...v, contract: !v.contract }); toast(v.contract ? t("vn.unsigned") : t("vn.signed"), v.contract ? undefined : t("vn.signed.body")); }}
                       aria-pressed={v.contract}
                       className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] transition cursor-pointer ${v.contract ? "text-[#4f7a43]" : "border border-dashed border-[rgb(28_26_23/.25)] text-[var(--pl-ink-2)] hover:border-[var(--pl-bronze)]"}`}
                     >
                       {v.contract ? <Check size={14} strokeWidth={2} /> : <FileText size={14} strokeWidth={1.6} />}
-                      {v.contract ? "Signed" : "No contract"}
+                      {v.contract ? t("vn.signedShort") : t("vn.noContract")}
                     </button>
-                    {v.email && <a href={`mailto:${v.email}`} aria-label={`Email ${v.company}`} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)]"><Mail size={15} strokeWidth={1.6} /></a>}
-                    {v.phone && <a href={`tel:${v.phone}`} aria-label={`Call ${v.company}`} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)]"><Phone size={15} strokeWidth={1.6} /></a>}
+                    {v.email && <a href={`mailto:${v.email}`} aria-label={t("vn.email", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)]"><Mail size={15} strokeWidth={1.6} /></a>}
+                    {v.phone && <a href={`tel:${v.phone}`} aria-label={t("vn.call", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)]"><Phone size={15} strokeWidth={1.6} /></a>}
                   </div>
                 </div>
               </li>
@@ -182,58 +187,58 @@ export default function Vendors() {
         </ul>
       )}
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} label={isNew ? "Add vendor" : "Edit vendor"}>
+      <Modal open={!!editing} onClose={() => setEditing(null)} label={isNew ? t("vn.addModal") : t("vn.editModal")}>
         {editing && (
           <div className="p-7 sm:p-8">
-            <h2 className="font-display text-2xl text-ink">{isNew ? "Add a vendor" : `Edit ${editing.company}`}</h2>
+            <h2 className="font-display text-2xl text-ink">{isNew ? t("vn.add") : t("vn.edit", { name: editing.company })}</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Field label="Category">
+              <Field label={t("vn.category")}>
                 <select className={`${selectCls} w-full`} value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-                  {VENDOR_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  {VENDOR_CATEGORIES.map((c) => <option key={c} value={c}>{catName(c)}</option>)}
                 </select>
               </Field>
-              <Field label="Company"><input className={inputCls} value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} placeholder="Aria Studio" autoFocus /></Field>
-              <Field label="Contact"><input className={inputCls} value={editing.contact} onChange={(e) => setEditing({ ...editing, contact: e.target.value })} placeholder="June Park" /></Field>
-              <Field label="Price (USD)"><input type="number" min={0} className={inputCls} value={editing.price || ""} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} placeholder="4800" /></Field>
-              <Field label="Email"><input className={inputCls} value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} placeholder="hello@…" /></Field>
-              <Field label="Phone"><input className={inputCls} value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="+1 …" /></Field>
-              <Field label="Status">
+              <Field label={t("vn.company")}><input className={inputCls} value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} placeholder="Aria Studio" autoFocus /></Field>
+              <Field label={t("vn.contact")}><input className={inputCls} value={editing.contact} onChange={(e) => setEditing({ ...editing, contact: e.target.value })} placeholder="June Park" /></Field>
+              <Field label={t("vn.price")}><input type="number" min={0} className={inputCls} value={editing.price || ""} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} placeholder="4800" /></Field>
+              <Field label={t("vn.emailF")}><input className={inputCls} value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} placeholder="hello@…" /></Field>
+              <Field label={t("vn.phone")}><input className={inputCls} value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="+1 …" /></Field>
+              <Field label={t("vn.statusF")}>
                 <select className={`${selectCls} w-full`} value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as VendorStatus })}>
-                  {STATUSES.map((s) => <option key={s} value={s}>{s === "Inquiry" ? "Asked" : s}</option>)}
+                  {STATUSES.map((s) => <option key={s} value={s}>{statusName(s)}</option>)}
                 </select>
               </Field>
               <div className="flex items-end pb-1">
                 <button onClick={() => setEditing({ ...editing, contract: !editing.contract })}
                   className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[0.8rem] font-medium transition cursor-pointer ${editing.contract ? "border-sage/60 bg-sage-soft text-sage-deep" : "border-ink/15 text-ink-2"}`}>
-                  <FileText size={13} /> {editing.contract ? "Contract signed" : "Mark contract signed"}
+                  <FileText size={13} /> {editing.contract ? t("vn.signed") : t("vn.markSigned")}
                 </button>
               </div>
               <div className="sm:col-span-2">
-                <Field label="Budget category">
+                <Field label={t("vn.budgetCat")}>
                   <select className={`${selectCls} w-full`} value={editing.budgetId ?? ""} onChange={(e) => setEditing({ ...editing, budgetId: e.target.value || null })}>
-                    <option value="">Untracked — doesn't post into the budget</option>
+                    <option value="">{t("vn.untracked")}</option>
                     {db.budget.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
                 </Field>
                 {editing.status === "Booked" && !editing.budgetId && (
-                  <p className="mt-2 text-[0.72rem] font-medium text-gold-deep">Booked without a category — this commitment won't show in Budget until you link one.</p>
+                  <p className="mt-2 text-[0.72rem] font-medium text-gold-deep">{t("vn.noCat")}</p>
                 )}
               </div>
 
               {/* payment schedule — drives the paid figure in Budget */}
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between">
-                  <span className="mb-1.5 block text-[0.85rem] font-medium text-ink-2">Payment schedule</span>
+                  <span className="mb-1.5 block text-[0.85rem] font-medium text-ink-2">{t("vn.schedule")}</span>
                   <button
-                    onClick={() => setEditing({ ...editing, payments: [...editing.payments, { label: editing.payments.length === 0 ? "Deposit" : `Payment ${editing.payments.length + 1}`, amount: 0, due: toDayKey(new Date().toISOString()), paid: false }] })}
+                    onClick={() => setEditing({ ...editing, payments: [...editing.payments, { label: editing.payments.length === 0 ? t("vn.deposit") : t("vn.paymentN", { n: editing.payments.length + 1 }), amount: 0, due: toDayKey(new Date().toISOString()), paid: false }] })}
                     className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 text-[0.7rem] font-medium text-ink-2 transition hover:border-gold hover:text-gold-deep cursor-pointer"
                   >
-                    <Plus size={11} /> Add payment
+                    <Plus size={11} /> {t("vn.addPayment")}
                   </button>
                 </div>
                 {editing.payments.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-ink/15 px-4 py-4 text-center text-[0.78rem] font-medium text-ink-mute">
-                    No schedule yet — add the deposit and balances so Budget knows what's paid.
+                    {t("vn.noSchedule")}
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -245,18 +250,18 @@ export default function Vendors() {
                           <button
                             onClick={() => set({ paid: !p.paid })}
                             aria-pressed={p.paid}
-                            aria-label={`Mark ${p.label} ${p.paid ? "unpaid" : "paid"}`}
-                            title={p.paid ? "Paid — click to undo" : "Mark paid"}
+                            aria-label={t(p.paid ? "vn.markUnpaid" : "vn.markPaid", { name: p.label })}
+                            title={p.paid ? t("vn.paidUndo") : t("vn.markPaidShort")}
                             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition cursor-pointer ${p.paid ? "border-sage-deep bg-sage-deep text-cream" : "border-ink/25 bg-white text-transparent hover:border-gold"}`}
                           >
                             <Check size={13} strokeWidth={3.5} />
                           </button>
-                          <input className={`${inputCls} !w-32 !py-1.5 text-[0.8rem]`} value={p.label} onChange={(e) => set({ label: e.target.value })} aria-label="Payment label" placeholder="Deposit" />
-                          <input type="number" min={0} className={`${inputCls} !w-24 !py-1.5 text-[0.8rem]`} value={p.amount || ""} onChange={(e) => set({ amount: Number(e.target.value) })} aria-label="Payment amount" placeholder="0" />
-                          <input type="date" className={`${inputCls} !w-36 !py-1.5 text-[0.8rem]`} value={p.due} onChange={(e) => set({ due: e.target.value })} aria-label="Payment due date" />
+                          <input className={`${inputCls} !w-32 !py-1.5 text-[0.8rem]`} value={p.label} onChange={(e) => set({ label: e.target.value })} aria-label={t("vn.payLabel")} placeholder={t("vn.deposit")} />
+                          <input type="number" min={0} className={`${inputCls} !w-24 !py-1.5 text-[0.8rem]`} value={p.amount || ""} onChange={(e) => set({ amount: Number(e.target.value) })} aria-label={t("vn.payAmount")} placeholder="0" />
+                          <input type="date" className={`${inputCls} !w-36 !py-1.5 text-[0.8rem]`} value={p.due} onChange={(e) => set({ due: e.target.value })} aria-label={t("vn.payDue")} />
                           <button
                             onClick={() => setEditing({ ...editing, payments: editing.payments.filter((_, xi) => xi !== i) })}
-                            aria-label={`Delete payment ${p.label}`}
+                            aria-label={t("vn.payDelete", { name: p.label })}
                             className="ml-auto rounded-full p-1.5 text-ink-mute transition hover:bg-blush-soft hover:text-blush-deep cursor-pointer"
                           >
                             <X size={13} />
@@ -265,9 +270,9 @@ export default function Vendors() {
                       );
                     })}
                     <p className="text-[0.7rem] font-medium text-ink-mute">
-                      {fmtMoney(editing.payments.filter((p) => p.paid).reduce((s, p) => s + p.amount, 0))} paid of {fmtMoney(editing.payments.reduce((s, p) => s + p.amount, 0))} scheduled
+                      {t("vn.scheduled", { paid: fmtMoney(editing.payments.filter((p) => p.paid).reduce((s, p) => s + p.amount, 0)), total: fmtMoney(editing.payments.reduce((s, p) => s + p.amount, 0)) })}
                       {editing.payments.reduce((s, p) => s + p.amount, 0) !== editing.price && editing.payments.length > 0 && (
-                        <span className="text-gold-deep"> · price is {fmtMoney(editing.price)}</span>
+                        <span className="text-gold-deep"> · {t("vn.priceIs", { price: fmtMoney(editing.price) })}</span>
                       )}
                     </p>
                   </div>
@@ -275,18 +280,18 @@ export default function Vendors() {
               </div>
 
               <div className="sm:col-span-2">
-                <Field label="Notes"><textarea className={`${inputCls} min-h-[80px]`} value={editing.notes} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} placeholder="Vibe, questions, negotiation notes…" /></Field>
+                <Field label={t("vn.notes")}><textarea className={`${inputCls} min-h-[80px]`} value={editing.notes} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} placeholder={t("vn.notes.ph")} /></Field>
               </div>
             </div>
             <div className="mt-7 flex justify-between">
               {!isNew ? (
-                <button onClick={() => { setDb((d) => ({ ...d, vendors: d.vendors.filter((x) => x.id !== editing.id) })); toast(`${editing.company} removed`, undefined, "info"); setEditing(null); }} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.8rem] font-medium text-blush-deep transition hover:bg-blush-soft cursor-pointer">
-                  <X size={13} /> Remove
+                <button onClick={() => { setDb((d) => ({ ...d, vendors: d.vendors.filter((x) => x.id !== editing.id) })); toast(t("vn.removed", { name: editing.company }), undefined, "info"); setEditing(null); }} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.8rem] font-medium text-blush-deep transition hover:bg-blush-soft cursor-pointer">
+                  <X size={13} /> {t("vn.remove")}
                 </button>
               ) : <span />}
               <div className="flex gap-3">
-                <button onClick={() => setEditing(null)} className={btn.ghost}>Cancel</button>
-                <button onClick={save} className={btn.ink}>{isNew ? "Add vendor" : "Save"}</button>
+                <button onClick={() => setEditing(null)} className={btn.ghost}>{t("pl.cancel")}</button>
+                <button onClick={save} className={btn.ink}>{isNew ? t("vn.addBtn") : t("vn.save")}</button>
               </div>
             </div>
           </div>
