@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useMemo } from "react";
 import { GUEST_TEXT } from "./i18n-guest";
+import { PLANNER_TEXT } from "./i18n-planner";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in dictionaries, not inlined in JSX.            */
@@ -143,11 +144,11 @@ const it: Dict = {
 };
 
 const dictionaries: Record<Locale, Dict> = {
-  "en-US": { ...en, ...GUEST_TEXT.en },
-  "fr-FR": { ...fr, ...GUEST_TEXT.fr },
-  "es-ES": { ...es, ...GUEST_TEXT.es },
-  "de-DE": { ...de, ...GUEST_TEXT.de },
-  "it-IT": { ...it, ...GUEST_TEXT.it },
+  "en-US": { ...en, ...GUEST_TEXT.en, ...PLANNER_TEXT.en },
+  "fr-FR": { ...fr, ...GUEST_TEXT.fr, ...PLANNER_TEXT.fr },
+  "es-ES": { ...es, ...GUEST_TEXT.es, ...PLANNER_TEXT.es },
+  "de-DE": { ...de, ...GUEST_TEXT.de, ...PLANNER_TEXT.de },
+  "it-IT": { ...it, ...GUEST_TEXT.it, ...PLANNER_TEXT.it },
 };
 
 /** "fr-CA" or "fr" reads French: the closest dictionary by language, English otherwise. */
