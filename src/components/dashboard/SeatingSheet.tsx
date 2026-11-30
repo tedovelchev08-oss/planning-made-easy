@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { fmtDate } from "../../lib/data";
+import { MEALS, fmtDate } from "../../lib/data";
 import { useApp } from "../../lib/store";
-import { seatingManifest } from "../../lib/seating";
+import { NO_MEAL, seatingManifest } from "../../lib/seating";
+import { useT } from "../../lib/i18n";
 
 /**
  * The printable seating chart.
@@ -16,35 +17,38 @@ import { seatingManifest } from "../../lib/seating";
  */
 export default function SeatingSheet() {
   const { db } = useApp();
+  const { t, locale } = useT();
   const m = useMemo(() => seatingManifest(db.tables, db.guests), [db.tables, db.guests]);
-  const printedOn = new Date().toLocaleDateString(undefined, {
+  // meals are stored in English and printed in the couple's language
+  const mealName = (x: string) => (MEALS.includes(x) ? t(`meal.${MEALS.indexOf(x)}`) : x === NO_MEAL ? t("se.sheet.noMeal") : x);
+  const printedOn = new Date().toLocaleDateString(locale, {
     year: "numeric", month: "long", day: "numeric",
   });
 
   return (
     <div id="seating-sheet" aria-hidden="true">
       <header className="sheet-head">
-        <h1>{db.wedding.names || "Seating plan"}</h1>
+        <h1>{db.wedding.names || t("se.sheet.title")}</h1>
         <p>
           {db.wedding.date ? fmtDate(db.wedding.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""}
           {db.wedding.venue ? ` · ${db.wedding.venue}` : ""}
           {db.wedding.location ? `, ${db.wedding.location}` : ""}
         </p>
         <p className="sheet-sub">
-          {m.totals.tables} tables · {m.totals.seated} seated
-          {m.totals.unassignedConfirmed > 0 && ` · ${m.totals.unassignedConfirmed} confirmed still to seat`}
+          {t("se.sheet.sub", { tables: m.totals.tables, seated: m.totals.seated })}
+          {m.totals.unassignedConfirmed > 0 && ` · ${t("se.sheet.toSeat", { n: m.totals.unassignedConfirmed })}`}
         </p>
       </header>
 
       {/* The kitchen sheet first: it is the page a caterer actually keeps. */}
       {(m.meals.length > 0 || m.dietary.length > 0) && (
         <section className="sheet-block">
-          <h2>For the kitchen</h2>
+          <h2>{t("se.sheet.kitchen")}</h2>
           {m.meals.length > 0 && (
             <ul className="sheet-inline">
               {m.meals.map((x) => (
                 <li key={x.label}>
-                  <strong>{x.count}</strong> {x.label}
+                  <strong>{x.count}</strong> {mealName(x.label)}
                 </li>
               ))}
             </ul>
@@ -52,7 +56,7 @@ export default function SeatingSheet() {
           {m.dietary.length > 0 && (
             <table className="sheet-table">
               <thead>
-                <tr><th>Dietary</th><th>Guests</th></tr>
+                <tr><th>{t("se.sheet.dietary")}</th><th>{t("se.sheet.guests")}</th></tr>
               </thead>
               <tbody>
                 {m.dietary.map((d) => (
@@ -68,26 +72,26 @@ export default function SeatingSheet() {
       )}
 
       <section className="sheet-block">
-        <h2>Tables</h2>
+        <h2>{t("se.sheet.tables")}</h2>
         <div className="sheet-tables">
-          {m.tables.map((t) => (
-            <div key={t.id} className="sheet-card">
+          {m.tables.map((tb) => (
+            <div key={tb.id} className="sheet-card">
               <h3>
-                {t.name}
+                {tb.name}
                 <span className="sheet-count">
-                  {t.seated.length}/{t.capacity}
-                  {t.over && " — OVER CAPACITY"}
+                  {tb.seated.length}/{tb.capacity}
+                  {tb.over && ` — ${t("se.sheet.over")}`}
                 </span>
               </h3>
-              {t.seated.length === 0 ? (
-                <p className="sheet-empty">No one seated yet</p>
+              {tb.seated.length === 0 ? (
+                <p className="sheet-empty">{t("se.sheet.noOne")}</p>
               ) : (
                 <ol>
-                  {t.seated.map((s, i) => (
+                  {tb.seated.map((s, i) => (
                     <li key={`${s.name}-${i}`}>
                       {s.name}
                       {s.isPlusOne && <span className="sheet-tag">+1</span>}
-                      {s.meal && <span className="sheet-meal"> · {s.meal}</span>}
+                      {s.meal && <span className="sheet-meal"> · {mealName(s.meal)}</span>}
                       {s.dietary && <span className="sheet-diet"> · {s.dietary}</span>}
                     </li>
                   ))}
@@ -103,9 +107,9 @@ export default function SeatingSheet() {
           {/* This count includes guests who have not replied, so it is larger
               than the "confirmed still to seat" figure in the header. Saying so
               here stops the two numbers reading as a contradiction. */}
-          <h2>Not seated yet ({m.unassigned.length})</h2>
+          <h2>{t("se.sheet.notSeated", { n: m.unassigned.length })}</h2>
           <p className="sheet-note">
-            Includes guests who have not replied yet — {m.totals.unassignedConfirmed} of these have confirmed.
+            {t("se.sheet.includes", { n: m.totals.unassignedConfirmed })}
           </p>
           <p className="sheet-names">
             {m.unassigned.map((s) => s.name).join(" · ")}
@@ -114,7 +118,7 @@ export default function SeatingSheet() {
       )}
 
       <footer className="sheet-foot">
-        Printed {printedOn} · Twofold
+        {t("se.sheet.printed", { date: printedOn })}
       </footer>
     </div>
   );

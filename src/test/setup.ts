@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { vi, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { loadLocale } from "../lib/i18n";
+
+// the planner's English beyond the first download arrives with the planner; tests start with it here
+await loadLocale("en-US");
 
 afterEach(() => {
   cleanup();

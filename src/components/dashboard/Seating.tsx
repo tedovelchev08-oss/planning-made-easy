@@ -3,9 +3,10 @@ import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import { AlertTriangle, ChevronDown, Lock, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import {
   FloorObject, FloorObjectKind, Guest, SeatTable, TableShape, TableSkin,
-  TABLE_SKINS, VENUE_KINDS, initials, venueKind,
+  MEALS, TABLE_SKINS, VENUE_KINDS, initials, venueKind,
 } from "../../lib/data";
 import { useApp } from "../../lib/store";
+import { useT } from "../../lib/i18n";
 import { PLANS, can } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
 import { Field, Modal, inputCls, selectCls } from "../ui";
@@ -22,12 +23,8 @@ import SeatingSheet from "./SeatingSheet";
  * or a keyboard (dragging still works on a laptop).
  */
 
-const SHAPES: { id: TableShape; label: string }[] = [
-  { id: "round", label: "Round table" },
-  { id: "rect", label: "Long table" },
-  { id: "head", label: "Head table" },
-  { id: "sweetheart", label: "Sweetheart table" },
-];
+/** Shapes in the order the menus offer them; names are se.shape.<id>. */
+const SHAPES: TableShape[] = ["round", "rect", "head", "sweetheart"];
 
 /**
  * How each surface paints. Pure CSS gradients: the floor can hold twenty
@@ -101,10 +98,11 @@ function VenueNode({ obj, canvasRef, onMove, onOpen, announce }: {
   onOpen: () => void;
   announce: (msg: string) => void;
 }) {
+  const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const name = obj.label || venueKind(obj.kind).label;
+  const name = obj.label || t(`se.obj.${obj.kind}`);
 
   const commit = () => {
     const canvas = canvasRef.current;
@@ -125,20 +123,20 @@ function VenueNode({ obj, canvasRef, onMove, onOpen, announce }: {
     const next = clampToFloor(ref.current, canvasRef.current, obj.x + d.dx, obj.y + d.dy);
     if (!next) return;
     onMove(next.x, next.y);
-    announce(`${name} moved to ${Math.round(next.x)} percent across, ${Math.round(next.y)} percent down`);
+    announce(t("se.moved", { name, x: Math.round(next.x), y: Math.round(next.y) }));
   };
 
   return (
     <motion.div
       drag dragMomentum={false} dragElastic={0.06} onDragEnd={commit} onKeyDown={onKeyDown}
-      tabIndex={0} role="group" aria-label={`${name}. Arrow keys to move, shift for larger steps.`}
+      tabIndex={0} role="group" aria-label={t("se.moveHint", { name })}
       style={{ left: `${obj.x}%`, top: `${obj.y}%`, width: `${obj.w}%`, height: `${obj.h}%`, x, y }}
       className="absolute z-0 cursor-grab focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pl-bronze)] active:cursor-grabbing"
     >
       <div ref={ref} className="h-full w-full -translate-x-1/2 -translate-y-1/2">
         <button
           onClick={onOpen}
-          aria-label={`${name}: edit or remove`}
+          aria-label={t("se.editOrRemove", { name })}
           className={`flex h-full w-full items-center justify-center rounded-[3px] border text-center transition hover:bg-white/40 ${obj.kind === "entrance" ? "border-dashed" : ""} ${obj.kind === "dance" ? "bg-[repeating-linear-gradient(45deg,rgb(122_92_40/.06)_0_12px,transparent_12px_24px)]" : "bg-white/25"}`}
           style={{ borderColor: "rgb(122 92 40 / 0.4)" }}
         >
@@ -195,6 +193,7 @@ function TableNode({ table, canvasRef, onMove, announce, children }: {
   announce: (msg: string) => void;
   children: React.ReactNode;
 }) {
+  const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -222,13 +221,13 @@ function TableNode({ table, canvasRef, onMove, announce, children }: {
     const next = clampToFloor(ref.current, canvasRef.current, table.x + d.dx, table.y + d.dy);
     if (!next) return;
     onMove(next.x, next.y);
-    announce(`${table.name} moved to ${Math.round(next.x)} percent across, ${Math.round(next.y)} percent down`);
+    announce(t("se.moved", { name: table.name, x: Math.round(next.x), y: Math.round(next.y) }));
   };
 
   return (
     <motion.div
       drag dragMomentum={false} dragElastic={0.08} onDragEnd={commit} onKeyDown={onKeyDown}
-      tabIndex={0} role="group" aria-label={`${table.name}. Arrow keys to move, shift for larger steps.`}
+      tabIndex={0} role="group" aria-label={t("se.moveHint", { name: table.name })}
       style={{ left: `${table.x}%`, top: `${table.y}%`, x, y }}
       className="absolute z-10 cursor-grab rounded-full focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--pl-bronze)] active:z-30 active:cursor-grabbing"
     >
@@ -291,8 +290,9 @@ function settle(tables: Footprint[], floor: { w: number; h: number }): { at: Map
 
 /** the two of them, at the sweetheart table: two linked rings */
 function CoupleRings({ a, b }: { a: string; b: string }) {
+  const { t } = useT();
   return (
-    <span className="flex items-center gap-1.5" aria-label={`${a} and ${b}`}>
+    <span className="flex items-center gap-1.5" aria-label={t("se.couple", { a, b })}>
       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--pl-onyx)] text-[11px] font-medium text-[var(--pl-gold)]">{initials(a)}</span>
       <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><circle cx="7.5" cy="7" r="5.5" fill="none" stroke="#c9a86a" strokeWidth="1.4" /><circle cx="14.5" cy="7" r="5.5" fill="none" stroke="#7a5c28" strokeWidth="1.4" /></svg>
       <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--pl-onyx)] text-[11px] font-medium text-[var(--pl-gold)]">{initials(b)}</span>
@@ -316,6 +316,9 @@ function useIsPhone() {
 
 export default function Seating() {
   const { db, setDb, toast, openUpgrade } = useApp();
+  const { t } = useT();
+  /** t, for the parts below where t names a table */
+  const tr = t;
   const phone = useIsPhone();
   const [view, setView] = useState<View>(() => (typeof window !== "undefined" && window.matchMedia?.("(max-width: 899px)").matches ? "tables" : "room"));
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -372,40 +375,41 @@ export default function Seating() {
 
   /** seat a guest: at a given seat if it's free, otherwise the lowest free one */
   const assign = (guestId: string, tableId: string, seat?: number) => {
-    const t = db.tables.find((x) => x.id === tableId);
+    const tb = db.tables.find((x) => x.id === tableId);
     const guest = db.guests.find((x) => x.id === guestId);
-    if (!t || !guest) return;
-    if (isSweet(t)) { toast("That's your table", `${partnerA} and ${partnerB} sit there.`, "info"); return; }
+    if (!tb || !guest) return;
+    if (isSweet(tb)) { toast(t("se.yours"), t("se.yours.body", { a: partnerA, b: partnerB }), "info"); return; }
     const taken = new Set(db.guests.filter((g) => g.table === tableId && g.id !== guestId && g.seat !== null).map((g) => g.seat as number));
-    let next = seat !== undefined && seat < t.capacity && !taken.has(seat) ? seat : undefined;
-    if (next === undefined) for (let i = 0; i < t.capacity; i++) if (!taken.has(i)) { next = i; break; }
-    if (next === undefined) { toast(`${t.name} is full`, "Make it bigger, or choose another table.", "warn"); return; }
+    let next = seat !== undefined && seat < tb.capacity && !taken.has(seat) ? seat : undefined;
+    if (next === undefined) for (let i = 0; i < tb.capacity; i++) if (!taken.has(i)) { next = i; break; }
+    if (next === undefined) { toast(t("se.full", { table: tb.name }), t("se.full.body"), "warn"); return; }
     setDb((d) => ({ ...d, guests: d.guests.map((g) => (g.id === guestId ? { ...g, table: tableId, seat: next ?? null } : g)) }));
     playChime("place");
     setPicked(null);
     setJustSeated(guestId);
-    setLiveMsg(`${guest.name} seated at ${t.name}, seat ${next + 1}`);
-    toast(`${guest.name} → ${t.name}`, `Seat ${next + 1}`);
+    setLiveMsg(t("se.seatedLive", { name: guest.name, table: tb.name, n: next + 1 }));
+    toast(`${guest.name} → ${tb.name}`, t("se.seatN", { n: next + 1 }));
   };
 
   const unassign = (guestId: string) => {
     const g = db.guests.find((x) => x.id === guestId);
     setDb((d) => ({ ...d, guests: d.guests.map((x) => (x.id === guestId ? { ...x, table: null, seat: null } : x)) }));
-    toast(`${g?.name ?? "Guest"} is back on the list`, undefined, "info");
+    toast(t("se.backOnList", { name: g?.name ?? t("se.guest") }), undefined, "info");
   };
 
   const addTable = (shape: TableShape) => {
-    const n = db.tables.filter((t) => t.shape === "round" || t.shape === "rect").length + 1;
-    const t: SeatTable = {
+    const n = db.tables.filter((x) => x.shape === "round" || x.shape === "rect").length + 1;
+    // the name is the couple's from here on: written in their language, then theirs to change
+    const tb: SeatTable = {
       id: `t-${Date.now()}`,
-      name: shape === "round" || shape === "rect" ? `Table ${n}` : shape === "head" ? "Head Table" : "Sweetheart",
+      name: shape === "round" || shape === "rect" ? t("se.new.table", { n }) : shape === "head" ? t("se.new.head") : t("se.new.sweetheart"),
       shape,
       capacity: shape === "sweetheart" ? 2 : 8,
       ...freeSpot(footprint(shape), db.tables, db.venueObjects ?? []),
     };
-    setDb((d) => ({ ...d, tables: [...d.tables, t] }));
+    setDb((d) => ({ ...d, tables: [...d.tables, tb] }));
     setAddOpen(false);
-    toast(`${t.name} added`, view === "room" ? "Drag it, or use the arrow keys, to place it." : undefined);
+    toast(t("se.added", { name: tb.name }), view === "room" ? t("se.added.table") : undefined);
   };
 
   const addVenueObject = (kind: FloorObjectKind) => {
@@ -414,13 +418,13 @@ export default function Seating() {
     setDb((d) => ({ ...d, venueObjects: [...(d.venueObjects ?? []), o] }));
     setAddOpen(false);
     if (view !== "room") setView("room");
-    toast(`${meta.label} added`, "Drag it into place.");
+    toast(t("se.added", { name: t(`se.obj.${kind}`) }), t("se.added.object"));
   };
 
-  const removeTable = (t: SeatTable) => {
-    const seats = db.guests.filter((g) => g.table === t.id).map((g) => ({ id: g.id, seat: g.seat }));
-    setDb((d) => ({ ...d, tables: d.tables.filter((x) => x.id !== t.id), guests: d.guests.map((g) => (g.table === t.id ? { ...g, table: null, seat: null } : g)) }));
-    setUndo({ table: t, seats });
+  const removeTable = (tb: SeatTable) => {
+    const seats = db.guests.filter((g) => g.table === tb.id).map((g) => ({ id: g.id, seat: g.seat }));
+    setDb((d) => ({ ...d, tables: d.tables.filter((x) => x.id !== tb.id), guests: d.guests.map((g) => (g.table === tb.id ? { ...g, table: null, seat: null } : g)) }));
+    setUndo({ table: tb, seats });
     setSettings(null);
     setTableOpen(null);
   };
@@ -432,7 +436,7 @@ export default function Seating() {
       tables: [...d.tables, undo.table],
       guests: d.guests.map((g) => (back.has(g.id) && !g.table ? { ...g, table: undo.table.id, seat: back.get(g.id) ?? null } : g)),
     }));
-    toast(`${undo.table.name} is back`);
+    toast(t("se.isBack", { name: undo.table.name }));
     setUndo(null);
   };
 
@@ -500,8 +504,8 @@ export default function Seating() {
 
   /** seat chosen from the picker: seat this guest exactly here; whoever held it goes back to the list */
   const seatHere = (g: Guest, tableId: string, seat: number) => {
-    const t = db.tables.find((x) => x.id === tableId);
-    if (!t) return;
+    const tb = db.tables.find((x) => x.id === tableId);
+    if (!tb) return;
     const holder = db.guests.find((x) => x.table === tableId && x.seat === seat && x.id !== g.id);
     setDb((d) => ({
       ...d,
@@ -513,7 +517,7 @@ export default function Seating() {
     }));
     playChime("place");
     setJustSeated(g.id);
-    toast(`${g.name} → ${t.name}`, `Seat ${seat + 1}`);
+    toast(`${g.name} → ${tb.name}`, t("se.seatN", { n: seat + 1 }));
     setSeatPicker(null);
     setPicked(null);
   };
@@ -526,7 +530,9 @@ export default function Seating() {
 
   const print = () => (can(db.plan, "exports") ? window.print() : openUpgrade("exports"));
   const quiet = "inline-flex h-10 items-center gap-2 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3.5 text-[13.5px] transition hover:border-[rgb(28_26_23/.3)] cursor-pointer";
-  const sideOf = (g: Guest) => (g.party === "A" ? `${partnerA}’s side` : g.party === "B" ? `${partnerB}’s side` : "Both sides");
+  const sideName = (p: Guest["party"]) => (p === "A" ? t("se.side", { name: partnerA }) : p === "B" ? t("se.side", { name: partnerB }) : t("se.bothSides"));
+  const sideOf = (g: Guest) => sideName(g.party);
+  const mealName = (m: string | null | undefined) => (m && MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m ?? "");
   const everyone = confirmed.length > 0 && toPlace.length === 0;
 
   /* ------------------------------ pieces ------------------------------ */
@@ -562,26 +568,26 @@ export default function Seating() {
     <section className="pl-card flex min-h-0 flex-col" aria-labelledby="toplace-h">
       <div className="px-5 pb-3 pt-5">
         <h2 id="toplace-h" className="flex items-baseline justify-between font-display text-[26px] leading-none">
-          To place <span className="font-sans text-[13px] tabular-nums text-[var(--pl-ink-2)]">{toPlace.length}</span>
+          {t("se.toPlace")} <span className="font-sans text-[13px] tabular-nums text-[var(--pl-ink-2)]">{toPlace.length}</span>
         </h2>
         <div className="relative mt-3">
           <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--pl-ink-2)]" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a guest" aria-label="Search guests still to place"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("se.find")} aria-label={t("se.find.aria")}
             className="h-11 w-full rounded-[2px] border border-[var(--pl-line)] bg-transparent pl-9 pr-3 text-[14px] outline-none placeholder:text-[rgb(28_26_23/.5)] focus-visible:border-[var(--pl-bronze)]" />
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-3">
         {toPlace.length === 0 ? (
-          <p className="px-5 py-4 text-[14.5px] text-[var(--pl-ink-2)]">Everyone who's coming has a seat.</p>
+          <p className="px-5 py-4 text-[14.5px] text-[var(--pl-ink-2)]">{t("se.list.allSeated")}</p>
         ) : shown.length === 0 ? (
-          <p className="px-5 py-4 text-[14.5px] text-[var(--pl-ink-2)]">No one by that name is waiting for a seat.</p>
+          <p className="px-5 py-4 text-[14.5px] text-[var(--pl-ink-2)]">{t("se.list.noMatch")}</p>
         ) : (
           (["A", "B", "S"] as const).map((p) => {
             const list = shown.filter((g) => g.party === p);
             if (!list.length) return null;
             return (
               <div key={p}>
-                <p className="px-5 pb-1 pt-3 text-[13px] text-[var(--pl-ink-2)]">{p === "A" ? `${partnerA}’s side` : p === "B" ? `${partnerB}’s side` : "Both sides"}</p>
+                <p className="px-5 pb-1 pt-3 text-[13px] text-[var(--pl-ink-2)]">{sideName(p)}</p>
                 {list.map((g) => guestChip(g))}
               </div>
             );
@@ -589,7 +595,7 @@ export default function Seating() {
         )}
       </div>
       <p className="border-t border-[var(--pl-line)] px-5 py-3 text-[13px] leading-snug text-[var(--pl-ink-2)]">
-        {pickedGuest ? <>Now tap a seat or a table for <span className="text-[var(--pl-ink)]">{firstName(pickedGuest.name)}</span>.</> : "Tap a name, then a seat. Or drag it onto a table."}
+        {pickedGuest ? t("se.list.nowTap", { name: firstName(pickedGuest.name) }) : t("se.list.hint")}
       </p>
     </section>
   );
@@ -624,7 +630,7 @@ export default function Seating() {
             <button
               type="button"
               onClick={() => (pickedGuest && !sweet ? assign(pickedGuest.id, t.id) : setTableOpen(t.id))}
-              aria-label={pickedGuest && !sweet ? `Seat ${pickedGuest.name} at ${t.name}` : `${t.name}: ${at.length} of ${t.capacity}${over ? ", over capacity" : ""}. Open the table`}
+              aria-label={pickedGuest && !sweet ? tr("se.seatAt", { guest: pickedGuest.name, table: t.name }) : tr(over ? "se.openTable.over" : "se.openTable", { table: t.name, n: at.length, cap: t.capacity })}
               className={`absolute inset-3 flex flex-col items-center justify-center text-center cursor-pointer ${t.shape === "round" ? "rounded-full" : "rounded-[4px]"}`}
             >
               {sweet ? (
@@ -637,7 +643,7 @@ export default function Seating() {
                   <span className="max-w-[90%] truncate font-display text-[19px] leading-tight" style={{ color: skin.ink }}><TableName name={t.name} /></span>
                   <span className="mt-0.5 flex items-center gap-1 text-[12px] tabular-nums" style={{ color: over ? "#a53d28" : skin.sub }}>
                     {over && <AlertTriangle size={11} aria-hidden="true" />}
-                    {at.length} of {t.capacity}{over && <span> · too many</span>}
+                    {tr("se.nOf", { n: at.length, cap: t.capacity })}{over && <span> · {tr("se.tooMany")}</span>}
                   </span>
                 </>
               )}
@@ -649,7 +655,7 @@ export default function Seating() {
                 <button
                   key={i} type="button"
                   onClick={() => onSeat(t, i, g)}
-                  aria-label={g ? `Seat ${i + 1} at ${t.name}: ${g.name}${g.plusOneOf ? " (plus-one)" : ""}${g.dietary ? `, ${g.dietary}` : ""}` : pickedGuest ? `Seat ${pickedGuest.name} in seat ${i + 1} at ${t.name}` : `Empty seat ${i + 1} at ${t.name}`}
+                  aria-label={g ? `${tr("se.seat.taken", { i: i + 1, table: t.name, name: g.name })}${g.plusOneOf ? ` ${tr("se.seat.plusOne")}` : ""}${g.dietary ? `, ${g.dietary}` : ""}` : pickedGuest ? tr("se.seat.pick", { guest: pickedGuest.name, i: i + 1, table: t.name }) : tr("se.seat.empty", { i: i + 1, table: t.name })}
                   title={g ? `${g.name}${g.dietary ? ` · ${g.dietary}` : ""}` : undefined}
                   className={`absolute z-10 flex items-center justify-center rounded-full text-[11.5px] font-medium transition-transform hover:scale-110 ${g && g.id === justSeated ? "pl-seat-in" : ""} ${phone ? "before:absolute before:-inset-[5px] before:content-['']" : ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pl-bronze)] cursor-pointer ${
                     g
@@ -677,7 +683,7 @@ export default function Seating() {
             ref={canvasRef}
             className={phone ? "relative h-[860px] w-[1200px]" : "relative h-full min-h-[480px] w-full"}
             style={{ background: "radial-gradient(120% 90% at 50% 0%, #fbf6ec, #f1e8d6)", backgroundImage: "radial-gradient(rgb(122 92 40 / .12) 1px, transparent 1.2px), radial-gradient(120% 90% at 50% 0%, #fbf6ec, #f1e8d6)", backgroundSize: "22px 22px, auto" }}
-            aria-label="The room, seen from above"
+            aria-label={t("se.room")}
           >
             <p className="sr-only" role="status" aria-live="polite">{liveMsg}</p>
             {(db.venueObjects ?? []).map((o) => (
@@ -687,10 +693,10 @@ export default function Seating() {
           </div>
         </div>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--pl-ink-2)]">
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-[var(--pl-onyx)]" aria-hidden="true" /> seated</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-[rgb(122_92_40/.6)]" aria-hidden="true" /> empty seat</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-[var(--pl-onyx)] ring-2 ring-[var(--pl-gold)]" aria-hidden="true" /> plus-one</span>
-          <span>{phone ? "Swipe to move around the room. Tap a name below, then a seat." : "Drag a table, or select it and use the arrow keys."}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-[var(--pl-onyx)]" aria-hidden="true" /> {t("se.legend.seated")}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-[rgb(122_92_40/.6)]" aria-hidden="true" /> {t("se.legend.empty")}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-[var(--pl-onyx)] ring-2 ring-[var(--pl-gold)]" aria-hidden="true" /> {t("se.plusOne")}</span>
+          <span>{phone ? t("se.hint.phone") : t("se.hint.laptop")}</span>
         </p>
       </div>
     </div>
@@ -715,7 +721,7 @@ export default function Seating() {
             >
               <div className="flex items-baseline justify-between gap-3 px-5 pt-5">
                 <h3 className="truncate font-display text-[26px] leading-none"><TableName name={t.name} /></h3>
-                <span className={`shrink-0 text-[13px] tabular-nums ${over ? "text-[#a53d28]" : "text-[var(--pl-ink-2)]"}`}>{sweet ? "the two of you" : `${at.length} of ${t.capacity}`}</span>
+                <span className={`shrink-0 text-[13px] tabular-nums ${over ? "text-[#a53d28]" : "text-[var(--pl-ink-2)]"}`}>{sweet ? tr("se.twoOfYou") : tr("se.nOf", { n: at.length, cap: t.capacity })}</span>
               </div>
               {!sweet && (
                 <div className="mx-5 mt-3 flex gap-[3px]" aria-hidden="true">
@@ -731,7 +737,7 @@ export default function Seating() {
                   <li key={g.id} className={`group flex items-center gap-2 rounded-[2px] px-3 py-1.5 hover:bg-[rgb(28_26_23/.03)] ${g.id === justSeated ? "pl-row-in" : ""}`}>
                     <span className="min-w-0 flex-1 truncate text-[14.5px]">{g.name}</span>
                     {g.dietary && <span className="shrink-0 font-accent text-[14px] italic text-[#6b5d48]">{g.dietary.toLowerCase()}</span>}
-                    <button type="button" onClick={() => unassign(g.id)} aria-label={`Take ${g.name} off ${t.name}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
+                    <button type="button" onClick={() => unassign(g.id)} aria-label={tr("se.takeOffAt", { guest: g.name, table: t.name })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
                       <X size={15} strokeWidth={1.6} />
                     </button>
                   </li>
@@ -741,12 +747,12 @@ export default function Seating() {
                 <div className="flex items-center gap-2 border-t border-[var(--pl-line)] px-3 py-2">
                   {canTake ? (
                     <button type="button" onClick={() => assign(pickedGuest!.id, t.id)} className="h-11 flex-1 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[14px] text-[var(--pl-ivory)] cursor-pointer">
-                      Seat {firstName(pickedGuest!.name)} here
+                      {tr("se.seatHere", { name: firstName(pickedGuest!.name) })}
                     </button>
                   ) : (
-                    <span className="flex-1 px-2 text-[13px] text-[var(--pl-ink-2)]">{over ? `${at.length - t.capacity} too many` : room ? `Room for ${room}` : "Full"}</span>
+                    <span className="flex-1 px-2 text-[13px] text-[var(--pl-ink-2)]">{over ? tr("se.over", { n: at.length - t.capacity }) : room ? tr("se.roomFor", { n: room }) : tr("se.isFull")}</span>
                   )}
-                  <button type="button" onClick={() => setSettings({ ...t })} className="h-11 rounded-[2px] px-3 text-[13.5px] text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer">Edit</button>
+                  <button type="button" onClick={() => setSettings({ ...t })} className="h-11 rounded-[2px] px-3 text-[13.5px] text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer">{tr("se.edit")}</button>
                 </div>
               )}
             </section>
@@ -765,9 +771,9 @@ export default function Seating() {
       letters.set(L, [...(letters.get(L) ?? []), g]);
     }
     return (
-      <section className="pl-card relative px-5 py-7 sm:px-10" aria-label="The seating board">
+      <section className="pl-card relative px-5 py-7 sm:px-10" aria-label={t("se.board")}>
         <span className="pointer-events-none absolute inset-2.5 border border-[rgb(122_92_40/.3)]" aria-hidden="true" />
-        <h2 className="text-center font-display text-[34px] leading-none">Please find <i className="font-accent text-[0.62em] text-[var(--pl-bronze)]">your</i> seat</h2>
+        <h2 className="text-center font-display text-[34px] leading-none">{t("se.board.a")} <i className="font-accent text-[0.62em] text-[var(--pl-bronze)]">{t("se.board.b")}</i> {t("se.board.c")}</h2>
         <p className="mt-2 text-center font-accent text-[17px] italic text-[var(--pl-ink-2)]">{db.wedding.names}</p>
         <div className="mt-7 gap-10 sm:columns-2 xl:columns-3">
           {[...letters.entries()].map(([L, list]) => (
@@ -782,12 +788,12 @@ export default function Seating() {
                       <span className="shrink-0">{given ? `${surname}, ${given}` : g.name}</span>
                       <span className="min-w-[10px] flex-1 translate-y-[3px] border-b border-dotted border-[rgb(122_92_40/.5)]" aria-hidden="true" />
                       <select
-                        value={g.table ?? ""} aria-label={`Table for ${g.name}`}
+                        value={g.table ?? ""} aria-label={t("se.board.tableFor", { name: g.name })}
                         onChange={(e) => (e.target.value ? assign(g.id, e.target.value) : unassign(g.id))}
                         className={`max-w-[150px] shrink-0 cursor-pointer appearance-none rounded-full bg-transparent py-1 text-right outline-none focus-visible:ring-2 focus-visible:ring-[var(--pl-bronze)] ${g.table ? "pr-1 font-accent text-[16px] italic text-[var(--pl-bronze)]" : "border border-dashed border-[rgb(122_92_40/.6)] px-3 text-[13px] text-[#6b4a14]"}`}
                       >
-                        <option value="">choose a table</option>
-                        {db.tables.filter((t) => !isSweet(t)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        <option value="">{t("se.board.choose")}</option>
+                        {db.tables.filter((x) => !isSweet(x)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                       </select>
                     </li>
                   );
@@ -804,36 +810,36 @@ export default function Seating() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[40px] leading-none sm:text-[46px]">Seating</h1>
+          <h1 className="font-display text-[40px] leading-none sm:text-[46px]">{t("se.title")}</h1>
           <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">
-            <span className="tabular-nums text-[var(--pl-ink)]">{seatedCount} of {confirmed.length}</span> seated · {db.tables.length} tables
-            {toPlace.length > 0 && <> · <span className="tabular-nums text-[var(--pl-ink)]">{toPlace.length}</span> still to place</>}
+            {t("se.sub", { seated: seatedCount, total: confirmed.length, tables: db.tables.length })}
+            {toPlace.length > 0 && <> · {t("se.sub.left", { n: toPlace.length })}</>}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-full bg-[var(--pl-card)] p-1 ring-1 ring-[var(--pl-line)]" role="tablist" aria-label="View">
+          <div className="inline-flex rounded-full bg-[var(--pl-card)] p-1 ring-1 ring-[var(--pl-line)]" role="tablist" aria-label={t("se.view")}>
             {(["room", "tables", "board"] as const).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
                 className={`h-9 rounded-full px-4 text-[13.5px] transition cursor-pointer ${view === v ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "hover:bg-[rgb(28_26_23/.05)]"}`}>
-                {v === "room" ? "Room" : v === "tables" ? "Tables" : "Board"}
+                {t(`se.view.${v}`)}
               </button>
             ))}
           </div>
-          <button onClick={print} className={quiet}><Printer size={15} strokeWidth={1.6} /> <span className="hidden sm:inline">Print for the venue</span><span className="sm:hidden">Print</span></button>
+          <button onClick={print} className={quiet}><Printer size={15} strokeWidth={1.6} /> <span className="hidden sm:inline">{t("se.print")}</span><span className="sm:hidden">{t("se.print.short")}</span></button>
           <div className="relative">
             <button onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
-              <Plus size={15} strokeWidth={1.8} /> Add <ChevronDown size={14} strokeWidth={1.6} />
+              <Plus size={15} strokeWidth={1.8} /> {t("se.add")} <ChevronDown size={14} strokeWidth={1.6} />
             </button>
             <AnimatePresence>
               {addOpen && (
                 <>
-                  <motion.button className="fixed inset-0 z-30 cursor-default" exit={{ pointerEvents: "none" }} aria-label="Close" onClick={() => setAddOpen(false)} />
+                  <motion.button className="fixed inset-0 z-30 cursor-default" exit={{ pointerEvents: "none" }} aria-label={t("se.close")} onClick={() => setAddOpen(false)} />
                   <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                     className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-[3px] bg-[var(--pl-card)] py-1.5 shadow-[0_18px_40px_-16px_rgb(0_0_0/.45)] ring-1 ring-[var(--pl-line)]">
-                    <p className="px-4 pb-1 pt-1.5 text-[12.5px] text-[var(--pl-ink-2)]">A table</p>
-                    {SHAPES.map((s) => <button key={s.id} onClick={() => addTable(s.id)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-[rgb(28_26_23/.05)] cursor-pointer">{s.label}</button>)}
-                    <p className="mt-1 border-t border-[var(--pl-line)] px-4 pb-1 pt-2.5 text-[12.5px] text-[var(--pl-ink-2)]">Something in the room</p>
-                    {VENUE_KINDS.map((v) => <button key={v.id} onClick={() => addVenueObject(v.id)} title={v.hint} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-[rgb(28_26_23/.05)] cursor-pointer">{v.label}</button>)}
+                    <p className="px-4 pb-1 pt-1.5 text-[12.5px] text-[var(--pl-ink-2)]">{t("se.add.table")}</p>
+                    {SHAPES.map((s) => <button key={s} onClick={() => addTable(s)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-[rgb(28_26_23/.05)] cursor-pointer">{t(`se.shape.${s}`)}</button>)}
+                    <p className="mt-1 border-t border-[var(--pl-line)] px-4 pb-1 pt-2.5 text-[12.5px] text-[var(--pl-ink-2)]">{t("se.add.object")}</p>
+                    {VENUE_KINDS.map((v) => <button key={v.id} onClick={() => addVenueObject(v.id)} title={t(`se.obj.${v.id}.hint`)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-[rgb(28_26_23/.05)] cursor-pointer">{t(`se.obj.${v.id}`)}</button>)}
                   </motion.div>
                 </>
               )}
@@ -850,20 +856,20 @@ export default function Seating() {
             <circle cx="40" cy="20" r="15" fill="none" stroke="#7a5c28" strokeWidth="1.6" className="pl-rings-close" />
           </svg>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[28px] leading-none">Everyone has a seat</p>
-            <p className="mt-1.5 text-[14.5px] text-[var(--pl-ink-2)]">All {confirmed.length} guests who are coming have a place.</p>
+            <p className="font-display text-[28px] leading-none">{t("se.done.title")}</p>
+            <p className="mt-1.5 text-[14.5px] text-[var(--pl-ink-2)]">{t("se.done.body", { n: confirmed.length })}</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setView("board")} className={quiet}>See the board</button>
-            <button onClick={print} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[13.5px] text-[var(--pl-ivory)] cursor-pointer"><Printer size={15} strokeWidth={1.6} /> Print for the venue</button>
+            <button onClick={() => setView("board")} className={quiet}>{t("se.done.board")}</button>
+            <button onClick={print} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[13.5px] text-[var(--pl-ivory)] cursor-pointer"><Printer size={15} strokeWidth={1.6} /> {t("se.print")}</button>
           </div>
         </section>
       )}
 
       {undo && (
         <div className="pl-card flex items-center gap-3 px-5 py-3 text-[14.5px]" role="status">
-          <span className="flex-1">{undo.table.name} removed{undo.seats.length ? `; ${undo.seats.length} ${undo.seats.length === 1 ? "guest is" : "guests are"} back on the list` : ""}.</span>
-          <button onClick={restoreTable} className="h-10 rounded-[2px] px-3 text-[14px] text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer">Undo</button>
+          <span className="flex-1">{t(undo.seats.length === 0 ? "se.undo.removed" : undo.seats.length === 1 ? "se.undo.removed1" : "se.undo.removedN", { table: undo.table.name, n: undo.seats.length })}</span>
+          <button onClick={restoreTable} className="h-10 rounded-[2px] px-3 text-[14px] text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer">{t("se.undo")}</button>
         </div>
       )}
 
@@ -873,24 +879,24 @@ export default function Seating() {
       {phone && view !== "board" && toPlace.length > 0 && (
         <div className="fixed inset-x-0 bottom-[68px] z-30 border-t border-[var(--pl-line)] bg-[var(--pl-card)] shadow-[0_-12px_30px_-18px_rgb(0_0_0/.45)]" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
           <p className="px-4 pt-2.5 text-[13px] text-[var(--pl-ink-2)]">
-            {pickedGuest ? <>Seating <span className="text-[var(--pl-ink)]">{pickedGuest.name}</span>: tap a {view === "room" ? "seat" : "table"}. <button onClick={() => setPicked(null)} className="text-[var(--pl-bronze)] underline underline-offset-4">Cancel</button></> : <>To place · <span className="tabular-nums">{toPlace.length}</span>. Tap a name, then a table.</>}
+            {pickedGuest ? <>{t(view === "room" ? "se.tray.seat" : "se.tray.table", { name: pickedGuest.name })} <button onClick={() => setPicked(null)} className="text-[var(--pl-bronze)] underline underline-offset-4">{t("pl.cancel")}</button></> : t("se.tray.idle", { n: toPlace.length })}
           </p>
           <div className="flex items-center gap-2 px-4 pt-2">
             <div className="relative min-w-0 flex-1">
               <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--pl-ink-2)]" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a guest" aria-label="Search guests still to place"
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("se.find")} aria-label={t("se.find.aria")}
                 className="h-11 w-full rounded-full border border-[var(--pl-line)] bg-transparent pl-9 pr-3 text-[15px] outline-none placeholder:text-[rgb(28_26_23/.5)] focus-visible:border-[var(--pl-bronze)]" />
             </div>
           </div>
           <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3 pt-2">
-            {shown.length ? shown.map((g) => guestChip(g, true)) : <span className="py-3 text-[14px] text-[var(--pl-ink-2)]">No one by that name is waiting for a seat.</span>}
+            {shown.length ? shown.map((g) => guestChip(g, true)) : <span className="py-3 text-[14px] text-[var(--pl-ink-2)]">{t("se.list.noMatch")}</span>}
           </div>
         </div>
       )}
       {phone && view !== "board" && toPlace.length > 0 && <div className="h-40" aria-hidden="true" />}
 
       {/* one table, opened: who sits there */}
-      <Modal open={!!openTable} onClose={() => setTableOpen(null)} label={openTable?.name ?? "Table"}>
+      <Modal open={!!openTable} onClose={() => setTableOpen(null)} label={openTable?.name ?? t("se.table")}>
         {openTable && (() => {
           const at = guestsAt(openTable.id);
           const sweet = isSweet(openTable);
@@ -898,26 +904,26 @@ export default function Seating() {
             <div className="p-7 sm:p-8">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-[30px] leading-none text-ink"><TableName name={openTable.name} /></h2>
-                <span className="text-[13.5px] text-ink-2">{sweet ? "the two of you" : `${at.length} of ${openTable.capacity}`}</span>
+                <span className="text-[13.5px] text-ink-2">{sweet ? t("se.twoOfYou") : t("se.nOf", { n: at.length, cap: openTable.capacity })}</span>
               </div>
               {sweet ? (
-                <div className="mt-5 flex items-center gap-3"><CoupleRings a={partnerA} b={partnerB} /><span className="font-accent text-[17px] italic text-ink-2">Kept for {partnerA} and {partnerB}.</span></div>
+                <div className="mt-5 flex items-center gap-3"><CoupleRings a={partnerA} b={partnerB} /><span className="font-accent text-[17px] italic text-ink-2">{t("se.keptFor", { a: partnerA, b: partnerB })}</span></div>
               ) : (
                 <ul className="mt-4 divide-y divide-ink/10">
-                  {at.length === 0 && <li className="py-3 text-[14.5px] text-ink-2">No one here yet. Pick a name on the list, then tap this table.</li>}
+                  {at.length === 0 && <li className="py-3 text-[14.5px] text-ink-2">{t("se.table.empty")}</li>}
                   {at.map((g) => (
                     <li key={g.id} className="flex items-center gap-3 py-2.5">
-                      <span className="min-w-0 flex-1"><span className="block text-[15px]">{g.name}</span><span className="block text-[12.5px] text-ink-2">{[g.plusOneOf ? "plus-one" : sideOf(g), g.meal, g.dietary].filter(Boolean).join(" · ")}</span></span>
-                      <button onClick={() => unassign(g.id)} className="h-10 rounded-[2px] px-3 text-[13.5px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">Take off</button>
+                      <span className="min-w-0 flex-1"><span className="block text-[15px]">{g.name}</span><span className="block text-[12.5px] text-ink-2">{[g.plusOneOf ? t("se.plusOne") : sideOf(g), mealName(g.meal), g.dietary].filter(Boolean).join(" · ")}</span></span>
+                      <button onClick={() => unassign(g.id)} className="h-10 rounded-[2px] px-3 text-[13.5px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("se.takeOff")}</button>
                     </li>
                   ))}
                 </ul>
               )}
               <div className="mt-6 flex flex-wrap justify-between gap-3">
-                <button onClick={() => removeTable(openTable)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> Remove table</button>
+                <button onClick={() => removeTable(openTable)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
                 <div className="flex gap-2">
-                  <button onClick={() => { setSettings({ ...openTable }); setTableOpen(null); }} className="inline-flex h-11 items-center rounded-[2px] border border-ink/15 px-4 text-[14px] transition hover:border-ink/35 cursor-pointer">Edit table</button>
-                  <button onClick={() => setTableOpen(null)} className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer">Done</button>
+                  <button onClick={() => { setSettings({ ...openTable }); setTableOpen(null); }} className="inline-flex h-11 items-center rounded-[2px] border border-ink/15 px-4 text-[14px] transition hover:border-ink/35 cursor-pointer">{t("se.editTable")}</button>
+                  <button onClick={() => setTableOpen(null)} className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer">{t("se.doneBtn")}</button>
                 </div>
               </div>
             </div>
@@ -926,27 +932,27 @@ export default function Seating() {
       </Modal>
 
       {/* choose who sits in this seat */}
-      <Modal open={!!seatPicker} onClose={() => setSeatPicker(null)} label="Choose a guest for this seat">
+      <Modal open={!!seatPicker} onClose={() => setSeatPicker(null)} label={t("se.picker")}>
         {seatPicker && pickerTable && (() => {
           const occupant = db.guests.find((g) => g.table === pickerTable.id && g.seat === seatPicker.seat) ?? null;
           const list = assignable.filter((g) => g.table === null || g.table === pickerTable.id);
           return (
             <div className="p-7 sm:p-8">
-              <h2 className="font-display text-[28px] leading-none text-ink"><TableName name={pickerTable.name} />, seat <span className="font-sans font-light tabular-nums">{seatPicker.seat + 1}</span></h2>
-              <p className="mt-2 text-[14px] text-ink-2">{occupant ? `${occupant.name} sits here now.` : "No one sits here yet."}</p>
+              <h2 className="font-display text-[28px] leading-none text-ink"><TableName name={t("se.picker.title", { table: pickerTable.name, n: seatPicker.seat + 1 })} /></h2>
+              <p className="mt-2 text-[14px] text-ink-2">{occupant ? t("se.picker.sits", { name: occupant.name }) : t("se.picker.nobody")}</p>
               {occupant && (
-                <button onClick={() => { unassign(occupant.id); setSeatPicker(null); }} className="mt-3 h-10 rounded-[2px] px-0 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">Take {firstName(occupant.name)} off this seat</button>
+                <button onClick={() => { unassign(occupant.id); setSeatPicker(null); }} className="mt-3 h-10 rounded-[2px] px-0 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("se.picker.takeOff", { name: firstName(occupant.name) })}</button>
               )}
-              <input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder="Find a guest who's coming" className={`${inputCls} mt-4`} aria-label="Search guests to seat" autoFocus />
+              <input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder={t("se.picker.find")} className={`${inputCls} mt-4`} aria-label={t("se.picker.find.aria")} autoFocus />
               <div className="mt-3 max-h-72 overflow-y-auto">
                 {list.slice(0, 50).map((g) => (
                   <button key={g.id} onClick={() => seatHere(g, pickerTable.id, seatPicker.seat)}
                     className="flex w-full items-center gap-3 border-b border-ink/8 px-1 py-2.5 text-left transition hover:bg-ink/[.03] cursor-pointer">
                     <span className="min-w-0 flex-1"><span className="block text-[15px] text-ink">{g.name}</span><span className="block text-[12.5px] text-ink-2">{[sideOf(g), g.dietary].filter(Boolean).join(" · ")}</span></span>
-                    {g.table === pickerTable.id && <span className="text-[12.5px] text-ink-2">at this table</span>}
+                    {g.table === pickerTable.id && <span className="text-[12.5px] text-ink-2">{t("se.picker.here")}</span>}
                   </button>
                 ))}
-                {list.filter((g) => g.table === null).length === 0 && <p className="px-1 py-5 text-[14px] text-ink-2">No one who's coming is waiting for a seat.</p>}
+                {list.filter((g) => g.table === null).length === 0 && <p className="px-1 py-5 text-[14px] text-ink-2">{t("se.picker.none")}</p>}
               </div>
             </div>
           );
@@ -954,65 +960,65 @@ export default function Seating() {
       </Modal>
 
       {/* edit a table */}
-      <Modal open={!!settings} onClose={() => setSettings(null)} label="Edit table">
+      <Modal open={!!settings} onClose={() => setSettings(null)} label={t("se.editTable")}>
         {settings && (
           <div className="p-7 sm:p-8">
-            <h2 className="font-display text-[28px] leading-none text-ink">Edit <TableName name={settings.name} /></h2>
+            <h2 className="font-display text-[28px] leading-none text-ink"><TableName name={t("se.editing", { name: settings.name })} /></h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Field label="Name"><input className={inputCls} value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} /></Field>
-              <Field label="Shape">
+              <Field label={t("se.f.name")}><input className={inputCls} value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} /></Field>
+              <Field label={t("se.f.shape")}>
                 <select className={`${selectCls} w-full`} value={settings.shape} onChange={(e) => setSettings({ ...settings, shape: e.target.value as TableShape })}>
-                  {SHAPES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                  {SHAPES.map((s) => <option key={s} value={s}>{t(`se.shape.${s}`)}</option>)}
                 </select>
               </Field>
               {settings.shape !== "sweetheart" && (
-                <Field label="Seats">
+                <Field label={t("se.f.seats")}>
                   <div className="flex items-center gap-3">
-                    <button type="button" aria-label="One seat fewer" onClick={() => setSettings({ ...settings, capacity: Math.max(2, settings.capacity - 1) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">−</button>
+                    <button type="button" aria-label={t("se.fewer")} onClick={() => setSettings({ ...settings, capacity: Math.max(2, settings.capacity - 1) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">−</button>
                     <span className="w-8 text-center text-[20px] tabular-nums text-ink">{settings.capacity}</span>
-                    <button type="button" aria-label="One seat more" onClick={() => setSettings({ ...settings, capacity: Math.min(16, settings.capacity + 1) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">+</button>
+                    <button type="button" aria-label={t("se.more")} onClick={() => setSettings({ ...settings, capacity: Math.min(16, settings.capacity + 1) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">+</button>
                   </div>
                 </Field>
               )}
             </div>
             <div className="mt-7">
-              <p className="text-[14px] font-medium text-ink-2">Table linen</p>
+              <p className="text-[14px] font-medium text-ink-2">{t("se.linen")}</p>
               <div className="mt-3 grid grid-cols-4 gap-2.5">
                 {TABLE_SKINS.map((sk) => {
                   const locked = !!sk.lockedBy && !can(db.plan, "premiumSkins");
                   const active = skinOf(settings) === sk.id;
                   return (
-                    <button key={sk.id} type="button" aria-pressed={active} title={locked ? `${sk.label}, part of ${PLANS.luxe.name}` : sk.note}
+                    <button key={sk.id} type="button" aria-pressed={active} title={locked ? t("se.skinLocked", { skin: t(`se.skin.${sk.id}`), plan: PLANS.luxe.name }) : t(`se.skin.${sk.id}.note`)}
                       onClick={() => (locked ? openUpgrade("premiumSkins") : setSettings({ ...settings, skin: sk.id }))}
                       className={`relative overflow-hidden rounded-[3px] p-1.5 text-left transition ${active ? "ring-2 ring-[#7a5c28]" : "ring-1 ring-ink/10 hover:ring-ink/30"} cursor-pointer`}>
                       <span className="block h-12 w-full rounded-[2px]" style={{ background: SKIN[sk.id].surface, boxShadow: `inset 0 0 0 1px ${SKIN[sk.id].ring}` }} />
-                      <span className="mt-1.5 flex items-center gap-1 px-0.5 text-[12.5px] text-ink-2">{locked && <Lock size={10} className="shrink-0 text-[#7a5c28]" aria-hidden="true" />}{sk.label}</span>
-                      {locked && <span className="sr-only">, part of {PLANS.luxe.name}</span>}
+                      <span className="mt-1.5 flex items-center gap-1 px-0.5 text-[12.5px] text-ink-2">{locked && <Lock size={10} className="shrink-0 text-[#7a5c28]" aria-hidden="true" />}{t(`se.skin.${sk.id}`)}</span>
+                      {locked && <span className="sr-only">{t("se.partOf", { plan: PLANS.luxe.name })}</span>}
                     </button>
                   );
                 })}
               </div>
-              {!can(db.plan, "premiumSkins") && <p className="mt-2.5 text-[13px] text-ink-2">Marble, oak and noir come with {PLANS.luxe.name}.</p>}
+              {!can(db.plan, "premiumSkins") && <p className="mt-2.5 text-[13px] text-ink-2">{t("se.luxeSkins", { plan: PLANS.luxe.name })}</p>}
             </div>
             <div className="mt-7 flex justify-between">
-              <button onClick={() => removeTable(settings)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> Remove table</button>
+              <button onClick={() => removeTable(settings)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
               <div className="flex gap-3">
-                <button onClick={() => setSettings(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">Cancel</button>
+                <button onClick={() => setSettings(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
                 <button
                   onClick={() => {
                     // shrinking a table must not strand guests beyond its last seat
                     const stranded = db.guests.filter((g) => g.table === settings.id && g.seat !== null && g.seat >= settings.capacity).length;
                     setDb((d) => ({
                       ...d,
-                      tables: d.tables.map((t) => (t.id === settings.id ? settings : t)),
+                      tables: d.tables.map((x) => (x.id === settings.id ? settings : x)),
                       guests: d.guests.map((g) => (g.table === settings.id && g.seat !== null && g.seat >= settings.capacity ? { ...g, table: null, seat: null } : g)),
                     }));
-                    toast("Table saved", stranded > 0 ? `${stranded} ${stranded > 1 ? "guests are" : "guest is"} back on the list.` : undefined);
+                    toast(t("se.saved"), stranded > 0 ? t(stranded > 1 ? "se.saved.backN" : "se.saved.back1", { n: stranded }) : undefined);
                     setSettings(null);
                   }}
                   className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer"
                 >
-                  Save
+                  {t("se.save")}
                 </button>
               </div>
             </div>
@@ -1021,26 +1027,26 @@ export default function Seating() {
       </Modal>
 
       {/* edit something in the room. It used to sit inside the table modal, so it never opened */}
-      <Modal open={!!venueEdit} onClose={() => setVenueEdit(null)} label="Edit room object">
+      <Modal open={!!venueEdit} onClose={() => setVenueEdit(null)} label={t("se.object")}>
         {venueEdit && (
           <div className="p-7 sm:p-8">
-            <h2 className="font-display text-[28px] leading-none text-ink">{venueEdit.label || venueKind(venueEdit.kind).label}</h2>
-            <p className="mt-2 text-[14px] text-ink-2">{venueKind(venueEdit.kind).hint}</p>
-            <div className="mt-6"><Field label="Name"><input className={inputCls} placeholder={venueKind(venueEdit.kind).label} value={venueEdit.label} onChange={(e) => setVenueEdit({ ...venueEdit, label: e.target.value })} /></Field></div>
+            <h2 className="font-display text-[28px] leading-none text-ink">{venueEdit.label || t(`se.obj.${venueEdit.kind}`)}</h2>
+            <p className="mt-2 text-[14px] text-ink-2">{t(`se.obj.${venueEdit.kind}.hint`)}</p>
+            <div className="mt-6"><Field label={t("se.f.name")}><input className={inputCls} placeholder={t(`se.obj.${venueEdit.kind}`)} value={venueEdit.label} onChange={(e) => setVenueEdit({ ...venueEdit, label: e.target.value })} /></Field></div>
             <div className="mt-5 grid grid-cols-2 gap-4">
-              <Field label="Width"><input type="range" min={6} max={60} step={1} className="w-full accent-[#7a5c28]" value={venueEdit.w} onChange={(e) => setVenueEdit({ ...venueEdit, w: Number(e.target.value) })} /></Field>
-              <Field label="Depth"><input type="range" min={5} max={50} step={1} className="w-full accent-[#7a5c28]" value={venueEdit.h} onChange={(e) => setVenueEdit({ ...venueEdit, h: Number(e.target.value) })} /></Field>
+              <Field label={t("se.f.width")}><input type="range" min={6} max={60} step={1} className="w-full accent-[#7a5c28]" value={venueEdit.w} onChange={(e) => setVenueEdit({ ...venueEdit, w: Number(e.target.value) })} /></Field>
+              <Field label={t("se.f.depth")}><input type="range" min={5} max={50} step={1} className="w-full accent-[#7a5c28]" value={venueEdit.h} onChange={(e) => setVenueEdit({ ...venueEdit, h: Number(e.target.value) })} /></Field>
             </div>
             <div className="mt-7 flex justify-between">
               <button
-                onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.filter((o) => o.id !== venueEdit.id) })); toast(`${venueEdit.label || venueKind(venueEdit.kind).label} removed`, undefined, "info"); setVenueEdit(null); }}
+                onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.filter((o) => o.id !== venueEdit.id) })); toast(t("se.removed", { name: venueEdit.label || t(`se.obj.${venueEdit.kind}`) }), undefined, "info"); setVenueEdit(null); }}
                 className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"
               >
-                <Trash2 size={15} strokeWidth={1.6} /> Remove
+                <Trash2 size={15} strokeWidth={1.6} /> {t("se.remove")}
               </button>
               <div className="flex gap-3">
-                <button onClick={() => setVenueEdit(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">Cancel</button>
-                <button onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === venueEdit.id ? venueEdit : o)) })); setVenueEdit(null); }} className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer">Save</button>
+                <button onClick={() => setVenueEdit(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
+                <button onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === venueEdit.id ? venueEdit : o)) })); setVenueEdit(null); }} className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer">{t("se.save")}</button>
               </div>
             </div>
           </div>

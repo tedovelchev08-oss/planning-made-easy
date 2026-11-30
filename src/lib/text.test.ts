@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import en from "./text/en";
+import enBuiltIn from "./text/en";
+import enPlanner from "./text/en-planner";
 import fr from "./text/fr";
 import es from "./text/es";
 import de from "./text/de";
@@ -12,10 +13,15 @@ import { MEALS, PHASES } from "./data";
  * has every line, and the ones that aren't English arrive only when needed.
  */
 const LANGS = { fr, es, de, it: it_ };
+const en: Record<string, string> = { ...enBuiltIn, ...enPlanner };
 const tokens = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
 
 describe("translations", () => {
   const keys = Object.keys(en);
+
+  it("English built in and English loaded with the planner never name the same line", () => {
+    expect(Object.keys(enPlanner).filter((k) => k in enBuiltIn)).toEqual([]);
+  });
 
   for (const [lang, text] of Object.entries(LANGS)) {
     it(`${lang} has every line, with the same {tokens}`, () => {
@@ -43,6 +49,8 @@ describe("translations", () => {
     expect(translate("fr-CA", "guest.join")).toBe("Serez-vous des nôtres ?");
     await loadLocale("de");
     expect(translate("de", "ov.daysToGo", { n: 40 })).toBe("noch 40 Tage");
+    await loadLocale("en-US");
+    expect(translate("en-US", "se.full", { table: "Table 4" })).toBe("Table 4 is full");
   });
 
   it("a language Twofold doesn't speak reads English", async () => {
