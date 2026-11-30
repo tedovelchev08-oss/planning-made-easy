@@ -47,6 +47,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      # the landing page's first download stays under its budget (scripts/check-bundle.mjs)
+      - name: First-download budget
+        run: npm run check:bundle
+
+      # no file, export or dependency that nothing uses (knip.json)
+      - name: Dead code
+        run: npm run check:dead
+
   # Placeholder legal text must never ship. This stays red until the owner
   # replaces src/legal/*.md with reviewed text (see src/legal/README.md); its
   # own job so a red mark here is plainly about the policies, not the code.

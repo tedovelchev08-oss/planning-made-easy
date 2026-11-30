@@ -9,7 +9,7 @@ import { purchaseArrived } from "../lib/checkout";
 import { useApp, usePrefersReducedMotion, useToasts } from "../lib/store";
 import { authApi, createCheckoutSession } from "../lib/api";
 import { I18nProvider, LOCALES, useT, type Locale } from "../lib/i18n";
-import { captureError } from "../lib/report";
+import { captureError, track } from "../lib/report";
 import { SUPPORT_EMAIL } from "../lib/links";
 import { localPhoto } from "../lib/images";
 
@@ -503,6 +503,7 @@ export function CheckoutReturnGate() {
       if (!cancelled && purchaseArrived(plan, pendingTier)) {
         sessionStorage.removeItem(PENDING_TIER_KEY);
         stripParam();
+        track("purchase", { plan });
         setPhase("success");
         timerRef.current = window.setTimeout(() => setPhase("idle"), 2400);
         return;
