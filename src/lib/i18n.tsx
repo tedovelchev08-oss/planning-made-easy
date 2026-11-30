@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo } from "react";
+import { GUEST_TEXT } from "./i18n-guest";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in dictionaries, not inlined in JSX.            */
@@ -141,17 +142,30 @@ const it: Dict = {
   "onboard.essential": "Iniziate con Engaged, gratis — aggiornate quando volete con un unico pagamento, senza abbonamento.",
 };
 
-const dictionaries: Record<Locale, Dict> = { "en-US": en, "fr-FR": fr, "es-ES": es, "de-DE": de, "it-IT": it };
+const dictionaries: Record<Locale, Dict> = {
+  "en-US": { ...en, ...GUEST_TEXT.en },
+  "fr-FR": { ...fr, ...GUEST_TEXT.fr },
+  "es-ES": { ...es, ...GUEST_TEXT.es },
+  "de-DE": { ...de, ...GUEST_TEXT.de },
+  "it-IT": { ...it, ...GUEST_TEXT.it },
+};
+
+/** "fr-CA" or "fr" reads French: the closest dictionary by language, English otherwise. */
+export function dictionaryFor(locale: string | null | undefined): Dict {
+  const exact = dictionaries[locale as Locale];
+  if (exact) return exact;
+  const lang = (locale ?? "").slice(0, 2).toLowerCase();
+  const near = (Object.keys(dictionaries) as Locale[]).find((l) => l.startsWith(`${lang}-`));
+  return near ? dictionaries[near] : dictionaries["en-US"];
+}
 
 /** Interpolate {tokens} into a message. */
 const fill = (msg: string, vars?: Record<string, string | number>) =>
   vars ? msg.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : msg;
 
-/** Translate a key for a locale, falling back en-US → key. */
-export const translate = (locale: string, key: string, vars?: Record<string, string | number>): string => {
-  const dict = dictionaries[locale as Locale] ?? en;
-  return fill(dict[key] ?? en[key] ?? key, vars);
-};
+/** Translate a key for a locale, falling back to the same language, then English, then the key. */
+export const translate = (locale: string, key: string, vars?: Record<string, string | number>): string =>
+  fill(dictionaryFor(locale)[key] ?? dictionaries["en-US"][key] ?? key, vars);
 
 interface I18nCtx {
   locale: string;

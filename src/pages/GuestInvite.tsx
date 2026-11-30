@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Heart, Loader2, Play, Sparkles, StopCircle } from "lucide-react";
+import { translate } from "../lib/i18n";
 import { MEALS, RsvpSource, configureFormat, fmtDate, seedTemplates } from "../lib/data";
 import { useApp, usePrefersReducedMotion, type InvitationConfig } from "../lib/store";
 import { getGuestByToken, getPublicInvitation, submitRsvp, type PublicInvitation } from "../lib/api";
@@ -19,13 +20,17 @@ const VALID_SOURCES: RsvpSource[] = ["link", "whatsapp", "instagram", "messenger
 /* Custom templates arrive over the wire without client-only fields. */
 type PublicCustom = { id: string; name: string; dataUrl?: string | null; html?: string | null } | null;
 
+/** The visitor's own language, for the pages shown before the couple's is known. */
+const browserLocale = () => (typeof navigator === "undefined" ? "en-US" : navigator.language || "en-US");
+
 function PageSkeleton() {
+  const t = (k: string) => translate(browserLocale(), k);
   return (
     <div className="flex min-h-[100svh] flex-col items-center justify-center bg-cream px-6">
       <span className="flex h-14 w-14 items-center justify-center rounded-full border border-blush/50 bg-white/70 shadow-card">
         <Loader2 size={20} className="animate-spin text-blush-deep" />
       </span>
-      <p className="mt-5 font-display text-xl italic text-ink-2">Fetching the invitation…</p>
+      <p className="mt-5 font-display text-xl italic text-ink-2">{t("guest.loading")}</p>
       <div className="mt-6 w-full max-w-sm space-y-2.5" aria-hidden="true">
         <div className="h-3 w-2/3 animate-pulse rounded-full bg-blush/30" />
         <div className="h-3 w-full animate-pulse rounded-full bg-ink/8" style={{ animationDelay: "0.15s" }} />
@@ -36,6 +41,7 @@ function PageSkeleton() {
 }
 
 function MissingInvite() {
+  const t = (k: string) => translate(browserLocale(), k);
   return (
     <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-cream px-6 text-center">
       <span className="inv-petal" style={{ left: "22%", animationDuration: "12s" }} aria-hidden="true" />
@@ -43,13 +49,10 @@ function MissingInvite() {
       <span className="flex h-16 w-16 items-center justify-center rounded-full border border-blush/50 bg-white/70 shadow-card">
         <Heart size={22} className="text-blush-deep" />
       </span>
-      <h1 className="mt-6 font-display text-4xl tracking-tight text-ink">This invitation can't be found</h1>
-      <p className="mt-3 max-w-sm text-body leading-relaxed text-ink-2">
-        The link may have lost a letter on the way, or the couple hasn't published their page yet.
-        Double-check the address, or head back to Twofold.
-      </p>
+      <h1 className="mt-6 font-display text-4xl tracking-tight text-ink">{t("guest.missing.title")}</h1>
+      <p className="mt-3 max-w-sm text-body leading-relaxed text-ink-2">{t("guest.missing.body")}</p>
       <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-small font-bold text-cream transition hover:bg-ink/85 active:scale-[0.97]">
-        Back to Twofold
+        {t("guest.back")}
       </Link>
     </div>
   );
@@ -57,21 +60,18 @@ function MissingInvite() {
 
 /** The couple hasn't opened their invitation yet (0011): say so, show nothing else. */
 function ClosedInvite() {
+  const t = (k: string) => translate(browserLocale(), k);
   return (
     <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-cream px-6 text-center">
       <span className="inv-petal" style={{ left: "30%", animationDuration: "13s" }} aria-hidden="true" />
       <span className="flex h-16 w-16 items-center justify-center rounded-full border border-blush/50 bg-white/70 shadow-card">
         <Heart size={22} className="text-blush-deep" />
       </span>
-      <h1 className="mt-6 font-display text-4xl tracking-tight text-ink">This invitation isn't open yet</h1>
-      <p className="mt-3 max-w-sm text-body leading-relaxed text-ink-2">
-        The couple is still putting the finishing touches on it. Try this link again soon.
-      </p>
-      <p className="mt-6 max-w-sm text-caption font-semibold text-ink-mute">
-        If this is your wedding, open your planner and switch on “Open to guests”.
-      </p>
+      <h1 className="mt-6 font-display text-4xl tracking-tight text-ink">{t("guest.closed.title")}</h1>
+      <p className="mt-3 max-w-sm text-body leading-relaxed text-ink-2">{t("guest.closed.body")}</p>
+      <p className="mt-6 max-w-sm text-caption font-semibold text-ink-mute">{t("guest.closed.owner")}</p>
       <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-small font-bold text-cream transition hover:bg-ink/85 active:scale-[0.97]">
-        Back to Twofold
+        {t("guest.back")}
       </Link>
     </div>
   );
@@ -183,6 +183,10 @@ export default function GuestInvite() {
   };
   const custom: PublicCustom = pub ? pub.custom : db.customTemplates.find((c) => c.id === cfg.templateId) ?? null;
   const names = pub ? pub.names : db.wedding.names;
+  // guests read the invitation in the couple's language
+  const locale = (pub ? pub.locale : db.wedding.locale) || "en-US";
+  const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
+  const mealLabel = (m: string | null) => (m ? t(`meal.${MEALS.indexOf(m)}`) : "");
   const dateIso = pub ? pub.date : db.wedding.date;
   /** the couple's registry, shown under the reply (0021: on every live invitation) */
   const gifts = (pub ? pub.registry ?? [] : db.registry).map((r) => ({
@@ -249,8 +253,8 @@ export default function GuestInvite() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) { toast("Who's answering?", "Pop your name in so we know who to save a seat for.", "warn"); return; }
-    if (!answer) { toast("One more tap", "Joyfully accept or regretfully decline. Either way, we'll know.", "warn"); return; }
+    if (!name.trim()) { toast(t("guest.t.who"), t("guest.t.whoBody"), "warn"); return; }
+    if (!answer) { toast(t("guest.t.tap"), t("guest.t.tapBody"), "warn"); return; }
 
     const po = answer === "yes" && plusOne.trim() ? plusOne.trim() : null;
     const poMeal = po ? (plusOneMeal ?? meal) : null;
@@ -260,7 +264,7 @@ export default function GuestInvite() {
       // then the database. The guest list is NEVER mutated from here; the
       // couple reviews and syncs.
       if (!human) {
-        toast("One quick check", "Tick the box above the button so we know you're not a robot.", "warn");
+        toast(t("guest.t.check"), t("guest.t.checkBody"), "warn");
         return;
       }
       setSending(true);
@@ -269,7 +273,7 @@ export default function GuestInvite() {
         playChime(answer === "yes" ? "sparkle" : "undo");
         setDone(answer);
       } catch (err) {
-        toast("Couldn't send your RSVP", `${err instanceof Error ? err.message : "Please try again."} Nothing you wrote was lost.`, "warn");
+        toast(t("guest.t.failed"), t("guest.t.failedBody", { reason: err instanceof Error ? err.message : t("guest.t.retry") }), "warn");
         turnstile.current?.reset();
       } finally {
         setSending(false);
@@ -305,15 +309,15 @@ export default function GuestInvite() {
 
       {/* top bar */}
       <div className="relative z-10 mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
-        <Link to="/" aria-label="Back to Twofold home"><Logo /></Link>
+        <Link to="/" aria-label={t("guest.home")}><Logo /></Link>
         <button
           onClick={toggleMusic}
-          aria-label={playing || uploadPlaying ? "Stop music" : "Play music"}
+          aria-label={playing || uploadPlaying ? t("guest.music.stop") : t("guest.music.play")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-caption font-bold transition cursor-pointer ${playing || uploadPlaying ? "" : "opacity-80 hover:opacity-100"}`}
           style={{ borderColor: `${colors.accent}66`, background: playing || uploadPlaying ? colors.accent : `${colors.accent}14`, color: playing || uploadPlaying ? colors.bg : colors.ink }}
         >
           {playing || uploadPlaying ? <StopCircle size={13} /> : <Play size={13} />}
-          {playing || uploadPlaying ? "Playing" : hasUpload ? musicCfg.uploadName : "Music"}
+          {playing || uploadPlaying ? t("guest.music.playing") : hasUpload ? musicCfg.uploadName : t("guest.music")}
         </button>
       </div>
       {hasUpload && <audio ref={audioRef} src={musicCfg.uploadUrl ?? undefined} loop onEnded={() => setUploadPlaying(false)} className="hidden" />}
@@ -339,7 +343,7 @@ export default function GuestInvite() {
               </div>
             ) : (
               <div>
-                <SafeImg src={custom.dataUrl ?? ""} alt={`${custom.name} — wedding invitation`} className="w-full" />
+                <SafeImg src={custom.dataUrl ?? ""} alt={t("guest.alt", { name: custom.name })} className="w-full" />
                 <div className="px-7 py-8 text-center sm:px-10">
                   <p className="font-display text-xl italic" style={{ color: colors.accent }}>{fmtDate(dateIso, { month: "long", day: "numeric", year: "numeric" })}</p>
                   <p className="mt-1.5 text-small font-semibold opacity-80">{cfg.venueLine}</p>
@@ -352,9 +356,9 @@ export default function GuestInvite() {
 
           {/* countdown */}
           <div className="border-t px-6 py-7" style={{ borderColor: `${colors.accent}33`, background: `${colors.accent}0A` }}>
-            <p className="text-center text-eyebrow font-extrabold uppercase tracking-label-x" style={{ color: colors.accent }}>Counting down to forever</p>
-            <div className="mt-4 flex justify-center gap-2.5 sm:gap-4" aria-label="Countdown to the wedding">
-              {[["days", countdown.d], ["hours", countdown.h], ["min", countdown.m], ["sec", countdown.s]].map(([label, v]) => (
+            <p className="text-center text-eyebrow font-extrabold uppercase tracking-label-x" style={{ color: colors.accent }}>{t("guest.countdown")}</p>
+            <div className="mt-4 flex justify-center gap-2.5 sm:gap-4" aria-label={t("guest.countdown.label")}>
+              {[[t("guest.days"), countdown.d], [t("guest.hours"), countdown.h], [t("guest.min"), countdown.m], [t("guest.sec"), countdown.s]].map(([label, v]) => (
                 <div key={label as string} className="w-16 rounded-2xl border px-2 py-3 text-center sm:w-[4.6rem]" style={{ borderColor: `${colors.accent}55`, background: colors.bg }}>
                   <p className={`font-display text-2xl tabular-nums sm:text-title-lg ${luxe && motionCfg.shimmer ? "shimmer-text" : ""}`}>{String(v).padStart(2, "0")}</p>
                   <p className="text-eyebrow font-extrabold uppercase tracking-label opacity-55">{label}</p>
@@ -373,24 +377,24 @@ export default function GuestInvite() {
           transition={{ delay: 0.35, duration: 0.8 }}
           className="mt-8 scroll-mt-6 rounded-panel p-7 text-center sm:p-9"
           style={{ border: `1px solid ${colors.accent}44`, background: `${colors.accent}0D` }}
-          aria-label="RSVP"
+          aria-label={t("guest.rsvp")}
         >
           <AnimatePresence mode="wait">
             {done === null ? (
               <motion.form key="form" onSubmit={submit} exit={{ opacity: 0, y: -16 }} className="text-left">
-                <p className="text-center text-eyebrow font-extrabold uppercase tracking-label-x" style={{ color: colors.accent }}>Kindly reply</p>
-                <h1 className="mt-2 text-center font-display text-heading leading-tight sm:text-3xl">Will you join us?</h1>
+                <p className="text-center text-eyebrow font-extrabold uppercase tracking-label-x" style={{ color: colors.accent }}>{t("guest.kindly")}</p>
+                <h1 className="mt-2 text-center font-display text-heading leading-tight sm:text-3xl">{t("guest.join")}</h1>
                 {knownGuest && (
                   <p className="mt-2 text-center text-small font-semibold opacity-70">
-                    Answering as <span className="font-extrabold" style={{ color: colors.accent }}>{knownGuest.name}</span>
+                    {t("guest.answeringAs")} <span className="font-extrabold" style={{ color: colors.accent }}>{knownGuest.name}</span>
                   </p>
                 )}
 
                 <label className="mt-6 block">
-                  <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">Your name</span>
+                  <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.name")}</span>
                   <input
                     list="guest-names" value={name} onChange={(e) => setName(e.target.value)}
-                    placeholder="As it appears on the invitation"
+                    placeholder={t("guest.name.ph")}
                     className="w-full rounded-xl border bg-transparent px-4 py-3 text-body placeholder:opacity-40 focus:outline-none focus:ring-2"
                     style={{ borderColor: `${colors.accent}55` }}
                   />
@@ -400,7 +404,7 @@ export default function GuestInvite() {
                 </label>
 
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  {([["yes", "Joyfully accept"], ["no", "Regretfully decline"]] as const).map(([v, label]) => (
+                  {([["yes", t("guest.yes")], ["no", t("guest.no")]] as const).map(([v, label]) => (
                     <button
                       key={v} type="button" onClick={() => setAnswer(v)} aria-pressed={answer === v}
                       className={`rounded-xl border px-4 py-3.5 text-small font-bold transition-all duration-300 cursor-pointer ${answer === v ? "scale-[1.02] shadow-card" : "opacity-65 hover:opacity-100"}`}
@@ -413,13 +417,13 @@ export default function GuestInvite() {
 
                 {cfg.meal && answer === "yes" && (
                   <motion.div initial={reduced ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="overflow-hidden">
-                    <p className="mb-1.5 mt-4 text-caption font-extrabold uppercase tracking-label opacity-60">Your meal</p>
+                    <p className="mb-1.5 mt-4 text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.meal")}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {MEALS.map((m) => (
                         <button key={m} type="button" onClick={() => setMeal(m)} aria-pressed={meal === m}
                           className={`rounded-full border px-3.5 py-1.5 text-caption font-bold transition cursor-pointer ${meal === m ? "" : "opacity-55 hover:opacity-90"}`}
                           style={meal === m ? { background: colors.accent, color: colors.bg, borderColor: colors.accent } : { borderColor: `${colors.accent}55` }}>
-                          {m}
+                          {mealLabel(m)}
                         </button>
                       ))}
                     </div>
@@ -429,23 +433,23 @@ export default function GuestInvite() {
                 {answer === "yes" && (
                   <motion.div initial={reduced ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="overflow-hidden">
                     <label className="mt-4 block">
-                      <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">Bringing a plus-one? <span className="normal-case opacity-70">(their name)</span></span>
+                      <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.plusOne")} <span className="normal-case opacity-70">{t("guest.plusOne.their")}</span></span>
                       <input
                         value={plusOne} onChange={(e) => setPlusOne(e.target.value)}
-                        placeholder="Leave blank if it's just you"
+                        placeholder={t("guest.plusOne.ph")}
                         className="w-full rounded-xl border bg-transparent px-4 py-3 text-body placeholder:opacity-40 focus:outline-none focus:ring-2"
                         style={{ borderColor: `${colors.accent}55` }}
                       />
                     </label>
                     {plusOne.trim() && cfg.meal && (
                       <div className="mt-3">
-                        <p className="mb-1.5 text-caption font-extrabold uppercase tracking-label opacity-60">{plusOne.trim().split(" ")[0]}'s meal</p>
+                        <p className="mb-1.5 text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.plusOneMeal", { name: plusOne.trim().split(" ")[0] })}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {MEALS.map((m) => (
                             <button key={m} type="button" onClick={() => setPlusOneMeal(m)} aria-pressed={plusOneMeal === m}
                               className={`rounded-full border px-3.5 py-1.5 text-caption font-bold transition cursor-pointer ${plusOneMeal === m ? "" : "opacity-55 hover:opacity-90"}`}
                               style={plusOneMeal === m ? { background: colors.ink, color: colors.bg, borderColor: colors.ink } : { borderColor: `${colors.accent}55` }}>
-                              {m}
+                              {mealLabel(m)}
                             </button>
                           ))}
                         </div>
@@ -456,8 +460,8 @@ export default function GuestInvite() {
 
                 {cfg.notes && (
                   <label className="mt-4 block">
-                    <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">A note for the couple</span>
-                    <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Songs you'll dance to, allergies, excitement…"
+                    <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.note")}</span>
+                    <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder={t("guest.note.ph")}
                       className="w-full rounded-xl border bg-transparent px-4 py-3 text-body placeholder:opacity-40 focus:outline-none focus:ring-2"
                       style={{ borderColor: `${colors.accent}55` }} />
                   </label>
@@ -468,7 +472,7 @@ export default function GuestInvite() {
                     <Turnstile ref={turnstile} onToken={setHuman} onUnavailable={() => setCheckUnavailable(true)} />
                     {checkUnavailable && (
                       <p role="alert" className="mt-2 text-center text-caption font-semibold opacity-70">
-                        The quick check couldn't load. Refresh the page, or try again on another connection.
+                        {t("guest.check.failed")}
                       </p>
                     )}
                   </div>
@@ -483,11 +487,11 @@ export default function GuestInvite() {
                 >
                   {sending ? (
                     <>
-                      <Loader2 size={15} className="mr-1.5 inline animate-spin" /> Sending…
+                      <Loader2 size={15} className="mr-1.5 inline animate-spin" /> {t("guest.sending")}
                     </>
                   ) : (
                     <>
-                      Send my answer <Heart size={13} className="ml-1 inline" fill="currentColor" />
+                      {t("guest.send")} <Heart size={13} className="ml-1 inline" fill="currentColor" />
                     </>
                   )}
                 </button>
@@ -501,14 +505,20 @@ export default function GuestInvite() {
                 >
                   {done === "yes" ? <Heart size={30} style={{ color: colors.accent }} fill={colors.accent} /> : <Check size={28} style={{ color: colors.accent }} strokeWidth={2.6} />}
                 </motion.span>
-                <h2 className="mt-4 font-display text-3xl">{done === "yes" ? "You're on the list!" : "You'll be missed"}</h2>
+                <h2 className="mt-4 font-display text-3xl">{done === "yes" ? t("guest.done.yes") : t("guest.done.no")}</h2>
                 <p className="mx-auto mt-2 max-w-sm text-body leading-relaxed opacity-75">
                   {done === "yes"
-                    ? `${name.split(" ")[0]}, we're saving you a seat${plusOne.trim() ? ` — and one for ${plusOne.trim().split(" ")[0]}` : ""}${cfg.meal ? ` (${meal} noted)` : ""}. ${names.split("&")[0]?.trim()} will be over the moon.`
-                    : "Thank you for letting us know. We'll raise a glass in your honour."}
+                    ? [
+                        plusOne.trim()
+                          ? t("guest.done.seatPlus", { name: name.split(" ")[0], plus: plusOne.trim().split(" ")[0] })
+                          : t("guest.done.seat", { name: name.split(" ")[0] }),
+                        cfg.meal ? t("guest.done.meal", { meal: mealLabel(meal) }) : "",
+                        t("guest.done.moon", { couple: names.split("&")[0]?.trim() ?? "" }),
+                      ].filter(Boolean).join(" ")
+                    : t("guest.done.noBody")}
                 </p>
                 <button onClick={() => { setDone(null); setAnswer(null); setNote(""); setPlusOne(""); setPlusOneMeal(null); }} className="mt-5 text-caption font-bold underline-offset-4 hover:underline cursor-pointer" style={{ color: colors.accent }}>
-                  Change my answer
+                  {t("guest.change")}
                 </button>
               </motion.div>
             )}
@@ -523,11 +533,11 @@ export default function GuestInvite() {
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="mt-12 px-1 text-center"
-            aria-label="Our registry"
+            aria-label={t("guest.registry")}
           >
-            <h2 className="text-[1.9rem] leading-tight sm:text-[2.2rem]" style={{ fontWeight: serif ? 500 : 700 }}>Our registry</h2>
+            <h2 className="text-[1.9rem] leading-tight sm:text-[2.2rem]" style={{ fontWeight: serif ? 500 : 700 }}>{t("guest.registry")}</h2>
             <p className="mx-auto mt-2 max-w-sm text-body leading-relaxed opacity-70">
-              Having you there is the gift. If you would like to give something more, these are things we would love.
+              {t("guest.registry.body")}
             </p>
             <ul className="mx-auto mt-6 max-w-md text-left">
               {gifts.map((g, i) => (
@@ -537,10 +547,10 @@ export default function GuestInvite() {
                     {g.store && <span className="block text-caption opacity-60">{g.store}</span>}
                   </span>
                   {g.given ? (
-                    <span className="shrink-0 text-caption italic opacity-60">Given</span>
+                    <span className="shrink-0 text-caption italic opacity-60">{t("guest.given")}</span>
                   ) : g.url ? (
-                    <a href={g.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${g.name}`}
-                      className="shrink-0 text-caption underline underline-offset-4" style={{ textDecorationColor: colors.accent }}>View</a>
+                    <a href={g.url} target="_blank" rel="noopener noreferrer" aria-label={t("guest.viewItem", { name: g.name })}
+                      className="shrink-0 text-caption underline underline-offset-4" style={{ textDecorationColor: colors.accent }}>{t("guest.view")}</a>
                   ) : null}
                 </li>
               ))}
@@ -549,7 +559,7 @@ export default function GuestInvite() {
         )}
 
         <p className="mt-8 flex items-center justify-center gap-2 text-center text-eyebrow font-bold uppercase tracking-label-x opacity-45">
-          <Sparkles size={11} /> Made with Twofold · {siteHost()}
+          <Sparkles size={11} /> {t("guest.made")} · {siteHost()}
         </p>
       </main>
     </div>
