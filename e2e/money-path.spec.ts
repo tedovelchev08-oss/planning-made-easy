@@ -5,7 +5,8 @@ import { test, expect, type Page } from "@playwright/test";
  * real (local) Supabase and the real /api functions:
  *
  *   sign up → set up the wedding → add a guest → open the invitation to
- *   guests → a guest opens the link and says yes → the couple sees the reply
+ *   guests → a guest opens the link and says yes → the couple sees the reply →
+ *   the partner opens the plan and each sees which page the other is on
  *
  * The purchase step runs only when a Stripe TEST key is configured
  * (STRIPE_SECRET_KEY starting sk_test_); it stops at Stripe's checkout page,
@@ -22,7 +23,8 @@ async function admin<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
   if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
-  return (await res.json()) as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
 
 /** Closes whatever greets a first visit (the cookie note, the invitation walk-through). */
@@ -120,7 +122,31 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
   await dismissGreetings(page);
   await expect(page.getByText("Priya Shah").first()).toBeVisible();
 
-  // 7. paying: only with a Stripe test key, and only as far as Stripe's own page
+  // 7. the partner opens the plan on their own phone: each sees where the other is
+  const partnerEmail = `e2e-partner-${Date.now()}@example.com`;
+  const partner = await admin<{ id: string }>("/auth/v1/admin/users", {
+    method: "POST",
+    body: JSON.stringify({ email: partnerEmail, password, email_confirm: true, user_metadata: { partner_a: "Boris" } }),
+  });
+  await admin("/rest/v1/wedding_members", {
+    method: "POST", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ wedding_id: wedding.id, user_id: partner.id, role: "partner" }),
+  });
+  const partnerContext = await browser.newContext();
+  const partnerPage = await partnerContext.newPage();
+  await partnerPage.goto("/sign-in");
+  await partnerPage.locator("#auth-email").fill(partnerEmail);
+  await partnerPage.locator("#auth-password").fill(password);
+  await partnerPage.getByRole("button", { name: "Sign in" }).click();
+  await partnerPage.waitForURL(/\/planner/);
+  await partnerPage.goto("/planner/seating");
+  await page.goto("/planner/guests");
+  await expect(page.getByRole("status").filter({ hasText: "Boris is on Seating" })).toBeVisible({ timeout: 20_000 });
+  await expect(partnerPage.getByRole("status").filter({ hasText: /Ana is on Guests/ })).toBeVisible({ timeout: 20_000 });
+  await partnerContext.close();
+  await expect(page.getByRole("status").filter({ hasText: "Boris is" })).toBeHidden({ timeout: 20_000 });
+
+  // 8. paying: only with a Stripe test key, and only as far as Stripe's own page
   if ((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_")) {
     const res = await page.evaluate(async (wid) => {
       const raw = Object.entries(localStorage).find(([k]) => k.startsWith("sb-") && k.endsWith("-auth-token"))?.[1];
