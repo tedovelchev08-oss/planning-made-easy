@@ -585,13 +585,15 @@ export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "our-wedding";
 
+/** "5m ago", "yesterday", in the wedding's language */
 export const timeAgo = (ts: number) => {
+  const say = (key: string, n?: number) => translate(formatLocale(), key, n === undefined ? undefined : { n });
   const m = Math.max(1, Math.round((Date.now() - ts) / 60000));
-  if (m < 60) return `${m}m ago`;
+  if (m < 60) return say("pl.ago.min", m);
   const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
+  if (h < 24) return say("pl.ago.hour", h);
   const d = Math.round(h / 24);
-  return d === 1 ? "yesterday" : `${d}d ago`;
+  return d === 1 ? say("pl.ago.yesterday") : say("pl.ago.day", d);
 };
 
 /* ------------------------------ fuzzy name matching ------------------------------ */
@@ -753,6 +755,8 @@ export const TESTIMONIALS: { quote: string; names: string; city: string; stars: 
 // calls configureFormat() on every wedding change. These re-exports keep the
 // ~60 existing fmtMoney/fmtDate call sites working unchanged.
 export { fmtMoney, fmtDate, fmtDateShort, configureFormat } from "./format";
+import { formatLocale } from "./format";
+import { translate } from "./i18n";
 
 export const daysUntil = (iso: string) =>
   Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));

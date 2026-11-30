@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { BudgetCategory, Vendor, catCommitted, catPaid, fmtMoney } from "../../lib/data";
 import { useApp, useCountUp } from "../../lib/store";
 import { Field, Modal, btn, inputCls } from "../ui";
+import { useT } from "../../lib/i18n";
 
 const PALETTE = ["#c9a86a", "#b8964f", "#8c826f", "#66704f", "#e3cfa5", "#cfc6b4", "#b4b99f", "#4a443b"];
 
@@ -16,6 +17,7 @@ const vendorPaidFor = (c: BudgetCategory, vendors: Vendor[]) =>
 
 export default function Budget() {
   const { db, setDb, toast } = useApp();
+  const { t } = useT();
   const [editing, setEditing] = useState<BudgetCategory | null>(null);
   const [adding, setAdding] = useState(false);
   const [newCat, setNewCat] = useState({ name: "", budget: "" });
@@ -34,18 +36,18 @@ export default function Budget() {
   const saveEditing = () => {
     if (!editing) return;
     setDb((d) => ({ ...d, budget: d.budget.map((c) => (c.id === editing.id ? editing : c)) }));
-    toast("Budget updated", `${editing.name} now reflects reality.`);
+    toast(t("bu.updated"), t("bu.updated.body", { name: editing.name }));
     setEditing(null);
   };
 
   const addCategory = () => {
     const b = Number(newCat.budget);
-    if (!newCat.name.trim() || !b || b <= 0) { toast("Give it a name and a number", "Both make a category real.", "warn"); return; }
+    if (!newCat.name.trim() || !b || b <= 0) { toast(t("bu.needBoth"), t("bu.needBoth.body"), "warn"); return; }
     setDb((d) => ({
       ...d,
       budget: [...d.budget, { id: `b-${Date.now()}`, name: newCat.name.trim(), budget: b, manualCommitted: 0, manualPaid: 0, color: PALETTE[d.budget.length % PALETTE.length] }],
     }));
-    toast("Category added", `${newCat.name.trim()} joins the plan.`);
+    toast(t("bu.added"), t("bu.added.body", { name: newCat.name.trim() }));
     setAdding(false);
     setNewCat({ name: "", budget: "" });
   };
@@ -56,23 +58,23 @@ export default function Budget() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[40px] leading-none sm:text-[46px]">Budget</h1>
+          <h1 className="font-display text-[40px] leading-none sm:text-[46px]">{t("bu.title")}</h1>
           <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">
-            {fmtMoney(total)} in all, matched against your booked vendors.
+            {t("bu.sub", { total: fmtMoney(total) })}
           </p>
         </div>
         <button onClick={() => setAdding(true)} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
-          <Plus size={15} strokeWidth={1.8} /> Add a category
+          <Plus size={15} strokeWidth={1.8} /> {t("bu.add")}
         </button>
       </header>
 
       {/* where the money is */}
-      <section className="pl-card px-6 py-6 sm:px-8" aria-label="Where the money is">
+      <section className="pl-card px-6 py-6 sm:px-8" aria-label={t("bu.where")}>
         <div className="grid grid-cols-3 gap-4">
           {[
-            ["Paid", shownPaid, "bg-[var(--pl-ink)]"],
-            ["Still to pay", shownCommitted - shownPaid, "bg-[var(--pl-gold)]"],
-            ["Left to commit", shownRemaining, "bg-[rgb(28_26_23/.12)]"],
+            [t("bu.paid"), shownPaid, "bg-[var(--pl-ink)]"],
+            [t("bu.toPay"), shownCommitted - shownPaid, "bg-[var(--pl-gold)]"],
+            [t("bu.toCommit"), shownRemaining, "bg-[rgb(28_26_23/.12)]"],
           ].map(([label, value, dot]) => (
             <div key={label as string}>
               <p className="flex items-center gap-2 text-[13px] text-[var(--pl-ink-2)]"><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{label}</p>
@@ -84,14 +86,14 @@ export default function Budget() {
           <motion.span initial={{ width: 0 }} animate={{ width: share(paid) }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="bg-[var(--pl-ink)]" />
           <motion.span initial={{ width: 0 }} animate={{ width: share(committed - paid) }} transition={{ duration: 1.2, delay: 0.15, ease: [0.22, 1, 0.36, 1] }} className="bg-[var(--pl-gold)]" />
         </div>
-        {remaining < 0 && <p className="mt-3 text-[14px] text-[#a53d28]">You've promised {fmtMoney(-remaining)} more than the budget.</p>}
+        {remaining < 0 && <p className="mt-3 text-[14px] text-[#a53d28]">{t("bu.over", { amount: fmtMoney(-remaining) })}</p>}
       </section>
 
       {/* categories */}
       <section className="pl-card" aria-labelledby="cats-h">
-        <div className="pl-card-h"><h2 id="cats-h">Categories</h2><small>{db.budget.length}</small></div>
+        <div className="pl-card-h"><h2 id="cats-h">{t("bu.cats")}</h2><small>{db.budget.length}</small></div>
         {db.budget.length === 0 ? (
-          <p className="px-6 py-6 text-[15px] text-[var(--pl-ink-2)]">No categories yet. Add the first, like Venue or Flowers, and give it a number.</p>
+          <p className="px-6 py-6 text-[15px] text-[var(--pl-ink-2)]">{t("bu.empty")}</p>
         ) : (
           <ul>
             {db.budget.map((c) => {
@@ -104,8 +106,8 @@ export default function Budget() {
               const of = (n: number) => `${c.budget > 0 ? Math.min(100, (n / c.budget) * 100) : 0}%`;
               const from = [
                 ...booked.map((v) => `${v.company} ${fmtMoney(v.price)}`),
-                ...proposed.map((v) => `${v.company}, a proposal`),
-                ...(c.manualCommitted > 0 ? [`other costs ${fmtMoney(c.manualCommitted)}`] : []),
+                ...proposed.map((v) => t("bu.proposal", { company: v.company })),
+                ...(c.manualCommitted > 0 ? [t("bu.other", { amount: fmtMoney(c.manualCommitted) })] : []),
               ];
               return (
                 <li key={c.id} className="pl-row group px-6 py-4">
@@ -120,23 +122,23 @@ export default function Budget() {
                         <span className={over ? "bg-[#b55a45]" : "bg-[var(--pl-gold)]"} style={{ width: of(Math.max(0, cCommitted - cPaid)) }} />
                       </div>
                     </div>
-                    <span className="hidden text-right text-[14px] tabular-nums text-[var(--pl-ink-2)] md:block">{fmtMoney(cCommitted)} <span className="text-[13px]">of</span> {fmtMoney(c.budget)}</span>
+                    <span className="hidden text-right text-[14px] tabular-nums text-[var(--pl-ink-2)] md:block">{fmtMoney(cCommitted)} <span className="text-[13px]">{t("pl.of")}</span> {fmtMoney(c.budget)}</span>
                     <span className={`text-right text-[14px] tabular-nums ${over ? "text-[#a53d28]" : ""}`}>
-                      {over ? `over by ${fmtMoney(cCommitted - c.budget)}` : `${fmtMoney(c.budget - cCommitted)} left`}
+                      {over ? t("bu.overBy", { amount: fmtMoney(cCommitted - c.budget) }) : t("bu.leftAmt", { amount: fmtMoney(c.budget - cCommitted) })}
                     </span>
                     <span className="flex justify-end gap-0.5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-within:opacity-100">
-                      <button onClick={() => setEditing({ ...c })} aria-label={`Adjust ${c.name}`} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
+                      <button onClick={() => setEditing({ ...c })} aria-label={t("bu.adjustX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
                       <button
-                        onClick={() => { setDb((d) => ({ ...d, budget: d.budget.filter((x) => x.id !== c.id), vendors: d.vendors.map((v) => (v.budgetId === c.id ? { ...v, budgetId: null } : v)) })); toast(`${c.name} removed`, linked.length ? `${linked.length} vendor${linked.length > 1 ? "s" : ""} unlinked — their commitments now show as untraced.` : undefined, "info"); }}
-                        aria-label={`Remove ${c.name}`} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] cursor-pointer"
+                        onClick={() => { setDb((d) => ({ ...d, budget: d.budget.filter((x) => x.id !== c.id), vendors: d.vendors.map((v) => (v.budgetId === c.id ? { ...v, budgetId: null } : v)) })); toast(t("bu.removed", { name: c.name }), linked.length ? (linked.length === 1 ? t("bu.unlinkedOne") : t("bu.unlinked", { n: linked.length })) : undefined, "info"); }}
+                        aria-label={t("bu.removeX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] cursor-pointer"
                       >
                         <Trash2 size={15} strokeWidth={1.6} />
                       </button>
                     </span>
                   </div>
                   <p className="mt-1.5 pl-[22px] text-[13px] text-[var(--pl-ink-2)]">
-                    <span className="md:hidden">{fmtMoney(cCommitted)} of {fmtMoney(c.budget)} · </span>
-                    {from.length ? from.join(" · ") : "Nothing promised yet"}
+                    <span className="md:hidden">{fmtMoney(cCommitted)} {t("pl.of")} {fmtMoney(c.budget)} · </span>
+                    {from.length ? from.join(" · ") : t("bu.nothing")}
                   </p>
                 </li>
               );
@@ -146,29 +148,28 @@ export default function Budget() {
       </section>
 
       <p className="text-[13px] leading-relaxed text-[var(--pl-ink-2)]">
-        Booked vendors fill this in by themselves: mark a payment paid in Vendors and it shows here. Dark is paid; gold is promised but still to pay.
+        {t("bu.help")}
       </p>
 
       {/* edit modal — manual amounts only; vendor money is edited in Vendors */}
-      <Modal open={!!editing} onClose={() => setEditing(null)} label="Adjust category">
+      <Modal open={!!editing} onClose={() => setEditing(null)} label={t("bu.adjust")}>
         {editing && (() => {
           const fromVendorsC = vendorCommittedFor(editing, db.vendors);
           const fromVendorsP = vendorPaidFor(editing, db.vendors);
           return (
             <div className="p-7 sm:p-8">
-              <h2 className="font-display text-2xl text-ink">Adjust {editing.name}</h2>
+              <h2 className="font-display text-2xl text-ink">{t("bu.adjustX", { name: editing.name })}</h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                <Field label="Budget"><input type="number" min={0} className={inputCls} value={editing.budget} onChange={(e) => setEditing({ ...editing, budget: Number(e.target.value) })} /></Field>
-                <Field label="Manual committed"><input type="number" min={0} className={inputCls} value={editing.manualCommitted} onChange={(e) => setEditing({ ...editing, manualCommitted: Number(e.target.value) })} /></Field>
-                <Field label="Manual paid"><input type="number" min={0} className={inputCls} value={editing.manualPaid} onChange={(e) => setEditing({ ...editing, manualPaid: Number(e.target.value) })} /></Field>
+                <Field label={t("bu.budget")}><input type="number" min={0} className={inputCls} value={editing.budget} onChange={(e) => setEditing({ ...editing, budget: Number(e.target.value) })} /></Field>
+                <Field label={t("bu.manualCommitted")}><input type="number" min={0} className={inputCls} value={editing.manualCommitted} onChange={(e) => setEditing({ ...editing, manualCommitted: Number(e.target.value) })} /></Field>
+                <Field label={t("bu.manualPaid")}><input type="number" min={0} className={inputCls} value={editing.manualPaid} onChange={(e) => setEditing({ ...editing, manualPaid: Number(e.target.value) })} /></Field>
               </div>
               <p className="mt-4 rounded-[3px] border border-ink/10 px-4 py-3 text-[0.82rem] leading-relaxed text-ink-2">
-                Vendors linked here already account for {fmtMoney(fromVendorsC)} committed · {fmtMoney(fromVendorsP)} paid.
-                Edit their schedules in the Vendors module — these fields are for everything else.
+                {t("bu.fromVendors", { committed: fmtMoney(fromVendorsC), paid: fmtMoney(fromVendorsP) })}
               </p>
               <div className="mt-7 flex justify-end gap-3">
-                <button onClick={() => setEditing(null)} className={btn.ghost}>Cancel</button>
-                <button onClick={saveEditing} className={btn.ink}>Save numbers</button>
+                <button onClick={() => setEditing(null)} className={btn.ghost}>{t("pl.cancel")}</button>
+                <button onClick={saveEditing} className={btn.ink}>{t("bu.save")}</button>
               </div>
             </div>
           );
@@ -176,16 +177,16 @@ export default function Budget() {
       </Modal>
 
       {/* add modal */}
-      <Modal open={adding} onClose={() => setAdding(false)} label="Add category">
+      <Modal open={adding} onClose={() => setAdding(false)} label={t("bu.addCat")}>
         <div className="p-7 sm:p-8">
-          <h2 className="font-display text-2xl text-ink">New category</h2>
+          <h2 className="font-display text-2xl text-ink">{t("bu.new")}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Field label="Name"><input className={inputCls} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} placeholder="Late-night snacks" autoFocus /></Field>
-            <Field label="Budget"><input type="number" min={0} className={inputCls} value={newCat.budget} onChange={(e) => setNewCat({ ...newCat, budget: e.target.value })} placeholder="600" /></Field>
+            <Field label={t("bu.name")}><input className={inputCls} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} placeholder={t("bu.name.ph")} autoFocus /></Field>
+            <Field label={t("bu.budget")}><input type="number" min={0} className={inputCls} value={newCat.budget} onChange={(e) => setNewCat({ ...newCat, budget: e.target.value })} placeholder="600" /></Field>
           </div>
           <div className="mt-7 flex justify-end gap-3">
-            <button onClick={() => setAdding(false)} className={btn.ghost}>Cancel</button>
-            <button onClick={addCategory} className={btn.ink}><Plus size={14} /> Add category</button>
+            <button onClick={() => setAdding(false)} className={btn.ghost}>{t("pl.cancel")}</button>
+            <button onClick={addCategory} className={btn.ink}><Plus size={14} /> {t("bu.addCat")}</button>
           </div>
         </div>
       </Modal>

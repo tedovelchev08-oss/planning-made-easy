@@ -16,13 +16,13 @@ import CalendarCard from "./CalendarCard";
 /** a share of a whole, as a width; never NaN when the whole is 0 */
 const share = (part: number, whole: number) => `${whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0}%`;
 
-function Stat({ label, value, of, children }: { label: string; value: string; of?: string; children: React.ReactNode }) {
+function Stat({ label, value, of, ofWord, children }: { label: string; value: string; of?: string; ofWord: string; children: React.ReactNode }) {
   return (
     <div className="pl-row py-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[13.5px] text-[var(--pl-ink-2)]">{label}</span>
         <b className="font-display text-[24px] font-normal leading-none tabular-nums">
-          {value}{of && <small className="ml-1.5 font-sans text-[13px] font-light text-[var(--pl-ink-2)]">of {of}</small>}
+          {value}{of && <small className="ml-1.5 font-sans text-[13px] font-light text-[var(--pl-ink-2)]">{ofWord} {of}</small>}
         </b>
       </div>
       <div className="pl-meter" aria-hidden="true">{children}</div>
@@ -41,7 +41,7 @@ export default function Overview() {
   const weekDone = weekTasks.filter((x) => x.done).length;
   const weekLeft = weekTasks.length - weekDone;
   const nextVendor = db.vendors.find((v) => v.status === "Proposal");
-  const who = (a: string) => (a === "A" ? partnerA : a === "T" ? partnerB : "Together");
+  const who = (a: string) => (a === "A" ? partnerA : a === "T" ? partnerB : t("pl.together"));
 
   const toggleWeek = (id: string) => {
     const task = db.tasks.find((x) => x.id === id);
@@ -49,15 +49,15 @@ export default function Overview() {
     playChime(task && !task.done ? "done" : "undo");
     if (task && !task.done && weekTasks.every((w) => (w.id === id ? true : w.done))) {
       playChime("sparkle");
-      toast("This week, handled", "Every task for the week is done.");
+      toast(t("ov.handled"), t("ov.handled.body"));
       if (!reduced) confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: ["#c9a86a", "#e6cd95", "#7a5c28", "#ede3cf"] });
     }
   };
 
   const summary = weekTasks.length === 0
-    ? "Nothing is set for this week yet."
-    : weekLeft === 0 ? "Everything for this week is done."
-    : `${weekLeft} ${weekLeft === 1 ? "thing" : "things"} left this week.`;
+    ? t("ov.week.none")
+    : weekLeft === 0 ? t("ov.week.done")
+    : weekLeft === 1 ? t("ov.week.leftOne") : t("ov.week.left", { n: weekLeft });
 
   return (
     <div className="space-y-6">
@@ -67,7 +67,7 @@ export default function Overview() {
           {partnerA}{partnerB && <><i className="mx-1.5 font-accent text-[0.7em] text-[var(--pl-gold)]">&amp;</i>{partnerB}</>}
         </p>
         <p className="mt-2 font-accent text-[17px] italic text-[var(--pl-ivory)]/75">
-          {fmtDate(db.wedding.date)} · <span className="text-[var(--pl-gold)]">{stats.days} days to go</span>
+          {fmtDate(db.wedding.date)} · <span className="text-[var(--pl-gold)]">{t("ov.daysToGo", { n: stats.days })}</span>
         </p>
       </div>
 
@@ -83,12 +83,12 @@ export default function Overview() {
           {/* this week */}
           <section className="pl-card" aria-labelledby="week-h">
             <div className="pl-card-h">
-              <h2 id="week-h">This week</h2>
-              {weekTasks.length > 0 && <small>{weekDone} of {weekTasks.length} done</small>}
+              <h2 id="week-h">{t("ov.week")}</h2>
+              {weekTasks.length > 0 && <small>{t("ov.week.count", { done: weekDone, n: weekTasks.length })}</small>}
             </div>
             {weekTasks.length === 0 ? (
               <p className="px-6 py-6 text-[15px] text-[var(--pl-ink-2)]">
-                Choose a few tasks for the week on the <Link to="/planner/timeline" className="text-[var(--pl-bronze)] underline underline-offset-4">timeline</Link>, and they'll wait here.
+                {t("ov.week.emptyA")} <Link to="/planner/timeline" className="text-[var(--pl-bronze)] underline underline-offset-4">{t("ov.week.emptyLink")}</Link>{t("ov.week.emptyB")}
               </p>
             ) : (
               <ul>
@@ -101,7 +101,7 @@ export default function Overview() {
                       <span className={`pl-ring${x.done ? " is-done" : ""}`} aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className={`block text-[15.5px] ${x.done ? "text-[var(--pl-ink-2)] line-through decoration-[rgb(28_26_23/.3)]" : ""}`}>{x.title}</span>
-                        {x.due && <span className="block text-[12.5px] text-[var(--pl-ink-2)]">{x.done ? "done" : `due ${fmtDate(`${x.due}T12:00:00`, { weekday: "long", day: "numeric", month: "short" })}`}</span>}
+                        {x.due && <span className="block text-[12.5px] text-[var(--pl-ink-2)]">{x.done ? t("ov.taskDone") : t("ov.due", { date: fmtDate(`${x.due}T12:00:00`, { weekday: "long", day: "numeric", month: "short" }) })}</span>}
                       </span>
                       <span className="pl-who">{who(x.assignee)}</span>
                     </button>
@@ -110,7 +110,7 @@ export default function Overview() {
               </ul>
             )}
             <div className="border-t border-[var(--pl-line)] px-6 py-3.5">
-              <Link to="/planner/timeline" className="text-[13.5px] text-[var(--pl-bronze)] underline underline-offset-4">The whole timeline</Link>
+              <Link to="/planner/timeline" className="text-[13.5px] text-[var(--pl-bronze)] underline underline-offset-4">{t("ov.timeline")}</Link>
             </div>
           </section>
 
@@ -120,29 +120,29 @@ export default function Overview() {
         <div className="space-y-5">
           {/* where you stand */}
           <section className="pl-card" aria-labelledby="stand-h">
-            <div className="pl-card-h"><h2 id="stand-h">Where you stand</h2></div>
+            <div className="pl-card-h"><h2 id="stand-h">{t("ov.stand")}</h2></div>
             <div className="px-6 pb-2">
-              <Stat label="Guests who said yes" value={String(stats.confirmed)} of={String(stats.total)}>
+              <Stat ofWord={t("pl.of")} label={t("ov.yes")} value={String(stats.confirmed)} of={String(stats.total)}>
                 <span className="bg-[#7aa06a]" style={{ width: share(stats.confirmed, stats.total) }} />
                 <span className="bg-[var(--pl-gold)]" style={{ width: share(stats.pending, stats.total) }} />
               </Stat>
-              <Stat label="Budget left to commit" value={fmtMoney(stats.remaining)} of={fmtMoney(stats.totalBudget)}>
+              <Stat ofWord={t("pl.of")} label={t("ov.left")} value={fmtMoney(stats.remaining)} of={fmtMoney(stats.totalBudget)}>
                 <span className="bg-[var(--pl-ink)]" style={{ width: share(stats.paid, stats.totalBudget) }} />
                 <span className="bg-[var(--pl-gold)]" style={{ width: share(stats.committed - stats.paid, stats.totalBudget) }} />
               </Stat>
-              <Stat label="Plan arranged" value={String(stats.tasksDone)} of={String(stats.tasksTotal)}>
+              <Stat ofWord={t("pl.of")} label={t("ov.arranged")} value={String(stats.tasksDone)} of={String(stats.tasksTotal)}>
                 <span className="bg-[var(--pl-bronze)]" style={{ width: `${stats.progressPct}%` }} />
               </Stat>
             </div>
             <p className="border-t border-[var(--pl-line)] px-6 py-3.5 text-[13px] text-[var(--pl-ink-2)]">
-              {fmtMoney(stats.paid)} paid · {stats.pending} still to answer · {stats.declined} can't come
+              {t("ov.foot", { paid: fmtMoney(stats.paid), pending: stats.pending, declined: stats.declined })}
             </p>
           </section>
 
           {/* the decision that's waiting */}
           {nextVendor && (
             <section className="pl-card" aria-labelledby="decide-h">
-              <div className="pl-card-h"><h2 id="decide-h">Waiting on you</h2><small>a proposal</small></div>
+              <div className="pl-card-h"><h2 id="decide-h">{t("ov.waiting")}</h2><small>{t("ov.proposal")}</small></div>
               <div className="px-6 py-5">
                 <p className="font-display text-[22px] leading-tight">{nextVendor.company}</p>
                 <p className="mt-1 text-[13.5px] text-[var(--pl-ink-2)]">{nextVendor.category} · {fmtMoney(nextVendor.price)}</p>
@@ -152,18 +152,18 @@ export default function Overview() {
                     onClick={() => {
                       patch({ vendors: db.vendors.map((v) => (v.id === nextVendor.id ? { ...v, status: "Booked", contract: true } : v)) });
                       toast(
-                        `${nextVendor.company} booked`,
+                        t("ov.booked", { company: nextVendor.company }),
                         nextVendor.budgetId
-                          ? `Contract signed — ${fmtMoney(nextVendor.price)} now committed in Budget.`
-                          : "Contract signed. Link the vendor to a budget category to track its commitment.",
+                          ? t("ov.booked.budget", { price: fmtMoney(nextVendor.price) })
+                          : t("ov.booked.noBudget"),
                       );
                     }}
                     className="h-11 flex-1 rounded-[2px] bg-[var(--pl-onyx)] text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer"
                   >
-                    Book them
+                    {t("ov.book")}
                   </button>
                   <Link to="/planner/vendors" className="flex h-11 items-center rounded-[2px] border border-[var(--pl-line)] px-4 text-[13.5px] transition hover:border-[rgb(28_26_23/.35)]">
-                    Later
+                    {t("ov.later")}
                   </Link>
                 </div>
               </div>
@@ -174,14 +174,14 @@ export default function Overview() {
           {db.rsvpLog.length > 0 && (
             <section className="pl-card" aria-labelledby="replies-h">
               <div className="pl-card-h">
-                <h2 id="replies-h">Latest replies</h2>
-                <Link to="/planner/invitation?tab=replies" className="text-[13px] text-[var(--pl-bronze)] underline underline-offset-4">All replies</Link>
+                <h2 id="replies-h">{t("ov.replies")}</h2>
+                <Link to="/planner/invitation?tab=replies" className="text-[13px] text-[var(--pl-bronze)] underline underline-offset-4">{t("ov.allReplies")}</Link>
               </div>
               <ul className="px-6 pb-2">
                 {db.rsvpLog.slice(0, 4).map((e) => (
                   <li key={e.id} className="pl-row flex items-baseline gap-3 py-3 text-[14.5px]">
                     <span className={`h-2 w-2 shrink-0 translate-y-[-1px] rounded-full ${e.answer === "yes" ? "bg-[#7aa06a]" : "bg-[#b55a45]"}`} aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate">{e.name} <span className="text-[var(--pl-ink-2)]">{e.answer === "yes" ? "is coming" : "can't make it"}</span></span>
+                    <span className="min-w-0 flex-1 truncate">{e.name} <span className="text-[var(--pl-ink-2)]">{e.answer === "yes" ? t("ov.coming") : t("ov.cantCome")}</span></span>
                     <span className="shrink-0 text-[12.5px] text-[var(--pl-ink-2)]">{timeAgo(e.at)}</span>
                   </li>
                 ))}
