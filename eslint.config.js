@@ -41,9 +41,10 @@ export default tseslint.config(
       "react-hooks/exhaustive-deps": "warn",
     },
   },
-  // Node, not the browser: configs, the end-to-end test and its dev-server plugin
+  // Node, not the browser: configs, the end-to-end test and its dev-server plugin,
+  // and the ad-recording script
   {
-    files: ["e2e/**", "playwright.config.ts", "vite.config.js", "vitest.config.ts"],
+    files: ["e2e/**", "playwright.config.ts", "vite.config.js", "vitest.config.ts", "marketing/**/*.mjs"],
     languageOptions: { globals: { ...globals.node } },
   },
 );

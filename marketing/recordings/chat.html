@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat (recording set)</title>
+<!--
+  A generic messaging screen for Twofold's ads: a friend sends the invitation link,
+  the guest replies. Deliberately not WhatsApp's or iMessage's look (no logos, no
+  wallpaper, neutral colours). Rendered at 360x640 CSS px, recorded at 3x.
+
+  ?scene=invite  the couple's message and the invitation link arrive, then a tap
+  ?scene=reply   the guest types her reply, sends it, a heart and an answer come back
+  Each scene runs on its own clock from load; window.__done turns true at the end.
+-->
+<style>
+  :root {
+    --bg: #f4f2ee; --ink: #1c1b19; --muted: #8a867e;
+    --in: #ffffff; --out: #2f3a33; --out-ink: #f4f1ea; --line: rgba(28,27,25,.08);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); }
+  body { font: 15px/1.35 -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .phone { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+  .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px 0 26px; font-weight: 600; font-size: 14px; }
+  .status .icons { display: flex; gap: 3px; align-items: flex-end; }
+  .status .icons .battery { margin-left: 4px; align-self: center; }
+  .bar { width: 3px; background: var(--ink); border-radius: 1px; display: inline-block; }
+  .battery { width: 22px; height: 11px; border: 1.5px solid var(--ink); border-radius: 3px; padding: 1px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: var(--ink); border-radius: 0 1px 1px 0; }
+  .battery i { display: block; height: 100%; width: 78%; background: var(--ink); border-radius: 1px; }
+
+  .head { display: flex; align-items: center; gap: 10px; padding: 6px 14px 10px; border-bottom: 1px solid var(--line); background: rgba(244,242,238,.96); }
+  .back { width: 10px; height: 10px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); margin-right: 4px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #c9a86a, #8a6a35); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+  .who b { display: block; font-size: 16px; font-weight: 600; }
+  .who small { color: var(--muted); font-size: 12.5px; }
+
+  .thread { flex: 1; overflow: hidden; padding: 12px 12px 8px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .chip { align-self: center; font-size: 11.5px; color: var(--muted); background: rgba(28,27,25,.05); padding: 3px 10px; border-radius: 10px; margin: 6px 0 2px; }
+  .msg { max-width: 76%; padding: 8px 12px 7px; border-radius: 18px; font-size: 15.5px; position: relative; opacity: 0; transform: translateY(8px) scale(.97); transform-origin: bottom left; transition: opacity .22s ease-out, transform .32s cubic-bezier(.2,1.2,.4,1); }
+  .msg.show { opacity: 1; transform: none; }
+  .msg.in { align-self: flex-start; background: var(--in); border-bottom-left-radius: 6px; box-shadow: 0 1px 1px rgba(0,0,0,.05); }
+  .msg.out { align-self: flex-end; background: var(--out); color: var(--out-ink); border-bottom-right-radius: 6px; transform-origin: bottom right; }
+  .msg .t { font-size: 10.5px; opacity: .5; margin-left: 8px; float: right; margin-top: 6px; }
+  .msg.instant { transition: none; opacity: 1; transform: none; }
+
+  .typing { align-self: flex-start; background: var(--in); border-radius: 18px; border-bottom-left-radius: 6px; padding: 11px 14px; display: none; gap: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.05); }
+  .typing.show { display: flex; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #b9b4aa; animation: dot 1.1s infinite ease-in-out; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5 } 30% { transform: translateY(-4px); opacity: 1 } }
+
+  .card { max-width: 82%; padding: 0; overflow: hidden; }
+  .card .lead { padding: 8px 12px 6px; }
+  .card img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 63%; background: #0e1424; }
+  .card .meta { padding: 8px 12px 9px; border-top: 1px solid var(--line); background: #faf9f6; }
+  .card .meta b { display: block; font-size: 14.5px; }
+  .card .meta span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .card .meta em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: 4px; letter-spacing: .02em; }
+
+  .react { position: absolute; left: -10px; bottom: -12px; background: #fff; border-radius: 12px; padding: 1px 5px; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,.15); transform: scale(0); transition: transform .3s cubic-bezier(.2,1.6,.4,1); }
+  .react.show { transform: scale(1); }
+  .msg.out .react { left: auto; right: 14px; bottom: -13px; }
+  .msg.out.reacted { margin-bottom: 12px; transition: opacity .22s ease-out, transform .32s cubic-bezier(.2,1.2,.4,1), margin .25s ease-out; }
+
+  .tap { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(28,27,25,.18); border: 2px solid rgba(255,255,255,.7); transform: scale(.4); opacity: 0; pointer-events: none; }
+  .tap.go { animation: tap .55s ease-out forwards; }
+  @keyframes tap { 0% { transform: scale(.4); opacity: 0 } 30% { opacity: 1 } 100% { transform: scale(1.15); opacity: 0 } }
+
+  .compose { display: flex; align-items: center; gap: 8px; padding: 8px 10px 10px; border-top: 1px solid var(--line); background: var(--bg); }
+  .field { flex: 1; min-height: 36px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 8px 14px; font-size: 15.5px; color: var(--ink); }
+  .field.empty { color: #b0aba2; }
+  .caret { display: inline-block; width: 1.5px; height: 17px; background: #2f6fd6; vertical-align: -3px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+  .send { width: 36px; height: 36px; border-radius: 50%; background: var(--out); display: grid; place-items: center; transition: transform .15s; }
+  .send.press { transform: scale(.86); }
+  .send svg { width: 16px; height: 16px; }
+
+  .keys { display: none; background: #d6d3cd; padding: 6px 3px 18px; }
+  .keys.show { display: block; }
+  .row { display: flex; justify-content: center; gap: 5px; margin: 0 0 9px; }
+  .key { width: 30px; height: 40px; background: #fdfcfa; border-radius: 5px; box-shadow: 0 1px 0 rgba(0,0,0,.25); display: grid; place-items: center; font-size: 18px; }
+  .key.wide { width: 170px; font-size: 13px; color: var(--muted); }
+  .key.down { background: #b9b5ae; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <span class="bar" style="height:5px"></span><span class="bar" style="height:7px"></span><span class="bar" style="height:9px"></span><span class="bar" style="height:11px"></span>
+      <span class="battery"><i></i></span>
+    </span>
+  </div>
+  <div class="head">
+    <span class="back"></span>
+    <span class="avatar">M</span>
+    <span class="who"><b>Maya</b><small id="presence">online</small></span>
+  </div>
+  <div class="thread" id="thread">
+    <span class="chip">Yesterday</span>
+    <div class="msg in instant">are you free in august?? 👀<span class="t">21:14</span></div>
+    <div class="msg out instant">for you? always 😌<span class="t">21:15</span></div>
+    <span class="chip">Today</span>
+    <div class="msg in" id="m1">IT'S OFFICIAL 💍💍<span class="t">19:02</span></div>
+    <div class="msg in card" id="m2">
+      <div class="lead">here's your invitation ✨</div>
+      <img id="thumb" alt="">
+      <div class="meta"><b>Maya &amp; Theo · You're invited</b><span>11 August 2027 · The Glasshouse</span></div>
+    </div>
+    <div class="msg out" id="m3"><span id="m3t"></span><span class="t">19:04</span><span class="react" id="heart">❤️</span></div>
+    <div class="msg in" id="m4">AAAH 🥹 can't wait to see you there<span class="t">19:05</span></div>
+    <div class="typing" id="typing"><i></i><i></i><i></i></div>
+  </div>
+  <div class="compose">
+    <div class="field empty" id="field">Message</div>
+    <div class="send" id="send"><svg viewBox="0 0 24 24" fill="none" stroke="#f4f1ea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+  </div>
+  <div class="keys" id="keys">
+    <div class="row"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+    <div class="row"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+    <div class="row"><span class="key">z</span><span class="key">x</span><span class="key">c</span><span class="key">v</span><span class="key">b</span><span class="key">n</span><span class="key">m</span></div>
+    <div class="row"><span class="key wide">space</span></div>
+  </div>
+  <div class="tap" id="tap"></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const scene = q.get('scene') || 'invite';
+  const thumb = q.get('thumb');
+  if (thumb) document.getElementById('thumb').src = thumb;
+  const $ = (id) => document.getElementById(id);
+  const show = (el) => el.classList.add('show');
+  const hide = (el) => { el.style.display = 'none'; };
+  const at = (ms, fn) => setTimeout(fn, ms);
+  window.__done = false;
+
+  // messages that haven't happened yet in this scene take no space
+  const later = (...ids) => ids.forEach((id) => hide($(id)));
+
+  if (scene === 'invite') {
+    later('m3', 'm4');
+    hide($('m1')); hide($('m2'));
+    at(700, () => { $('presence').textContent = 'typing…'; show($('typing')); });
+    at(2100, () => { $('typing').classList.remove('show'); $('m1').style.display = ''; requestAnimationFrame(() => show($('m1'))); $('presence').textContent = 'online'; });
+    at(2900, () => { $('presence').textContent = 'typing…'; show($('typing')); });
+    at(4300, () => { $('typing').classList.remove('show'); $('m2').style.display = ''; requestAnimationFrame(() => show($('m2'))); $('presence').textContent = 'online'; });
+    at(6200, () => {
+      const r = $('thumb').getBoundingClientRect();
+      const tap = $('tap');
+      tap.style.left = (r.left + r.width * 0.55) + 'px';
+      tap.style.top = (r.top + r.height * 0.5) + 'px';
+      tap.classList.add('go');
+    });
+    at(7000, () => { window.__done = true; });
+  } else {
+    // the invitation already arrived; she's back from opening it
+    later('m4');
+    $('m1').classList.add('instant'); $('m2').classList.add('instant');
+    hide($('m3'));
+    const text = "omg this is insane 😭😭 we're SO coming";
+    const field = $('field');
+    show($('keys'));
+    at(300, () => { field.classList.remove('empty'); field.innerHTML = '<span class="caret"></span>'; });
+    const chars = Array.from(text);
+    let i = 0;
+    const keys = Array.from(document.querySelectorAll('.key'));
+    const type = () => {
+      i++;
+      field.innerHTML = chars.slice(0, i).join('') + '<span class="caret"></span>';
+      const k = keys[(i * 7) % keys.length];
+      k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 70);
+      if (i < chars.length) setTimeout(type, chars[i] === ' ' ? 95 : 62);
+    };
+    at(700, type);
+    const typedBy = 700 + chars.length * 66 + 250;
+    at(typedBy, () => $('send').classList.add('press'));
+    at(typedBy + 150, () => {
+      $('send').classList.remove('press');
+      field.textContent = 'Message'; field.classList.add('empty');
+      $('keys').classList.remove('show');
+      $('m3t').textContent = text;
+      $('m3').style.display = ''; requestAnimationFrame(() => show($('m3')));
+    });
+    at(typedBy + 1200, () => { $('m3').classList.add('reacted'); show($('heart')); });
+    at(typedBy + 1700, () => { $('presence').textContent = 'typing…'; show($('typing')); });
+    at(typedBy + 3100, () => { $('typing').classList.remove('show'); $('m4').style.display = ''; requestAnimationFrame(() => show($('m4'))); $('presence').textContent = 'online'; });
+    at(typedBy + 4600, () => { window.__done = true; });
+  }
+</script>
+</body>
+</html>

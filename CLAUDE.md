@@ -143,6 +143,11 @@ As of 2026-11-30:
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
      a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency
      audit in CI; drop the `website_config` table once nothing needs it.
+- **Ad recordings (2026-11-30, Mac):** `marketing/recordings/`: the real screen side of the planned
+  short ads (chat receives the invitation link, Celestial opens, the guest replies, the answer lands in
+  the planner), 1080x1920 MP4s in `clips/`, re-recordable with `node marketing/recordings/record.mjs`
+  (encoder is macOS Swift, no ffmpeg). AI shots of people are still to make (ElevenLabs, Kling 3 Pro;
+  owner has no credits yet). Rules in its README: scenes, not testimonials; a generic chat, not WhatsApp.
 - **Design audit (2026-11-15), parked:** `docs/DESIGN-AUDIT.md`. Golden Hour prototype (the
   proposed Plaster replacement: live sky, sea and sun for the couple's date and place) is on
   `proto/golden-hour`, draft PR #131, not for merging as is.

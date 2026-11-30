@@ -15,3 +15,6 @@ founder/
 # Playwright
 /test-results/
 /playwright-report/
+
+# ad recordings: raw screencast frames and work-in-progress encodes (finished clips live in marketing/recordings/clips/)
+marketing/recordings/out/
