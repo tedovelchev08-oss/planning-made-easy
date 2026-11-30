@@ -134,8 +134,11 @@ As of 2026-11-30:
      only when a wedding speaks them (`loadLocale` / `useLocale` in `i18n.tsx`), because the
      size check failed at 238 KB with everything bundled (now 222 KB). `translate()` falls back by
      language (fr-CA reads French). Meals show translated, stored in English (`MEALS`).
-     `text.test.ts` fails if a language misses a line or a `{token}`. **Still English:** Guests,
-     Vendors, Seating, the Invitation page and its sheets, Cmd-K, reminders (`nudges.ts`),
+     `text.test.ts` fails if a language misses a line or a `{token}`. **PR #143:** Guests and
+     Vendors (vendor statuses and kinds, like meals, show translated but are stored in English).
+     The first download is 224 KB of the 230 KB budget: English planner text is built in, so
+     Seating and the Invitation page will need English to load on demand too (planner-only
+     lines out of `text/en.ts` into a chunk the landing page doesn't need). **Still English:** the Invitation page and its sheets, Cmd-K, reminders (`nudges.ts`),
      sign-in and landing pages, server error messages, the link-preview text, and the 16 studio
      designs. Translations are mine: a native speaker should read them (German uses Sie,
      Spanish tú).
