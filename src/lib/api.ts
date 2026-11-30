@@ -439,6 +439,49 @@ export function subscribeToWedding(weddingId: string, onChange: (c: RemoteChange
   return () => { void s.removeChannel(channel); };
 }
 
+/** Someone else in the plan right now: their first name and the page they're on. */
+export interface Peer { id: string; name: string; page: string }
+
+/**
+ * "Your partner is here" (0023). A PRIVATE presence channel per wedding:
+ * Realtime asks the database whether this signed-in person is a member
+ * before letting them join or see who else is there. Each open planner
+ * shares only a first name and the page it shows; several tabs of the same
+ * person count once (the presence key is their account).
+ */
+export function joinPresence(
+  weddingId: string,
+  me: { id: string; name: string; page: string },
+  onPeers: (peers: Peer[]) => void,
+): { setPage: (page: string) => void; leave: () => void } {
+  const s = requireSb();
+  const channel = s.channel(`presence:${weddingId}`, { config: { private: true, presence: { key: me.id } } });
+  let mine = { name: me.name, page: me.page };
+  let joined = false;
+  channel.on("presence" as never, { event: "sync" } as never, () => {
+    const state = channel.presenceState() as Record<string, { name?: string; page?: string }[]>;
+    onPeers(Object.entries(state)
+      .filter(([id]) => id !== me.id)
+      .map(([id, metas]) => {
+        const last = metas[metas.length - 1] ?? {};
+        return { id, name: (last.name ?? "").slice(0, 40) || "Your partner", page: (last.page ?? "").slice(0, 80) };
+      }));
+  });
+  channel.subscribe((status: string) => {
+    if (status !== "SUBSCRIBED") return;
+    joined = true;
+    void channel.track(mine);
+  });
+  return {
+    setPage(page) {
+      if (page === mine.page) return;
+      mine = { ...mine, page };
+      if (joined) void channel.track(mine);
+    },
+    leave() { void s.removeChannel(channel); },
+  };
+}
+
 /** Rows newer than `since` that the couple hasn't seen yet. */
 export async function fetchFreshRsvps(weddingId: string, since: number): Promise<RsvpEntry[]> {
   const { data, error } = await requireSb()

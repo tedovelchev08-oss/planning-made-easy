@@ -6,7 +6,7 @@ import {
   Armchair, BellRing, Check, Clock3, ExternalLink, Gift, LayoutDashboard, Mail,
   Download, Link2, Loader2, LogOut, Menu, Plus, Search, Store, Trash2, Users, Wallet, X,
 } from "lucide-react";
-import { useApp, useStats, useSync, type SyncStatus } from "../../lib/store";
+import { useApp, usePresence, useStats, useSync, type SyncStatus } from "../../lib/store";
 import { SUPPORT_EMAIL, guestLink } from "../../lib/links";
 import { downloadExport } from "../../lib/exportData";
 import { deleteAccount } from "../../lib/api";
@@ -67,6 +67,40 @@ function SyncChip() {
       <span className="md:hidden">{m.short}</span>
       <span className="hidden md:inline">{m.label}</span>
       <span className="sr-only">{`. ${detail}`}</span>
+    </span>
+  );
+}
+
+/** what each planner address is called, for "Boris is on Seating" */
+export function pageName(path: string): string | null {
+  const page = path.replace(/^\/(planner|demo)\/?/, "").split(/[/?#]/)[0];
+  const names: Record<string, string> = {
+    "": "Overview", guests: "Guests", budget: "Budget", timeline: "Timeline", vendors: "Vendors",
+    seating: "Seating", registry: "Registry", invitation: "Invitation",
+  };
+  return /^\/(planner|demo)(\/|$)/.test(path) ? names[page] ?? null : null;
+}
+
+/**
+ * "Boris is here · Seating": the other partner has the plan open. Says where,
+ * so two people don't rearrange the same tables at once. Hidden when alone.
+ */
+function PresenceChip() {
+  const { peers, setPage } = usePresence();
+  const { pathname } = useLocation();
+  useEffect(() => { setPage(pathname); }, [pathname, setPage]);
+  if (peers.length === 0) return null;
+  const first = peers[0];
+  const where = pageName(first.page);
+  const who = peers.length > 1 ? `${first.name} and ${peers.length - 1} more` : first.name;
+  const here = where && where === pageName(pathname) ? "here too" : where ? `on ${where}` : "here";
+  return (
+    <span
+      role="status"
+      className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--pl-line)] bg-[var(--pl-card)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--pl-ink)] md:px-3"
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-[#7aa06a]" aria-hidden="true" />
+      <span className="max-w-[9rem] truncate md:max-w-none">{who} <span className="text-[var(--pl-ink-2)]">is {here}</span></span>
     </span>
   );
 }
@@ -297,6 +331,7 @@ export default function Shell() {
               <Search size={18} strokeWidth={1.6} />
             </button>
 
+            <PresenceChip />
             <SyncChip />
 
             <Reminders />

@@ -18,7 +18,7 @@ import {
   EntityKey, acceptPendingInvites, authApi, budgetToRow, createWedding, customTplToRow, fetchFreshRsvps,
   fetchWorkspace, guestToRow, invitationToRow, invitePartner as apiInvitePartner, isUuid, myWeddingId, newId,
   refreshEntitlement as apiRefreshEntitlement, registryToRow, rsvpToRow, syncEntity, tableToRow, taskToRow, venueObjectToRow,
-  versionKey, subscribeToWedding, type RemoteChange, type Versions,
+  versionKey, subscribeToWedding, joinPresence, type Peer, type RemoteChange, type Versions,
 } from "./api";
 
 /* ------------------------------------------------------------------ */
@@ -246,6 +246,13 @@ const Ctx = createContext<AppCtx | null>(null);
 interface ToastCtx { toasts: Toast[]; dismissToast: (id: number) => void }
 const ToastsCtx = createContext<ToastCtx | null>(null);
 const SyncCtx = createContext<SyncState | null>(null);
+
+/*
+ * Who else has the plan open (0023), in its own context for the same reason:
+ * a partner moving between pages redraws the presence chip, nothing else.
+ */
+interface PresenceCtx { peers: Peer[]; setPage: (page: string) => void }
+const PresenceContext = createContext<PresenceCtx>({ peers: [], setPage: () => {} });
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const mode = useMemo(bootMode, []);
@@ -713,6 +720,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [mode, weddingId, booting, onRemoteChange]);
 
+  /* ------------------------------ presence ------------------------------ */
+
+  const [peers, setPeers] = useState<Peer[]>([]);
+  const presenceRef = useRef<{ setPage: (page: string) => void; leave: () => void } | null>(null);
+  const pageRef = useRef(typeof window === "undefined" ? "/planner" : window.location.pathname);
+  useEffect(() => {
+    const uid = bootedUid.current;
+    if (mode !== "cloud" || !weddingId || booting || !uid) return;
+    let alive = true;
+    // the first name they gave at sign-up; the address before the @ otherwise
+    void Promise.resolve().then(() => authApi.signupWedding()).catch(() => null).then((w) => {
+      if (!alive) return;
+      const name = w?.partner_a || userRef.current?.name || "Your partner";
+      try {
+        presenceRef.current = joinPresence(weddingId, { id: uid, name, page: pageRef.current }, setPeers);
+      } catch { /* no presence: the plan works the same */ }
+    });
+    return () => {
+      alive = false;
+      presenceRef.current?.leave();
+      presenceRef.current = null;
+      setPeers([]);
+    };
+  }, [mode, weddingId, booting]);
+  const setPage = useCallback((page: string) => { pageRef.current = page; presenceRef.current?.setPage(page); }, []);
+  const presenceValue = useMemo<PresenceCtx>(() => ({ peers, setPage }), [peers, setPage]);
+
   useEffect(() => {
     if (mode !== "cloud") return;
     const AWAY_MS = 2 * 60 * 1000;
@@ -836,7 +870,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       <SyncCtx.Provider value={sync}>
-        <ToastsCtx.Provider value={toastValue}>{children}</ToastsCtx.Provider>
+        <PresenceContext.Provider value={presenceValue}>
+          <ToastsCtx.Provider value={toastValue}>{children}</ToastsCtx.Provider>
+        </PresenceContext.Provider>
       </SyncCtx.Provider>
     </Ctx.Provider>
   );
@@ -848,6 +884,9 @@ export function useToasts() {
   if (!ctx) throw new Error("useToasts outside AppProvider");
   return ctx;
 }
+
+/** who else has the plan open, and how to say which page this tab shows */
+export const usePresence = () => useContext(PresenceContext);
 
 /** saving / saved / offline: where the couple's edits stand */
 export function useSync() {
