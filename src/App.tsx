@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./lib/store";
-import { I18nProvider } from "./lib/i18n";
+import { I18nProvider, loadLocale } from "./lib/i18n";
 import Home from "./pages/Home";
 import { arrivedFromResetLink, arrivedWithLinkError } from "./lib/supabase";
 import AuthLinks from "./components/AuthLinks";
@@ -16,14 +16,16 @@ import {
  * arrives when it is opened: a guest gets the invitation, a visitor the
  * sign-in card, and the planner's pages come one at a time.
  */
-const GuestInvite = lazyPage(() => import("./pages/GuestInvite"));
+/** a page that reads lines beyond the built-in English waits for them, so no key ever shows */
+const withText = <T,>(page: Promise<T>) => Promise.all([page, loadLocale("en-US")]).then(([m]) => m);
+const GuestInvite = lazyPage(() => withText(import("./pages/GuestInvite")));
 const NotFound = lazyPage(() => import("./pages/NotFound"));
 const LegalPage = lazyPage(() => import("./pages/LegalPage"));
 const SignInPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.SignInPage })));
 const BeginPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.BeginPage })));
 const ForgottenPasswordPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.ForgottenPasswordPage })));
 const NewPasswordPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.NewPasswordPage })));
-const Shell = lazyPage(() => import("./components/dashboard/Shell"));
+const Shell = lazyPage(() => withText(import("./components/dashboard/Shell")));
 const PlannerGate = lazyPage(() => import("./components/dashboard/PlannerGate"));
 const Overview = lazyPage(() => import("./components/dashboard/Overview"));
 const Guests = lazyPage(() => import("./components/dashboard/Guests"));

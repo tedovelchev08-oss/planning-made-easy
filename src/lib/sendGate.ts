@@ -18,6 +18,8 @@ export type SendGate = {
   feature: Feature;
   /** what the couple is trying, in a few words: "the Celestial design" */
   what: string;
+  /** the design's name, when that is what the plan lacks; otherwise it's their own colours and photo */
+  design?: string;
 } | null;
 
 /** whether the couple's own colours, lettering or photo are on the invitation */
@@ -31,11 +33,11 @@ export function sendGate(db: Pick<Db, "plan" | "invitation">): SendGate {
   const cfg = db.invitation;
   const studio = studioDesignOf(cfg.templateId);
   if (studio) {
-    if (!planAllows(db.plan, studio)) return { plan: studio.plan, feature: studio.plan === "luxe" ? "premiumDesigns" : "allDesigns", what: `the ${studio.name} design` };
+    if (!planAllows(db.plan, studio)) return { plan: studio.plan, feature: studio.plan === "luxe" ? "premiumDesigns" : "allDesigns", what: `the ${studio.name} design`, design: studio.name };
     return null;
   }
   const t = seedTemplates.find((x) => x.id === cfg.templateId);
-  if (t && !designOnPlan(db.plan, t)) return { plan: t.luxe ? "luxe" : "celebration", feature: t.luxe ? "premiumDesigns" : "allDesigns", what: `the ${t.name} design` };
+  if (t && !designOnPlan(db.plan, t)) return { plan: t.luxe ? "luxe" : "celebration", feature: t.luxe ? "premiumDesigns" : "allDesigns", what: `the ${t.name} design`, design: t.name };
   if (!can(db.plan, "customize") && ownLook(cfg)) return { plan: "celebration", feature: "customize", what: "your own colours and photo" };
   return null;
 }

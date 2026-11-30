@@ -4,6 +4,7 @@ import { useApp } from "../../lib/store";
 import { deletePhoto, isUploadedPhoto, photoFileProblem, uploadPhoto } from "../../lib/api";
 import { preparePhoto } from "../../lib/images";
 import { playChime } from "../../lib/sound";
+import { useT } from "../../lib/i18n";
 
 /**
  * The couple's own photo for their invitation: resized and stripped of its
@@ -12,7 +13,7 @@ import { playChime } from "../../lib/sound";
  *
  * `photo` is invitation_config.photo; `onChange` saves a new address (or null).
  */
-export function PhotoUpload({ photo, onChange, compact = false, label = "your invitation photo" }: {
+export function PhotoUpload({ photo, onChange, compact = false, label: given }: {
   photo: string | null;
   onChange: (url: string | null) => void;
   compact?: boolean;
@@ -20,6 +21,8 @@ export function PhotoUpload({ photo, onChange, compact = false, label = "your in
   label?: string;
 }) {
   const { toast, mode, weddingId } = useApp();
+  const { t } = useT();
+  const label = given ?? t("inv.p.label");
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const own = isUploadedPhoto(photo) ? photo : null;
@@ -32,23 +35,23 @@ export function PhotoUpload({ photo, onChange, compact = false, label = "your in
 
   const pick = async (file: File) => {
     const problem = photoFileProblem(file);
-    if (problem) { toast("We can't use that file", problem, "warn"); return; }
+    if (problem) { toast(t("inv.cantUse"), problem, "warn"); return; }
     setBusy(true);
     try {
       const prepared = await preparePhoto(file);
       if (mode !== "cloud" || !weddingId) {
         // demo: nothing to store it in; show it here, and say it won't last
         onChange(URL.createObjectURL(prepared));
-        toast("Showing it in the demo", "Photos are saved for real weddings; this one lasts until you leave.", "info");
+        toast(t("inv.p.demo"), t("inv.p.demo.body"), "info");
       } else {
         const url = await uploadPhoto(weddingId, prepared);
         onChange(url);
-        toast("Your photo is in", "Guests see it when they open your invitation.");
+        toast(t("inv.p.in"), t("inv.p.in.body"));
       }
       playChime("sparkle");
       forget(own);
     } catch (err) {
-      toast("Your photo didn't upload", err instanceof Error ? err.message : "Please try again.", "warn");
+      toast(t("inv.p.fail"), err instanceof Error ? err.message : t("inv.tryAgain"), "warn");
     } finally {
       setBusy(false);
     }
@@ -57,7 +60,7 @@ export function PhotoUpload({ photo, onChange, compact = false, label = "your in
   const remove = () => {
     onChange(null);
     forget(own);
-    toast("Photo removed", undefined, "info");
+    toast(t("inv.p.removed"), undefined, "info");
   };
 
   return (
@@ -71,16 +74,16 @@ export function PhotoUpload({ photo, onChange, compact = false, label = "your in
         <button type="button" disabled={busy} aria-busy={busy} onClick={() => fileRef.current?.click()}
           className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-[0.8rem] font-medium text-ink transition hover:border-ink/50 disabled:cursor-wait cursor-pointer">
           {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
-          {busy ? "Uploading…" : own ? "Replace your photo" : "Upload your photo"}
+          {busy ? t("inv.uploading") : own ? t("inv.p.replace") : t("inv.p.upload")}
         </button>
         {own && !busy && (
           <button type="button" onClick={remove} className="text-[0.72rem] font-medium text-ink-mute transition hover:text-blush-deep cursor-pointer">
-            Remove it
+            {t("inv.p.remove")}
           </button>
         )}
-        {!own && !compact && <span className="text-[0.68rem] font-medium text-ink-mute">JPEG, PNG, WebP or HEIC. We resize it and remove where it was taken.</span>}
+        {!own && !compact && <span className="text-[0.68rem] font-medium text-ink-mute">{t("inv.p.types")}</span>}
       </span>
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" aria-label={`Upload ${label}`}
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" aria-label={t("inv.p.uploadAria", { label })}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = ""; }} />
     </div>
   );

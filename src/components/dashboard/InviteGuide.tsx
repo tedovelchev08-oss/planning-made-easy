@@ -1,6 +1,7 @@
 import type React from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useT } from "../../lib/i18n";
 
 /**
  * The first-time walk-through on the Invitation page (A + C, step 4).
@@ -26,6 +27,7 @@ export function InviteGuide({ steps, onPoint, onClose, onShare }: {
   onClose: () => void;
   onShare: () => void;
 }) {
+  const { t } = useT();
   const [at, setAt] = useState(0);
   const step = steps[Math.min(at, steps.length - 1)];
   const last = at >= steps.length - 1;
@@ -47,28 +49,28 @@ export function InviteGuide({ steps, onPoint, onClose, onShare }: {
   }, [onClose]);
 
   return (
-    <aside className="pl-guide" aria-label="Your invitation, step by step">
+    <aside className="pl-guide" aria-label={t("inv.g")}>
       <div className="flex items-center gap-3">
         <div className="flex flex-1 gap-1.5" aria-hidden="true">
           {steps.map((s, i) => <i key={s.id} className={`pl-guide-tick ${i <= at ? "is-done" : ""}`} />)}
         </div>
-        <button type="button" onClick={onClose} aria-label="Close the walk-through" className="pl-guide-x"><X size={15} strokeWidth={1.6} /></button>
+        <button type="button" onClick={onClose} aria-label={t("inv.g.close")} className="pl-guide-x"><X size={15} strokeWidth={1.6} /></button>
       </div>
-      <p className="pl-guide-count">Step {at + 1} of {steps.length}</p>
+      <p className="pl-guide-count">{t("inv.g.step", { n: at + 1, total: steps.length })}</p>
       <h2 ref={heading} tabIndex={-1} className="font-display text-[30px] leading-[1.1] outline-none">{step.question}</h2>
       <p className="text-[14.5px] leading-relaxed text-[rgb(237_227_207/.8)]">{step.help}</p>
       {step.body && <div className="space-y-3">{step.body}</div>}
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-        {at > 0 && <button type="button" onClick={() => setAt(at - 1)} className="pl-guide-btn pl-guide-ghost">Back</button>}
+        {at > 0 && <button type="button" onClick={() => setAt(at - 1)} className="pl-guide-btn pl-guide-ghost">{t("inv.g.back")}</button>}
         {last ? (
           <>
-            <button type="button" onClick={onShare} className="pl-guide-btn pl-guide-gold">Share it</button>
-            <button type="button" onClick={onClose} className="pl-guide-btn pl-guide-ghost">Keep editing</button>
+            <button type="button" onClick={onShare} className="pl-guide-btn pl-guide-gold">{t("inv.g.shareIt")}</button>
+            <button type="button" onClick={onClose} className="pl-guide-btn pl-guide-ghost">{t("inv.g.keep")}</button>
           </>
         ) : (
           <>
-            <button type="button" onClick={() => setAt(at + 1)} className="pl-guide-btn pl-guide-gold">Next</button>
-            <button type="button" onClick={() => setAt(at + 1)} className="pl-guide-skip">Skip this</button>
+            <button type="button" onClick={() => setAt(at + 1)} className="pl-guide-btn pl-guide-gold">{t("inv.g.next")}</button>
+            <button type="button" onClick={() => setAt(at + 1)} className="pl-guide-skip">{t("inv.g.skip")}</button>
           </>
         )}
       </div>
