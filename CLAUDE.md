@@ -126,13 +126,19 @@ As of 2026-11-30:
      `usePresence()` in `store.tsx` (its own context), `PresenceChip` and `pageName()` in
      `Shell.tsx`. Shares only a first name (sign-up's `partner_a`) and the page path. The
      end-to-end test now signs a second member in and checks each sees the other.
-  5. **Translations, in progress.** PR #141: the guest's invitation page (`GuestInvite.tsx`) in
-     all five languages, from the wedding's locale (`src/lib/i18n-guest.ts`, merged into the
-     dictionaries in `i18n.tsx`; `translate()` falls back by language, fr-CA reads French). Meals
-     show translated but the stored answer keeps the English name (`MEALS`). `i18n-guest.test.ts`
-     fails if a language misses a line or a `{token}`. Still English: the planner, sign-in and
-     landing pages, server error messages from `/api/rsvp`, the link-preview text
-     (`api/invite-page.ts`), and the 16 studio designs in `public/designs/`. Next: the planner.
+  5. **Translations, in progress.** Done (#141): the guest's invitation page in all five
+     languages, from the wedding's locale. **PR #142:** the planner, part 1: the frame around
+     every page (save status, presence, account menu, delete sheet, quick actions), Overview,
+     Budget, Timeline, Registry; "5m ago" (`timeAgo`) follows the wedding's language. All lines
+     live in `src/lib/text/<lang>.ts`: English is built in (the fallback); the other four load
+     only when a wedding speaks them (`loadLocale` / `useLocale` in `i18n.tsx`), because the
+     size check failed at 238 KB with everything bundled (now 222 KB). `translate()` falls back by
+     language (fr-CA reads French). Meals show translated, stored in English (`MEALS`).
+     `text.test.ts` fails if a language misses a line or a `{token}`. **Still English:** Guests,
+     Vendors, Seating, the Invitation page and its sheets, Cmd-K, reminders (`nudges.ts`),
+     sign-in and landing pages, server error messages, the link-preview text, and the 16 studio
+     designs. Translations are mine: a native speaker should read them (German uses Sie,
+     Spanish tú).
   6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
      a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency
