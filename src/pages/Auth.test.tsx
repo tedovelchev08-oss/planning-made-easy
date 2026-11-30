@@ -183,10 +183,11 @@ describe("begin your plan", () => {
       fireEvent.click(button(/your wedding day/i));
       const month = screen.getByRole("spinbutton", { name: "Month" });
       expect(screen.getByRole("checkbox", { name: /haven’t decided/i })).toHaveProperty("checked", true);
-      fireEvent.keyDown(month, { key: "ArrowDown" });
-      // turning a dial chooses a day: a year out, one month on
-      const t = new Date();
-      const want = new Date(t.getFullYear() + 1, t.getMonth() + 1, 1).getMonth();
+      // turning a dial chooses a day: a year out, one month on. The month dial
+      // stops at December rather than wrapping, so in December turn it back.
+      const m0 = new Date().getMonth();
+      fireEvent.keyDown(month, { key: m0 === 11 ? "ArrowUp" : "ArrowDown" });
+      const want = m0 === 11 ? 10 : m0 + 1;
       expect(month.getAttribute("aria-valuetext")).toBe(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][want]);
       expect(button(/your wedding day/i).textContent).not.toBe("Choose the day");
       fireEvent.click(screen.getByRole("checkbox", { name: /haven’t decided/i }));
