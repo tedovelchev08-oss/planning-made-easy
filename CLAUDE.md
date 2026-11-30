@@ -126,7 +126,13 @@ As of 2026-11-30:
      `usePresence()` in `store.tsx` (its own context), `PresenceChip` and `pageName()` in
      `Shell.tsx`. Shares only a first name (sign-up's `partner_a`) and the page path. The
      end-to-end test now signs a second member in and checks each sees the other.
-  5. Translations: five locales are declared with about 22 phrases; finish or remove the choice.
+  5. **Translations, in progress.** PR #141: the guest's invitation page (`GuestInvite.tsx`) in
+     all five languages, from the wedding's locale (`src/lib/i18n-guest.ts`, merged into the
+     dictionaries in `i18n.tsx`; `translate()` falls back by language, fr-CA reads French). Meals
+     show translated but the stored answer keeps the English name (`MEALS`). `i18n-guest.test.ts`
+     fails if a language misses a line or a `{token}`. Still English: the planner, sign-in and
+     landing pages, server error messages from `/api/rsvp`, the link-preview text
+     (`api/invite-page.ts`), and the 16 studio designs in `public/designs/`. Next: the planner.
   6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
      a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency
