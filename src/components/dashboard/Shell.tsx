@@ -323,7 +323,7 @@ export default function Shell() {
               className="ml-auto hidden h-10 w-60 items-center gap-2.5 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] text-[var(--pl-ink-2)] transition hover:border-[rgb(28_26_23/.3)] hover:text-[var(--pl-ink)] lg:flex cursor-pointer"
             >
               <Search size={15} strokeWidth={1.6} />
-              Search the plan
+              {t("pl.search")}
               <kbd className="ml-auto rounded-[2px] border border-[var(--pl-line)] px-1.5 py-0.5 font-sans text-[11px]">⌘K</kbd>
             </button>
             <button onClick={() => setCmdOpen(true)} aria-label={t("pl.search")} className="ml-auto rounded-full p-2.5 lg:hidden cursor-pointer">
