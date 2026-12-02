@@ -52,13 +52,15 @@ export default function Reminders() {
   const navigate = useNavigate();
   const [state, setState] = useState<NudgeState>(() => loadNudgeState(weddingId));
   const [open, setOpen] = useState(false);
-  const [popup, setPopup] = useState<Nudge | null>(null);
+  const [popped, setPopup] = useState<Nudge | null>(null);
   const day = today();
 
   useEffect(() => { setState(loadNudgeState(weddingId)); }, [weddingId]);
 
   const all = useMemo(() => nudgesFor(db, day, t), [db, day, t]);
   const shown = visibleNudges(all, state, day);
+  // the card as the plan says it now: the couple's language may arrive after it opened
+  const popup = popped && (all.find((n) => n.id === popped.id) ?? popped);
 
   const update = (next: NudgeState) => { setState(next); saveNudgeState(weddingId, next); };
   const hide = (n: Nudge) => { update(hideNudge(state, n, day)); if (popup?.id === n.id) setPopup(null); };
@@ -81,12 +83,12 @@ export default function Reminders() {
   const { pathname } = useLocation();
   const shownOn = useRef(pathname);
   useEffect(() => {
-    if (!popup) return;
+    if (!popped) return;
     shownOn.current = pathname;
     const timer = window.setTimeout(() => setPopup(null), 9000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [popup]);
+  }, [popped]);
   useEffect(() => { if (pathname !== shownOn.current) setPopup(null); }, [pathname]);
 
   return (
@@ -104,6 +106,8 @@ export default function Reminders() {
         )}
       </button>
 
+      {/* on a phone the bell sits in from the edge: hung from it, the panel and the card had
+          their left side off screen, so there they hang from the top bar */}
       <AnimatePresence>
         {open && (
           <>
@@ -112,7 +116,7 @@ export default function Reminders() {
               role="dialog" aria-label={t("rm.title")}
               initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }}
               transition={{ duration: 0.18 }}
-              className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink/10 bg-cream shadow-glass"
+              className="absolute right-0 top-12 z-50 w-[22rem] max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto overflow-hidden rounded-2xl border border-ink/10 bg-cream shadow-glass"
             >
               <div className="flex items-center justify-between border-b border-ink/8 px-4 py-3">
                 <p className="text-[0.86rem] font-medium text-ink">{t("rm.title")}</p>
@@ -136,7 +140,7 @@ export default function Reminders() {
             role="status" aria-label={t("rm.one")}
             initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
-            className="absolute right-0 top-12 z-30 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-ink/10 bg-cream p-1 shadow-glass"
+            className="absolute right-0 top-12 z-30 w-[20rem] max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto rounded-2xl border border-ink/10 bg-cream p-1 shadow-glass"
           >
             <ul><NudgeRow n={popup} onGo={() => go(popup)} onHide={() => hide(popup)} /></ul>
             {shown.length > 1 && (
