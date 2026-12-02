@@ -25,6 +25,15 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
     expect(drawer).toBeGreaterThan(bridge);
   });
 
+  // a design's own ".x-form{display:grid}" beat the shared .hidden class, so the
+  // form stayed under the thank-you on Celestial, Amalfi and Art Deco
+  it("puts the form away once the guest has replied", () => {
+    if (!html.includes('onsubmit="submitRSVP(event)"')) return; // other designs hide theirs with [hidden] or their own ending
+    expect(html).toMatch(/_shared\/wedding-ui\.css\?v=\d+/);
+    const shared = readFileSync(resolve(__dirname, "../../public/designs/_shared/wedding-ui.css"), "utf8");
+    expect(shared).toMatch(/#rsvp-form\.hidden[^{}]*\{\s*display:\s*none/);
+  });
+
   it("asks nothing of other hosts (only a credit link may point out)", () => {
     const refs = [...html.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
     expect(refs.filter((u) => u !== "https://www.freepik.com")).toEqual([]);
