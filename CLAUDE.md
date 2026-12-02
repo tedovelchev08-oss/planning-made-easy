@@ -38,9 +38,11 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-01:
+As of 2026-12-02:
 
-- **main** is at PR #143 (merged 2026-11-30); PR #145 (Seating and Invitation translations) is open.
+- **main** is at PR #143 (merged 2026-11-30). Open: #145 (Seating and Invitation translations), then
+  #147 on top of it, and #146 on its own (Celestial, Amalfi and Art Deco left the reply form on
+  screen after a guest replied; hidden by id in `_shared/wedding-ui.css` now).
   Earlier, PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
   link, open-to-guests switch) and the Registry in the Silk desk look. The separate wedding
   website is retired; migration `0021_registry_on_invitation.sql` (registry now travels with the
@@ -145,8 +147,9 @@ As of 2026-12-01:
      invitation's own words ("The wedding of", "Save the date") now follow the couple's language
      on the guest page too, as do the share message and reminder. Default table names are written
      in the couple's language when a table is added. Same PR: the Share sheet's laptop grid left
-     its words 0px wide in the 440px sheet (since #114), now one column. **Still English:** Cmd-K,
-     reminders (`nudges.ts`), sign-in and landing pages, server error messages, the link-preview
+     its words 0px wide in the 440px sheet (since #114), now one column. **PR #147
+     (on top of #145):** Cmd-K and the reminders (`nudgesFor(db, day, t)`; ids don't depend on the
+     language, so what was hidden stays hidden). **Still English:** sign-in and landing pages, server error messages, the link-preview
      text, the 16 studio designs and their own field labels and track names
      (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
