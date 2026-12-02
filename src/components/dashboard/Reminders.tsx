@@ -7,6 +7,7 @@ import { toDayKey } from "../../lib/data";
 import {
   type Nudge, type NudgeState, hideNudge, loadNudgeState, nudgesFor, saveNudgeState, visibleNudges,
 } from "../../lib/nudges";
+import { useT } from "../../lib/i18n";
 
 /**
  * Reminders in the planner (Block 22): a bell with a count, a panel listing
@@ -24,6 +25,7 @@ const TONE: Record<Nudge["tone"], { icon: React.ReactNode; ring: string }> = {
 const today = () => toDayKey(new Date().toISOString());
 
 function NudgeRow({ n, onGo, onHide }: { n: Nudge; onGo: () => void; onHide: () => void }) {
+  const { t } = useT();
   return (
     <li className="flex gap-3 px-4 py-3.5">
       <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${TONE[n.tone].ring}`} aria-hidden="true">{TONE[n.tone].icon}</span>
@@ -35,7 +37,7 @@ function NudgeRow({ n, onGo, onHide }: { n: Nudge; onGo: () => void; onHide: () 
             <button onClick={onGo} className="text-[0.78rem] font-medium text-ink underline underline-offset-4 cursor-pointer">{n.action.label}</button>
           )}
           <button onClick={onHide} className="text-[0.78rem] font-medium text-ink-mute transition hover:text-ink cursor-pointer">
-            {n.once ? "Dismiss" : "Hide for today"}
+            {n.once ? t("rm.dismiss") : t("rm.hide")}
           </button>
         </div>
       </div>
@@ -45,6 +47,7 @@ function NudgeRow({ n, onGo, onHide }: { n: Nudge; onGo: () => void; onHide: () 
 
 export default function Reminders() {
   const { db, weddingId } = useApp();
+  const { t } = useT();
   const reduced = usePrefersReducedMotion();
   const navigate = useNavigate();
   const [state, setState] = useState<NudgeState>(() => loadNudgeState(weddingId));
@@ -54,7 +57,7 @@ export default function Reminders() {
 
   useEffect(() => { setState(loadNudgeState(weddingId)); }, [weddingId]);
 
-  const all = useMemo(() => nudgesFor(db, day), [db, day]);
+  const all = useMemo(() => nudgesFor(db, day, t), [db, day, t]);
   const shown = visibleNudges(all, state, day);
 
   const update = (next: NudgeState) => { setState(next); saveNudgeState(weddingId, next); };
@@ -65,11 +68,11 @@ export default function Reminders() {
   const top = shown.find((n) => n.tone !== "tip");
   useEffect(() => {
     if (!top || state.popupDay === day) return;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setPopup(top);
       update({ ...state, popupDay: day });
     }, 1200);
-    return () => window.clearTimeout(t);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [top?.id, state.popupDay, day]);
 
@@ -80,8 +83,8 @@ export default function Reminders() {
   useEffect(() => {
     if (!popup) return;
     shownOn.current = pathname;
-    const t = window.setTimeout(() => setPopup(null), 9000);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setPopup(null), 9000);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [popup]);
   useEffect(() => { if (pathname !== shownOn.current) setPopup(null); }, [pathname]);
@@ -90,7 +93,7 @@ export default function Reminders() {
     <div className="relative">
       <button
         onClick={() => { setOpen((o) => !o); setPopup(null); }}
-        aria-label={shown.length ? `Reminders, ${shown.length} new` : "Reminders"} aria-expanded={open}
+        aria-label={shown.length ? t("rm.titleN", { n: shown.length }) : t("rm.title")} aria-expanded={open}
         className="relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] cursor-pointer"
       >
         <Bell size={18} strokeWidth={1.6} />
@@ -104,23 +107,23 @@ export default function Reminders() {
       <AnimatePresence>
         {open && (
           <>
-            <motion.button className="fixed inset-0 z-40 cursor-default" exit={{ pointerEvents: "none" }} onClick={() => setOpen(false)} aria-label="Close reminders" />
+            <motion.button className="fixed inset-0 z-40 cursor-default" exit={{ pointerEvents: "none" }} onClick={() => setOpen(false)} aria-label={t("rm.close")} />
             <motion.div
-              role="dialog" aria-label="Reminders"
+              role="dialog" aria-label={t("rm.title")}
               initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }}
               transition={{ duration: 0.18 }}
               className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink/10 bg-cream shadow-glass"
             >
               <div className="flex items-center justify-between border-b border-ink/8 px-4 py-3">
-                <p className="text-[0.86rem] font-medium text-ink">Reminders</p>
-                <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-full p-1 text-ink-mute hover:text-ink cursor-pointer"><X size={15} /></button>
+                <p className="text-[0.86rem] font-medium text-ink">{t("rm.title")}</p>
+                <button onClick={() => setOpen(false)} aria-label={t("rm.x")} className="rounded-full p-1 text-ink-mute hover:text-ink cursor-pointer"><X size={15} /></button>
               </div>
               {shown.length ? (
                 <ul className="max-h-[min(60vh,calc(100dvh-13rem))] divide-y divide-ink/8 overflow-y-auto">
                   {shown.map((n) => <NudgeRow key={n.id} n={n} onGo={() => go(n)} onHide={() => hide(n)} />)}
                 </ul>
               ) : (
-                <p className="px-4 py-6 text-center text-[0.84rem] text-ink-2">Nothing needs you right now.</p>
+                <p className="px-4 py-6 text-center text-[0.84rem] text-ink-2">{t("rm.none")}</p>
               )}
             </motion.div>
           </>
@@ -130,7 +133,7 @@ export default function Reminders() {
       <AnimatePresence>
         {popup && !open && (
           <motion.aside
-            role="status" aria-label="Reminder"
+            role="status" aria-label={t("rm.one")}
             initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
             className="absolute right-0 top-12 z-30 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-ink/10 bg-cream p-1 shadow-glass"
@@ -138,10 +141,10 @@ export default function Reminders() {
             <ul><NudgeRow n={popup} onGo={() => go(popup)} onHide={() => hide(popup)} /></ul>
             {shown.length > 1 && (
               <button onClick={() => { setPopup(null); setOpen(true); }} className="w-full border-t border-ink/8 px-4 py-2.5 text-left text-[0.78rem] font-medium text-ink-2 hover:text-ink cursor-pointer">
-                See all {shown.length} reminders
+                {t("rm.all", { n: shown.length })}
               </button>
             )}
-            <button onClick={() => setPopup(null)} aria-label="Close reminder" className="absolute right-2 top-2 rounded-full p-1 text-ink-mute hover:text-ink cursor-pointer"><X size={14} /></button>
+            <button onClick={() => setPopup(null)} aria-label={t("rm.closeOne")} className="absolute right-2 top-2 rounded-full p-1 text-ink-mute hover:text-ink cursor-pointer"><X size={14} /></button>
           </motion.aside>
         )}
       </AnimatePresence>

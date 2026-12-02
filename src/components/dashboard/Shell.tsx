@@ -187,7 +187,7 @@ export default function Shell() {
 
   const copyLink = () => {
     const gate = sendGate(db);
-    if (gate) { toast("Not ready to send yet", `Your invitation uses ${gate.what}. Move to ${gatePlanName(gate)}, or use what your plan includes, in Share.`, "info"); return; }
+    if (gate) { toast(t("inv.gate.notYet"), t("inv.gate.notYet.body", { what: gate.design ? t("inv.gate.design", { name: gate.design }) : t("inv.gate.look"), plan: gatePlanName(gate) }), "info"); return; }
     navigator.clipboard?.writeText(link).then(
       () => toast(t("pl.linkCopied"), t("pl.linkCopied.body"), "info"),
       () => toast(t("pl.yourLink"), link, "info"),

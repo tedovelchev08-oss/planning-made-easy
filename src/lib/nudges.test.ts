@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { daysBetween, hideNudge, nudgesFor, visibleNudges, type NudgeState } from "./nudges";
 import type { Db } from "./store";
+import { loadLocale, translate } from "./i18n";
 
 /** Block 22: what the reminders say, worked out from the couple's own plan. */
 const TODAY = "2027-01-10";
@@ -95,6 +96,21 @@ describe("nudgesFor", () => {
     expect(ids(plan({ guests: [], wedding: { ...plan().wedding, date: soon } }))).toContain("no-guests");
     expect(ids(plan({ invitation: { live: false } as Db["invitation"], wedding: { ...plan().wedding, date: soon } }))).toContain("invitation-closed");
     expect(ids(plan({ invitation: { live: false } as Db["invitation"] }))).not.toContain("invitation-closed"); // 153 days away
+  });
+});
+
+describe("in the couple's language", () => {
+  const db = plan({
+    tasks: [{ id: "t1", title: "Book the florist", done: false, due: "2027-01-08", phase: "p", assignee: "both" }] as unknown as Db["tasks"],
+    rsvpLog: [{ id: "r1", name: "Priya", answer: "yes", synced: false }, { id: "r2", name: "Tom", answer: "no", synced: false }, { id: "r3", name: "Eva", answer: "yes", synced: false }] as Db["rsvpLog"],
+  });
+
+  it("says the same reminders in French, leaving the couple's own words alone", async () => {
+    await loadLocale("fr-FR");
+    const fr = nudgesFor(db, TODAY, (k, v) => translate("fr-FR", k, v));
+    expect(fr.map((n) => n.id)).toEqual(nudgesFor(db, TODAY).map((n) => n.id)); // what was hidden stays hidden in any language
+    expect(fr[0]).toMatchObject({ title: "Une tâche est en retard", body: "« Book the florist »" });
+    expect(fr.find((n) => n.id === "rsvps-waiting")!.body).toMatch(/^Priya, Tom et 1 de plus ont répondu\./);
   });
 });
 
