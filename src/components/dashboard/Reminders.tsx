@@ -52,13 +52,15 @@ export default function Reminders() {
   const navigate = useNavigate();
   const [state, setState] = useState<NudgeState>(() => loadNudgeState(weddingId));
   const [open, setOpen] = useState(false);
-  const [popup, setPopup] = useState<Nudge | null>(null);
+  const [popped, setPopup] = useState<Nudge | null>(null);
   const day = today();
 
   useEffect(() => { setState(loadNudgeState(weddingId)); }, [weddingId]);
 
   const all = useMemo(() => nudgesFor(db, day, t), [db, day, t]);
   const shown = visibleNudges(all, state, day);
+  // the card as the plan says it now: the couple's language may arrive after it opened
+  const popup = popped && (all.find((n) => n.id === popped.id) ?? popped);
 
   const update = (next: NudgeState) => { setState(next); saveNudgeState(weddingId, next); };
   const hide = (n: Nudge) => { update(hideNudge(state, n, day)); if (popup?.id === n.id) setPopup(null); };
@@ -81,12 +83,12 @@ export default function Reminders() {
   const { pathname } = useLocation();
   const shownOn = useRef(pathname);
   useEffect(() => {
-    if (!popup) return;
+    if (!popped) return;
     shownOn.current = pathname;
     const timer = window.setTimeout(() => setPopup(null), 9000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [popup]);
+  }, [popped]);
   useEffect(() => { if (pathname !== shownOn.current) setPopup(null); }, [pathname]);
 
   // on a phone both cards span the screen: hung from the bell, they ran off its left edge

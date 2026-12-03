@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { I18nProvider, loadLocale } from "../../lib/i18n";
 
 /**
  * Block 22: the bell counts what needs attention, the panel lists it, a
@@ -63,5 +64,16 @@ describe("Reminders", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(9100); });
     expect(screen.queryByRole("status", { name: "Reminder" })).toBeNull();
     expect(screen.getByRole("button", { name: /Reminders, 2 new/ })).toBeTruthy();
+  });
+
+  it("the card changes language when the couple's lines arrive after it opened", async () => {
+    const page = (locale: string) => <I18nProvider locale={locale}><MemoryRouter><Reminders /></MemoryRouter></I18nProvider>;
+    const { rerender } = render(page("en-US"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(1300); });
+    expect(screen.getByRole("status").textContent).toContain("A task is overdue");
+    await act(async () => { await loadLocale("fr-FR"); });
+    rerender(page("fr-FR"));
+    expect(screen.getByRole("status").textContent).toContain("Une tâche est en retard");
+    expect(screen.getByRole("status").textContent).toContain("Ouvrir le calendrier");
   });
 });
