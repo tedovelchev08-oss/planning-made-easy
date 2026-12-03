@@ -89,6 +89,11 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Supabase's ports are in the range the system hands out to outgoing
+      # connections: now and then one was taken and the stack didn't start
+      - name: Keep Supabase's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
@@ -145,6 +150,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Supabase's ports are in the range the system hands out to outgoing
+      # connections: now and then one was taken and the stack didn't start
+      - name: Keep Supabase's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1

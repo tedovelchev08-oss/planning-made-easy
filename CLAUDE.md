@@ -167,7 +167,9 @@ As of 2026-12-03:
      dashboard by the owner** (GO-LIVE step 2), so a change in the repo changes nothing until pasted.
      Never put names from sign-up in them (a stranger could write to anyone in our name). CI sends
      them for real (`e2e/emails.spec.ts`) with a generated `supabase/config.toml`: never commit that
-     file, the GitHub integration could apply it to production. **Still English:** the error screen, the landing page,
+     file, the GitHub integration could apply it to production. Same PR: on a phone the cookie note
+     covered the sign-up button with no way to scroll it clear; it now sets `--notice-h` while open and
+     the sign-in pages leave that room. **Still English:** the error screen, the landing page,
      the legal pages, server error messages,
      the link-preview text, the 16 studio designs and their own field labels and track names
      (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
