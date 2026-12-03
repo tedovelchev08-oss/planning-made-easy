@@ -40,7 +40,7 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-03:
 
-- **main** is at PR #151 (merged 2026-12-03). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
+- **main** is at PR #153 (merged 2026-12-03; #152 the same day). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
   Then, same day: #146 (the reply form goes away after a reply in Celestial, Amalfi and Art Deco; `/demo` opens
   on the Overview), #148 (checkout windows and starter tasks translated), #149 (the daily reminder card follows a language that
   arrives late). #147 was closed: a duplicate of #145 from the other chat. Before starting, look at
@@ -161,7 +161,7 @@ As of 2026-12-03:
      pages, the day picker and the cookie note (`au.*`, `day.*`, `cn.*`), in the browser's language,
      since nobody has signed in yet. `spoken(locale)` in `i18n.tsx` picks it ("fr" and "fr-CA" read
      French, Dutch reads English); the set-up form starts from it too. The cookie note is in the visitor's
-     language even over the English landing page. **Next PR (`feat/emails-five-languages`):** the
+     language even over the English landing page. **PR #152:** the
      confirmation and password emails, `supabase/templates/` (one template each, five languages, picked
      by `locale`, which sign-up now saves on the account). They are **pasted into the Supabase
      dashboard by the owner** (GO-LIVE step 2), so a change in the repo changes nothing until pasted.
@@ -196,9 +196,10 @@ As of 2026-12-03:
 - The GitHub CLI (`gh`) is installed on the Windows PC, signed in as `tedovelchev08-oss`.
 - `polish/all-designs` has one unmerged commit from 2026-10-21; probably superseded. Check
   before deleting.
-- **Open question (2026-12-03):** "Invite your partner" says "Invitation sent", but nothing sends an
-  email: the plan is shared when the partner signs up with that address. Owner to choose: honest
-  wording plus a message to copy, or a real email.
+- **PR #153:** "Invite your partner" no longer claims "Invitation sent" (nothing sends an email: the plan is
+  shared when the partner signs up with that address). It says so and hands over a message for WhatsApp
+  or to copy (`InvitePartner.tsx`). Not yet seen with a real account. A real email can wait for the domain.
+  There is no way to withdraw an invite sent to a mistyped address.
 - **Go-live is blocked on the owner, not code** (`docs/GO-LIVE.md`): business registration and
   VAT, lawyer review of the legal pages, an email provider on an own domain (until then real
   couples get no sign-up emails), Stripe live mode, Supabase URL settings, Turnstile in
