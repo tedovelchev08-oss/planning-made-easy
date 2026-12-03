@@ -5,9 +5,15 @@ wedding, add a guest, open the invitation, the guest says yes, the couple sees i
 It runs in CI (job "End-to-end") against a local Supabase and the real `/api`
 functions, which `vite` serves through `e2e/vercel-api.js` when `E2E_API=1`.
 
+`emails.spec.ts` signs up and asks for a new password in each language, and reads
+the emails (`supabase/templates`) from the local stack's mailbox. `supabase-config.mjs`
+writes the local `supabase/config.toml` that uses them. Never commit that file:
+Supabase's GitHub integration could apply it to production.
+
 Locally:
 
 ```bash
+node e2e/supabase-config.mjs
 supabase start
 eval "$(supabase status -o env)"
 export VITE_SUPABASE_URL=$API_URL SUPABASE_URL=$API_URL VITE_SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY

@@ -1,0 +1,1 @@
+{{ $l := printf "%v" .Data.locale }}{{ if eq $l "fr-FR" }}Choisissez un nouveau mot de passe pour Twofold{{ else if eq $l "es-ES" }}Elige una contraseña nueva para Twofold{{ else if eq $l "de-DE" }}Wählen Sie ein neues Passwort für Twofold{{ else if eq $l "it-IT" }}Scegli una nuova password per Twofold{{ else }}Choose a new password for Twofold{{ end }}
