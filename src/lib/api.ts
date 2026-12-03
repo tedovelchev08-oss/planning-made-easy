@@ -782,9 +782,10 @@ export const authApi = {
   /**
    * The names and the day typed on "begin your plan" travel with the account
    * (user metadata), so the first-run setup can start from them on whichever
-   * device the confirmation link is opened.
+   * device the confirmation link is opened. The language travels with them:
+   * the confirmation and password emails (supabase/templates) are written in it.
    */
-  signUp: (email: string, password: string, captchaToken?: string, wedding?: SignupWedding) =>
+  signUp: (email: string, password: string, captchaToken?: string, wedding?: SignupWedding & { locale: string }) =>
     requireSb().auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, captchaToken, data: wedding ?? {} } }),
   signIn: (email: string, password: string, captchaToken?: string) =>
     requireSb().auth.signInWithPassword({ email, password, options: { captchaToken } }),

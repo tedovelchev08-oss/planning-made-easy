@@ -15,7 +15,7 @@ wedding's members (row-level security, `is_wedding_member()`).
 
 | Table · columns | Personal data | Entered by | Notes |
 |---|---|---|---|
-| `auth.users` (Supabase Auth) | email, password hash, sign-in timestamps | couple | Managed by Supabase. Luma never sees the password. |
+| `auth.users` (Supabase Auth) | email, password hash, sign-in timestamps; from sign-up: both first names, the wedding day, the language of the page | couple | Managed by Supabase. Luma never sees the password. |
 | `weddings` · `names`, `partner_a`, `partner_b`, `date`, `venue`, `location`, `timezone`, `locale`, `currency`, `slug` | couple's names, wedding date and place | couple | `slug` is the public invitation address. New ones end in a random code (0011). |
 | `wedding_members` · `user_id`, `role` | which accounts plan which wedding | system | |
 | `wedding_invites` · `email`, `invited_by`, `accepted_at` | **partner's email address** | couple | Used to let the partner join after they sign up with that email. |

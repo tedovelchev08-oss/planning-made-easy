@@ -149,7 +149,7 @@ describe("begin your plan", () => {
     await act(async () => { solve!("token-2"); });
     fireEvent.click(button(/begin our plan/i));
     await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith("mila@example.com", "Longer-pass1", "token-2", {
-      partner_a: "Mila", partner_b: "Theo", wedding_date: "2027-09-18",
+      partner_a: "Mila", partner_b: "Theo", wedding_date: "2027-09-18", locale: "en-US",
     }));
     expect(await screen.findByRole("heading", { name: /check your inbox/i })).toBeTruthy();
   });

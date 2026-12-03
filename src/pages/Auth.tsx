@@ -311,7 +311,7 @@ export function SignInPage() {
 /* ------------------------------ begin your plan ------------------------------ */
 
 export function BeginPage() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { mode, signupEmail, toast } = useApp();
   const signedIn = useSignedIn();
   const [a, setA] = useState("");
@@ -331,7 +331,7 @@ export function BeginPage() {
     if (password.length < 10) { setError(t("au.e.short")); return; }
     void run(async (token) => {
       const { data, error: err } = await authApi.signUp(email.trim(), password, token, {
-        partner_a: a.trim(), partner_b: b.trim(), wedding_date: date,
+        partner_a: a.trim(), partner_b: b.trim(), wedding_date: date, locale: spoken(locale),
       });
       if (err) throw new Error(err.message);
       if (!data.session) { setSentTo(email.trim()); return; } // confirmation pending

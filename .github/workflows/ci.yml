@@ -94,8 +94,12 @@ jobs:
         with:
           version: 2.118.0
 
+      # sign-up asks for confirmation, and the emails are ours (supabase/templates)
+      - name: Use our emails
+        run: node e2e/supabase-config.mjs
+
       - name: Start Supabase
-        run: supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
 
       # the local stack's own URL and demo keys (public, local-only), and
       # Cloudflare's published always-passing Turnstile test keys
@@ -117,7 +121,7 @@ jobs:
       - name: Install the browser
         run: npx playwright install --with-deps chromium
 
-      - name: Run the money path
+      - name: Run the money path and the emails
         run: npx playwright test
         env:
           # optional: a Stripe TEST key (repo secret) adds the checkout step
