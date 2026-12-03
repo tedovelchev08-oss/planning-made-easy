@@ -8,7 +8,7 @@ import { useCurrency } from "../lib/currency";
 import { purchaseArrived } from "../lib/checkout";
 import { useApp, usePrefersReducedMotion, useToasts } from "../lib/store";
 import { authApi, createCheckoutSession } from "../lib/api";
-import { I18nProvider, LOCALES, translate, useT, type Locale } from "../lib/i18n";
+import { I18nProvider, LOCALES, browserLocale, spoken, translate, useT, withParts, type Locale } from "../lib/i18n";
 import { captureError, track } from "../lib/report";
 import { SUPPORT_EMAIL } from "../lib/links";
 import { localPhoto } from "../lib/images";
@@ -247,10 +247,6 @@ export function CurrencySelect({ value, onChange, className = "", tone = "light"
     </label>
   );
 }
-
-/** A translated line with elements in place of its {tokens}. */
-const withParts = (line: string, parts: Record<string, React.ReactNode>) =>
-  line.split(/\{(\w+)\}/).map((s, i) => <React.Fragment key={i}>{i % 2 ? parts[s] : s}</React.Fragment>);
 
 /* ------------------------------ upgrade prompt ------------------------------ */
 
@@ -618,8 +614,7 @@ export function OnboardingModal() {
   const [error, setError] = useState<string | null>(null);
 
   // start from the browser's language when we translate it, otherwise English
-  const browserLocale = typeof navigator !== "undefined" ? navigator.language : "en-US";
-  const initialLocale = (LOCALES.some((l) => l.id === browserLocale) ? browserLocale : "en-US") as Locale;
+  const initialLocale = spoken(browserLocale());
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [currency, setCurrency] = useState<string>(() => LOCALES.find((l) => l.id === initialLocale)?.currency ?? "USD");
 

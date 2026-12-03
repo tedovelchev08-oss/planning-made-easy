@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./lib/store";
-import { I18nProvider, loadLocale } from "./lib/i18n";
+import { I18nProvider, browserLocale, loadLocale, useT } from "./lib/i18n";
 import Home from "./pages/Home";
 import { arrivedFromResetLink, arrivedWithLinkError } from "./lib/supabase";
 import AuthLinks from "./components/AuthLinks";
@@ -17,14 +17,17 @@ import {
  * sign-in card, and the planner's pages come one at a time.
  */
 /** a page that reads lines beyond the built-in English waits for them, so no key ever shows */
-const withText = <T,>(page: Promise<T>) => Promise.all([page, loadLocale("en-US")]).then(([m]) => m);
+const withText = <T,>(page: Promise<T>, locale = "en-US") => Promise.all([page, loadLocale(locale)]).then(([m]) => m);
+/** before anyone has signed in, the browser's language is all we know: it comes along, so nothing flashes in English */
+const authPage = (name: "SignInPage" | "BeginPage" | "ForgottenPasswordPage" | "NewPasswordPage") =>
+  lazyPage(() => withText(import("./pages/Auth"), browserLocale()).then((m) => ({ default: m[name] })));
 const GuestInvite = lazyPage(() => withText(import("./pages/GuestInvite")));
 const NotFound = lazyPage(() => import("./pages/NotFound"));
 const LegalPage = lazyPage(() => import("./pages/LegalPage"));
-const SignInPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.SignInPage })));
-const BeginPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.BeginPage })));
-const ForgottenPasswordPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.ForgottenPasswordPage })));
-const NewPasswordPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.NewPasswordPage })));
+const SignInPage = authPage("SignInPage");
+const BeginPage = authPage("BeginPage");
+const ForgottenPasswordPage = authPage("ForgottenPasswordPage");
+const NewPasswordPage = authPage("NewPasswordPage");
 const Shell = lazyPage(() => withText(import("./components/dashboard/Shell")));
 const PlannerGate = lazyPage(() => import("./components/dashboard/PlannerGate"));
 const Overview = lazyPage(() => import("./components/dashboard/Overview"));
@@ -51,6 +54,7 @@ function ScrollToTop() {
 }
 
 function SkipLink() {
+  const { t } = useT();
   return (
     <button
       onClick={() => {
@@ -63,7 +67,7 @@ function SkipLink() {
       }}
       className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-cream"
     >
-      Skip to content
+      {t("ui.skip")}
     </button>
   );
 }
@@ -87,7 +91,7 @@ export default function App() {
       <BrowserRouter>
         <ScrollToTop />
         <AuthLinks reset={arrivedFromResetLink} linkError={arrivedWithLinkError} />
-        <SkipLink />
+        <Localised><SkipLink /></Localised>
         <div className="ambient-mesh" aria-hidden="true" />
         <div className="grain-overlay" aria-hidden="true" />
         {/* a render crash anywhere below shows the styled fallback instead of
@@ -129,8 +133,8 @@ export default function App() {
             </Suspense>
           </Localised>
         </ErrorBoundary>
-        <CookieNotice />
         <Localised>
+          <CookieNotice />
           <ToastHost />
           <CheckoutModal />
           <UpgradeModal />

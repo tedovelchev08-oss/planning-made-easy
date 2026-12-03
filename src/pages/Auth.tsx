@@ -3,7 +3,8 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { useApp } from "../lib/store";
 import { authApi } from "../lib/api";
 import { Turnstile, turnstileSiteKey, type TurnstileHandle } from "../components/Turnstile";
-import { WeddingDayPicker } from "./WeddingDayPicker";
+import { WeddingDayPicker, daysAway, daysFromToday, fromIso, spell } from "./WeddingDayPicker";
+import { spoken, translate, useT, withParts } from "../lib/i18n";
 import "./auth.css";
 import { track } from "../lib/report";
 
@@ -16,37 +17,33 @@ import { track } from "../lib/report";
 
 /* ------------------------------ words ------------------------------ */
 
-/** Supabase's refusals, in words a couple can act on */
-export function authMessage(message: string): string {
-  if (/captcha/i.test(message)) return "The security check expired or didn't go through. Please try again.";
-  if (/invalid login credentials/i.test(message)) return "That email and password don’t match. Check them, or choose a new password with “Forgotten your password?”.";
-  if (/already registered|already been registered/i.test(message)) return "There’s already an account with this email. Sign in instead.";
-  if (/email not confirmed/i.test(message)) return "Confirm your email first: open the link we sent you, then sign in.";
-  if (/should be different/i.test(message)) return "Choose a password you haven’t used for Twofold before.";
-  return message;
-}
+type Say = (key: string, vars?: Record<string, string | number>) => string;
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-/** "Saturday, 18 September 2027" and how many days away, from yyyy-mm-dd */
-function spellDay(iso: string): { text: string; days: number } | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!m) return null;
-  const day = new Date(+m[1], +m[2] - 1, +m[3]);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return { text: `${DAYS[day.getDay()]}, ${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}`, days: Math.round((day.getTime() - today.getTime()) / 864e5) };
-}
-
-/** where couples usually start, by how far away the day is */
-const FIRST_STEPS: [months: number, lead: string, steps: string[]][] = [
-  [12, "A year or more out, most couples start with", ["Agree on a budget ceiling", "Draft the first guest list", "Tour three venues"]],
-  [9, "Nine months out, most couples start with", ["Book the venue", "Hire a photographer", "Book a caterer tasting"]],
-  [6, "Six months out, most couples start with", ["Send save-the-dates", "Book a hair and makeup trial", "Arrange guest hotel blocks"]],
-  [3, "Three months out, most couples start with", ["Send invitations", "Order wedding bands", "Choose ceremony music"]],
-  [0, "In the final weeks, most couples start with", ["Chase remaining RSVPs", "The final fitting", "Write the vows"]],
+/** Supabase's refusals (always in English), in words a couple can act on */
+const REFUSALS: [RegExp, string][] = [
+  [/captcha/i, "au.e.captcha"],
+  [/invalid login credentials/i, "au.e.wrong"],
+  [/already registered|already been registered/i, "au.e.exists"],
+  [/email not confirmed/i, "au.e.confirm"],
+  [/should be different/i, "au.e.same"],
+  [/rate limit|you can only request this after/i, "au.e.wait"],
+  [/failed to fetch|load failed|networkerror/i, "au.e.offline"],
 ];
+export function authMessage(message: string, t: Say = (k, v) => translate("en-US", k, v)): string {
+  const known = REFUSALS.find(([said]) => said.test(message));
+  return known ? t(known[1]) : message;
+}
+
+/** where couples usually start, by how many months away the day is; the steps are the new plan's own (starterTasks.ts) */
+const FIRST_STEPS: [months: number, steps: string[]][] = [
+  [12, ["st.budget", "st.guests", "st.venues"]],
+  [9, ["st.venue", "st.photo", "st.tasting"]],
+  [6, ["st.save", "st.hair", "st.hotels"]],
+  [3, ["st.invites", "st.rings", "st.music"]],
+  [0, ["st.chase", "st.fitting", "st.vows"]],
+];
+/** the day, from yyyy-mm-dd with or without a time */
+const dayOf = (iso: string) => fromIso(iso.slice(0, 10));
 
 /**
  * The couple whose plan this browser still holds. Signing out deletes that
@@ -72,6 +69,7 @@ export function rememberedCouple(): { partnerA: string; partnerB: string; date: 
  */
 function useHumanCheck(wanted: boolean) {
   const { mode } = useApp();
+  const { t: say } = useT();
   const needed = wanted && mode === "cloud" && !!turnstileSiteKey();
   const widget = useRef<TurnstileHandle>(null);
   const token = useRef<string | null>(null);
@@ -92,13 +90,13 @@ function useHumanCheck(wanted: boolean) {
       window.setTimeout(() => resolve(null), 10000);
     });
     setChecking(false);
-    if (!t) throw new Error("The security check didn't finish. Check your connection and try again.");
+    if (!t) throw new Error(say("au.e.slow"));
     return t;
   };
   const element = needed ? (
     <div className="tf-auth-check">
       <Turnstile ref={widget} action="auth" appearance="interaction-only" onToken={onToken} onUnavailable={() => setUnavailable(true)} />
-      {unavailable && <p className="tf-auth-fine">The security check couldn’t load. If this fails, turn off content blockers or try another browser.</p>}
+      {unavailable && <p className="tf-auth-fine">{say("au.e.blocked")}</p>}
     </div>
   ) : null;
   return { take, reset: () => widget.current?.reset(), element, checking };
@@ -110,6 +108,7 @@ function useHumanCheck(wanted: boolean) {
  */
 function useAttempt({ human = true } = {}) {
   const check = useHumanCheck(human);
+  const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async (action: (token: string | undefined) => Promise<void>) => {
@@ -118,7 +117,7 @@ function useAttempt({ human = true } = {}) {
     try {
       await action(await check.take());
     } catch (err) {
-      setError(authMessage((err as Error).message) || "Something went wrong. Please try again.");
+      setError(authMessage((err as Error).message, t) || t("au.e.other"));
     } finally {
       setBusy(false);
       check.reset();
@@ -130,12 +129,13 @@ function useAttempt({ human = true } = {}) {
 /* ------------------------------ pieces ------------------------------ */
 
 function Stage({ aside, children, label }: { aside?: React.ReactNode; children: React.ReactNode; label: string }) {
+  const { t, locale } = useT();
   return (
-    <div className="tf-auth">
+    <div className="tf-auth" lang={spoken(locale)}>
       <div className="tf-auth-silk" aria-hidden="true"><div className="tf-auth-light" /><div className="tf-auth-glint" /></div>
       <header className="tf-auth-top">
-        <Link to="/" aria-label="Twofold, home"><img src="/brand/twofold-wordmark-on-dark.svg" alt="Twofold" width={140} height={18} /></Link>
-        <Link to="/" className="tf-auth-home">Home</Link>
+        <Link to="/" aria-label={t("au.homeLabel")}><img src="/brand/twofold-wordmark-on-dark.svg" alt="Twofold" width={140} height={18} /></Link>
+        <Link to="/" className="tf-auth-home">{t("au.home")}</Link>
       </header>
       <main className="tf-auth-main">
         <section className="tf-auth-aside" aria-hidden="true">{aside}</section>
@@ -161,6 +161,8 @@ function PasswordInput({ id, value, onChange, autoComplete, invalid }: {
   id: string; value: string; onChange: (v: string) => void; autoComplete: string; invalid?: boolean;
 }) {
   const [shown, setShown] = useState(false);
+  const { t } = useT();
+  const toggle = t(shown ? "au.hide" : "au.show");
   return (
     <div className="tf-auth-field">
       <input
@@ -169,7 +171,7 @@ function PasswordInput({ id, value, onChange, autoComplete, invalid }: {
       />
       <button
         type="button" className="tf-auth-show" onClick={() => setShown((v) => !v)}
-        aria-pressed={shown} aria-controls={id} aria-label={shown ? "Hide password" : "Show password"} title={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown} aria-controls={id} aria-label={toggle} title={toggle}
       >
         {shown ? <SolitaireEye /> : <ClosedEye />}
       </button>
@@ -201,34 +203,36 @@ function ErrorLine({ error }: { error: string | null }) {
 }
 
 function Submit({ busy, checking, children }: { busy: boolean; checking: boolean; children: string }) {
+  const { t } = useT();
   return (
     <button type="submit" className="tf-auth-send" disabled={busy} aria-busy={busy || undefined}>
-      {busy ? (checking ? "Checking the connection…" : `${children}…`) : children}
+      {busy ? (checking ? t("au.checking") : `${children}…`) : children}
     </button>
   );
 }
 
 /** the names, set large; they come into focus as they're typed */
 function Names({ a, b }: { a: string; b: string }) {
-  if (!a) return <p className="tf-auth-names is-empty">Your names</p>;
+  const { t } = useT();
+  if (!a) return <p className="tf-auth-names is-empty">{t("au.yourNames")}</p>;
   return <p className="tf-auth-names" key={`${a}|${b}`}>{a}{b && <><i>&amp;</i>{b}</>}</p>;
 }
 
 function When({ date }: { date: string }) {
-  const day = spellDay(date);
-  if (!day) return <p className="tf-auth-when">Your day, whenever you choose it.</p>;
-  return (
-    <p className="tf-auth-when">
-      {day.text}{day.days > 0 ? <>, <b>{day.days} {day.days === 1 ? "day" : "days"} from today</b>.</> : "."}
-    </p>
-  );
+  const { t, locale } = useT();
+  const day = dayOf(date);
+  if (!day) return <p className="tf-auth-when">{t("au.when.none")}</p>;
+  const n = daysFromToday(day);
+  const text = spell(day, locale);
+  return <p className="tf-auth-when">{n > 0 ? withParts(t("au.when"), { day: text, days: <b>{daysAway(n, t)}</b> }) : `${text}.`}</p>;
 }
 
 /** in demo builds there are no accounts to make */
 function DemoNote() {
+  const { t } = useT();
   return (
     <p className="tf-auth-error" role="status">
-      This preview has no accounts. <Link to="/demo">Open the demo planner</Link> instead.
+      {withParts(t("au.demo"), { link: <Link to="/demo">{t("au.demo.link")}</Link> })}
     </p>
   );
 }
@@ -248,6 +252,7 @@ function nextFrom(params: URLSearchParams) {
 /* ------------------------------ sign in ------------------------------ */
 
 export function SignInPage() {
+  const { t } = useT();
   const { mode, toast } = useApp();
   const [params] = useSearchParams();
   const signedIn = useSignedIn();
@@ -261,43 +266,43 @@ export function SignInPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.includes("@")) { setError("Enter the email address you use for Twofold."); return; }
-    if (!password) { setError("Enter your password."); return; }
-    void run(async (t) => {
-      const { error: err } = await authApi.signIn(email.trim(), password, t);
+    if (!email.includes("@")) { setError(t("au.e.email")); return; }
+    if (!password) { setError(t("au.e.password")); return; }
+    void run(async (token) => {
+      const { error: err } = await authApi.signIn(email.trim(), password, token);
       if (err) throw new Error(err.message);
-      toast("Welcome back", "Your plan is right where you left it.");
+      toast(t("au.in.back"), t("au.in.toast"));
     });
   };
 
   const aside = known ? (
     <>
       <div><Names a={known.partnerA} b={known.partnerB} /><When date={known.date} /></div>
-      <p className="tf-auth-when">Your plan is just as you left it.</p>
+      <p className="tf-auth-when">{t("au.in.known")}</p>
     </>
   ) : (
     <>
-      <p className="tf-auth-names">Two of you. One plan.</p>
-      <p className="tf-auth-when">Your partner sees the same plan, the moment it changes.</p>
+      <p className="tf-auth-names">{t("au.tagline")}</p>
+      <p className="tf-auth-when">{t("au.in.partner")}</p>
     </>
   );
 
   return (
-    <Stage aside={aside} label="Sign in">
-      <h1>{known ? `Welcome back, ${known.partnerA}` : "Welcome back"}</h1>
-      <p className="tf-auth-sub">Sign in and your plan opens where you both left it.</p>
-      {linkExpired && <p className="tf-auth-error" role="status">That link has expired or was already used. Ask for a new one with “Forgotten your password?”.</p>}
+    <Stage aside={aside} label={t("au.in")}>
+      <h1>{known ? t("au.in.backName", { name: known.partnerA }) : t("au.in.back")}</h1>
+      <p className="tf-auth-sub">{t("au.in.sub")}</p>
+      {linkExpired && <p className="tf-auth-error" role="status">{t("au.in.expired")}</p>}
       <form onSubmit={submit} noValidate>
-        <Line id="auth-email" label="Email">
+        <Line id="auth-email" label={t("au.email")}>
           <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required aria-invalid={!!error || undefined} />
         </Line>
-        <Line id="auth-password" label="Password" extra={<Link to="/forgotten-password" state={{ email }}>Forgotten your password?</Link>}>
+        <Line id="auth-password" label={t("au.password")} extra={<Link to="/forgotten-password" state={{ email }}>{t("au.forgot")}</Link>}>
           <PasswordInput id="auth-password" value={password} onChange={setPassword} autoComplete="current-password" invalid={!!error} />
         </Line>
         {check.element}
         {mode === "demo" ? <DemoNote /> : <ErrorLine error={error} />}
-        <Submit busy={busy} checking={check.checking}>Sign in</Submit>
-        <p className="tf-auth-swap">New here? <Link to="/begin">Begin your plan</Link></p>
+        <Submit busy={busy} checking={check.checking}>{t("au.in")}</Submit>
+        <p className="tf-auth-swap">{t("au.in.new")} <Link to="/begin">{t("au.begin")}</Link></p>
       </form>
     </Stage>
   );
@@ -306,6 +311,7 @@ export function SignInPage() {
 /* ------------------------------ begin your plan ------------------------------ */
 
 export function BeginPage() {
+  const { t } = useT();
   const { mode, signupEmail, toast } = useApp();
   const signedIn = useSignedIn();
   const [a, setA] = useState("");
@@ -320,31 +326,31 @@ export function BeginPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!a.trim()) { setError("Tell us your name, so the plan knows whose it is."); return; }
-    if (!email.includes("@")) { setError("Enter an email address you can open: we’ll send a confirmation there."); return; }
-    if (password.length < 10) { setError("Passwords need at least ten characters."); return; }
-    void run(async (t) => {
-      const { data, error: err } = await authApi.signUp(email.trim(), password, t, {
+    if (!a.trim()) { setError(t("au.e.name")); return; }
+    if (!email.includes("@")) { setError(t("au.e.newEmail")); return; }
+    if (password.length < 10) { setError(t("au.e.short")); return; }
+    void run(async (token) => {
+      const { data, error: err } = await authApi.signUp(email.trim(), password, token, {
         partner_a: a.trim(), partner_b: b.trim(), wedding_date: date,
       });
       if (err) throw new Error(err.message);
       if (!data.session) { setSentTo(email.trim()); return; } // confirmation pending
       track("signup");
-      toast("Welcome to Twofold", "Your plan is ready to set up.");
+      toast(t("au.begin.toast"), t("au.begin.toast.body"));
     });
   };
 
-  const day = spellDay(date);
-  const [, lead, steps] = FIRST_STEPS.find(([months]) => day && day.days / 30.4 >= months) ?? FIRST_STEPS[FIRST_STEPS.length - 1];
-  const who = [a && b ? "both" : a || "you", b || "your partner", a || "you"];
+  const day = dayOf(date);
+  const [months, steps] = FIRST_STEPS.find(([m]) => day && daysFromToday(day) / 30.4 >= m) ?? FIRST_STEPS[FIRST_STEPS.length - 1];
+  const who = [a && b ? t("au.both") : a || t("au.you"), b || t("au.partner"), a || t("au.you")];
   const aside = (
     <>
       <div><Names a={a.trim()} b={b.trim()} /><When date={date} /></div>
       <div className="tf-auth-steps">
-        <p>{day ? lead : "Most couples start with"}</p>
+        <p>{t(day ? `au.first.${months}` : "au.first")}</p>
         <ul>
-          {(day ? steps : ["Set the wedding date", "Agree on a budget ceiling", "Draft the first guest list"]).map((s, i) => (
-            <li key={s}><span>{s}</span><span>{who[i]}</span></li>
+          {(day ? steps : ["au.first.date", "st.budget", "st.guests"]).map((s, i) => (
+            <li key={s}><span>{t(s)}</span><span>{who[i]}</span></li>
           ))}
         </ul>
       </div>
@@ -353,43 +359,43 @@ export function BeginPage() {
 
   if (sentTo) {
     return (
-      <Stage aside={aside} label="Check your inbox">
+      <Stage aside={aside} label={t("au.inbox")}>
         <div role="status">
-          <h1>Check your inbox</h1>
-          <p className="tf-auth-sub">We sent a link to <strong>{sentTo}</strong>. Open it to confirm your email, and your plan begins. If it hasn’t arrived in a few minutes, look in your spam folder.</p>
-          <p className="tf-auth-swap"><button type="button" onClick={() => setSentTo(null)}>Use a different email</button></p>
+          <h1>{t("au.inbox")}</h1>
+          <p className="tf-auth-sub">{withParts(t("au.inbox.begin"), { email: <strong>{sentTo}</strong> })}</p>
+          <p className="tf-auth-swap"><button type="button" onClick={() => setSentTo(null)}>{t("au.inbox.other")}</button></p>
         </div>
       </Stage>
     );
   }
 
   return (
-    <Stage aside={aside} label="Begin your plan">
-      <h1>Begin your plan</h1>
-      <p className="tf-auth-sub">Free to start. Your partner joins with one link and sees every change as you make it.</p>
+    <Stage aside={aside} label={t("au.begin")}>
+      <h1>{t("au.begin")}</h1>
+      <p className="tf-auth-sub">{t("au.begin.sub")}</p>
       <form onSubmit={submit} noValidate>
         <div className="tf-auth-two">
-          <Line id="auth-a" label="Your name">
+          <Line id="auth-a" label={t("au.begin.a")}>
             <input id="auth-a" value={a} onChange={(e) => setA(e.target.value)} autoComplete="given-name" maxLength={60} required />
           </Line>
-          <Line id="auth-b" label="Your partner" hint="optional">
+          <Line id="auth-b" label={t("au.begin.b")} hint={t("au.begin.optional")}>
             <input id="auth-b" value={b} onChange={(e) => setB(e.target.value)} autoComplete="off" maxLength={60} />
           </Line>
         </div>
-        <Line id="auth-date" label="Your wedding day" hint="if you know it">
+        <Line id="auth-date" label={t("au.begin.day")} hint={t("au.begin.ifKnown")}>
           <WeddingDayPicker id="auth-date" value={date} onChange={setDate} />
         </Line>
-        <Line id="auth-email" label="Email">
+        <Line id="auth-email" label={t("au.email")}>
           <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
         </Line>
-        <Line id="auth-password" label="Password" hint="at least ten characters">
+        <Line id="auth-password" label={t("au.password")} hint={t("au.ten")}>
           <PasswordInput id="auth-password" value={password} onChange={setPassword} autoComplete="new-password" />
         </Line>
         {check.element}
         {mode === "demo" ? <DemoNote /> : <ErrorLine error={error} />}
-        <Submit busy={busy} checking={check.checking}>Begin our plan</Submit>
-        <p className="tf-auth-fine">By beginning you agree to the <Link to="/terms">terms</Link> and <Link to="/privacy">privacy policy</Link>.</p>
-        <p className="tf-auth-swap">Already planning? <Link to="/sign-in">Sign in</Link></p>
+        <Submit busy={busy} checking={check.checking}>{t("au.begin.send")}</Submit>
+        <p className="tf-auth-fine">{withParts(t("au.begin.agree"), { terms: <Link to="/terms">{t("au.terms")}</Link>, privacy: <Link to="/privacy">{t("au.privacy")}</Link> })}</p>
+        <p className="tf-auth-swap">{t("au.begin.have")} <Link to="/sign-in">{t("au.in")}</Link></p>
       </form>
     </Stage>
   );
@@ -398,6 +404,7 @@ export function BeginPage() {
 /* ------------------------------ forgotten password ------------------------------ */
 
 export function ForgottenPasswordPage() {
+  const { t } = useT();
   const { mode } = useApp();
   // starts from the address typed on sign in, passed along in memory, never in the URL
   const from = useLocation().state as { email?: unknown } | null;
@@ -407,36 +414,36 @@ export function ForgottenPasswordPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.includes("@")) { setError("Enter the email address you use for Twofold."); return; }
-    void run(async (t) => {
-      const { error: err } = await authApi.reset(email.trim(), t);
+    if (!email.includes("@")) { setError(t("au.e.email")); return; }
+    void run(async (token) => {
+      const { error: err } = await authApi.reset(email.trim(), token);
       if (err) throw new Error(err.message);
       setSentTo(email.trim());
     });
   };
 
-  const aside = <><p className="tf-auth-names">Two of you. One plan.</p><p className="tf-auth-when">Nothing in your plan changes while you choose a new password.</p></>;
+  const aside = <><p className="tf-auth-names">{t("au.tagline")}</p><p className="tf-auth-when">{t("au.fp.aside")}</p></>;
 
   return (
-    <Stage aside={aside} label="Forgotten your password">
+    <Stage aside={aside} label={t("au.fp.label")}>
       {sentTo ? (
         <div role="status">
-          <h1>Check your inbox</h1>
-          <p className="tf-auth-sub">If <strong>{sentTo}</strong> has a Twofold account, a link to choose a new password is on its way. It usually arrives within a minute; open it on this device.</p>
-          <p className="tf-auth-swap"><Link to="/sign-in">Back to sign in</Link></p>
+          <h1>{t("au.inbox")}</h1>
+          <p className="tf-auth-sub">{withParts(t("au.fp.sent"), { email: <strong>{sentTo}</strong> })}</p>
+          <p className="tf-auth-swap"><Link to="/sign-in">{t("au.fp.back")}</Link></p>
         </div>
       ) : (
         <>
-          <h1>Forgotten your password?</h1>
-          <p className="tf-auth-sub">We’ll email you a link to choose a new one.</p>
+          <h1>{t("au.forgot")}</h1>
+          <p className="tf-auth-sub">{t("au.fp.sub")}</p>
           <form onSubmit={submit} noValidate>
-            <Line id="auth-email" label="Email">
+            <Line id="auth-email" label={t("au.email")}>
               <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
             </Line>
             {check.element}
             {mode === "demo" ? <DemoNote /> : <ErrorLine error={error} />}
-            <Submit busy={busy} checking={check.checking}>Send the link</Submit>
-            <p className="tf-auth-swap">Remembered it? <Link to="/sign-in">Sign in</Link></p>
+            <Submit busy={busy} checking={check.checking}>{t("au.fp.send")}</Submit>
+            <p className="tf-auth-swap">{t("au.fp.remember")} <Link to="/sign-in">{t("au.in")}</Link></p>
           </form>
         </>
       )}
@@ -447,6 +454,7 @@ export function ForgottenPasswordPage() {
 /* ------------------------------ choose a new password ------------------------------ */
 
 export function NewPasswordPage() {
+  const { t } = useT();
   const { mode, user, booting, toast } = useApp();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
@@ -456,35 +464,35 @@ export function NewPasswordPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 10) { setError("Passwords need at least ten characters."); return; }
+    if (password.length < 10) { setError(t("au.e.short")); return; }
     void run(async () => {
       const { error: err } = await authApi.updatePassword(password);
       if (err) throw new Error(err.message);
-      toast("Password changed", "Use it next time you sign in.");
+      toast(t("au.np.toast"), t("au.np.toast.body"));
       navigate("/planner", { replace: true });
     });
   };
 
-  const aside = <><p className="tf-auth-names">Two of you. One plan.</p><p className="tf-auth-when">Nothing in your plan changes while you choose a new password.</p></>;
+  const aside = <><p className="tf-auth-names">{t("au.tagline")}</p><p className="tf-auth-when">{t("au.fp.aside")}</p></>;
 
   return (
-    <Stage aside={aside} label="Choose a new password">
+    <Stage aside={aside} label={t("au.np")}>
       {noSession ? (
         <div role="status">
-          <h1>This link has expired</h1>
-          <p className="tf-auth-sub">Password links work once, for a short while. Ask for a new one and open it on this device.</p>
-          <p className="tf-auth-swap"><Link to="/forgotten-password">Send a new link</Link></p>
+          <h1>{t("au.np.expired")}</h1>
+          <p className="tf-auth-sub">{t("au.np.expired.body")}</p>
+          <p className="tf-auth-swap"><Link to="/forgotten-password">{t("au.np.again")}</Link></p>
         </div>
       ) : (
         <>
-          <h1>Choose a new password</h1>
-          <p className="tf-auth-sub">{user?.email ? <>For <strong>{user.email}</strong>. </> : null}You’ll use it from now on, on every device.</p>
+          <h1>{t("au.np")}</h1>
+          <p className="tf-auth-sub">{user?.email ? <>{withParts(t("au.np.for"), { email: <strong>{user.email}</strong> })} </> : null}{t("au.np.sub")}</p>
           <form onSubmit={submit} noValidate>
-            <Line id="auth-password" label="New password" hint="at least ten characters">
+            <Line id="auth-password" label={t("au.newPassword")} hint={t("au.ten")}>
               <PasswordInput id="auth-password" value={password} onChange={setPassword} autoComplete="new-password" invalid={!!error} />
             </Line>
             {mode === "demo" ? <DemoNote /> : <ErrorLine error={error} />}
-            <Submit busy={busy || (mode === "cloud" && booting)} checking={false}>Save the new password</Submit>
+            <Submit busy={busy || (mode === "cloud" && booting)} checking={false}>{t("au.np.save")}</Submit>
           </form>
         </>
       )}

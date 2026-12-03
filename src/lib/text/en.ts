@@ -496,6 +496,13 @@ const text: Record<string, string> = {
   "st.schedule": "Hand the day's schedule to someone you trust",
   "st.pack": "Pack for the day",
   "st.holder": "Give the rings to the person holding them",
+  // ---------------- the cookie note, and the link past the menu ----------------
+  "ui.skip": "Skip to content",
+  "cn.label": "About cookies",
+  "cn.lead": "No tracking here.",
+  "cn.body": "Twofold doesn't use cookies. It only keeps what it needs on your device, like your sign-in and your planner, so it works.",
+  "cn.policy": "Cookie policy",
+  "cn.ok": "Got it",
 };
 
 export default text;

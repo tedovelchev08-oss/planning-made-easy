@@ -108,14 +108,14 @@ const de: Dict = {
   "greeting.evening": "Guten Abend",
   "onboard.title": "Legen wir das Datum fest.",
   "onboard.subtitle": "Drei Felder. Der Rest des Plans wächst darum.",
-  "onboard.names": "Eure beiden Namen",
+  "onboard.names": "Ihre beiden Namen",
   "onboard.date": "Hochzeitsdatum",
   "onboard.venue": "Location oder Stadt",
   "onboard.locale": "Sprache & Region",
   "onboard.currency": "Währung",
   "onboard.submit": "Unseren Plan erstellen",
   "onboard.welcome": "Willkommen bei Twofold",
-  "onboard.essential": "Ihr startet mit Engaged, kostenlos — upgradet jederzeit mit einer einzigen Zahlung, ohne Abo.",
+  "onboard.essential": "Sie starten mit Engaged, kostenlos. Ein Upgrade geht jederzeit, mit einer einzigen Zahlung, ohne Abo.",
 };
 
 const it: Dict = {
@@ -215,14 +215,14 @@ export function useLocale(locale: string | null | undefined): void {
   }, [locale]);
 }
 
-/** "fr-CA" or "fr" reads French: the closest dictionary by language, English otherwise. */
-export function dictionaryFor(locale: string | null | undefined): Dict {
-  const exact = dictionaries[locale as Locale];
-  if (exact) return exact;
-  const lang = (locale ?? "").slice(0, 2).toLowerCase();
-  const near = (Object.keys(dictionaries) as Locale[]).find((l) => l.startsWith(`${lang}-`));
-  return near ? dictionaries[near] : dictionaries["en-US"];
-}
+/** The language we answer a locale in: "fr-CA" or "fr" reads French, one we don't speak reads English. */
+export const spoken = (locale: string | null | undefined): Locale =>
+  LOCALES.find((l) => l.id === locale)?.id ?? LOCALES.find((l) => l.id.startsWith(`${languageOf(locale)}-`))?.id ?? "en-US";
+
+export const dictionaryFor = (locale: string | null | undefined): Dict => dictionaries[spoken(locale)];
+
+/** The language this browser asks for. */
+export const browserLocale = (): string => (typeof navigator !== "undefined" && navigator.language) || "en-US";
 
 /** Interpolate {tokens} into a message. */
 const fill = (msg: string, vars?: Record<string, string | number>) =>
@@ -231,6 +231,10 @@ const fill = (msg: string, vars?: Record<string, string | number>) =>
 /** Translate a key for a locale, falling back to the same language, then English, then the key. */
 export const translate = (locale: string, key: string, vars?: Record<string, string | number>): string =>
   fill(dictionaryFor(locale)[key] ?? dictionaries["en-US"][key] ?? key, vars);
+
+/** A translated line with elements in place of its {tokens}. */
+export const withParts = (line: string, parts: Record<string, React.ReactNode>) =>
+  line.split(/\{(\w+)\}/).map((s, i) => <React.Fragment key={i}>{i % 2 ? parts[s] : s}</React.Fragment>);
 
 interface I18nCtx {
   locale: string;

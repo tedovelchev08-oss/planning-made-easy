@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "../lib/store";
+import { spoken, useT } from "../lib/i18n";
 
 /**
  * A small, honest note about what Twofold stores (Block 20).
@@ -11,6 +12,9 @@ import { usePrefersReducedMotion } from "../lib/store";
  * visitors so, once, and remembers that they've seen it. It is not a
  * consent banner, and it must never become one that pretends there's a
  * choice.
+ *
+ * In the visitor's language, also over the English landing page: it is where
+ * most people meet it, and it is about their device.
  *
  * Not shown on a guest's invitation (/invite): that page is the couple's
  * design, and guests only answer an RSVP there.
@@ -23,13 +27,14 @@ function seen(): boolean {
 
 export default function CookieNotice() {
   const { pathname } = useLocation();
+  const { t, locale } = useT();
   const reduced = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
 
   // after the first paint, so it never competes with the page loading
   useEffect(() => {
-    const t = window.setTimeout(() => setOpen(!seen()), 600);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setOpen(!seen()), 600);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const dismiss = () => {
@@ -45,7 +50,8 @@ export default function CookieNotice() {
       {open && (
         <motion.aside
           role="region"
-          aria-label="About cookies"
+          aria-label={t("cn.label")}
+          lang={spoken(locale)}
           initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -54,15 +60,14 @@ export default function CookieNotice() {
             ${inPlanner ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-5" : "bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:bottom-5"}`}
         >
           <p className="text-[0.88rem] leading-relaxed text-ink-2">
-            <strong className="font-medium text-ink">No tracking here.</strong> Twofold doesn't use cookies. It only keeps what it needs on your
-            device, like your sign-in and your planner, so it works.{" "}
-            <Link to="/cookies" className="font-medium text-ink underline underline-offset-2">Cookie policy</Link>
+            <strong className="font-medium text-ink">{t("cn.lead")}</strong> {t("cn.body")}{" "}
+            <Link to="/cookies" className="font-medium text-ink underline underline-offset-2">{t("cn.policy")}</Link>
           </p>
           <button
             type="button" onClick={dismiss}
             className="mt-4 w-full rounded-xl bg-ink py-2.5 text-[0.86rem] font-medium text-cream transition hover:bg-ink/90 cursor-pointer"
           >
-            Got it
+            {t("cn.ok")}
           </button>
         </motion.aside>
       )}
