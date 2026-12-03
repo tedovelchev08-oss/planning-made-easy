@@ -40,7 +40,8 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-03:
 
-- **main** is at PR #143 (merged 2026-11-30); PR #145 (Seating, Invitation, quick search and reminders translated) is open.
+- **main** is at PR #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
+  Open: #148 (checkout windows and starter tasks translated) and #146 (reviewed 2026-12-03, ready to merge).
   Earlier, PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
   link, open-to-guests switch) and the Registry in the Silk desk look. The separate wedding
   website is retired; migration `0021_registry_on_invitation.sql` (registry now travels with the
@@ -149,12 +150,18 @@ As of 2026-12-03:
      reminders (`nudgesFor(db, day, t)`), the Overview's calendar and the store's own messages
      (`live.*`, kept in `text/en.ts` because they can show before the planner's lines load). The
      side menu now uses the pages' own names; its dot for new replies works again; the reminders
-     panel no longer runs off a phone's left edge. **Still English:** the upgrade and checkout
-     dialogs and plan descriptions (`ui.tsx`, `plans.ts`), a new couple's starter tasks
-     (`starterTasks.ts`), the cookie notice, sign-in and landing pages, server error messages,
+     panel no longer runs off a phone's left edge. **PR #148:** the upgrade and checkout windows, plan descriptions, the
+     return from Stripe, onboarding errors, and a new couple's starter tasks (saved in the language
+     chosen at sign-up, so they don't change if the language does). These lines are in `text/en.ts`
+     (they show outside the planner). Names split at "&" or "and" in the couple's language
+     (`src/lib/names.ts`). **Still English:** the cookie notice, the error screen, sign-in and landing pages, server error messages,
      the link-preview text, the 16 studio designs and their own field labels and track names
      (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
+     **Also in #145:** a guest who presses "Send my answer" before Cloudflare's check clears no
+     longer loses the press: the page sends once it clears. **#147** (other chat, stacked on #145)
+     translates the same search and reminders as #145: it conflicts with main now: compare, then probably close it. **#146**
+     (reply form goes away after a reply; `/demo` isn't empty): all 16 designs checked with a yes and a no.
   6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
      a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency

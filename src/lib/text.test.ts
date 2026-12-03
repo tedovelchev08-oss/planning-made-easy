@@ -8,6 +8,7 @@ import it_ from "./text/it";
 import { dictionaryFor, loadLocale, translate } from "./i18n";
 import { MEALS, PHASES } from "./data";
 import { MILESTONES } from "./nudges";
+import { FEATURES, PLANS, PLAN_ORDER } from "./plans";
 
 /**
  * The guest page and the planner speak the couple's language: every language
@@ -36,6 +37,15 @@ describe("translations", () => {
 
   it("the guest page names the planner's switch as the planner does", () => {
     for (const text of [en, ...Object.values(LANGS)]) expect(text["guest.closed.owner"]).toContain(text["inv.open"]);
+  });
+
+  it("describes every plan as the pricing page does, and every paid feature", () => {
+    for (const id of PLAN_ORDER) expect(en[`plan.${id}`]).toBe(PLANS[id].tagline);
+    // the guest limit has words of its own (up.limit)
+    for (const f of Object.keys(FEATURES).filter((x) => x !== "unlimitedGuests")) {
+      expect(en[`feat.${f}`]).toBeTruthy();
+      expect(en[`feat.${f}.body`]).toBeTruthy();
+    }
   });
 
   it("names every meal, timeline stage and milestone", () => {

@@ -1,4 +1,5 @@
 import type { PhaseId, Task } from "./data";
+import { translate } from "./i18n";
 
 /**
  * The plan a new couple opens on. Each step sits in its phase with a due
@@ -7,50 +8,54 @@ import type { PhaseId, Task } from "./data";
  * first three of the stage they're in get "this week", so the Overview
  * never opens empty.
  *
+ * Each step's words are in text/<lang>.ts, "st.<step>".
  * The first steps of each phase are the ones "begin your plan" names
  * (src/pages/Auth.tsx, FIRST_STEPS); keep the two in step.
  */
-const STEPS: [phase: PhaseId, title: string, daysBefore: number][] = [
-  ["p12", "Agree on a budget ceiling", 400],
-  ["p12", "Draft the first guest list", 390],
-  ["p12", "Tour three venues", 380],
-  ["p12", "Start an inspiration board", 370],
-  ["p9", "Book the venue", 300],
-  ["p9", "Hire a photographer", 290],
-  ["p9", "Book a caterer tasting", 280],
-  ["p9", "Choose who will marry you", 270],
-  ["p6", "Send save-the-dates", 200],
-  ["p6", "Book a hair and makeup trial", 190],
-  ["p6", "Arrange guest hotel blocks", 185],
-  ["p6", "Choose what you'll wear", 180],
-  ["p6", "Plan the honeymoon", 170],
-  ["p3", "Send invitations", 100],
-  ["p3", "Order wedding bands", 95],
-  ["p3", "Choose ceremony music", 90],
-  ["p3", "Final menu tasting", 80],
-  ["p3", "Start the seating plan", 70],
-  ["p1", "Chase remaining RSVPs", 30],
-  ["p1", "The final fitting", 25],
-  ["p1", "Write the vows", 20],
-  ["p1", "Give the venue final numbers", 14],
-  ["fw", "Confirm every vendor's arrival time", 7],
-  ["fw", "Hand the day's schedule to someone you trust", 5],
-  ["fw", "Pack for the day", 2],
-  ["wd", "Give the rings to the person holding them", 0],
+const STEPS: [phase: PhaseId, step: string, daysBefore: number][] = [
+  ["p12", "budget", 400],
+  ["p12", "guests", 390],
+  ["p12", "venues", 380],
+  ["p12", "ideas", 370],
+  ["p9", "venue", 300],
+  ["p9", "photo", 290],
+  ["p9", "tasting", 280],
+  ["p9", "officiant", 270],
+  ["p6", "save", 200],
+  ["p6", "hair", 190],
+  ["p6", "hotels", 185],
+  ["p6", "wear", 180],
+  ["p6", "honeymoon", 170],
+  ["p3", "invites", 100],
+  ["p3", "rings", 95],
+  ["p3", "music", 90],
+  ["p3", "menu", 80],
+  ["p3", "seating", 70],
+  ["p1", "chase", 30],
+  ["p1", "fitting", 25],
+  ["p1", "vows", 20],
+  ["p1", "numbers", 14],
+  ["fw", "arrivals", 7],
+  ["fw", "schedule", 5],
+  ["fw", "pack", 2],
+  ["wd", "holder", 0],
 ];
 
 const dayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/** the starter plan for a wedding on `weddingIso`, as of `today` */
-export function starterTasks(weddingIso: string, today = new Date()): Task[] {
+/**
+ * The starter plan for a wedding on `weddingIso`, as of `today`. Titles are saved
+ * in `locale` and are the couple's own from then on: load the language first.
+ */
+export function starterTasks(weddingIso: string, today = new Date(), locale = "en-US"): Task[] {
   const wedding = new Date(weddingIso);
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const tasks: Task[] = STEPS.map(([phase, title, daysBefore], i) => {
+  const tasks: Task[] = STEPS.map(([phase, step, daysBefore], i) => {
     const due = new Date(wedding.getFullYear(), wedding.getMonth(), wedding.getDate() - daysBefore);
     return {
       id: `starter-${i}`,
-      title,
+      title: translate(locale, `st.${step}`),
       phase,
       done: false,
       assignee: "B",

@@ -8,10 +8,11 @@ import { useCurrency } from "../lib/currency";
 import { purchaseArrived } from "../lib/checkout";
 import { useApp, usePrefersReducedMotion, useToasts } from "../lib/store";
 import { authApi, createCheckoutSession } from "../lib/api";
-import { I18nProvider, LOCALES, useT, type Locale } from "../lib/i18n";
+import { I18nProvider, LOCALES, translate, useT, type Locale } from "../lib/i18n";
 import { captureError, track } from "../lib/report";
 import { SUPPORT_EMAIL } from "../lib/links";
 import { localPhoto } from "../lib/images";
+import { splitNames } from "../lib/names";
 
 /* ------------------------------ logo ------------------------------ */
 
@@ -90,6 +91,7 @@ export function Modal({
   open, onClose, children, wide = false, label,
 }: { open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; label: string }) {
   const dlgRef = useRef<HTMLDivElement>(null);
+  const { t } = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -104,8 +106,8 @@ export function Modal({
   useEffect(() => {
     if (!open) return;
     const trigger = document.activeElement as HTMLElement | null;
-    const t = window.setTimeout(() => dlgRef.current?.focus(), 40);
-    return () => { window.clearTimeout(t); trigger?.focus?.(); };
+    const timer = window.setTimeout(() => dlgRef.current?.focus(), 40);
+    return () => { window.clearTimeout(timer); trigger?.focus?.(); };
   }, [open]);
 
   // A closing layer stops taking clicks the moment its exit starts. The
@@ -119,7 +121,7 @@ export function Modal({
           className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
         >
-          <button aria-label="Close dialog" className="absolute inset-0 bg-ink/45 backdrop-blur-[3px] cursor-default" onClick={onClose} />
+          <button aria-label={t("ui.closeDialog")} className="absolute inset-0 bg-ink/45 backdrop-blur-[3px] cursor-default" onClick={onClose} />
           <motion.div
             ref={dlgRef} tabIndex={-1}
             role="dialog" aria-modal="true" aria-label={label}
@@ -130,7 +132,7 @@ export function Modal({
             className={`relative w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-[10px] sm:rounded-[3px] bg-[#f6f0e4] shadow-[0_40px_80px_-30px_rgb(0_0_0/.55)]`}
           >
             <button
-              onClick={onClose} aria-label="Close"
+              onClick={onClose} aria-label={t("ui.close")}
               className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full text-ink-2 transition hover:bg-ink/5 hover:text-ink cursor-pointer"
             >
               <X size={18} strokeWidth={1.6} />
@@ -181,6 +183,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
 
 export function ToastHost() {
   const { toasts, dismissToast } = useToasts();
+  const { t: tr } = useT();
   return createPortal(
     <div className="pointer-events-none fixed bottom-5 right-5 z-[95] flex w-[min(92vw,360px)] flex-col gap-2.5" aria-live="polite">
       <AnimatePresence>
@@ -201,7 +204,7 @@ export function ToastHost() {
               <p className="text-sm font-medium">{t.title}</p>
               {t.desc && <p className="mt-0.5 text-xs text-cream/70">{t.desc}</p>}
             </div>
-            <button onClick={() => dismissToast(t.id)} aria-label="Dismiss notification" className="text-cream/50 transition hover:text-cream cursor-pointer">
+            <button onClick={() => dismissToast(t.id)} aria-label={tr("ui.dismiss")} className="text-cream/50 transition hover:text-cream cursor-pointer">
               <X size={14} />
             </button>
           </motion.div>
@@ -226,12 +229,12 @@ export function PlanTag({ plan }: { plan: Plan }) {
 /* ------------------------------ currency ------------------------------ */
 
 /** A small, quiet currency picker: prices are the same number in each. */
-export function CurrencySelect({ value, onChange, className = "", tone = "light" }: {
-  value: Currency; onChange: (c: Currency) => void; className?: string; tone?: "light" | "dark";
+export function CurrencySelect({ value, onChange, className = "", tone = "light", label = "Currency" }: {
+  value: Currency; onChange: (c: Currency) => void; className?: string; tone?: "light" | "dark"; label?: string;
 }) {
   return (
     <label className={`inline-flex items-center gap-2 text-[0.72rem] font-medium ${tone === "dark" ? "text-cream/70" : "text-ink-mute"} ${className}`}>
-      Currency
+      {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as Currency)}
@@ -245,6 +248,10 @@ export function CurrencySelect({ value, onChange, className = "", tone = "light"
   );
 }
 
+/** A translated line with elements in place of its {tokens}. */
+const withParts = (line: string, parts: Record<string, React.ReactNode>) =>
+  line.split(/\{(\w+)\}/).map((s, i) => <React.Fragment key={i}>{i % 2 ? parts[s] : s}</React.Fragment>);
+
 /* ------------------------------ upgrade prompt ------------------------------ */
 
 /**
@@ -254,6 +261,7 @@ export function CurrencySelect({ value, onChange, className = "", tone = "light"
  */
 export function UpgradeModal() {
   const { upgrade, closeUpgrade, openCheckout, db } = useApp();
+  const { t } = useT();
   const [currency, setCurrency] = useCurrency();
   const [compare, setCompare] = useState(false);
   const feature = upgrade ? FEATURES[upgrade] : null;
@@ -265,41 +273,39 @@ export function UpgradeModal() {
   const plan = feature ? PLANS[feature.plan] : null;
 
   return (
-    <Modal open={!!upgrade} onClose={closeUpgrade} label="Upgrade">
+    <Modal open={!!upgrade} onClose={closeUpgrade} label={t("up.label")}>
       {feature && plan && (
         <div className="p-7 sm:p-9">
           <p className="flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.2em] text-gold-deep">
-            <Sparkles size={13} /> {atLimit ? "Your celebration is growing" : "A premium Twofold feature"}
+            <Sparkles size={13} /> {atLimit ? t("up.growing") : t("up.premium")}
           </p>
           <h2 className="mt-3 font-display text-[1.9rem] leading-tight text-ink">
-            {atLimit ? `You've reached the ${PLANS.essential.name} guest limit.` : feature.title}
+            {atLimit ? t("up.limit", { plan: PLANS.essential.name }) : t(`feat.${upgrade}`)}
           </h2>
           <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-2">
-            {atLimit
-              ? `${PLANS.essential.name} includes up to ${FREE_GUEST_LIMIT} guests. Every guest you've added stays exactly as it is — upgrading simply lifts the limit.`
-              : feature.body}
+            {atLimit ? t("up.limit.body", { plan: PLANS.essential.name, n: FREE_GUEST_LIMIT }) : t(`feat.${upgrade}.body`)}
           </p>
 
           <div className="mt-6 rounded-2xl border border-gold/40 bg-gold-soft/40 p-5">
             <p className="text-[0.9rem] font-medium text-ink">
-              {atLimit ? "Unlimited guests are" : `${feature.title} ${/s$/.test(feature.title) ? "are" : "is"}`} included with {plan.name}.
+              {t(atLimit ? "up.unlimited" : "up.included", { plan: plan.name })}
             </p>
             <p className="mt-1 text-[0.85rem] text-ink-2">
-              Upgrade for <strong className="text-ink">{formatPrice(upgradePrice(plan.id, db.plan) ?? plan.price, currency)}</strong> — one-time payment, no subscription.
-              {db.plan !== "essential" && <> You only pay the difference from {PLANS[db.plan].name}.</>}
+              {withParts(t("up.for"), { price: <strong className="text-ink">{formatPrice(upgradePrice(plan.id, db.plan) ?? plan.price, currency)}</strong> })}
+              {db.plan !== "essential" && <> {t("up.diff", { plan: PLANS[db.plan].name })}</>}
             </p>
-            <CurrencySelect value={currency} onChange={setCurrency} className="mt-3" />
+            <CurrencySelect value={currency} onChange={setCurrency} label={t("onboard.currency")} className="mt-3" />
           </div>
 
           {!compare ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button className={`${btn.ink} flex-1`} onClick={() => go(feature.plan)}>
-                Upgrade to {plan.name}
+                {t("up.to", { plan: plan.name })}
               </button>
-              <button className={`${btn.outline} flex-1`} onClick={() => setCompare(true)}>See all plans</button>
+              <button className={`${btn.outline} flex-1`} onClick={() => setCompare(true)}>{t("up.all")}</button>
             </div>
           ) : (
-            <ul className="mt-6 space-y-2.5" aria-label="All plans">
+            <ul className="mt-6 space-y-2.5" aria-label={t("up.allLabel")}>
               {PLAN_ORDER.map((id) => {
                 const p = PLANS[id];
                 const current = db.plan === id;
@@ -310,15 +316,15 @@ export function UpgradeModal() {
                       <p className="font-display text-lg text-ink">
                         {p.name}{" "}
                         <span className="font-sans text-[0.8rem] font-medium text-ink-2">
-                          {p.price === 0 ? "Free" : owned ? "" : `${formatPrice(upgradePrice(id, db.plan) ?? p.price, currency)} one-time`}
+                          {p.price === 0 ? t("up.free") : owned ? "" : t("up.once", { price: formatPrice(upgradePrice(id, db.plan) ?? p.price, currency) })}
                         </span>
                       </p>
-                      <p className="mt-0.5 text-[0.78rem] leading-snug text-ink-2">{p.tagline}</p>
+                      <p className="mt-0.5 text-[0.78rem] leading-snug text-ink-2">{t(`plan.${id}`)}</p>
                     </div>
                     {current ? (
-                      <span className="shrink-0 text-[0.72rem] font-medium uppercase tracking-[0.12em] text-sage-deep">Your plan</span>
+                      <span className="shrink-0 text-[0.72rem] font-medium uppercase tracking-[0.12em] text-sage-deep">{t("up.yours")}</span>
                     ) : owned ? null : (
-                      <button className={`${btn.sm} shrink-0 bg-ink text-cream hover:bg-ink/85`} onClick={() => go(id)}>Choose</button>
+                      <button className={`${btn.sm} shrink-0 bg-ink text-cream hover:bg-ink/85`} onClick={() => go(id)}>{t("up.choose")}</button>
                     )}
                   </li>
                 );
@@ -338,10 +344,11 @@ const PENDING_TIER_KEY = "luma:pendingTier";
 
 export function CheckoutModal() {
   const { checkout, closeCheckout, toast, db, mode, weddingId } = useApp();
+  const { t } = useT();
   const [currency, setCurrency] = useCurrency();
   const [step, setStep] = useState<"review" | "starting" | "error">("review");
   const [errMsg, setErrMsg] = useState<string | null>(null);
-  const tier = TIERS.find((t) => t.id === checkout);
+  const tier = TIERS.find((x) => x.id === checkout);
   // what this wedding actually pays: the difference when upgrading
   const charge = tier ? upgradePrice(tier.id, db.plan) ?? tier.price : 0;
 
@@ -356,8 +363,8 @@ export function CheckoutModal() {
     if (planRank(tier.id) <= planRank(db.plan)) {
       const owned = TIERS[planRank(db.plan)];
       toast(
-        db.plan === tier.id ? "You already own this plan" : "You already have more",
-        `${owned.name} covers everything here — no need to buy twice.`,
+        db.plan === tier.id ? t("co.own") : t("co.more"),
+        t("co.own.body", { plan: owned.name }),
         "info",
       );
       closeCheckout();
@@ -366,7 +373,7 @@ export function CheckoutModal() {
 
     if (mode !== "cloud") {
       // Demo: clearly-labeled simulation. No server, no real money, no entitlement.
-      toast(`${tier.name} (demo)`, "Simulated locally — connect Supabase + Stripe to make purchases real.", "info");
+      toast(t("co.demoDone", { plan: tier.name }), t("co.demoDone.body"), "info");
       closeCheckout();
       return;
     }
@@ -375,7 +382,7 @@ export function CheckoutModal() {
     setErrMsg(null);
     try {
       sessionStorage.setItem(PENDING_TIER_KEY, tier.id);
-      if (!weddingId) throw new Error("No wedding found. Please complete onboarding first.");
+      if (!weddingId) throw new Error(t("co.noWedding"));
       const url = await createCheckoutSession(tier.id, weddingId, currency);
       // Top-level navigation to Stripe Checkout. The entitlement is granted by
       // the webhook; on return, CheckoutReturnGate confirms it (see below).
@@ -383,28 +390,28 @@ export function CheckoutModal() {
     } catch (err) {
       // Never fall through to a fake "done" — a failed start is a real error.
       setStep("error");
-      setErrMsg(err instanceof Error ? err.message : "Checkout could not be started.");
+      setErrMsg(err instanceof Error ? err.message : t("co.failed.body"));
     }
   };
 
   return (
-    <Modal open={!!checkout} onClose={closeCheckout} label="Checkout">
+    <Modal open={!!checkout} onClose={closeCheckout} label={t("co.label")}>
       {tier && (
         <div className="p-7 sm:p-9">
-          <p className="text-[0.72rem] font-medium uppercase tracking-[0.2em] text-gold-deep">Secure checkout · Stripe</p>
+          <p className="text-[0.72rem] font-medium uppercase tracking-[0.2em] text-gold-deep">{t("co.secure")}</p>
           <h2 className="mt-2 font-display text-3xl text-ink">{tier.name}</h2>
-          <p className="mt-1 text-sm text-ink-2">{tier.blurb}</p>
+          <p className="mt-1 text-sm text-ink-2">{t(`plan.${tier.id}`)}</p>
 
           <div className="mt-6 rounded-2xl border border-ink/10 bg-white/70 p-5">
             <div className="flex items-baseline justify-between">
-              <span className="text-sm font-medium text-ink-2">One-time payment</span>
+              <span className="text-sm font-medium text-ink-2">{t("co.once")}</span>
               <span className="font-display text-3xl text-ink">{formatPrice(charge, currency)}</span>
             </div>
-            <p className="mt-1 text-xs text-ink-mute">No subscription, no recurring fees. Yours for your whole celebration.</p>
-            <CurrencySelect value={currency} onChange={setCurrency} className="mt-3" />
+            <p className="mt-1 text-xs text-ink-mute">{t("co.noSub")}</p>
+            <CurrencySelect value={currency} onChange={setCurrency} label={t("onboard.currency")} className="mt-3" />
             {db.plan !== "essential" && step === "review" && (
               <div className="mt-4 border-t border-dashed border-ink/10 pt-3 text-xs text-ink-2">
-                Current plan: <span className="font-medium text-ink">{PLANS[db.plan].name}</span> — you pay only the difference, and you're upgraded the moment payment clears.
+                {withParts(t("co.current"), { plan: <span className="font-medium text-ink">{PLANS[db.plan].name}</span> })}
               </div>
             )}
           </div>
@@ -412,21 +419,20 @@ export function CheckoutModal() {
           {step === "review" && (
             <div className="mt-6 space-y-3">
               <button className={`${btn.ink} w-full`} onClick={() => void startPayment()}>
-                <Lock size={14} /> Pay {formatPrice(charge, currency)} securely
+                <Lock size={14} /> {t("co.pay", { price: formatPrice(charge, currency) })}
               </button>
               <p className="text-center text-[0.7rem] text-ink-mute">
                 {mode === "cloud"
-                  ? "One-time purchase via Stripe. Your plan unlocks the moment payment clears."
-                  : "Demo checkout — simulated locally, no charge."}
+                  ? t("co.via")
+                  : t("co.demo")}
               </p>
               {/* the wording of any consent belongs to the reviewed terms, not to code:
                   this only points to them, opening a new tab so checkout isn't lost */}
               <p className="text-center text-[0.7rem] text-ink-mute">
-                Please read our{" "}
-                <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Terms</a>
-                {" "}and{" "}
-                <a href="/refunds" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">Refund policy</a>
-                {" "}before you pay.
+                {withParts(t("co.read"), {
+                  terms: <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">{t("co.terms")}</a>,
+                  refunds: <a href="/refunds" target="_blank" rel="noreferrer" className="font-medium text-ink-2 underline underline-offset-2">{t("co.refunds")}</a>,
+                })}
               </p>
             </div>
           )}
@@ -434,17 +440,17 @@ export function CheckoutModal() {
           {step === "starting" && (
             <div className="mt-8 flex flex-col items-center gap-3 py-4 text-ink-2">
               <Loader2 size={26} className="animate-spin text-gold-deep" />
-              <p className="text-sm font-medium">Opening Stripe Checkout…</p>
+              <p className="text-sm font-medium">{t("co.opening")}</p>
             </div>
           )}
 
           {step === "error" && (
             <div className="mt-6 rounded-2xl border border-blush-deep/40 bg-blush-soft/60 p-5">
-              <p className="text-[0.88rem] font-medium text-blush-deep">We couldn't start checkout.</p>
+              <p className="text-[0.88rem] font-medium text-blush-deep">{t("co.failed")}</p>
               <p className="mt-1.5 text-[0.8rem] leading-relaxed text-ink-2">{errMsg}</p>
               <div className="mt-4 flex gap-2">
-                <button className={`${btn.ink} flex-1`} onClick={() => void startPayment()}>Try again</button>
-                <button className={`${btn.outline} flex-1`} onClick={closeCheckout}>Cancel</button>
+                <button className={`${btn.ink} flex-1`} onClick={() => void startPayment()}>{t("co.again")}</button>
+                <button className={`${btn.outline} flex-1`} onClick={closeCheckout}>{t("pl.cancel")}</button>
               </div>
             </div>
           )}
@@ -465,6 +471,10 @@ export function CheckoutModal() {
  */
 export function CheckoutReturnGate() {
   const { refreshEntitlement, toast, mode } = useApp();
+  const { t } = useT();
+  // the language arriving must not restart the wait for the payment below
+  const tr = useRef(t);
+  tr.current = t;
   const [phase, setPhase] = useState<"idle" | "confirming" | "success" | "waiting">("idle");
   const startedRef = useRef(false);
   const timerRef = useRef<number | undefined>(undefined);
@@ -484,7 +494,7 @@ export function CheckoutReturnGate() {
     const param = readParam();
     if (param === "cancelled") {
       stripParam();
-      toast("Checkout cancelled", "No charge was made — your plan is unchanged.", "info");
+      toast(tr.current("co.cancelled"), tr.current("co.cancelled.body"), "info");
       return;
     }
     if (param !== "success" || startedRef.current) return;
@@ -540,16 +550,15 @@ export function CheckoutReturnGate() {
     <motion.div
       className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/60 px-6 backdrop-blur-md"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      role="dialog" aria-modal="true" aria-label="Purchase status"
+      role="dialog" aria-modal="true" aria-label={t("co.status")}
     >
       <div className="w-full max-w-md rounded-[1.6rem] bg-cream p-8 text-center shadow-glass">
         {phase === "confirming" && (
           <>
             <Loader2 size={30} className="mx-auto animate-spin text-gold-deep" />
-            <h2 className="mt-4 font-display text-2xl text-ink">Confirming your purchase…</h2>
+            <h2 className="mt-4 font-display text-2xl text-ink">{t("co.confirming")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Stripe has your payment. We're waiting for its confirmation to land —
-              this usually takes just a few seconds.
+              {t("co.confirming.body")}
             </p>
           </>
         )}
@@ -562,20 +571,19 @@ export function CheckoutReturnGate() {
             >
               <Check size={26} strokeWidth={3} />
             </motion.span>
-            <h2 className="mt-4 font-display text-2xl text-ink">You're all set</h2>
-            <p className="mt-2 text-sm text-ink-2">Your plan is active. Enjoy.</p>
+            <h2 className="mt-4 font-display text-2xl text-ink">{t("co.done")}</h2>
+            <p className="mt-2 text-sm text-ink-2">{t("co.done.body")}</p>
           </>
         )}
         {phase === "waiting" && (
           <>
             <RefreshCw size={28} className="mx-auto text-gold-deep" />
-            <h2 className="mt-4 font-display text-2xl text-ink">Almost there</h2>
+            <h2 className="mt-4 font-display text-2xl text-ink">{t("co.almost")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Payment went through, but Stripe's confirmation is taking a little longer
-              than usual. Your plan will unlock automatically — nothing to do on your end.
+              {t("co.almost.body")}
             </p>
             <button onClick={() => void recheck()} className={`${btn.ink} mt-5 w-full`}>
-              Check again
+              {t("co.check")}
             </button>
           </>
         )}
@@ -615,15 +623,17 @@ export function OnboardingModal() {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [currency, setCurrency] = useState<string>(() => LOCALES.find((l) => l.id === initialLocale)?.currency ?? "USD");
 
+  // this component renders the provider, so it reads the chosen language itself
+  const say = (key: string) => translate(locale, key);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (names.trim().length < 3) { setError("Whose wedding is it? Give Twofold two names."); return; }
-    if (!date) { setError("Pick a date — even a rough one. It anchors the whole plan."); return; }
-    if (!venue.trim()) { setError("A venue (or a city) gives the plan a home."); return; }
-    const parts = names.split(/\s+(&|and)\s+/i);
-    const partnerA = (parts[0] ?? names).trim();
-    const partnerB = (parts[2] ?? "").trim() || "My partner";
+    if (names.trim().length < 3) { setError(say("ob.needNames")); return; }
+    if (!date) { setError(say("ob.needDate")); return; }
+    if (!venue.trim()) { setError(say("ob.needVenue")); return; }
+    const [partnerA, second] = splitNames(names, locale);
+    const partnerB = second || say("ob.partner");
     setBusy(true);
     try {
       await completeOnboarding({
@@ -636,7 +646,7 @@ export function OnboardingModal() {
         currency,
       });
     } catch (err) {
-      setError((err as Error).message || "Could not create the wedding — try again.");
+      setError((err as Error).message || say("ob.failed"));
     } finally {
       setBusy(false);
     }
@@ -691,7 +701,7 @@ function OnboardingForm({
       <motion.div
         className="fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto p-5"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-        role="dialog" aria-modal="true" aria-label="Set up your wedding"
+        role="dialog" aria-modal="true" aria-label={t("ob.label")}
       >
         <div className="absolute inset-0 bg-ink/55 backdrop-blur-sm" aria-hidden="true" />
         <motion.div

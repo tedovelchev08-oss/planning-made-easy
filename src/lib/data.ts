@@ -727,11 +727,11 @@ export const seedTemplates: Template[] = [
 
 /** The plans in ascending order, shaped for the pricing and checkout UI. */
 export const TIERS: {
-  id: Plan; name: string; price: number; blurb: string;
+  id: Plan; name: string; price: number;
   features: string[]; featured?: boolean;
 }[] = PLAN_ORDER.map((id) => {
   const p = PLANS[id];
-  return { id, name: p.name, price: p.price, blurb: p.tagline, features: p.features, featured: p.featured };
+  return { id, name: p.name, price: p.price, features: p.features, featured: p.featured };
 });
 
 /* ------------------------------ testimonials ---------------------------- */
