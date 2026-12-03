@@ -251,7 +251,7 @@
   }
   .tf-auth-glint { left: calc(-110px + var(--fx) * 1050px); top: calc(-205px + var(--fy) * 590.6px); width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   .tf-auth-silk::after { background: linear-gradient(180deg, rgb(15 14 13 / .35), rgb(15 14 13 / 0) 12%, rgb(15 14 13 / 0) 28%, rgb(15 14 13 / .75) 48%); }
-  .tf-auth-main { align-content: start; padding: 262px 12px 16px; }
+  .tf-auth-main { align-content: start; padding: 262px 12px calc(16px + var(--notice-h, 0px)); }
 }
 
 @media (min-width: 960px) {
