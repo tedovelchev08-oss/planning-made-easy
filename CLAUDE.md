@@ -157,7 +157,12 @@ As of 2026-12-03:
      return from Stripe, onboarding errors, and a new couple's starter tasks (saved in the language
      chosen at sign-up, so they don't change if the language does). These lines are in `text/en.ts`
      (they show outside the planner). Names split at "&" or "and" in the couple's language
-     (`src/lib/names.ts`). **Still English:** the cookie notice, the error screen, sign-in and landing pages, server error messages,
+     (`src/lib/names.ts`). **Next PR (`feat/translate-sign-in`):** sign in, begin your plan, both password
+     pages, the day picker and the cookie note (`au.*`, `day.*`, `cn.*`), in the browser's language,
+     since nobody has signed in yet. `spoken(locale)` in `i18n.tsx` picks it ("fr" and "fr-CA" read
+     French, Dutch reads English); the set-up form starts from it too. The cookie note is in the visitor's
+     language even over the English landing page. **Still English:** the error screen, the landing page,
+     the legal pages, the emails Supabase sends (confirm, reset), server error messages,
      the link-preview text, the 16 studio designs and their own field labels and track names
      (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
