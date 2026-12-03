@@ -99,6 +99,9 @@ function useCountdown(target: number) {
   return c;
 }
 
+/** how long a pressed Send waits for the check before asking the guest to tick the box */
+const CHECK_WAIT_MS = 8000;
+
 export default function GuestInvite() {
   const { db, patch, toast, mode } = useApp();
   const reduced = usePrefersReducedMotion();
@@ -246,6 +249,18 @@ export default function GuestInvite() {
   const turnstile = useRef<TurnstileHandle>(null);
   const [human, setHuman] = useState<string | null>(null);
   const [checkUnavailable, setCheckUnavailable] = useState(false);
+  // Send pressed before Cloudflare's check cleared: the press is kept and the
+  // answer goes as soon as it does (studio designs do the same, luma-bridge.js)
+  const [waiting, setWaiting] = useState(false);
+  const sendNow = useRef<() => void>(() => {});
+  useEffect(() => { if (waiting && human) { setWaiting(false); sendNow.current(); } }, [waiting, human]);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setTimeout(() => { setWaiting(false); askForCheck.current(); }, checkUnavailable ? 0 : CHECK_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [waiting, checkUnavailable]);
+  // an answer changed while waiting isn't sent until they press again
+  useEffect(() => { setWaiting(false); }, [name, answer, meal, note, plusOne, plusOneMeal]);
 
   // personal links pre-fill the invited guest's name
   useEffect(() => { if (knownGuest) setName(knownGuest.name); }, [knownGuest]);
@@ -255,8 +270,11 @@ export default function GuestInvite() {
     [pub, knownGuest, db.guests],
   );
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const askForCheck = useRef<() => void>(() => {});
+  askForCheck.current = () => toast(t("guest.t.check"), t("guest.t.checkBody"), "warn");
+
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!name.trim()) { toast(t("guest.t.who"), t("guest.t.whoBody"), "warn"); return; }
     if (!answer) { toast(t("guest.t.tap"), t("guest.t.tapBody"), "warn"); return; }
 
@@ -267,10 +285,7 @@ export default function GuestInvite() {
       // real submission through api/rsvp.ts: Turnstile, a per-visitor limit,
       // then the database. The guest list is NEVER mutated from here; the
       // couple reviews and syncs.
-      if (!human) {
-        toast(t("guest.t.check"), t("guest.t.checkBody"), "warn");
-        return;
-      }
+      if (!human) { setWaiting(true); return; }
       setSending(true);
       try {
         await submitRsvp({ token, slug: pub.slug, name: name.trim(), answer, meal: answer === "yes" ? meal : null, note: note.trim() || null, source, plusOne: po, plusOneMeal: poMeal, turnstile: human });
@@ -292,6 +307,7 @@ export default function GuestInvite() {
     playChime(answer === "yes" ? "sparkle" : "undo");
     setDone(answer);
   };
+  sendNow.current = () => void submit();
 
   if (mode === "cloud" && loadState === "loading") return <PageSkeleton />;
   if (mode === "cloud" && loadState === "missing") return <MissingInvite />;
@@ -484,12 +500,12 @@ export default function GuestInvite() {
 
                 <button
                   type="submit"
-                  disabled={sending}
-                  aria-busy={sending}
+                  disabled={sending || waiting}
+                  aria-busy={sending || waiting}
                   className="mt-6 w-full rounded-full py-3.5 text-body font-extrabold transition-all duration-300 hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:cursor-wait disabled:opacity-70 disabled:hover:brightness-100"
                   style={{ background: colors.ink, color: colors.bg }}
                 >
-                  {sending ? (
+                  {sending || waiting ? (
                     <>
                       <Loader2 size={15} className="mr-1.5 inline animate-spin" /> {t("guest.sending")}
                     </>

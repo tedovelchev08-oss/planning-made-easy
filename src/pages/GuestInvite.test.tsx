@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { PublicInvitation } from "../lib/api";
 
@@ -44,11 +44,17 @@ vi.mock("../lib/store", async () => {
     usePrefersReducedMotion: () => true,
   };
 });
+// Cloudflare's check, answered when a test says so
+let passCheck: (token: string) => void = () => {};
+vi.mock("../components/Turnstile", () => ({
+  Turnstile: ({ onToken }: { onToken: (token: string) => void }) => { passCheck = onToken; return null; },
+}));
 const leaveFor = vi.fn();
 vi.mock("../lib/links", async () => ({ ...(await vi.importActual<typeof import("../lib/links")>("../lib/links")), leaveFor: (u: string) => leaveFor(u) }));
 vi.mock("../lib/sound", () => ({ playChime: vi.fn(), useChimeLoop: () => ({ playing: false, toggle: vi.fn(), stop: vi.fn() }) }));
 
 import GuestInvite from "./GuestInvite";
+import { submitRsvp } from "../lib/api";
 
 describe("GuestInvite — a wedding whose site is not published yet", () => {
   it("renders the invitation instead of crashing", async () => {
@@ -208,5 +214,33 @@ describe("GuestInvite — the registry under the reply (0021)", () => {
     render(<MemoryRouter initialEntries={["/invite?slug=ana-and-ben"]}><GuestInvite /></MemoryRouter>);
     await screen.findByText("Will you join us?");
     expect(screen.queryByRole("region", { name: "Our registry" })).toBeNull();
+  });
+});
+
+describe("GuestInvite — Send pressed before the robot check has cleared", () => {
+  const fillAndSend = async () => {
+    vi.mocked(submitRsvp).mockReset().mockResolvedValue(undefined as never);
+    render(<MemoryRouter initialEntries={["/invite?slug=ana-and-ben"]}><GuestInvite /></MemoryRouter>);
+    fireEvent.change(await screen.findByPlaceholderText("As it appears on the invitation"), { target: { value: "Priya Shah" } });
+    fireEvent.click(screen.getByRole("button", { name: "Joyfully accept" }));
+    fireEvent.click(screen.getByRole("button", { name: /Send my answer/ }));
+  };
+
+  it("keeps the press and sends the answer, once, when the check clears", async () => {
+    await fillAndSend();
+    expect(submitRsvp).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: /Sending/ })).toHaveProperty("disabled", true);
+    await act(async () => passCheck("person"));
+    expect(submitRsvp).toHaveBeenCalledTimes(1);
+    expect(submitRsvp).toHaveBeenCalledWith(expect.objectContaining({ name: "Priya Shah", answer: "yes", turnstile: "person" }));
+  });
+
+  it("doesn't send an answer the guest changed meanwhile until they press again", async () => {
+    await fillAndSend();
+    fireEvent.click(screen.getByRole("button", { name: "Regretfully decline" }));
+    await act(async () => passCheck("person"));
+    expect(submitRsvp).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Send my answer/ })); });
+    expect(submitRsvp).toHaveBeenCalledWith(expect.objectContaining({ answer: "no" }));
   });
 });

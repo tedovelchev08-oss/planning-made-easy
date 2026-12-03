@@ -7,7 +7,7 @@ const text: Record<string, string> = {
   // ---------------- the guest's invitation page ----------------
   // Guests read it in the couple's language. Meal names show translated, but the answer the
   // couple receives keeps the English name (data.ts MEALS). The owner's hint on a closed
-  // invitation names the planner's switch, "Open to guests", in English: the planner names it so.
+  // invitation names the planner's switch exactly as inv.open does; change both together.
   "guest.loading": "Fetching the invitation…",
   "guest.missing.title": "This invitation can't be found",
   "guest.missing.body": "The link may have lost a letter on the way, or the couple hasn't published their page yet. Double-check the address, or head back to Twofold.",
@@ -371,6 +371,19 @@ const text: Record<string, string> = {
   "vc.7": "Transportation",
   "vc.8": "Beauty",
   "vc.9": "Attire",
+  // ---------------- messages the store shows, sometimes before the planner's own lines are here ----------------
+  "live.conflict": "Your partner changed this",
+  "live.conflict.body": "We've loaded their latest version. Your last edit to it wasn't saved.",
+  "live.rsvp": "New RSVP received",
+  "live.rsvp.yes": "{name} — they're in!",
+  "live.rsvp.no": "{name} — they can't make it.",
+  "live.updated": "Updated with the latest changes",
+  "live.updated.body": "Your partner's edits are in.",
+  "live.ready": "Your plan is ready",
+  "live.ready.body": "Your first steps are on the timeline, and this week's are on the Overview.",
+  "live.invited": "Invitation sent",
+  "live.invited.body": "When {email} signs up, your plan becomes theirs too.",
+  "ov.dayToGo": "1 day to go",
 };
 
 export default text;

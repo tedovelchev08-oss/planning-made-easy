@@ -1,21 +1,28 @@
 import { describe, it, expect } from "vitest";
-import en from "./text/en";
+import enBuiltIn from "./text/en";
+import enPlanner from "./text/en-planner";
 import fr from "./text/fr";
 import es from "./text/es";
 import de from "./text/de";
 import it_ from "./text/it";
 import { dictionaryFor, loadLocale, translate } from "./i18n";
 import { MEALS, PHASES } from "./data";
+import { MILESTONES } from "./nudges";
 
 /**
  * The guest page and the planner speak the couple's language: every language
  * has every line, and the ones that aren't English arrive only when needed.
  */
 const LANGS = { fr, es, de, it: it_ };
+const en: Record<string, string> = { ...enBuiltIn, ...enPlanner };
 const tokens = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
 
 describe("translations", () => {
   const keys = Object.keys(en);
+
+  it("English built in and English loaded with the planner never name the same line", () => {
+    expect(Object.keys(enPlanner).filter((k) => k in enBuiltIn)).toEqual([]);
+  });
 
   for (const [lang, text] of Object.entries(LANGS)) {
     it(`${lang} has every line, with the same {tokens}`, () => {
@@ -27,7 +34,15 @@ describe("translations", () => {
     });
   }
 
-  it("names every meal and every timeline stage", () => {
+  it("the guest page names the planner's switch as the planner does", () => {
+    for (const text of [en, ...Object.values(LANGS)]) expect(text["guest.closed.owner"]).toContain(text["inv.open"]);
+  });
+
+  it("names every meal, timeline stage and milestone", () => {
+    for (const d of MILESTONES) {
+      expect(en[`re.m${d}`]).toBeTruthy();
+      expect(en[`re.m${d}.body`]).toBeTruthy();
+    }
     MEALS.forEach((_, i) => expect(en[`meal.${i}`]).toBeTruthy());
     for (const p of PHASES) {
       expect(en[`tl.${p.id}`]).toBeTruthy();
@@ -43,6 +58,8 @@ describe("translations", () => {
     expect(translate("fr-CA", "guest.join")).toBe("Serez-vous des nôtres ?");
     await loadLocale("de");
     expect(translate("de", "ov.daysToGo", { n: 40 })).toBe("noch 40 Tage");
+    await loadLocale("en-US");
+    expect(translate("en-US", "se.full", { table: "Table 4" })).toBe("Table 4 is full");
   });
 
   it("a language Twofold doesn't speak reads English", async () => {

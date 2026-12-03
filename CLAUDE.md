@@ -38,9 +38,10 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-11-30:
+As of 2026-12-03:
 
-- **main** is at PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
+- **main** is at PR #143 (merged 2026-11-30); PR #145 (Seating, Invitation, quick search and reminders translated) is open.
+  Earlier, PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
   link, open-to-guests switch) and the Registry in the Silk desk look. The separate wedding
   website is retired; migration `0021_registry_on_invitation.sql` (registry now travels with the
   live invitation; nothing deleted) ran on production at merge. Terms and privacy no longer
@@ -136,12 +137,24 @@ As of 2026-11-30:
      language (fr-CA reads French). Meals show translated, stored in English (`MEALS`).
      `text.test.ts` fails if a language misses a line or a `{token}`. **PR #143:** Guests and
      Vendors (vendor statuses and kinds, like meals, show translated but are stored in English).
-     The first download is 224 KB of the 230 KB budget: English planner text is built in, so
-     Seating and the Invitation page will need English to load on demand too (planner-only
-     lines out of `text/en.ts` into a chunk the landing page doesn't need). **Still English:** the Invitation page and its sheets, Cmd-K, reminders (`nudges.ts`),
-     sign-in and landing pages, server error messages, the link-preview text, and the 16 studio
-     designs. Translations are mine: a native speaker should read them (German uses Sie,
-     Spanish tú).
+     **PR #145:** Seating (and the printed sheet) and the Invitation page with all its sheets,
+     the walk-through and studio-design details. English for these lives in
+     `text/en-planner.ts`, loaded on demand (`loadLocale` always fetches it; the planner frame and
+     the guest page wait for it in `App.tsx`, tests in `src/test/setup.ts`), so the first download
+     stayed at 224 KB. New English planner lines go there, not in `text/en.ts`. The built-in
+     invitation's own words ("The wedding of", "Save the date") now follow the couple's language
+     on the guest page too, as do the share message and reminder. Default table names are written
+     in the couple's language when a table is added. Same PR: the Share sheet's laptop grid left
+     its words 0px wide in the 440px sheet (since #114), now one column. Then, same PR: Cmd-K,
+     reminders (`nudgesFor(db, day, t)`), the Overview's calendar and the store's own messages
+     (`live.*`, kept in `text/en.ts` because they can show before the planner's lines load). The
+     side menu now uses the pages' own names; its dot for new replies works again; the reminders
+     panel no longer runs off a phone's left edge. **Still English:** the upgrade and checkout
+     dialogs and plan descriptions (`ui.tsx`, `plans.ts`), a new couple's starter tasks
+     (`starterTasks.ts`), the cookie notice, sign-in and landing pages, server error messages,
+     the link-preview text, the 16 studio designs and their own field labels and track names
+     (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
+     (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
   6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
      a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency

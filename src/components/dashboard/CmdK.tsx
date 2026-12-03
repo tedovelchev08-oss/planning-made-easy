@@ -10,6 +10,8 @@ import {
 import { useApp } from "../../lib/store";
 import { guestLink } from "../../lib/links";
 import { go } from "../../lib/go";
+import { MEALS, VENDOR_CATEGORIES } from "../../lib/data";
+import { useT } from "../../lib/i18n";
 import { playChime } from "../../lib/sound";
 
 interface Item {
@@ -21,19 +23,20 @@ interface Item {
   run: () => void;
 }
 
-const MODULES: { path: string; label: string; icon: React.ReactNode }[] = [
-  { path: "/planner", label: "Dashboard", icon: <LayoutDashboard size={15} /> },
-  { path: "/planner/guests", label: "Guest List", icon: <Users size={15} /> },
-  { path: "/planner/budget", label: "Budget", icon: <Wallet size={15} /> },
-  { path: "/planner/timeline", label: "Timeline", icon: <Clock3 size={15} /> },
-  { path: "/planner/vendors", label: "Vendors", icon: <Store size={15} /> },
-  { path: "/planner/seating", label: "Seating", icon: <Armchair size={15} /> },
-  { path: "/planner/registry", label: "Registry", icon: <Gift size={15} /> },
-  { path: "/planner/invitation", label: "Invitation", icon: <Mail size={15} /> },
+const MODULES: { path: string; key: string; icon: React.ReactNode }[] = [
+  { path: "/planner", key: "nav.dashboard", icon: <LayoutDashboard size={15} /> },
+  { path: "/planner/guests", key: "nav.guests", icon: <Users size={15} /> },
+  { path: "/planner/budget", key: "nav.budget", icon: <Wallet size={15} /> },
+  { path: "/planner/timeline", key: "nav.timeline", icon: <Clock3 size={15} /> },
+  { path: "/planner/vendors", key: "nav.vendors", icon: <Store size={15} /> },
+  { path: "/planner/seating", key: "nav.seating", icon: <Armchair size={15} /> },
+  { path: "/planner/registry", key: "nav.registry", icon: <Gift size={15} /> },
+  { path: "/planner/invitation", key: "nav.page", icon: <Mail size={15} /> },
 ];
 
 export default function CmdK({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { db, setDb, toast } = useApp();
+  const { t } = useT();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -44,8 +47,8 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
     if (open) {
       setQ("");
       setActive(0);
-      const t = window.setTimeout(() => inputRef.current?.focus(), 60);
-      return () => window.clearTimeout(t);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
+      return () => window.clearTimeout(timer);
     }
   }, [open]);
 
@@ -62,46 +65,50 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
     const nav = (to: string) => () => { navigate(to); onClose(); };
     const link = guestLink({ slug: db.wedding.slug });
     const out: Item[] = [];
+    // stored in English, shown in the couple's language
+    const rsvpName = { confirmed: t("inv.one.coming"), pending: t("gu.waiting"), declined: t("inv.one.cant") };
+    const mealName = (m: string) => (MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m);
+    const catName = (c: string) => (VENDOR_CATEGORIES.includes(c) ? t(`vc.${VENDOR_CATEGORIES.indexOf(c)}`) : c);
 
     // quick actions — always useful
     const actions: Item[] = [
       {
-        id: "a-link", group: "Actions", label: "Copy invitation link", hint: link.replace("https://", ""), icon: <Link2 size={15} />,
+        id: "a-link", group: t("ck.actions"), label: t("ck.copy"), hint: link.replace("https://", ""), icon: <Link2 size={15} />,
         run: () => {
           const gate = sendGate(db);
-          if (gate) { toast("Not ready to send yet", `Your invitation uses ${gate.what}. Move to ${gatePlanName(gate)}, or use what your plan includes, in Share.`, "info"); onClose(); return; }
+          if (gate) { toast(t("pl.notReady"), t("pl.notReady.body", { what: gate.design ? t("inv.gate.design", { name: gate.design }) : t("inv.gate.look"), plan: gatePlanName(gate) }), "info"); onClose(); return; }
           navigator.clipboard?.writeText(link).then(
-            () => toast("Link copied", "Send it anywhere — WhatsApp, Instagram, a group chat.", "info"),
-            () => toast("Your link", link, "info"),
+            () => toast(t("pl.linkCopied"), t("pl.linkCopied.body"), "info"),
+            () => toast(t("pl.yourLink"), link, "info"),
           );
           onClose();
         },
       },
-      { id: "a-guest", group: "Actions", label: "Open the guest page", hint: "what guests see", icon: <ExternalLink size={15} />, run: () => { go("/invite"); onClose(); } },
-      { id: "a-rsvps", group: "Actions", label: "Review new RSVPs", hint: "link answers waiting", icon: <BellRing size={15} />, run: nav("/planner/invitation?tab=replies") },
+      { id: "a-guest", group: t("ck.actions"), label: t("ck.guestPage"), hint: t("ck.guestPage.hint"), icon: <ExternalLink size={15} />, run: () => { go("/invite"); onClose(); } },
+      { id: "a-rsvps", group: t("ck.actions"), label: t("ck.rsvps"), hint: t("ck.rsvps.hint"), icon: <BellRing size={15} />, run: nav("/planner/invitation?tab=replies") },
     ];
     out.push(...actions.filter((a) => !ql || a.label.toLowerCase().includes(ql)));
 
     // modules
-    out.push(...MODULES.filter((m) => !ql || m.label.toLowerCase().includes(ql)).map((m) => ({
-      id: `m-${m.path}`, group: "Jump to", label: m.label, icon: m.icon, run: nav(m.path),
+    out.push(...MODULES.filter((m) => !ql || t(m.key).toLowerCase().includes(ql)).map((m) => ({
+      id: `m-${m.path}`, group: t("ck.jump"), label: t(m.key), icon: m.icon, run: nav(m.path),
     })));
 
     // complete a task without leaving the keyboard
     if (ql) {
-      out.push(...db.tasks.filter((t) => !t.done && t.title.toLowerCase().includes(ql)).slice(0, 4).map((t) => ({
-        id: `t-${t.id}`, group: "Tasks", label: `Complete “${t.title}”`, icon: <Check size={15} />,
+      out.push(...db.tasks.filter((x) => !x.done && x.title.toLowerCase().includes(ql)).slice(0, 4).map((task) => ({
+        id: `t-${task.id}`, group: t("ck.tasks"), label: t("ck.complete", { task: task.title }), icon: <Check size={15} />,
         run: () => {
-          setDb((d) => ({ ...d, tasks: d.tasks.map((x) => (x.id === t.id ? { ...x, done: true } : x)) }));
+          setDb((d) => ({ ...d, tasks: d.tasks.map((x) => (x.id === task.id ? { ...x, done: true } : x)) }));
           playChime("done");
-          toast("Task complete", t.title);
+          toast(t("ck.completed"), task.title);
           onClose();
         },
       })));
 
       // guests — jump to the list with the search pre-filled
       out.push(...db.guests.filter((g) => g.name.toLowerCase().includes(ql)).slice(0, 5).map((g) => ({
-        id: `g-${g.id}`, group: "Guests", label: g.name, hint: `${g.rsvp}${g.meal ? ` · ${g.meal}` : ""}`, icon: <Users size={15} />,
+        id: `g-${g.id}`, group: t("pl.page.guests"), label: g.name, hint: `${rsvpName[g.rsvp]}${g.meal ? ` · ${mealName(g.meal)}` : ""}`, icon: <Users size={15} />,
         run: () => {
           window.dispatchEvent(new CustomEvent("luma:guest-focus", { detail: g.name }));
           navigate("/planner/guests");
@@ -110,8 +117,8 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
       })));
 
       // vendors
-      out.push(...db.vendors.filter((v) => (v.company + " " + v.category).toLowerCase().includes(ql)).slice(0, 4).map((v) => ({
-        id: `v-${v.id}`, group: "Vendors", label: v.company, hint: `${v.category} · ${v.status}`, icon: <Store size={15} />,
+      out.push(...db.vendors.filter((v) => (v.company + " " + catName(v.category)).toLowerCase().includes(ql)).slice(0, 4).map((v) => ({
+        id: `v-${v.id}`, group: t("nav.vendors"), label: v.company, hint: `${catName(v.category)} · ${t(`vn.st.${v.status}`)}`, icon: <Store size={15} />,
         run: () => {
           window.dispatchEvent(new CustomEvent("luma:vendor-focus", { detail: v.company }));
           navigate("/planner/vendors");
@@ -121,7 +128,7 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
     }
 
     return out;
-  }, [ql, db, navigate, onClose, setDb, toast]);
+  }, [ql, db, navigate, onClose, setDb, toast, t]);
 
   useEffect(() => setActive(0), [ql]);
 
@@ -142,12 +149,12 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[85]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}>
-          <button className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-[3px]" onClick={onClose} aria-label="Close search" />
+          <button className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-[3px]" onClick={onClose} aria-label={t("ck.close")} />
           <motion.div
             initial={{ opacity: 0, y: -18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             className="absolute left-1/2 top-[12vh] w-[min(94vw,620px)] -translate-x-1/2 overflow-hidden rounded-[1.4rem] border border-white/70 bg-cream/95 shadow-glass backdrop-blur-2xl"
-            role="dialog" aria-modal="true" aria-label="Command palette"
+            role="dialog" aria-modal="true" aria-label={t("ck.label")}
           >
             <div className="flex items-center gap-3 border-b border-ink/8 px-5 py-4">
               <Search size={17} className="shrink-0 text-gold-deep" />
@@ -156,17 +163,17 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={onInputKey}
-                placeholder="Search guests, vendors, tasks — or jump anywhere…"
+                placeholder={t("ck.ph")}
                 className="w-full bg-transparent text-[0.95rem] text-ink placeholder:text-ink-mute/70 focus:outline-none"
-                aria-label="Command palette search"
+                aria-label={t("ck.field")}
               />
-              <kbd className="hidden shrink-0 rounded-md border border-ink/15 px-1.5 py-0.5 text-[0.62rem] font-medium text-ink-mute sm:block">ESC</kbd>
+              <kbd className="hidden shrink-0 rounded-md border border-ink/15 px-1.5 py-0.5 text-[0.62rem] font-medium text-ink-mute sm:block">{t("ck.esc")}</kbd>
             </div>
 
             <div ref={listRef} className="max-h-[52vh] overflow-y-auto p-2">
               {items.length === 0 && (
                 <p className="px-4 py-8 text-center text-[0.85rem] font-medium text-ink-mute">
-                  Nothing matches “{q}” — try a guest, a vendor, or a task.
+                  {t("ck.none", { q })}
                 </p>
               )}
               {items.map((it, i) => {
@@ -196,9 +203,9 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
             </div>
 
             <div className="flex items-center gap-4 border-t border-ink/8 px-5 py-2.5 text-[0.62rem] font-medium uppercase tracking-[0.14em] text-ink-mute">
-              <span>↑↓ navigate</span>
-              <span>↵ open</span>
-              <span className="ml-auto normal-case tracking-normal">esc to close</span>
+              <span>{t("ck.navigate")}</span>
+              <span>{t("ck.open")}</span>
+              <span className="ml-auto normal-case tracking-normal">{t("ck.escClose")}</span>
             </div>
           </motion.div>
         </motion.div>

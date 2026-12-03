@@ -1,5 +1,6 @@
 import type { Db } from "./store";
 import { fmtDate, fmtMoney, toDayKey } from "./data";
+import { translate } from "./i18n";
 
 /**
  * Reminders (Block 22): what deserves the couple's attention today, worked
@@ -27,44 +28,40 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 }
 
-const MILESTONES: { days: number; title: string; body: string }[] = [
-  { days: 180, title: "Six months to go", body: "A good time to book the photographer and send save-the-dates." },
-  { days: 100, title: "100 days to go", body: "Time to send your invitations, if they haven't gone out yet." },
-  { days: 60, title: "Two months to go", body: "Chase the missing RSVPs and give your caterer a first headcount." },
-  { days: 30, title: "One month to go", body: "Settle the seating plan and the meal choices." },
-  { days: 14, title: "Two weeks to go", body: "Confirm timings with every vendor." },
-  { days: 7, title: "One week to go", body: "Print the seating chart and plan the last payments." },
-  { days: 1, title: "Tomorrow is the day", body: "Everything that could be planned is planned. Enjoy it." },
-  { days: 0, title: "Today is the day", body: "Congratulations to you both." },
-];
+/** days before the wedding that get a line of their own (re.m<days>, re.m<days>.body) */
+export const MILESTONES = [180, 100, 60, 30, 14, 7, 1, 0];
 
 const ORDER: Record<NudgeTone, number> = { urgent: 0, attention: 1, celebrate: 2, tip: 3 };
 
-const list = (names: string[], max = 2) =>
-  names.length <= max ? names.join(" and ") : `${names.slice(0, max).join(", ")} and ${names.length - max} more`;
+type Say = (key: string, vars?: Record<string, string | number>) => string;
 
-export function nudgesFor(db: Db, today: string): Nudge[] {
+/** in the couple's language: `t` is useT()'s; the couple's own words (tasks, vendors, names) stay as typed */
+export function nudgesFor(db: Db, today: string, t: Say = (k, v) => translate("en-US", k, v)): Nudge[] {
+  const list = (names: string[]) =>
+    names.length < 2 ? names.join("")
+      : names.length === 2 ? t("re.and", { a: names[0], b: names[1] })
+        : t("re.more", { names: names.slice(0, 2).join(", "), n: names.length - 2 });
   const out: Nudge[] = [];
   const toWedding = db.wedding.date ? daysBetween(today, toDayKey(db.wedding.date)) : null;
 
   // tasks: overdue, then due in the next 3 days
-  const open = db.tasks.filter((t) => !t.done && t.due);
-  const overdue = open.filter((t) => daysBetween(today, t.due!) < 0);
-  const soon = open.filter((t) => { const d = daysBetween(today, t.due!); return d >= 0 && d <= 3; });
+  const open = db.tasks.filter((x) => !x.done && x.due);
+  const overdue = open.filter((x) => daysBetween(today, x.due!) < 0);
+  const soon = open.filter((x) => { const d = daysBetween(today, x.due!); return d >= 0 && d <= 3; });
   if (overdue.length) {
     out.push({
       id: "tasks-overdue", tone: "urgent",
-      title: overdue.length === 1 ? "A task is overdue" : `${overdue.length} tasks are overdue`,
-      body: list(overdue.map((t) => `"${t.title}"`)),
-      action: { label: "Open timeline", to: "/planner/timeline" },
+      title: overdue.length === 1 ? t("re.overdue.one") : t("re.overdue", { n: overdue.length }),
+      body: list(overdue.map((x) => t("re.task", { task: x.title }))),
+      action: { label: t("re.openTimeline"), to: "/planner/timeline" },
     });
   }
   if (soon.length) {
     out.push({
       id: "tasks-soon", tone: "attention",
-      title: soon.length === 1 ? "A task is due soon" : `${soon.length} tasks are due soon`,
-      body: list(soon.map((t) => `"${t.title}"${daysBetween(today, t.due!) === 0 ? " (today)" : ""}`)),
-      action: { label: "Open timeline", to: "/planner/timeline" },
+      title: soon.length === 1 ? t("re.soon.one") : t("re.soon", { n: soon.length }),
+      body: list(soon.map((x) => t(daysBetween(today, x.due!) === 0 ? "re.taskToday" : "re.task", { task: x.title }))),
+      action: { label: t("re.openTimeline"), to: "/planner/timeline" },
     });
   }
 
@@ -78,9 +75,10 @@ export function nudgesFor(db: Db, today: string): Nudge[] {
       out.push({
         id: `payment:${v.id}:${i}:${p.due}`,
         tone: d < 0 ? "urgent" : "attention",
-        title: d < 0 ? `Payment to ${v.company} is overdue` : `Payment to ${v.company} ${d === 0 ? "is due today" : `is due in ${d} day${d === 1 ? "" : "s"}`}`,
-        body: `${p.label}: ${fmtMoney(p.amount)}, due ${fmtDate(p.due, { day: "numeric", month: "long" })}.`,
-        action: { label: "Open vendors", to: "/planner/vendors" },
+        title: t(d < 0 ? "re.pay.late" : d === 0 ? "re.pay.today" : d === 1 ? "re.pay.tomorrow" : "re.pay.in", { name: v.company, n: d }),
+        // midday: a bare day is midnight UTC, the evening before in the Americas
+        body: t("re.pay.body", { label: p.label, amount: fmtMoney(p.amount), date: fmtDate(`${p.due}T12:00:00`, { day: "numeric", month: "long" }) }),
+        action: { label: t("re.openVendors"), to: "/planner/vendors" },
       });
     });
   }
@@ -90,30 +88,30 @@ export function nudgesFor(db: Db, today: string): Nudge[] {
   if (waiting.length) {
     out.push({
       id: "rsvps-waiting", tone: "attention",
-      title: waiting.length === 1 ? "A new RSVP answer" : `${waiting.length} new RSVP answers`,
-      body: `${list(waiting.map((e) => e.name))} replied. Add ${waiting.length === 1 ? "it" : "them"} to your guest list.`,
-      action: { label: "Review answers", to: "/planner/invitation?tab=replies" },
+      title: waiting.length === 1 ? t("re.rsvp.one") : t("re.rsvp", { n: waiting.length }),
+      body: t(waiting.length === 1 ? "re.rsvp.body.one" : "re.rsvp.body", { names: list(waiting.map((e) => e.name)) }),
+      action: { label: t("re.review"), to: "/planner/invitation?tab=replies" },
     });
   }
 
   if (toWedding !== null && toWedding >= 0) {
     // the milestone of the moment (a few days' grace for the big ones)
-    const m = MILESTONES.find((x) => toWedding <= x.days && toWedding >= x.days - (x.days >= 30 ? 3 : 0));
-    if (m) out.push({ id: `milestone:${m.days}`, tone: "celebrate", title: m.title, body: m.body, once: true });
+    const m = MILESTONES.find((x) => toWedding <= x && toWedding >= x - (x >= 30 ? 3 : 0));
+    if (m !== undefined) out.push({ id: `milestone:${m}`, tone: "celebrate", title: t(`re.m${m}`), body: t(`re.m${m}.body`), once: true });
 
     // setup gaps that matter as the day gets closer
     if (db.guests.length === 0 && toWedding <= 300) {
       out.push({
-        id: "no-guests", tone: "tip", title: "Start your guest list",
-        body: "Add the first names; RSVPs, seating and meal counts all build on it.",
-        action: { label: "Add guests", to: "/planner/guests" },
+        id: "no-guests", tone: "tip", title: t("re.noGuests"),
+        body: t("re.noGuests.body"),
+        action: { label: t("re.addGuests"), to: "/planner/guests" },
       });
     }
     if (db.guests.length > 0 && !db.invitation.live && toWedding <= 120) {
       out.push({
-        id: "invitation-closed", tone: "tip", title: "Your invitation isn't open yet",
-        body: "Guests who open your link see \"not open yet\". Turn on Open to guests when you're ready.",
-        action: { label: "Open invitation", to: "/planner/invitation" },
+        id: "invitation-closed", tone: "tip", title: t("re.closed"),
+        body: t("re.closed.body"),
+        action: { label: t("re.openInvitation"), to: "/planner/invitation" },
       });
     }
   }

@@ -47,10 +47,10 @@ const en: Dict = {
 };
 
 const fr: Dict = {
-  "nav.dashboard": "Tableau de bord",
+  "nav.dashboard": "Aperçu",
   "nav.guests": "Invités",
   "nav.budget": "Budget",
-  "nav.timeline": "Planning",
+  "nav.timeline": "Calendrier",
   "nav.vendors": "Prestataires",
   "nav.seating": "Plan de table",
   "nav.registry": "Liste de mariage",
@@ -71,13 +71,13 @@ const fr: Dict = {
 };
 
 const es: Dict = {
-  "nav.dashboard": "Panel",
+  "nav.dashboard": "Resumen",
   "nav.guests": "Invitados",
   "nav.budget": "Presupuesto",
-  "nav.timeline": "Cronograma",
+  "nav.timeline": "Calendario",
   "nav.vendors": "Proveedores",
-  "nav.seating": "Seating",
-  "nav.registry": "Mesa de regalos",
+  "nav.seating": "Mesas",
+  "nav.registry": "Lista de bodas",
   "nav.page": "Invitación",
   "greeting.morning": "Buenos días",
   "greeting.afternoon": "Buenas tardes",
@@ -122,7 +122,7 @@ const it: Dict = {
   "nav.dashboard": "Panoramica",
   "nav.guests": "Invitati",
   "nav.budget": "Budget",
-  "nav.timeline": "Cronoprogramma",
+  "nav.timeline": "Calendario",
   "nav.vendors": "Fornitori",
   "nav.seating": "Pianta dei tavoli",
   "nav.registry": "Lista nozze",
@@ -167,11 +167,26 @@ const loaded = new Map<string, Promise<void>>();
 const arrived = new Set<string>();
 const languageOf = (locale: string | null | undefined): string => (locale ?? "").slice(0, 2).toLowerCase();
 
-/** Fetches a language's lines once; resolves at once for English or one already here. */
+/*
+ * English for the pages translated after the first download filled up
+ * (Seating, the Invitation page) comes in its own file, with the planner.
+ * Every language loads it too: it is their fallback while their own lines travel.
+ */
+let englishMore: Promise<void> | null = null;
+let englishMoreHere = false;
+function loadEnglishMore(): Promise<void> {
+  englishMore ??= import("./text/en-planner")
+    .then((m) => { dictionaries["en-US"] = { ...dictionaries["en-US"], ...m.default }; englishMoreHere = true; })
+    .catch(() => { englishMore = null; });
+  return englishMore;
+}
+
+/** Fetches a language's lines once; resolves at once for a language already here. */
 export function loadLocale(locale: string | null | undefined): Promise<void> {
+  const english = loadEnglishMore();
   const lang = languageOf(locale);
   const load = LOADERS[lang];
-  if (!load) return Promise.resolve();
+  if (!load) return english;
   let p = loaded.get(lang);
   if (!p) {
     const target = (Object.keys(dictionaries) as Locale[]).find((l) => l.startsWith(`${lang}-`))!;
@@ -180,13 +195,13 @@ export function loadLocale(locale: string | null | undefined): Promise<void> {
       .catch(() => { loaded.delete(lang); }); // offline: English for now, try again next time
     loaded.set(lang, p);
   }
-  return p;
+  return Promise.all([english, p]).then(() => undefined);
 }
 
-/** True once a language's lines are here (always for English and unknown languages). */
+/** True once a language's lines are here, with the rest of English. */
 const isLoaded = (locale: string | null | undefined) => {
   const lang = languageOf(locale);
-  return !LOADERS[lang] || arrived.has(lang);
+  return englishMoreHere && (!LOADERS[lang] || arrived.has(lang));
 };
 
 /** Loads the locale's lines and redraws the caller when they arrive. */

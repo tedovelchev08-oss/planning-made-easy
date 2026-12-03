@@ -56,6 +56,9 @@ const toSeat = (g: Guest): ManifestSeat => ({
 /** Only confirmed guests are seated; the rest are still a question. */
 const isSeatable = (g: Guest) => g.rsvp === "confirmed";
 
+/** The kitchen's group for guests who chose no meal; the sheet prints it in the couple's language. */
+export const NO_MEAL = "No meal chosen";
+
 export function seatingManifest(tables: SeatTable[], guests: Guest[]): SeatingManifest {
   const byTable = new Map<string, Guest[]>();
   for (const g of guests) {
@@ -95,7 +98,7 @@ export function seatingManifest(tables: SeatTable[], guests: Guest[]): SeatingMa
   const mealCounts = new Map<string, number>();
   for (const g of guests) {
     if (!isSeatable(g)) continue;
-    const key = g.meal?.trim() || "No meal chosen";
+    const key = g.meal?.trim() || NO_MEAL;
     mealCounts.set(key, (mealCounts.get(key) ?? 0) + 1);
   }
 

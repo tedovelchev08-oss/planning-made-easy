@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { daysBetween, hideNudge, nudgesFor, visibleNudges, type NudgeState } from "./nudges";
 import type { Db } from "./store";
+import { loadLocale, translate } from "./i18n";
 
 /** Block 22: what the reminders say, worked out from the couple's own plan. */
 const TODAY = "2027-01-10";
@@ -77,6 +78,14 @@ describe("nudgesFor", () => {
     const n = nudgesFor(db, TODAY).find((x) => x.id === "rsvps-waiting")!;
     expect(n.title).toBe("2 new RSVP answers");
     expect(n.body).toBe("Priya and Tom replied. Add them to your guest list.");
+  });
+
+  it("speaks the couple's language, and leaves their own words as typed", async () => {
+    await loadLocale("de-DE");
+    const tasks = ["Florist buchen", "Torte", "Ringe", "Band"].map((title, i) => ({ id: `t${i}`, title, done: false, due: "2027-01-08" }));
+    const [n] = nudgesFor(plan({ tasks: tasks as unknown as Db["tasks"] }), TODAY, (k, v) => translate("de-DE", k, v));
+    expect(n.title).toBe("4 Aufgaben sind überfällig");
+    expect(n.body).toBe("„Florist buchen“, „Torte“ und 2 weitere");
   });
 
   it("milestones show on the day, with a few days' grace for the big ones, and are one-off", () => {

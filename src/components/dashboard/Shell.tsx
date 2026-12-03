@@ -187,7 +187,7 @@ export default function Shell() {
 
   const copyLink = () => {
     const gate = sendGate(db);
-    if (gate) { toast("Not ready to send yet", `Your invitation uses ${gate.what}. Move to ${gatePlanName(gate)}, or use what your plan includes, in Share.`, "info"); return; }
+    if (gate) { toast(t("pl.notReady"), t("pl.notReady.body", { what: gate.design ? t("inv.gate.design", { name: gate.design }) : t("inv.gate.look"), plan: gatePlanName(gate) }), "info"); return; }
     navigator.clipboard?.writeText(link).then(
       () => toast(t("pl.linkCopied"), t("pl.linkCopied.body"), "info"),
       () => toast(t("pl.yourLink"), link, "info"),
@@ -210,7 +210,7 @@ export default function Shell() {
         <NavLink key={m.path} to={m.path ? `/planner/${m.path}` : "/planner"} end={m.end}>
           <m.icon size={17} strokeWidth={1.6} className="shrink-0" />
           {t(m.key)}
-          {m.path === "page" && db.rsvpLog.some((e) => !e.synced) && (
+          {m.path === "invitation" && db.rsvpLog.some((e) => !e.synced) && (
             <span className="ml-auto h-2 w-2 rounded-full bg-[var(--pl-gold)]" title={t("pl.newReplies")} />
           )}
         </NavLink>
@@ -222,7 +222,7 @@ export default function Shell() {
   const us = (
     <div className="pl-us mt-auto border-t border-white/10 px-6 pb-7 pt-5">
       <b>{db.wedding.partnerA}{db.wedding.partnerB && <><i>&amp;</i>{db.wedding.partnerB}</>}</b>
-      <p>{fmtDate(db.wedding.date, { day: "numeric", month: "long", year: "numeric" })}<br /><span>{stats.days} {stats.days === 1 ? "day" : "days"} to go</span></p>
+      <p>{fmtDate(db.wedding.date, { day: "numeric", month: "long", year: "numeric" })}<br /><span>{stats.days === 1 ? t("ov.dayToGo") : t("ov.daysToGo", { n: stats.days })}</span></p>
     </div>
   );
 
@@ -323,7 +323,7 @@ export default function Shell() {
               className="ml-auto hidden h-10 w-60 items-center gap-2.5 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] text-[var(--pl-ink-2)] transition hover:border-[rgb(28_26_23/.3)] hover:text-[var(--pl-ink)] lg:flex cursor-pointer"
             >
               <Search size={15} strokeWidth={1.6} />
-              Search the plan
+              {t("pl.search")}
               <kbd className="ml-auto rounded-[2px] border border-[var(--pl-line)] px-1.5 py-0.5 font-sans text-[11px]">⌘K</kbd>
             </button>
             <button onClick={() => setCmdOpen(true)} aria-label={t("pl.search")} className="ml-auto rounded-full p-2.5 lg:hidden cursor-pointer">
@@ -451,7 +451,7 @@ export default function Shell() {
       {/* mobile quick-action dock (not on seating, where the guest tray sits there) */}
       {!location.pathname.startsWith("/planner/seating") && <motion.button
         onClick={() => setDockOpen(true)}
-        aria-label="Quick actions"
+        aria-label={t("pl.quick")}
         whileTap={{ scale: 0.9 }}
         className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pl-gold)] text-[var(--pl-onyx)] shadow-[0_14px_30px_-12px_rgb(0_0_0/.6)] transition hover:brightness-105 lg:hidden cursor-pointer"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}

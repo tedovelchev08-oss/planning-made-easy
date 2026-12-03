@@ -17,7 +17,7 @@ describe("sendGate", () => {
   });
 
   it("holds a design the plan doesn't include, naming it and the plan that sends it", () => {
-    expect(sendGate(make("essential", { templateId: plain.id }))).toEqual({ plan: "celebration", feature: "allDesigns", what: `the ${plain.name} design` });
+    expect(sendGate(make("essential", { templateId: plain.id }))).toEqual({ plan: "celebration", feature: "allDesigns", what: `the ${plain.name} design`, design: plain.name });
     expect(sendGate(make("celebration", { templateId: luxe.id }))).toMatchObject({ plan: "luxe", feature: "premiumDesigns" });
     expect(sendGate(make("celebration", { templateId: "studio:celestial" }))).toMatchObject({ plan: "luxe", what: "the Celestial design" });
     expect(sendGate(make("luxe", { templateId: "studio:celestial" }))).toBeNull();

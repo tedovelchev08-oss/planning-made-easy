@@ -11,6 +11,7 @@ import { Field, inputCls } from "../ui";
 import { Panel } from "./Panel";
 import { PhotoUpload } from "./PhotoUpload";
 import { deletePhoto, isUploadedPhoto } from "../../lib/api";
+import { useT } from "../../lib/i18n";
 
 /**
  * The owner's own invitation designs in the planner (Block 18b): a gallery
@@ -81,21 +82,22 @@ function StudioCard({ design, initials }: { design: StudioDesign; initials: stri
 
 export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: (p: Partial<InvitationConfig>) => void }) {
   const { db, toast } = useApp();
+  const { t } = useT();
   const initials = [db.wedding.partnerA, db.wedding.partnerB].map((n) => (n ?? "").trim()[0] ?? "").filter(Boolean).join(" & ") || "A & B";
 
   const choose = (d: StudioDesign) => {
     // never a template's stock photo on the owner's designs: the couple's own, or their initials
     setCfg({ templateId: `${STUDIO_PREFIX}${d.id}`, colors: null, fontSerif: null, photo: isUploadedPhoto(cfg.photo) ? cfg.photo : null });
     playChime("place");
-    toast(`Design: ${d.name}`, planAllows(db.plan, d)
-      ? "Click your names and the other words on it to make it yours."
-      : `Try it with your own details. Guests see it once you're on ${PLANS[d.plan].name}.`);
+    toast(t("inv.toast.design", { name: d.name }), planAllows(db.plan, d)
+      ? t("inv.s.clickNames")
+      : t("inv.toast.tryIt", { plan: PLANS[d.plan].name }));
   };
 
   return (
     <div>
-      <h3 className="font-display text-[22px] leading-none">Studio designs</h3>
-      <p className="mt-1.5 text-[13px] text-[var(--pl-ink-2)]">Made by hand, each with its own music and movement. Try any of them with your own names, free.</p>
+      <h3 className="font-display text-[22px] leading-none">{t("inv.s.title")}</h3>
+      <p className="mt-1.5 text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.sub")}</p>
       <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:px-0">
         {STUDIO_DESIGNS.map((d) => {
           const active = cfg.templateId === `${STUDIO_PREFIX}${d.id}`;
@@ -107,7 +109,7 @@ export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: 
 
               <span className="flex items-center justify-between gap-2 px-2.5 py-2">
                 <span className="truncate text-[13px]">{d.name}</span>
-                {active ? <Check size={13} strokeWidth={2} className="shrink-0 text-[var(--pl-bronze)]" aria-label="Chosen" />
+                {active ? <Check size={13} strokeWidth={2} className="shrink-0 text-[var(--pl-bronze)]" aria-label={t("inv.chosen")} />
                   : locked ? <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--pl-bronze)]">{PLANS[d.plan].name}</span> : null}
               </span>
             </button>
@@ -122,9 +124,10 @@ export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: 
 
 /* ------------------------------ the details ------------------------------ */
 
+/** the icons a moment can carry; names are inv.icon.<name> */
 const ICONS = [
-  ["fa-ring", "Rings"], ["fa-champagne-glasses", "Toast"], ["fa-utensils", "Dinner"], ["fa-music", "Music"],
-  ["fa-camera", "Photos"], ["fa-cake-candles", "Cake"], ["fa-heart", "Heart"], ["fa-moon", "Night"], ["fa-car-side", "Send-off"],
+  ["fa-ring", "rings"], ["fa-champagne-glasses", "toast"], ["fa-utensils", "dinner"], ["fa-music", "music"],
+  ["fa-camera", "photos"], ["fa-cake-candles", "cake"], ["fa-heart", "heart"], ["fa-moon", "night"], ["fa-car-side", "sendoff"],
 ] as const;
 
 const L = DESIGN_LIMITS;
@@ -137,6 +140,7 @@ export function StudioDetails({ cfg, setCfg, design }: {
   cfg: InvitationConfig; setCfg: (p: Partial<InvitationConfig>) => void; design: StudioDesign;
 }) {
   const { mode, weddingId } = useApp();
+  const { t } = useT();
   const dd: DesignData = cfg.designData ?? {};
   const momentPhotos = !!design.extras?.schedulePhotos;
   /** a removed moment takes its uploaded photo with it */
@@ -158,96 +162,96 @@ export function StudioDetails({ cfg, setCfg, design }: {
 
   return (
     <>
-      <Panel title={design.extras ? "Main photo" : "Your photo"} label="Your photo">
+      <Panel title={design.extras ? t("inv.s.mainPhoto") : t("inv.s.yourPhoto")} label={t("inv.s.yourPhoto")}>
         <div className="space-y-3">
         <PhotoUpload photo={cfg.photo} onChange={(photo) => setCfg({ photo })} />
-        {!isUploadedPhoto(cfg.photo) && <p className="text-[13px] text-[var(--pl-ink-2)]">Until you add one, {design.name} shows your initials.</p>}
+        {!isUploadedPhoto(cfg.photo) && <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.initials", { name: design.name })}</p>}
         </div>
       </Panel>
 
-      <Panel title="The details" label={`${design.name} details`}>
+      <Panel title={t("inv.s.details")} label={t("inv.s.detailsOf", { name: design.name })}>
         <div className="space-y-3">
-        <p className="text-[13px] text-[var(--pl-ink-2)]">Names, date, time and venue come from your wedding settings.</p>
+        <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.fromSettings")}</p>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Dress code"><input className={inputCls} maxLength={L.dressCode} placeholder="Black tie" value={dd.dressCode ?? ""} onChange={(e) => set({ dressCode: e.target.value })} /></Field>
-          <Field label="Reply by"><input className={inputCls} maxLength={L.rsvpDeadline} placeholder="1 May 2027" value={dd.rsvpDeadline ?? ""} onChange={(e) => set({ rsvpDeadline: e.target.value })} /></Field>
+          <Field label={t("inv.s.dress")}><input className={inputCls} maxLength={L.dressCode} placeholder={t("inv.s.dress.ph")} value={dd.dressCode ?? ""} onChange={(e) => set({ dressCode: e.target.value })} /></Field>
+          <Field label={t("inv.s.replyBy")}><input className={inputCls} maxLength={L.rsvpDeadline} placeholder={t("inv.s.replyBy.ph")} value={dd.rsvpDeadline ?? ""} onChange={(e) => set({ rsvpDeadline: e.target.value })} /></Field>
         </div>
-        <Field label="Dress code note"><input className={inputCls} maxLength={L.dressCodeNote} placeholder="Midnight colours welcome" value={dd.dressCodeNote ?? ""} onChange={(e) => set({ dressCodeNote: e.target.value })} /></Field>
-        <Field label="Hashtag"><input className={inputCls} maxLength={L.hashtag} placeholder="#AnaAndBoris" value={dd.hashtag ?? ""} onChange={(e) => set({ hashtag: e.target.value })} /></Field>
+        <Field label={t("inv.s.dressNote")}><input className={inputCls} maxLength={L.dressCodeNote} placeholder={t("inv.s.dressNote.ph")} value={dd.dressCodeNote ?? ""} onChange={(e) => set({ dressCodeNote: e.target.value })} /></Field>
+        <Field label={t("inv.s.hashtag")}><input className={inputCls} maxLength={L.hashtag} placeholder="#AnaAndBoris" value={dd.hashtag ?? ""} onChange={(e) => set({ hashtag: e.target.value })} /></Field>
         </div>
       </Panel>
 
       {design.extras && <StudioExtras cfg={cfg} setCfg={setCfg} design={design} />}
 
-      <Panel title="How you met">
+      <Panel title={t("inv.s.met")}>
         <div className="space-y-3">
-        <textarea className={inputCls} rows={3} maxLength={L.story} placeholder="A few lines about the two of you" aria-label="Your story, first paragraph" value={dd.story1 ?? ""} onChange={(e) => set({ story1: e.target.value })} />
-        <textarea className={inputCls} rows={3} maxLength={L.story} placeholder="A second paragraph, if you like" aria-label="Your story, second paragraph" value={dd.story2 ?? ""} onChange={(e) => set({ story2: e.target.value })} />
+        <textarea className={inputCls} rows={3} maxLength={L.story} placeholder={t("inv.s.story1.ph")} aria-label={t("inv.s.story1")} value={dd.story1 ?? ""} onChange={(e) => set({ story1: e.target.value })} />
+        <textarea className={inputCls} rows={3} maxLength={L.story} placeholder={t("inv.s.story2.ph")} aria-label={t("inv.s.story2")} value={dd.story2 ?? ""} onChange={(e) => set({ story2: e.target.value })} />
         </div>
       </Panel>
 
-      <Panel title="The day's schedule">
+      <Panel title={t("inv.s.schedule")}>
         <div className="space-y-3">
         {schedule.map((s, i) => (
           <div key={i} className={item}>
             <div className="grid grid-cols-[84px_1fr_auto] gap-2">
-              <input className={small} maxLength={L.time} placeholder="16:00" aria-label={`Moment ${i + 1}: time`} value={s.time ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { time: e.target.value }) })} />
-              <input className={small} maxLength={L.title} placeholder="Ceremony" aria-label={`Moment ${i + 1}: what happens`} value={s.title ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { title: e.target.value }) })} />
-              <button onClick={() => { forgetPhoto(s.photo); set({ schedule: schedule.filter((_, j) => j !== i) }); }} aria-label={`Remove moment ${i + 1}`} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
+              <input className={small} maxLength={L.time} placeholder="16:00" aria-label={t("inv.s.m.time", { n: i + 1 })} value={s.time ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { time: e.target.value }) })} />
+              <input className={small} maxLength={L.title} placeholder={t("inv.s.m.what.ph")} aria-label={t("inv.s.m.what", { n: i + 1 })} value={s.title ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { title: e.target.value }) })} />
+              <button onClick={() => { forgetPhoto(s.photo); set({ schedule: schedule.filter((_, j) => j !== i) }); }} aria-label={t("inv.s.m.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
             </div>
             <div className="grid grid-cols-[1fr_110px] gap-2">
-              <input className={small} maxLength={L.venue} placeholder="Where (optional)" aria-label={`Moment ${i + 1}: where`} value={s.venue ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { venue: e.target.value }) })} />
-              <select className={small} aria-label={`Moment ${i + 1}: icon`} value={s.icon ?? "fa-heart"} onChange={(e) => set({ schedule: setItem(schedule, i, { icon: e.target.value }) })}>
-                {ICONS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              <input className={small} maxLength={L.venue} placeholder={t("inv.s.m.where.ph")} aria-label={t("inv.s.m.where", { n: i + 1 })} value={s.venue ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { venue: e.target.value }) })} />
+              <select className={small} aria-label={t("inv.s.m.icon", { n: i + 1 })} value={s.icon ?? "fa-heart"} onChange={(e) => set({ schedule: setItem(schedule, i, { icon: e.target.value }) })}>
+                {ICONS.map(([id, name]) => <option key={id} value={id}>{t(`inv.icon.${name}`)}</option>)}
               </select>
             </div>
             {momentPhotos && (
-              <PhotoUpload compact photo={s.photo ?? null} label={`Moment ${i + 1}: photo`}
+              <PhotoUpload compact photo={s.photo ?? null} label={t("inv.s.m.photo", { n: i + 1 })}
                 onChange={(url) => set({ schedule: setItem(schedule, i, { photo: url ?? undefined }) })} />
             )}
           </div>
         ))}
         {schedule.length < L.items && (
           <button onClick={() => set({ schedule: [...schedule, { time: "", title: "", venue: "", icon: "fa-heart" }] })} className={addBtn}>
-            <Plus size={14} /> Add a moment
+            <Plus size={14} /> {t("inv.s.addMoment")}
           </button>
         )}
         </div>
       </Panel>
 
-      <Panel title="Questions guests ask">
+      <Panel title={t("inv.s.faq")}>
         <div className="space-y-3">
         {faq.map((f, i) => (
           <div key={i} className={item}>
             <div className="grid grid-cols-[1fr_auto] gap-2">
-              <input className={small} maxLength={L.question} placeholder="Are children welcome?" aria-label={`Question ${i + 1}`} value={f.question ?? ""} onChange={(e) => set({ faq: setItem(faq, i, { question: e.target.value }) })} />
-              <button onClick={() => set({ faq: faq.filter((_, j) => j !== i) })} aria-label={`Remove question ${i + 1}`} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
+              <input className={small} maxLength={L.question} placeholder={t("inv.s.q.ph")} aria-label={t("inv.s.q", { n: i + 1 })} value={f.question ?? ""} onChange={(e) => set({ faq: setItem(faq, i, { question: e.target.value }) })} />
+              <button onClick={() => set({ faq: faq.filter((_, j) => j !== i) })} aria-label={t("inv.s.q.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
             </div>
-            <textarea className={small} rows={2} maxLength={L.answer} placeholder="Your answer" aria-label={`Answer ${i + 1}`} value={f.answer ?? ""} onChange={(e) => set({ faq: setItem(faq, i, { answer: e.target.value }) })} />
+            <textarea className={small} rows={2} maxLength={L.answer} placeholder={t("inv.s.a.ph")} aria-label={t("inv.s.a", { n: i + 1 })} value={f.answer ?? ""} onChange={(e) => set({ faq: setItem(faq, i, { answer: e.target.value }) })} />
           </div>
         ))}
         {faq.length < L.items && (
           <button onClick={() => set({ faq: [...faq, { question: "", answer: "" }] })} className={addBtn}>
-            <Plus size={14} /> Add a question
+            <Plus size={14} /> {t("inv.s.addQ")}
           </button>
         )}
         </div>
       </Panel>
 
       {tracksOf(design).length > 0 && (
-      <Panel title="Music" aside={uploaded ? <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-bronze)]"><Music size={13} strokeWidth={1.6} aria-hidden="true" /> your song</span> : undefined}>
+      <Panel title={t("inv.tool.music")} aside={uploaded ? <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-bronze)]"><Music size={13} strokeWidth={1.6} aria-hidden="true" /> {t("inv.s.yourSong")}</span> : undefined}>
         <div className="space-y-2">
         {uploaded && (
-          <p className="text-[13.5px] text-[var(--pl-ink-2)]">“{cfg.music.uploadName}” plays when guests open it. Pick a track below to use that instead.</p>
+          <p className="text-[13.5px] text-[var(--pl-ink-2)]">{t("inv.s.songPlays", { name: cfg.music.uploadName ?? "" })}</p>
         )}
-        {[{ id: "none", name: "No music", composer: "Quiet" }, ...tracksOf(design)].map((t) => (
-          <button key={t.id} onClick={() => pickTrack(t.id)} aria-pressed={track === t.id}
-            className={`flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition cursor-pointer ${track === t.id ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-[rgb(28_26_23/.3)]"}`}>
+        {[{ id: "none", name: t("inv.s.noMusic"), composer: t("inv.s.quiet") }, ...tracksOf(design)].map((tr) => (
+          <button key={tr.id} onClick={() => pickTrack(tr.id)} aria-pressed={track === tr.id}
+            className={`flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition cursor-pointer ${track === tr.id ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-[rgb(28_26_23/.3)]"}`}>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14.5px]">{t.name}</span>
-              <span className="block font-accent text-[15px] italic text-[var(--pl-ink-2)]">{t.composer}</span>
+              <span className="block text-[14.5px]">{tr.name}</span>
+              <span className="block font-accent text-[15px] italic text-[var(--pl-ink-2)]">{tr.composer}</span>
             </span>
-            {track === t.id && <Check size={14} strokeWidth={2} className="text-[var(--pl-bronze)]" aria-hidden="true" />}
+            {track === tr.id && <Check size={14} strokeWidth={2} className="text-[var(--pl-bronze)]" aria-hidden="true" />}
           </button>
         ))}
         </div>
@@ -262,6 +266,7 @@ export function StudioDetails({ cfg, setCfg, design }: {
 function StudioExtras({ cfg, setCfg, design }: {
   cfg: InvitationConfig; setCfg: (p: Partial<InvitationConfig>) => void; design: StudioDesign;
 }) {
+  const { t } = useT();
   const x = design.extras!;
   const dd: DesignData = cfg.designData ?? {};
   const set = (p: Partial<DesignData>) => setCfg({ designData: { ...dd, ...p } });
@@ -272,9 +277,9 @@ function StudioExtras({ cfg, setCfg, design }: {
   return (
     <>
       {x.photos.length > 0 && (
-      <Panel title="More photos" label={`${design.name} photos`}>
+      <Panel title={t("inv.s.morePhotos")} label={t("inv.s.photosOf", { name: design.name })}>
         <div className="space-y-4">
-        <p className="text-[13px] text-[var(--pl-ink-2)]">Any you leave out show {design.name}'s own drawings instead.</p>
+        <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.drawings", { name: design.name })}</p>
         {x.photos.map((slot) => (
           <div key={slot.key} className="space-y-1.5">
             <p className="text-[14.5px]">{slot.label}</p>
@@ -292,18 +297,18 @@ function StudioExtras({ cfg, setCfg, design }: {
       )}
 
       {x.gallery > 0 && (
-        <Panel title="Gallery" label="Gallery" aside={<span className="text-[13px] text-[var(--pl-ink-2)]">up to <span className="tabular-nums">{x.gallery}</span></span>}>
+        <Panel title={t("inv.s.gallery")} label={t("inv.s.gallery")} aside={<span className="text-[13px] tabular-nums text-[var(--pl-ink-2)]">{t("inv.s.upTo", { n: x.gallery })}</span>}>
         <div className="space-y-3">
           {gallery.map((g, i) => (
             <div key={g.photo ?? i} className={item}>
-              <PhotoUpload photo={g.photo ?? null} label={`Gallery photo ${i + 1}`}
+              <PhotoUpload photo={g.photo ?? null} label={t("inv.s.g.photo", { n: i + 1 })}
                 onChange={(url) => set({ gallery: url ? gallery.map((x2, j) => (j === i ? { ...x2, photo: url } : x2)) : gallery.filter((_, j) => j !== i) })} />
-              <input className={small} maxLength={60} placeholder="A caption (optional)" aria-label={`Gallery photo ${i + 1}: caption`} value={g.caption ?? ""}
+              <input className={small} maxLength={60} placeholder={t("inv.s.g.caption.ph")} aria-label={t("inv.s.g.caption", { n: i + 1 })} value={g.caption ?? ""}
                 onChange={(e) => set({ gallery: gallery.map((x2, j) => (j === i ? { ...x2, caption: e.target.value } : x2)) })} />
             </div>
           ))}
           {gallery.length < x.gallery && (
-            <PhotoUpload photo={null} label="New gallery photo" onChange={(url) => { if (url) set({ gallery: [...gallery, { photo: url, caption: "" }] }); }} />
+            <PhotoUpload photo={null} label={t("inv.s.g.new")} onChange={(url) => { if (url) set({ gallery: [...gallery, { photo: url, caption: "" }] }); }} />
           )}
         </div>
       </Panel>
@@ -325,17 +330,17 @@ function StudioExtras({ cfg, setCfg, design }: {
         );
       })}
 
-      <Panel title="Wording" label={`${design.name} wording`}>
+      <Panel title={t("inv.wording")} label={t("inv.s.wordingOf", { name: design.name })}>
         <div className="space-y-3">
-        <p className="text-[13px] text-[var(--pl-ink-2)]">Left empty, a line is either left out or shows {design.name}'s own wording.</p>
-        {x.texts.map((t) => (
-          <Field key={t.key} label={t.label}>
-            {t.multiline ? (
-              <textarea className={inputCls} rows={2} maxLength={t.max} placeholder={t.placeholder} value={texts[t.key] ?? ""}
-                onChange={(e) => set({ texts: { ...texts, [t.key]: e.target.value } })} />
+        <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.leftEmpty", { name: design.name })}</p>
+        {x.texts.map((tx) => (
+          <Field key={tx.key} label={tx.label}>
+            {tx.multiline ? (
+              <textarea className={inputCls} rows={2} maxLength={tx.max} placeholder={tx.placeholder} value={texts[tx.key] ?? ""}
+                onChange={(e) => set({ texts: { ...texts, [tx.key]: e.target.value } })} />
             ) : (
-              <input className={inputCls} maxLength={t.max} placeholder={t.placeholder} value={texts[t.key] ?? ""}
-                onChange={(e) => set({ texts: { ...texts, [t.key]: e.target.value } })} />
+              <input className={inputCls} maxLength={tx.max} placeholder={tx.placeholder} value={texts[tx.key] ?? ""}
+                onChange={(e) => set({ texts: { ...texts, [tx.key]: e.target.value } })} />
             )}
           </Field>
         ))}
