@@ -93,7 +93,7 @@ const text: Record<string, string> = {
   "pl.unsavedMany": "{n} modifiche non sono ancora salvate; sembri offline. Uscire comunque e perderle? Scegli Annulla per restare connesso; verranno salvate quando torni online.",
   "pl.linkCopied": "Link copiato", "pl.linkCopied.body": "Mandalo dove vuoi: WhatsApp, Instagram, un gruppo.", "pl.yourLink": "Il tuo link",
   "pl.deleted": "Il tuo account è stato eliminato", "pl.deleted.body": "Grazie per aver organizzato con Twofold.",
-  "pl.inviteFailed": "Non è stato possibile inviare l’invito",
+  "pl.inviteFailed": "Non è stato possibile salvare l’invito",
   "pl.downloading": "I tuoi dati si stanno scaricando", "pl.downloading.body": "Tutto il planner, in un unico file JSON.",
   "pl.quick": "Azioni rapide", "pl.quick.close": "Chiudi le azioni rapide",
   "pl.dock.addGuest": "Aggiungi invitato", "pl.dock.link": "Link dell’invito", "pl.dock.guestPage": "Pagina invitati",
@@ -103,7 +103,7 @@ const text: Record<string, string> = {
   "pl.menu.open": "Apri il menu", "pl.menu.close": "Chiudi il menu", "pl.search": "Cerca nel piano",
   "pl.account": "Account", "pl.account.menu": "Menu dell’account", "pl.account.close": "Chiudi il menu dell’account",
   "pl.account.notSignedIn": "Non connesso", "pl.account.signInToSync": "Accedi per sincronizzare il piano", "pl.account.demo": "sessione demo",
-  "pl.invite.title": "Invita il tuo partner", "pl.invite.sent": "Invito inviato. Quando si registra con questa email, il vostro piano diventa anche suo.",
+  "pl.invite.title": "Invita il tuo partner",
   "pl.invite.email": "Email del partner", "pl.invite.ph": "sua@email.it", "pl.invite.send": "Invita",
   "pl.export": "Esporta i miei dati", "pl.delete": "Elimina il mio account",
   "pl.del.title": "Elimina il tuo account", "pl.del.warn": "Non si può annullare. L’account viene eliminato subito.",
@@ -602,8 +602,6 @@ const text: Record<string, string> = {
   "live.updated.body": "Ci sono le modifiche del tuo partner.",
   "live.ready": "Il vostro piano è pronto",
   "live.ready.body": "I vostri primi passi sono nel calendario, quelli di questa settimana nella panoramica.",
-  "live.invited": "Invito inviato",
-  "live.invited.body": "Quando {email} si registrerà, il vostro piano sarà anche suo.",
   "ov.dayToGo": "manca 1 giorno",
   // ---------------- reminders ----------------
   "re.title": "Promemoria",
@@ -916,6 +914,13 @@ const text: Record<string, string> = {
   "cn.body": "Twofold non usa cookie. Conserva sul tuo dispositivo solo ciò che serve per funzionare, come il tuo accesso e il tuo piano.",
   "cn.policy": "Informativa sui cookie",
   "cn.ok": "Ho capito",
+  "pl.invite.tell": "Non inviamo nessuna email. Quando {email} si registrerà, il vostro piano sarà anche suo. Manda questo messaggio:",
+  "pl.invite.message": "Ho iniziato il piano del nostro matrimonio su Twofold. Registrati con {email} e sarà anche tuo: {link}",
+  "pl.invite.whatsapp": "Invia su WhatsApp",
+  "pl.invite.copy": "Copia il messaggio",
+  "pl.invite.copied": "Copiato",
+  "pl.invite.other": "Invita un altro indirizzo",
+  "pl.invite.copyThis": "Copia questo messaggio",
 };
 
 export default text;

@@ -443,6 +443,13 @@ const text: Record<string, string> = {
   "day.y": "Year",
   "day.notYet": "We haven’t decided yet",
   "day.done": "Done",
+  "pl.invite.tell": "We don’t email them. When {email} signs up, your plan becomes theirs too. Send them this:",
+  "pl.invite.message": "I’ve started our wedding plan on Twofold. Sign up with {email} and it’s yours too: {link}",
+  "pl.invite.whatsapp": "Send on WhatsApp",
+  "pl.invite.copy": "Copy the message",
+  "pl.invite.copied": "Copied",
+  "pl.invite.other": "Invite another address",
+  "pl.invite.copyThis": "Copy this message",
 };
 
 export default text;

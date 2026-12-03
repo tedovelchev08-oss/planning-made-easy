@@ -3,7 +3,7 @@ import { gatePlanName, sendGate } from "../../lib/sendGate";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Armchair, BellRing, Check, Clock3, ExternalLink, Gift, LayoutDashboard, Mail,
+  Armchair, BellRing, Clock3, ExternalLink, Gift, LayoutDashboard, Mail,
   Download, Link2, Loader2, LogOut, Menu, Plus, Search, Store, Trash2, Users, Wallet, X,
 } from "lucide-react";
 import { useApp, usePresence, useStats, useSync, type SyncStatus } from "../../lib/store";
@@ -15,6 +15,7 @@ import { useT } from "../../lib/i18n";
 import { go } from "../../lib/go";
 import { Logo, Modal, Pill, btn } from "../ui";
 import CmdK from "./CmdK";
+import InvitePartner from "./InvitePartner";
 import Reminders from "./Reminders";
 import "./planner.css";
 
@@ -108,7 +109,7 @@ function PresenceChip() {
 }
 
 export default function Shell() {
-  const { db, user, signOut, toast, mode, weddingId, invitePartner, saveNow } = useApp();
+  const { db, user, signOut, toast, mode, weddingId, saveNow } = useApp();
   const { t } = useT();
   const stats = useStats();
   const location = useLocation();
@@ -138,22 +139,7 @@ export default function Shell() {
   };
   const [cmdOpen, setCmdOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteBusy, setInviteBusy] = useState(false);
-  const [invited, setInvited] = useState(false);
-
-  const sendInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setInviteBusy(true);
-    try {
-      await invitePartner(inviteEmail.trim());
-      setInvited(true);
-    } catch (err) {
-      toast(t("pl.inviteFailed"), (err as Error).message, "warn");
-    } finally {
-      setInviteBusy(false);
-    }
-  };
+  const [invited, setInvited] = useState(""); // the partner's address, once noted
 
   useEffect(() => setDrawerOpen(false), [location.pathname]);
 
@@ -351,7 +337,7 @@ export default function Shell() {
                     <motion.div
                       initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.98 }}
                       transition={{ duration: 0.18 }}
-                      className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-[var(--pl-ink)] shadow-glass"
+                      className="absolute right-0 top-12 z-50 max-h-[calc(100dvh-10rem)] md:max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-[3px] bg-[var(--pl-card)] text-[var(--pl-ink)] shadow-glass"
                       role="menu" aria-label={t("pl.account")}
                     >
                       <div className="px-4 py-4">
@@ -360,32 +346,7 @@ export default function Shell() {
                         <span className="mt-2.5 inline-block"><Pill tone="gold">{planLabel(db.plan)}</Pill></span>
                       </div>
 
-                      {mode === "cloud" && weddingId && (
-                        <div className="border-t border-ink/8 px-4 py-3.5">
-                          <p className="text-[13px] font-medium text-ink-2">{t("pl.invite.title")}</p>
-                          {invited ? (
-                            <p className="mt-2 flex items-start gap-1.5 text-[0.76rem] font-medium leading-snug text-sage-deep">
-                              <Check size={13} className="mt-0.5 shrink-0" /> {t("pl.invite.sent")}
-                            </p>
-                          ) : (
-                            <form onSubmit={sendInvite} className="mt-2 flex gap-1.5">
-                              <input
-                                type="email" required value={inviteEmail}
-                                onChange={(e) => setInviteEmail(e.target.value)}
-                                placeholder={t("pl.invite.ph")}
-                                aria-label={t("pl.invite.email")}
-                                className="w-full min-w-0 rounded-xl border border-ink/12 bg-white/80 px-3 py-2 text-[0.78rem] placeholder:text-ink-mute/60 focus:border-gold/60 focus:outline-none"
-                              />
-                              <button
-                                type="submit" disabled={inviteBusy}
-                                className="shrink-0 rounded-full bg-ink px-3.5 py-2 text-[0.72rem] font-medium text-cream transition hover:bg-ink/85 disabled:opacity-50 cursor-pointer"
-                              >
-                                {inviteBusy ? "…" : t("pl.invite.send")}
-                              </button>
-                            </form>
-                          )}
-                        </div>
-                      )}
+                      {mode === "cloud" && weddingId && <InvitePartner invited={invited} onInvited={setInvited} />}
 
                       <div className="border-t border-ink/8 p-2">
                         {mode === "cloud" && user && (

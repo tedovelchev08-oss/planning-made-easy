@@ -837,8 +837,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const wid = weddingIdRef.current;
     if (!wid) throw new Error("No wedding yet");
     await apiInvitePartner(wid, email);
-    toast(say("live.invited"), say("live.invited.body", { email }));
-  }, [toast]);
+  }, []);
 
   /**
    * Server-authoritative plan refresh. Applies the wedding's plan as the
