@@ -7,7 +7,7 @@ import { test, expect } from "@playwright/test";
  */
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? "";
 const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? "";
-const MAILBOX = "http://127.0.0.1:54324";
+const MAILBOX = "http://127.0.0.1:28025";
 const password = "e2e-password-2027";
 
 type Mail = { Subject: string; HTML: string };

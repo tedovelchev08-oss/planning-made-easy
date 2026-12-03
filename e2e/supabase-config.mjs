@@ -20,6 +20,11 @@ content_path = "./supabase/templates/${name}.html"
 
 writeFileSync("supabase/config.toml", `project_id = "twofold-e2e"
 
+# not the default 54324: that is in the range the system hands out to outgoing
+# connections, so now and then it is taken and the stack won't start
+[inbucket]
+port = 28025
+
 [auth]
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["http://localhost:3000/**"]
