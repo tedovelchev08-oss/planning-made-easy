@@ -9,6 +9,8 @@ import {
 import { isSupabaseConfigured } from "./supabase";
 import { guestLimit, type Feature } from "./plans";
 import { starterTasks } from "./starterTasks";
+import { translate } from "./i18n";
+import { formatLocale } from "./format";
 import { localPhoto } from "./images";
 import { go } from "./go";
 import {
@@ -116,6 +118,12 @@ interface AppCtx {
 /* ------------------------------ seeds & factories ------------------------------ */
 
 /** The fully-populated workspace. Demo mode ONLY — real accounts start empty. */
+/**
+ * The store sits outside I18nProvider, so its messages read the wedding's locale
+ * directly. Their lines are in text/en.ts: they can show before the planner's are here.
+ */
+const say = (key: string, vars?: Record<string, string | number>) => translate(formatLocale(), key, vars);
+
 const seedDb: Db = {
   wedding: seedWedding,
   guests: seedGuests,
@@ -402,7 +410,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (conflicts.length) {
-      toast("Your partner changed this", "We've loaded their latest version. Your last edit to it wasn't saved.", "info");
+      toast(say("live.conflict"), say("live.conflict.body"), "info");
       window.setTimeout(() => conflictReload.current(), 0);
     }
 
@@ -614,7 +622,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return add.length ? { ...d, rsvpLog: [...add, ...d.rsvpLog] } : d;
       });
       const newest = fresh[0];
-      if (newest) toast("New RSVP received", `${newest.name} — ${newest.answer === "yes" ? "they're in!" : "they can't make it."}`);
+      if (newest) toast(say("live.rsvp"), say(newest.answer === "yes" ? "live.rsvp.yes" : "live.rsvp.no", { name: newest.name }));
     } catch { /* transient — next poll will retry */ }
   }, [toast]);
 
@@ -674,7 +682,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setDbState(fresh);
       writeCache(owner.email, fresh);
       lastRsvpPull.current = Date.now();
-      if (changed) toast("Updated with the latest changes", "Your partner's edits are in.", "info");
+      if (changed) toast(say("live.updated"), say("live.updated.body"), "info");
       return true;
     } catch { return false; /* offline — the next return will try again */ }
   }, [flush, toast, countPending]);
@@ -816,7 +824,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSync({ status: "saved", lastSaved: Date.now(), pending: 0 });
       // the plan opens on its first steps, dated back from the wedding
       setDb((d) => ({ ...d, tasks: starterTasks(input.date) }));
-      toast("Your plan is ready", "Your first steps are on the timeline, and this week's are on the Overview.");
+      toast(say("live.ready"), say("live.ready.body"));
     } finally {
       setBooting(false);
     }
@@ -826,7 +834,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const wid = weddingIdRef.current;
     if (!wid) throw new Error("No wedding yet");
     await apiInvitePartner(wid, email);
-    toast("Invitation sent", `When ${email} signs up, your plan becomes theirs too.`);
+    toast(say("live.invited"), say("live.invited.body", { email }));
   }, [toast]);
 
   /**

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
 import { useApp, usePrefersReducedMotion, useStats } from "../../lib/store";
 import { playChime } from "../../lib/sound";
-import { fmtDate, fmtMoney, timeAgo } from "../../lib/data";
+import { VENDOR_CATEGORIES, fmtDate, fmtMoney, timeAgo } from "../../lib/data";
 import { greetingKey, useT } from "../../lib/i18n";
 import CalendarCard from "./CalendarCard";
 
@@ -67,7 +67,7 @@ export default function Overview() {
           {partnerA}{partnerB && <><i className="mx-1.5 font-accent text-[0.7em] text-[var(--pl-gold)]">&amp;</i>{partnerB}</>}
         </p>
         <p className="mt-2 font-accent text-[17px] italic text-[var(--pl-ivory)]/75">
-          {fmtDate(db.wedding.date)} · <span className="text-[var(--pl-gold)]">{t("ov.daysToGo", { n: stats.days })}</span>
+          {fmtDate(db.wedding.date)} · <span className="text-[var(--pl-gold)]">{stats.days === 1 ? t("ov.dayToGo") : t("ov.daysToGo", { n: stats.days })}</span>
         </p>
       </div>
 
@@ -145,7 +145,7 @@ export default function Overview() {
               <div className="pl-card-h"><h2 id="decide-h">{t("ov.waiting")}</h2><small>{t("ov.proposal")}</small></div>
               <div className="px-6 py-5">
                 <p className="font-display text-[22px] leading-tight">{nextVendor.company}</p>
-                <p className="mt-1 text-[13.5px] text-[var(--pl-ink-2)]">{nextVendor.category} · {fmtMoney(nextVendor.price)}</p>
+                <p className="mt-1 text-[13.5px] text-[var(--pl-ink-2)]">{VENDOR_CATEGORIES.includes(nextVendor.category) ? t(`vc.${VENDOR_CATEGORIES.indexOf(nextVendor.category)}`) : nextVendor.category} · {fmtMoney(nextVendor.price)}</p>
                 {nextVendor.notes && <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-[var(--pl-ink-2)]">{nextVendor.notes}</p>}
                 <div className="mt-4 flex gap-2">
                   <button

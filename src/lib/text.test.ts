@@ -7,6 +7,7 @@ import de from "./text/de";
 import it_ from "./text/it";
 import { dictionaryFor, loadLocale, translate } from "./i18n";
 import { MEALS, PHASES } from "./data";
+import { MILESTONES } from "./nudges";
 
 /**
  * The guest page and the planner speak the couple's language: every language
@@ -33,7 +34,15 @@ describe("translations", () => {
     });
   }
 
-  it("names every meal and every timeline stage", () => {
+  it("the guest page names the planner's switch as the planner does", () => {
+    for (const text of [en, ...Object.values(LANGS)]) expect(text["guest.closed.owner"]).toContain(text["inv.open"]);
+  });
+
+  it("names every meal, timeline stage and milestone", () => {
+    for (const d of MILESTONES) {
+      expect(en[`re.m${d}`]).toBeTruthy();
+      expect(en[`re.m${d}.body`]).toBeTruthy();
+    }
     MEALS.forEach((_, i) => expect(en[`meal.${i}`]).toBeTruthy());
     for (const p of PHASES) {
       expect(en[`tl.${p.id}`]).toBeTruthy();

@@ -47,10 +47,10 @@ const en: Dict = {
 };
 
 const fr: Dict = {
-  "nav.dashboard": "Tableau de bord",
+  "nav.dashboard": "Aperçu",
   "nav.guests": "Invités",
   "nav.budget": "Budget",
-  "nav.timeline": "Planning",
+  "nav.timeline": "Calendrier",
   "nav.vendors": "Prestataires",
   "nav.seating": "Plan de table",
   "nav.registry": "Liste de mariage",
@@ -71,13 +71,13 @@ const fr: Dict = {
 };
 
 const es: Dict = {
-  "nav.dashboard": "Panel",
+  "nav.dashboard": "Resumen",
   "nav.guests": "Invitados",
   "nav.budget": "Presupuesto",
-  "nav.timeline": "Cronograma",
+  "nav.timeline": "Calendario",
   "nav.vendors": "Proveedores",
-  "nav.seating": "Seating",
-  "nav.registry": "Mesa de regalos",
+  "nav.seating": "Mesas",
+  "nav.registry": "Lista de bodas",
   "nav.page": "Invitación",
   "greeting.morning": "Buenos días",
   "greeting.afternoon": "Buenas tardes",
@@ -122,7 +122,7 @@ const it: Dict = {
   "nav.dashboard": "Panoramica",
   "nav.guests": "Invitati",
   "nav.budget": "Budget",
-  "nav.timeline": "Cronoprogramma",
+  "nav.timeline": "Calendario",
   "nav.vendors": "Fornitori",
   "nav.seating": "Pianta dei tavoli",
   "nav.registry": "Lista nozze",

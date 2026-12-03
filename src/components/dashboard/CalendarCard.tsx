@@ -1,13 +1,16 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Clock3, Heart, Inbox } from "lucide-react";
-import { PHASES, Task, toDayKey } from "../../lib/data";
+import { Task, toDayKey } from "../../lib/data";
 import { useApp, usePrefersReducedMotion } from "../../lib/store";
 import { playChime } from "../../lib/sound";
+import { useT } from "../../lib/i18n";
 
 const dayKeyOf = (d: Date) => toDayKey(d.toISOString());
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+/** "Mo".."Su" in the couple's language (1 January 2024 was a Monday) */
+const weekdays = (locale: string) =>
+  Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: "short" }).slice(0, 2));
 
 interface DayInfo {
   tasks: Task[];
@@ -22,6 +25,7 @@ interface DayInfo {
  */
 export default function CalendarCard() {
   const { db, patch } = useApp();
+  const { t: tr, locale } = useT();
   const reduced = usePrefersReducedMotion();
   const today = new Date();
   const todayIso = dayKeyOf(today);
@@ -64,42 +68,41 @@ export default function CalendarCard() {
 
   const sel = byDay.get(selected);
   const selDate = new Date(`${selected}T12:00:00`);
-  const selLabel = selDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const selLabel = selDate.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
 
   const toggle = (t: Task) => {
     playChime(t.done ? "undo" : "done");
     patch({ tasks: db.tasks.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)) });
   };
 
-  const phaseLabel = (p: Task["phase"]) => PHASES.find((x) => x.id === p)?.label ?? "";
   const who = (t: Task) =>
-    t.assignee === "A" ? db.wedding.partnerA : t.assignee === "T" ? db.wedding.partnerB : "Both";
+    t.assignee === "A" ? db.wedding.partnerA : t.assignee === "T" ? db.wedding.partnerB : tr("pl.together");
 
   const hasAnything = (info?: DayInfo) => !!info && (info.tasks.length > 0 || info.wedding || info.deadline);
 
   return (
-    <section className="pl-card p-6" aria-label="Planning calendar">
+    <section className="pl-card p-6" aria-label={tr("cal.label")}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-[26px] leading-none text-ink">Calendar</h3>
+        <h3 className="font-display text-[26px] leading-none text-ink">{tr("cal.title")}</h3>
         <div className="flex items-center gap-1.5">
           {!isCurrentMonth && (
             <button
               onClick={() => { setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setSelected(todayIso); }}
               className="rounded-full border border-[rgb(122_92_40/.35)] px-3 py-1.5 text-[12px] font-medium text-[#7a5c28] transition hover:bg-[rgb(122_92_40/.08)] cursor-pointer"
             >
-              Today
+              {tr("cal.today")}
             </button>
           )}
-          <button onClick={() => shiftMonth(-1)} aria-label="Previous month" className="rounded-full p-1.5 text-ink-mute transition hover:bg-ink/5 hover:text-ink cursor-pointer"><ChevronLeft size={16} /></button>
+          <button onClick={() => shiftMonth(-1)} aria-label={tr("cal.prev")} className="rounded-full p-1.5 text-ink-mute transition hover:bg-ink/5 hover:text-ink cursor-pointer"><ChevronLeft size={16} /></button>
           <span className="min-w-[7.5rem] text-center text-[0.85rem] font-medium text-ink">
-            {month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+            {month.toLocaleDateString(locale, { month: "long", year: "numeric" })}
           </span>
-          <button onClick={() => shiftMonth(1)} aria-label="Next month" className="rounded-full p-1.5 text-ink-mute transition hover:bg-ink/5 hover:text-ink cursor-pointer"><ChevronRight size={16} /></button>
+          <button onClick={() => shiftMonth(1)} aria-label={tr("cal.next")} className="rounded-full p-1.5 text-ink-mute transition hover:bg-ink/5 hover:text-ink cursor-pointer"><ChevronRight size={16} /></button>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-7 gap-1 text-center" role="grid" aria-label={month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}>
-        {WEEKDAYS.map((d) => (
+      <div className="mt-4 grid grid-cols-7 gap-1 text-center" role="grid" aria-label={month.toLocaleDateString(locale, { month: "long", year: "numeric" })}>
+        {weekdays(locale).map((d) => (
           <span key={d} className="pb-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] text-ink-mute">{d}</span>
         ))}
         {cells.map((dayIso, i) => {
@@ -109,12 +112,13 @@ export default function CalendarCard() {
           const isToday = dayIso === todayIso;
           const marked = hasAnything(info);
           const n = dayIso.slice(8);
+          const spoken = new Date(`${dayIso}T12:00:00`).toLocaleDateString(locale, { month: "long", day: "numeric" });
           return (
             <button
               key={dayIso}
               role="gridcell"
               onClick={() => setSelected(dayIso)}
-              aria-label={`${new Date(`${dayIso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })}${marked ? " — has plan items" : ""}`}
+              aria-label={marked ? tr("cal.has", { date: spoken }) : spoken}
               aria-pressed={isSel}
               className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-[0.8rem] font-medium transition-all duration-200 cursor-pointer ${
                 isSel
@@ -153,28 +157,28 @@ export default function CalendarCard() {
         >
           <div className="flex items-baseline justify-between gap-2">
             <p className="font-display text-[1.02rem] text-ink">{selLabel}</p>
-            {selected === db.wedding.date && <span className="rounded-full bg-blush-soft px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-wide text-blush-deep">The day</span>}
-            {selected === deadlineIso && <span className="rounded-full bg-lav-soft px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-wide text-lav-deep">RSVP deadline</span>}
+            {selected === db.wedding.date && <span className="rounded-full bg-blush-soft px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-wide text-blush-deep">{tr("cal.theDay")}</span>}
+            {selected === deadlineIso && <span className="rounded-full bg-lav-soft px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-wide text-lav-deep">{tr("cal.deadline")}</span>}
           </div>
 
           {!sel || !hasAnything(sel) ? (
             <p className="mt-3 text-[0.85rem] font-medium text-ink-mute">
-              A quiet day. <span className="font-display italic text-ink-2">Nothing scheduled — perhaps a date night.</span>
+              {tr("cal.quiet")} <span className="font-display italic text-ink-2">{tr("cal.quiet.more")}</span>
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
               {sel.wedding && (
                 <li className="flex items-center gap-3 rounded-xl bg-blush-soft/70 px-3.5 py-2.5">
                   <Heart size={15} fill="#9a7a3f" className="text-blush-deep" />
-                  <span className="flex-1 text-[0.88rem] font-medium text-ink">The wedding day</span>
-                  <span className="font-display text-[0.8rem] italic text-blush-deep">at last</span>
+                  <span className="flex-1 text-[0.88rem] font-medium text-ink">{tr("cal.wedding")}</span>
+                  <span className="font-display text-[0.8rem] italic text-blush-deep">{tr("cal.atLast")}</span>
                 </li>
               )}
               {sel.deadline && (
                 <li className="flex items-center gap-3 rounded-xl bg-lav-soft/70 px-3.5 py-2.5">
                   <Inbox size={15} className="text-lav-deep" />
-                  <span className="flex-1 text-[0.88rem] font-medium text-ink">RSVP deadline</span>
-                  <span className="text-[0.68rem] font-medium text-lav-deep">30 days out</span>
+                  <span className="flex-1 text-[0.88rem] font-medium text-ink">{tr("cal.deadline")}</span>
+                  <span className="text-[0.68rem] font-medium text-lav-deep">{tr("cal.30")}</span>
                 </li>
               )}
               {sel.tasks.map((t) => (
@@ -195,10 +199,10 @@ export default function CalendarCard() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-[0.86rem] font-medium ${t.done ? "text-ink-mute line-through decoration-sage-deep/50" : "text-ink"}`}>{t.title}</span>
-                      <span className="text-[0.66rem] font-medium text-ink-mute">{phaseLabel(t.phase)} · {who(t)}</span>
+                      <span className="text-[0.66rem] font-medium text-ink-mute">{tr(`tl.${t.phase}`)} · {who(t)}</span>
                     </span>
                     {selected === todayIso && !t.done && (
-                      <span className="flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.58rem] font-medium uppercase tracking-wide text-gold-deep"><Clock3 size={9} /> today</span>
+                      <span className="flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.58rem] font-medium uppercase tracking-wide text-gold-deep"><Clock3 size={9} /> {tr("cal.todayTag")}</span>
                     )}
                   </button>
                 </li>
@@ -209,10 +213,10 @@ export default function CalendarCard() {
       </AnimatePresence>
 
       <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.62rem] font-medium text-ink-mute">
-        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-gold-deep" /> task due</span>
-        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-sage-deep/70" /> all done</span>
-        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-lav-deep" /> RSVP deadline</span>
-        <span className="flex items-center gap-1.5"><Heart size={8} fill="#9a7a3f" className="text-blush-deep" /> wedding day</span>
+        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-gold-deep" /> {tr("cal.k.task")}</span>
+        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-sage-deep/70" /> {tr("cal.k.done")}</span>
+        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-lav-deep" /> {tr("cal.deadline")}</span>
+        <span className="flex items-center gap-1.5"><Heart size={8} fill="#9a7a3f" className="text-blush-deep" /> {tr("cal.k.wedding")}</span>
       </div>
     </section>
   );
