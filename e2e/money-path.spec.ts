@@ -122,6 +122,21 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
   await dismissGreetings(page);
   await expect(page.getByText("Priya Shah").first()).toBeVisible();
 
+  // the owner invites their partner, mistyping the address first, and takes that one back
+  const pending = async () => (await admin<{ email: string }[]>(`/rest/v1/wedding_invites?select=email&wedding_id=eq.${wedding.id}`)).map((i) => i.email).sort();
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByLabel("Partner email address").fill("bors@example.com");
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toHaveAttribute("href", /bors%40example\.com/);
+  await page.getByRole("button", { name: "Invite another address" }).click();
+  await page.getByLabel("Partner email address").fill("boris@example.com");
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toHaveAttribute("href", /boris%40example\.com/);
+  expect(await pending()).toEqual(["boris@example.com", "bors@example.com"]);
+  await page.getByRole("button", { name: "Remove the invite for bors@example.com" }).click();
+  await expect(page.getByText("bors@example.com", { exact: true })).toBeHidden();
+  expect(await pending()).toEqual(["boris@example.com"]);
+
   // 7. the partner opens the plan on their own phone: each sees where the other is
   const partnerEmail = `e2e-partner-${Date.now()}@example.com`;
   const partner = await admin<{ id: string }>("/auth/v1/admin/users", {

@@ -139,7 +139,6 @@ export default function Shell() {
   };
   const [cmdOpen, setCmdOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(false);
-  const [invited, setInvited] = useState(""); // the partner's address, once noted
 
   useEffect(() => setDrawerOpen(false), [location.pathname]);
 
@@ -346,7 +345,7 @@ export default function Shell() {
                         <span className="mt-2.5 inline-block"><Pill tone="gold">{planLabel(db.plan)}</Pill></span>
                       </div>
 
-                      {mode === "cloud" && weddingId && <InvitePartner invited={invited} onInvited={setInvited} />}
+                      {mode === "cloud" && weddingId && <InvitePartner weddingId={weddingId} />}
 
                       <div className="border-t border-ink/8 p-2">
                         {mode === "cloud" && user && (

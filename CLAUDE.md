@@ -201,7 +201,8 @@ As of 2026-12-03:
 - **PR #153:** "Invite your partner" no longer claims "Invitation sent" (nothing sends an email: the plan is
   shared when the partner signs up with that address). It says so and hands over a message for WhatsApp
   or to copy (`InvitePartner.tsx`). Not yet seen with a real account. A real email can wait for the domain.
-  There is no way to withdraw an invite sent to a mistyped address.
+  Invites not yet used are listed there and can be removed (`pendingInvites`, `withdrawInvite`; the owner's
+  delete policy was already in 0002, so no migration). Removing a partner who has already joined isn't possible in the app.
 - **Go-live is blocked on the owner, not code** (`docs/GO-LIVE.md`): business registration and
   VAT, lawyer review of the legal pages, an email provider on an own domain (until then real
   couples get no sign-up emails), Stripe live mode, Supabase URL settings, Turnstile in

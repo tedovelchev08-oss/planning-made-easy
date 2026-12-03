@@ -1,30 +1,42 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, Copy, MessageCircle } from "lucide-react";
 import { useApp } from "../../lib/store";
 import { useT } from "../../lib/i18n";
 import { siteUrl } from "../../lib/links";
+import { pendingInvites, withdrawInvite } from "../../lib/api";
 
 /**
  * Sharing the plan with your partner. The server only notes their address: the
  * plan becomes theirs when they sign up with it, and nothing is emailed. So the
- * couple is told that, and handed the message to send themselves.
- * `invited` lives in the Shell, so closing the menu doesn't lose the message.
+ * couple is told that, and handed the message to send themselves. Until then an
+ * address can be removed: whoever owns a mistyped one could otherwise join.
  */
-export default function InvitePartner({ invited, onInvited }: { invited: string; onInvited: (email: string) => void }) {
+export default function InvitePartner({ weddingId }: { weddingId: string }) {
   const { invitePartner, toast } = useApp();
   const { t } = useT();
+  const [invites, setInvites] = useState<string[] | null>(null); // newest first; null while asking
+  const [adding, setAdding] = useState(false);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    let alive = true;
+    pendingInvites(weddingId)
+      .then((list) => { if (alive) setInvites(list); })
+      .catch(() => { if (alive) setInvites([]); }); // offline: the form still says why if it can't save
+    return () => { alive = false; };
+  }, [weddingId]);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const address = email.trim();
+    const address = email.trim().toLowerCase(); // as the server keeps it
     setBusy(true);
     try {
       await invitePartner(address);
+      setInvites((list) => [address, ...(list ?? []).filter((x) => x !== address)]);
       setEmail("");
-      onInvited(address);
+      setAdding(false);
     } catch (err) {
       toast(t("pl.inviteFailed"), (err as Error).message, "warn");
     } finally {
@@ -32,7 +44,21 @@ export default function InvitePartner({ invited, onInvited }: { invited: string;
     }
   };
 
-  const message = t("pl.invite.message", { email: invited, link: `${siteUrl()}/begin` });
+  const remove = async (address: string) => {
+    setBusy(true);
+    try {
+      const gone = await withdrawInvite(weddingId, address);
+      setInvites((list) => (list ?? []).filter((x) => x !== address));
+      if (gone) toast(t("pl.invite.removed"), t("pl.invite.removed.body", { email: address }));
+      else toast(t("pl.invite.joined"), t("pl.invite.joined.body", { email: address }), "warn");
+    } catch (err) {
+      toast(t("pl.invite.removeFailed"), (err as Error).message, "warn");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const message = t("pl.invite.message", { email: invites?.[0] ?? "", link: `${siteUrl()}/begin` });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(message);
@@ -43,12 +69,28 @@ export default function InvitePartner({ invited, onInvited }: { invited: string;
     }
   };
 
+  if (!invites) return null;
   return (
     <div className="border-t border-ink/8 px-4 py-3.5">
       <p className="text-[13px] font-medium text-ink-2">{t("pl.invite.title")}</p>
-      {invited ? (
+      {invites.length > 0 && (
+        <ul className="mt-1">
+          {invites.map((address) => (
+            <li key={address} className="flex items-center justify-between gap-3">
+              <span className="min-w-0 break-words text-[13px] leading-snug text-ink">{address}</span>
+              <button
+                type="button" disabled={busy} onClick={() => void remove(address)} aria-label={t("pl.invite.removeFor", { email: address })}
+                className="min-h-11 shrink-0 text-[13px] text-ink-2 underline underline-offset-4 transition hover:text-ink disabled:opacity-50 cursor-pointer"
+              >
+                {t("pl.invite.remove")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {invites.length > 0 && !adding ? (
         <>
-          <p role="status" className="mt-2 break-words text-[13px] leading-snug text-ink-2">{t("pl.invite.tell", { email: invited })}</p>
+          <p role="status" className="mt-1 text-[13px] leading-snug text-ink-2">{t("pl.invite.tell")}</p>
           <p className="mt-2.5 break-words border-l border-ink/20 pl-3 text-[13px] leading-snug text-ink">{message}</p>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"
@@ -63,7 +105,7 @@ export default function InvitePartner({ invited, onInvited }: { invited: string;
             {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
             {copied ? t("pl.invite.copied") : t("pl.invite.copy")}
           </button>
-          <button type="button" onClick={() => onInvited("")} className="mt-1 min-h-11 w-full text-[13px] text-ink-2 underline underline-offset-4 cursor-pointer">
+          <button type="button" onClick={() => setAdding(true)} className="mt-1 min-h-11 w-full text-[13px] text-ink-2 underline underline-offset-4 cursor-pointer">
             {t("pl.invite.other")}
           </button>
         </>
