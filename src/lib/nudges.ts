@@ -76,7 +76,8 @@ export function nudgesFor(db: Db, today: string, t: Say = (k, v) => translate("e
         id: `payment:${v.id}:${i}:${p.due}`,
         tone: d < 0 ? "urgent" : "attention",
         title: t(d < 0 ? "re.pay.late" : d === 0 ? "re.pay.today" : d === 1 ? "re.pay.tomorrow" : "re.pay.in", { name: v.company, n: d }),
-        body: t("re.pay.body", { label: p.label, amount: fmtMoney(p.amount), date: fmtDate(p.due, { day: "numeric", month: "long" }) }),
+        // midday: a bare day is midnight UTC, the evening before in the Americas
+        body: t("re.pay.body", { label: p.label, amount: fmtMoney(p.amount), date: fmtDate(`${p.due}T12:00:00`, { day: "numeric", month: "long" }) }),
         action: { label: t("re.openVendors"), to: "/planner/vendors" },
       });
     });

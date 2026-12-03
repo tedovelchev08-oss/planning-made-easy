@@ -117,13 +117,13 @@ interface AppCtx {
 
 /* ------------------------------ seeds & factories ------------------------------ */
 
-/** The fully-populated workspace. Demo mode ONLY — real accounts start empty. */
 /**
  * The store sits outside I18nProvider, so its messages read the wedding's locale
  * directly. Their lines are in text/en.ts: they can show before the planner's are here.
  */
 const say = (key: string, vars?: Record<string, string | number>) => translate(formatLocale(), key, vars);
 
+/** The fully-populated workspace. Demo mode ONLY — real accounts start empty. */
 const seedDb: Db = {
   wedding: seedWedding,
   guests: seedGuests,
