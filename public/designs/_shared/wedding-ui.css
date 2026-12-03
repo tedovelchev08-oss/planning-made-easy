@@ -336,3 +336,12 @@ body.guest-mode { --page-w: 100vw; }
     display:flex; flex-direction:column; gap:12px;
 }
 :where(.ed-check){ display:flex; align-items:center; gap:10px; cursor:pointer; }
+
+/* ============================================================
+   After a reply, submitRSVP() hides the form with .hidden. That is
+   a plain class, so a design that lays its form out itself
+   (.cel-form{display:grid}) loads later and won: the filled-in
+   form and its button stayed on screen under the thank-you.
+   By id, so a design's own layout can't undo it.
+   ============================================================ */
+#rsvp-form.hidden, #rsvp-success.hidden, #rsvp-error.hidden{ display:none; }

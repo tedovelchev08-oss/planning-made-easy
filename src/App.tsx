@@ -107,7 +107,10 @@ export default function App() {
               <Route path="/begin" element={<BeginPage />} />
               <Route path="/forgotten-password" element={<ForgottenPasswordPage />} />
               <Route path="/new-password" element={<NewPasswordPage />} />
-              <Route path="/demo" element={<DemoGate />} />
+              {/* a page inside it, or the planner opens with nothing in the middle */}
+              <Route path="/demo" element={<DemoGate />}>
+                <Route index element={<Overview />} />
+              </Route>
               <Route path="/planner" element={<PlannerGate />}>
                 <Route index element={<Overview />} />
                 <Route path="guests" element={<Guests />} />
