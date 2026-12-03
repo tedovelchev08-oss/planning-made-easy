@@ -9,7 +9,7 @@ import {
 import { isSupabaseConfigured } from "./supabase";
 import { guestLimit, type Feature } from "./plans";
 import { starterTasks } from "./starterTasks";
-import { translate } from "./i18n";
+import { loadLocale, translate } from "./i18n";
 import { formatLocale } from "./format";
 import { localPhoto } from "./images";
 import { go } from "./go";
@@ -815,6 +815,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const completeOnboarding = useCallback(async (input: { partnerA: string; partnerB: string; names: string; date: string; venue: string; locale?: string; currency?: string }) => {
     setBooting(true);
     try {
+      // the first steps are saved in the couple's language, so it has to be here
+      await loadLocale(input.locale);
       const { weddingId: wid, wedding } = await createWedding(input);
       setWeddingId(wid);
       weddingIdRef.current = wid; // so the starter steps below sync straight away
@@ -823,8 +825,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       lastRsvpPull.current = Date.now();
       setSync({ status: "saved", lastSaved: Date.now(), pending: 0 });
       // the plan opens on its first steps, dated back from the wedding
-      setDb((d) => ({ ...d, tasks: starterTasks(input.date) }));
-      toast(say("live.ready"), say("live.ready.body"));
+      setDb((d) => ({ ...d, tasks: starterTasks(input.date, new Date(), wedding.locale) }));
+      // say() still reads the locale from before the wedding existed
+      toast(translate(wedding.locale, "live.ready"), translate(wedding.locale, "live.ready.body"));
     } finally {
       setBooting(false);
     }

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { loadLocale } from "./i18n";
 import { starterTasks } from "./starterTasks";
 
 /** A new plan opens with steps, dated back from the wedding, and this week filled in. */
@@ -27,5 +28,12 @@ describe("starter tasks", () => {
     const tasks = starterTasks(new Date(2027, 8, 18).toISOString(), today);
     expect(new Set(tasks.map((t) => t.id)).size).toBe(tasks.length);
     expect(new Set(tasks.map((t) => t.phase))).toEqual(new Set(["p12", "p9", "p6", "p3", "p1", "fw", "wd"]));
+  });
+
+  it("is written in the couple's language", async () => {
+    await loadLocale("fr-FR");
+    const tasks = starterTasks(new Date(2027, 8, 18, 12).toISOString(), today, "fr-FR");
+    expect(tasks.filter((t) => t.week).map((t) => t.title)).toEqual(["Réserver le lieu", "Choisir un photographe", "Réserver une dégustation chez le traiteur"]);
+    expect(tasks.some((t) => t.title.startsWith("st."))).toBe(false);
   });
 });

@@ -59,7 +59,7 @@ export interface PlanInfo {
   id: Plan;
   /** what people see */
   name: string;
-  /** one line of positioning */
+  /** one line of positioning; the dialogs say it in the couple's language ("plan.<id>") */
   tagline: string;
   /** why someone would choose it — the value, not a checklist */
   value: string;
@@ -161,20 +161,20 @@ export type Feature =
   | "premiumSkins"
   | "customDesigns";
 
-/** Which plan unlocks each feature, and how the upgrade prompt describes it. */
-export const FEATURES: Record<Feature, { plan: Plan; title: string; body: string }> = {
-  unlimitedGuests: { plan: "celebration", title: "Unlimited guests", body: "Invite everyone you love — Engaged includes up to 50 guests. Every guest you've added stays exactly as it is." },
-  allDesigns: { plan: "celebration", title: "Every invitation design", body: "Choose from all 18 designs, from editorial to garden to classic." },
-  customize: { plan: "celebration", title: "Colours, fonts & photos", body: "Make the invitation yours — your palette, your type, your photo." },
-  personalLinks: { plan: "celebration", title: "Personal RSVP links", body: "Send each guest their own link. Their name arrives pre-filled, and you see exactly who has replied." },
-  rsvpDetails: { plan: "celebration", title: "Meal choices & notes", body: "Collect meal choices and a personal note with every RSVP — straight into your guest list." },
-  exports: { plan: "celebration", title: "Printable seating chart & guest export", body: "The seating sheet your venue and caterer will ask for, and your guest list as a spreadsheet." },
-  shareKit: { plan: "celebration", title: "Share kit", body: "Send your invitation by WhatsApp, Messenger, text or email, and see where every RSVP came from." },
-  premiumDesigns: { plan: "luxe", title: "Animated premium designs", body: "Six premium originals that come alive when your guests open them." },
-  motion: { plan: "luxe", title: "Petals, shimmer & animated type", body: "Falling petals, gold shimmer and type that writes itself across the invitation." },
-  music: { plan: "luxe", title: "Music on your invitation", body: "A song plays softly when guests open your invitation." },
-  premiumSkins: { plan: "luxe", title: "Premium table finishes", body: "Marble, oak and noir finishes for your seating chart." },
-  customDesigns: { plan: "celebration", title: "Your own invitation design", body: "Bring a design you made yourself and use it as your invitation, RSVP and all." },
+/** Which plan unlocks each feature. The upgrade prompt's words are "feat.<feature>" in text/<lang>.ts. */
+export const FEATURES: Record<Feature, { plan: Plan }> = {
+  unlimitedGuests: { plan: "celebration" },
+  allDesigns: { plan: "celebration" },
+  customize: { plan: "celebration" },
+  personalLinks: { plan: "celebration" },
+  rsvpDetails: { plan: "celebration" },
+  exports: { plan: "celebration" },
+  shareKit: { plan: "celebration" },
+  premiumDesigns: { plan: "luxe" },
+  motion: { plan: "luxe" },
+  music: { plan: "luxe" },
+  premiumSkins: { plan: "luxe" },
+  customDesigns: { plan: "celebration" },
 };
 
 export const can = (plan: Plan, feature: Feature) => planRank(plan) >= planRank(FEATURES[feature].plan);

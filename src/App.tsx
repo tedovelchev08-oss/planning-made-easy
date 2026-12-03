@@ -126,12 +126,14 @@ export default function App() {
             </Suspense>
           </Localised>
         </ErrorBoundary>
-        <ToastHost />
         <CookieNotice />
-        <CheckoutModal />
-        <UpgradeModal />
-        {/* confirms the entitlement after returning from Stripe (B2) */}
-        <CheckoutReturnGate />
+        <Localised>
+          <ToastHost />
+          <CheckoutModal />
+          <UpgradeModal />
+          {/* confirms the entitlement after returning from Stripe (B2) */}
+          <CheckoutReturnGate />
+        </Localised>
         <OnboardingModal />
       </BrowserRouter>
     </AppProvider>
