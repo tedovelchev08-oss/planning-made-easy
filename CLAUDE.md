@@ -40,8 +40,11 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-03:
 
-- **main** is at PR #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
-  Open: #148 (checkout windows and starter tasks translated) and #146 (reviewed 2026-12-03, ready to merge).
+- **main** is at PR #149 (merged 2026-12-03). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
+  Then, same day: #146 (the reply form goes away after a reply in Celestial, Amalfi and Art Deco; `/demo` opens
+  on the Overview), #148 (checkout windows and starter tasks translated), #149 (the daily reminder card follows a language that
+  arrives late). #147 was closed: a duplicate of #145 from the other chat. Before starting, look at
+  the open PRs (`gh pr list`), not only main.
   Earlier, PR #108 (merged 2026-11-13): one Invitation page (invitation, replies, share
   link, open-to-guests switch) and the Registry in the Silk desk look. The separate wedding
   website is retired; migration `0021_registry_on_invitation.sql` (registry now travels with the
@@ -159,9 +162,7 @@ As of 2026-12-03:
      (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
      **Also in #145:** a guest who presses "Send my answer" before Cloudflare's check clears no
-     longer loses the press: the page sends once it clears. **#147** (other chat, stacked on #145)
-     translates the same search and reminders as #145: it conflicts with main now: compare, then probably close it. **#146**
-     (reply form goes away after a reply; `/demo` isn't empty): all 16 designs checked with a yes and a no.
+     longer loses the press: the page sends once it clears.
   6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
   7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
      a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency
