@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { spoken, useT } from "../lib/i18n";
 
 /**
  * The wedding day on "begin your plan". On a laptop, a month card that opens
@@ -7,9 +8,19 @@ import React, { useEffect, useId, useRef, useState } from "react";
  * the value is yyyy-mm-dd, or "" when they haven't decided.
  */
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
+type Say = (key: string, vars?: Record<string, string | number>) => string;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** month and weekday names, in the language the page speaks */
+function calendarNames(locale: string) {
+  const name = (o: Intl.DateTimeFormatOptions, d: Date) => capital(new Intl.DateTimeFormat(spoken(locale), o).format(d));
+  const week = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i)); // a Monday first
+  return {
+    months: Array.from({ length: 12 }, (_, m) => name({ month: "long" }, new Date(2024, m, 1))),
+    days: week.map((d) => name({ weekday: "long" }, d)),
+    initials: week.map((d) => name({ weekday: "narrow" }, d)),
+  };
+}
 
 type Ymd = { y: number; m: number; d: number }; // m is 0-11
 
@@ -20,15 +31,21 @@ export function fromIso(iso: string): Ymd | null {
   return r ? { y: +r[1], m: +r[2] - 1, d: +r[3] } : null;
 }
 const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
-const weekday = ({ y, m, d }: Ymd) => new Date(y, m, d).getDay();
-/** "Saturday, 18 September 2027" */
-export const spell = (v: Ymd) => `${DAYS[weekday(v)]}, ${v.d} ${MONTHS[v.m]} ${v.y}`;
+/** "Saturday, 18 September 2027", "Samstag, 18. September 2027" */
+export function spell(v: Ymd, locale: string): string {
+  const day = new Date(v.y, v.m, v.d);
+  const lang = spoken(locale);
+  if (lang !== "en-US") return capital(new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(day));
+  // in English the day comes first, whichever side of the Atlantic
+  const { months, days } = calendarNames(lang);
+  return `${days[(day.getDay() + 6) % 7]}, ${v.d} ${months[v.m]} ${v.y}`;
+}
 function todayYmd(): Ymd {
   const t = new Date();
   return { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() };
 }
 const before = (a: Ymd, b: Ymd) => toIso(a) < toIso(b);
-function daysFromToday(v: Ymd) {
+export function daysFromToday(v: Ymd) {
   const t = todayYmd();
   return Math.round((new Date(v.y, v.m, v.d).getTime() - new Date(t.y, t.m, t.d).getTime()) / 864e5);
 }
@@ -48,6 +65,7 @@ function usePhone() {
 
 export function WeddingDayPicker({ id, value, onChange }: { id: string; value: string; onChange: (iso: string) => void }) {
   const phone = usePhone();
+  const { t, locale } = useT();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLButtonElement>(null);
@@ -75,10 +93,10 @@ export function WeddingDayPicker({ id, value, onChange }: { id: string; value: s
         type="button" id={id} ref={field} className={`tf-day-field${picked ? "" : " is-empty"}`}
         aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}
       >
-        {picked ? spell(picked) : "Choose the day"}
+        {picked ? spell(picked, locale) : t("day.choose")}
       </button>
       {open && (
-        <div className="tf-day-panel" id={panelId} role="dialog" aria-label="Your wedding day">
+        <div className="tf-day-panel" id={panelId} role="dialog" aria-label={t("au.begin.day")}>
           {phone
             ? <Dials value={picked} onChange={(v) => choose(v, false)} onDone={() => { setOpen(false); field.current?.focus(); }} />
             : <RingCalendar value={picked} onPick={(v) => choose(v, true)} />}
@@ -91,6 +109,8 @@ export function WeddingDayPicker({ id, value, onChange }: { id: string; value: s
 /* ------------------------------ laptop: the ring calendar ------------------------------ */
 
 function RingCalendar({ value, onPick }: { value: Ymd | null; onPick: (iso: string) => void }) {
+  const { t, locale } = useT();
+  const names = useMemo(() => calendarNames(locale), [locale]);
   const today = todayYmd();
   const start = value ?? today;
   const [view, setView] = useState({ y: start.y, m: start.m });
@@ -139,17 +159,17 @@ function RingCalendar({ value, onPick }: { value: Ymd | null; onPick: (iso: stri
   return (
     <div className="tf-cal">
       <div className="tf-cal-head">
-        <button type="button" onClick={() => shift(-1)} disabled={!canGoBack} aria-label="Previous month">
+        <button type="button" onClick={() => shift(-1)} disabled={!canGoBack} aria-label={t("day.prev")}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
         </button>
-        <p aria-live="polite">{MONTHS[view.m]} <i>{view.y}</i></p>
-        <button type="button" onClick={() => shift(1)} aria-label="Next month">
+        <p aria-live="polite">{names.months[view.m]} <i>{view.y}</i></p>
+        <button type="button" onClick={() => shift(1)} aria-label={t("day.next")}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
         </button>
       </div>
-      <div className="tf-cal-grid" role="grid" aria-label={`${MONTHS[view.m]} ${view.y}`} ref={grid} onKeyDown={onKey}>
+      <div className="tf-cal-grid" role="grid" aria-label={`${names.months[view.m]} ${view.y}`} ref={grid} onKeyDown={onKey}>
         <div role="row" className="tf-cal-row">
-          {WEEK.map((w, i) => <span key={i} role="columnheader" className="tf-cal-dn" aria-label={DAYS[(i + 1) % 7]}>{w}</span>)}
+          {names.initials.map((w, i) => <span key={i} role="columnheader" className="tf-cal-dn" aria-label={names.days[i]}>{w}</span>)}
         </div>
         {Array.from({ length: cells.length / 7 }, (_, r) => (
           <div role="row" className="tf-cal-row" key={r}>
@@ -164,7 +184,7 @@ function RingCalendar({ value, onPick }: { value: Ymd | null; onPick: (iso: stri
                   <button
                     type="button" data-day={iso} disabled={past} tabIndex={c.d === tabbable ? 0 : -1}
                     className={`tf-cal-day${selected ? " is-picked" : ""}${isToday ? " is-today" : ""}`}
-                    aria-label={`${spell(c)}${isToday ? ", today" : ""}`} aria-pressed={selected}
+                    aria-label={isToday ? t("day.isToday", { day: spell(c, locale) }) : spell(c, locale)} aria-pressed={selected}
                     onClick={() => onPick(iso)} onFocus={() => setFocus(c)}
                   >
                     {c.d}
@@ -176,16 +196,18 @@ function RingCalendar({ value, onPick }: { value: Ymd | null; onPick: (iso: stri
         ))}
       </div>
       <div className="tf-cal-foot">
-        <span>{value ? countdown(value) : "Pick the day, or leave it for later."}</span>
-        <button type="button" onClick={() => onPick("")}>Not decided yet</button>
+        <span>{value ? countdown(value, t) : t("day.pick")}</span>
+        <button type="button" onClick={() => onPick("")}>{t("day.undecided")}</button>
       </div>
     </div>
   );
 }
 
-function countdown(v: Ymd) {
+/** "289 days from today" */
+export const daysAway = (n: number, t: Say) => (n === 1 ? t("day.in1") : t("day.inN", { n }));
+function countdown(v: Ymd, t: Say) {
   const n = daysFromToday(v);
-  return n === 0 ? "Today" : `${n} ${n === 1 ? "day" : "days"} from today`;
+  return n === 0 ? t("day.today") : capital(daysAway(n, t));
 }
 
 /* ------------------------------ phone: three dials ------------------------------ */
@@ -193,6 +215,8 @@ function countdown(v: Ymd) {
 const ROW = 42; // px, one line on a dial
 
 function Dials({ value, onChange, onDone }: { value: Ymd | null; onChange: (iso: string) => void; onDone: () => void }) {
+  const { t, locale } = useT();
+  const names = useMemo(() => calendarNames(locale), [locale]);
   const today = todayYmd();
   // with nothing chosen yet, the dials start a year out
   const [v, setV] = useState<Ymd>(() => value ?? { y: today.y + 1, m: today.m, d: Math.min(today.d, daysIn(today.y + 1, today.m)) });
@@ -209,21 +233,21 @@ function Dials({ value, onChange, onDone }: { value: Ymd | null; onChange: (iso:
 
   return (
     <div className="tf-dials-wrap">
-      <p className="tf-dials-spelled" aria-hidden="true">{undecided ? "Turn the dials to choose" : spell(v)}</p>
+      <p className="tf-dials-spelled" aria-hidden="true">{undecided ? t("day.turn") : spell(v, locale)}</p>
       <div className={`tf-dials${undecided ? " is-off" : ""}`}>
-        <Dial label="Day" items={Array.from({ length: daysIn(v.y, v.m) }, (_, i) => String(i + 1))} index={v.d - 1}
+        <Dial label={t("day.d")} items={Array.from({ length: daysIn(v.y, v.m) }, (_, i) => String(i + 1))} index={v.d - 1}
           onIndex={(i) => set({ ...v, d: i + 1 })} />
-        <Dial label="Month" items={MONTHS} index={v.m} onIndex={(i) => set({ ...v, m: i })} />
-        <Dial label="Year" items={years.map(String)} index={Math.max(0, years.indexOf(v.y))}
+        <Dial label={t("day.m")} items={names.months} index={v.m} onIndex={(i) => set({ ...v, m: i })} />
+        <Dial label={t("day.y")} items={years.map(String)} index={Math.max(0, years.indexOf(v.y))}
           onIndex={(i) => set({ ...v, y: years[i] })} />
       </div>
       <div className="tf-dials-foot">
         <label className="tf-switch">
           <input type="checkbox" checked={undecided} onChange={(e) => (e.target.checked ? onChange("") : set(v))} />
           <span aria-hidden="true" />
-          We haven’t decided yet
+          {t("day.notYet")}
         </label>
-        <button type="button" onClick={onDone}>Done</button>
+        <button type="button" onClick={onDone}>{t("day.done")}</button>
       </div>
     </div>
   );
@@ -270,8 +294,8 @@ function Dial({ label, items, index, onIndex }: {
       aria-valuemin={1} aria-valuemax={items.length}
     >
       <div className="tf-dial-pad" />
-      {items.map((t, i) => (
-        <button key={t} type="button" tabIndex={-1} className={i === index ? "is-on" : ""} onClick={() => onIndex(i)} aria-hidden="true">{t}</button>
+      {items.map((item, i) => (
+        <button key={item} type="button" tabIndex={-1} className={i === index ? "is-on" : ""} onClick={() => onIndex(i)} aria-hidden="true">{item}</button>
       ))}
       <div className="tf-dial-pad" />
     </div>

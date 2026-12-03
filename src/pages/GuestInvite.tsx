@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Heart, Loader2, Play, Sparkles, StopCircle } from "lucide-react";
-import { translate, useLocale } from "../lib/i18n";
+import { browserLocale, translate, useLocale } from "../lib/i18n";
 import { MEALS, RsvpSource, configureFormat, fmtDate, seedTemplates } from "../lib/data";
 import { useApp, usePrefersReducedMotion, type InvitationConfig } from "../lib/store";
 import { getGuestByToken, getPublicInvitation, submitRsvp, type PublicInvitation } from "../lib/api";
@@ -21,7 +21,6 @@ const VALID_SOURCES: RsvpSource[] = ["link", "whatsapp", "instagram", "messenger
 type PublicCustom = { id: string; name: string; dataUrl?: string | null; html?: string | null } | null;
 
 /** The visitor's own language, for the pages shown before the couple's is known. */
-const browserLocale = () => (typeof navigator === "undefined" ? "en-US" : navigator.language || "en-US");
 
 function PageSkeleton() {
   useLocale(browserLocale());

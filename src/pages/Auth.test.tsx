@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { I18nProvider, loadLocale, translate } from "../lib/i18n";
 
 /**
  * Sign in, begin your plan, and the password pages: no sign-in link by
@@ -260,6 +261,49 @@ describe("words", () => {
     expect(authMessage("captcha protection: request disallowed (timeout-or-duplicate)")).toMatch(/security check/i);
     expect(authMessage("User already registered")).toMatch(/sign in instead/i);
     expect(authMessage("Email not confirmed")).toMatch(/confirm your email/i);
+    expect(authMessage("For security purposes, you can only request this after 47 seconds.")).toMatch(/wait a minute/i);
+    expect(authMessage("Failed to fetch")).toMatch(/connection/i);
     expect(authMessage("Something new")).toBe("Something new");
+  });
+});
+
+describe("in the visitor's language", () => {
+  const inLocale = async (locale: string, page: React.ReactNode) => {
+    await loadLocale(locale);
+    return render(<I18nProvider locale={locale}><MemoryRouter>{page}</MemoryRouter></I18nProvider>);
+  };
+
+  it("sign in speaks German, refusals included", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "");
+    auth.signIn.mockResolvedValueOnce({ data: { session: null } as never, error: { message: "Invalid login credentials" } });
+    const { container } = await inLocale("de-DE", <SignInPage />);
+    expect(container.querySelector(".tf-auth")!.getAttribute("lang")).toBe("de-DE");
+    type("E-Mail", "paar@example.com");
+    type("Passwort", "falsch");
+    fireEvent.click(button(/^anmelden$/i));
+    expect((await screen.findByRole("alert")).textContent).toBe(translate("de-DE", "au.e.wrong"));
+  });
+
+  it("a browser that only says 'fr' gets French, its days and months too", async () => {
+    await inLocale("fr", <BeginPage />);
+    fireEvent.click(button(/le jour du mariage/i));
+    const day = "Samedi 18 septembre 2027";
+    for (let i = 0; i < 36 && !screen.queryByRole("button", { name: day }); i++) fireEvent.click(button(/mois suivant/i));
+    fireEvent.click(button(new RegExp(`^${day}$`)));
+    expect(button(/le jour du mariage/i).textContent).toBe(day);
+    expect(document.querySelector(".tf-auth-when")!.textContent).toMatch(/^Samedi 18 septembre 2027, dans \d+ jours\.$/);
+  });
+
+  it("a language we don't speak reads English throughout, dates included", async () => {
+    await inLocale("nl-NL", <BeginPage />);
+    pickDay("Saturday, 18 September 2027");
+    expect(screen.getByRole("heading", { name: "Begin your plan" })).toBeTruthy();
+  });
+
+  it("names the button a forgotten password is sent to, as the page does", async () => {
+    for (const l of ["en-US", "fr-FR", "es-ES", "de-DE", "it-IT"]) {
+      await loadLocale(l);
+      for (const k of ["au.e.wrong", "au.in.expired"]) expect(translate(l, k)).toContain(translate(l, "au.forgot"));
+    }
   });
 });

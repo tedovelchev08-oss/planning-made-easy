@@ -5,7 +5,7 @@ import fr from "./text/fr";
 import es from "./text/es";
 import de from "./text/de";
 import it_ from "./text/it";
-import { dictionaryFor, loadLocale, translate } from "./i18n";
+import { dictionaryFor, loadLocale, spoken, translate } from "./i18n";
 import { MEALS, PHASES } from "./data";
 import { MILESTONES } from "./nudges";
 import { FEATURES, PLANS, PLAN_ORDER } from "./plans";
@@ -81,5 +81,10 @@ describe("translations", () => {
   it("fills in names", async () => {
     await loadLocale("es-ES");
     expect(translate("es-ES", "guest.done.seatPlus", { name: "Priya", plus: "Sam" })).toBe("Priya, te guardamos un sitio, y otro para Sam.");
+  });
+
+  it("answers a browser in its language, whatever the region", () => {
+    expect(["fr", "fr-CA", "de-AT", "es-MX", "it-IT", "en-GB", "nl-NL", "", null].map(spoken))
+      .toEqual(["fr-FR", "fr-FR", "de-DE", "es-ES", "it-IT", "en-US", "en-US", "en-US", "en-US"]);
   });
 });

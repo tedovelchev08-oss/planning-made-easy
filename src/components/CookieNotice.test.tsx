@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { I18nProvider, loadLocale } from "../lib/i18n";
 
 /**
  * Block 20: a short, honest note that Twofold uses no cookies. Shown once,
@@ -51,5 +52,14 @@ describe("CookieNotice", () => {
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
     await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     expect(screen.queryByRole("region", { name: /about cookies/i })).toBeNull();
+  });
+
+  it("speaks the visitor's language", async () => {
+    await loadLocale("it-IT");
+    render(<I18nProvider locale="it"><MemoryRouter><CookieNotice /></MemoryRouter></I18nProvider>);
+    await act(async () => { await vi.advanceTimersByTimeAsync(700); });
+    expect(screen.getByRole("region").getAttribute("lang")).toBe("it-IT");
+    expect(screen.getByText(/non usa cookie/i)).toBeTruthy();
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Ho capito"]);
   });
 });
