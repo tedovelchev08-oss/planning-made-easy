@@ -501,6 +501,18 @@ const text: Record<string, string> = {
   "cn.body": "Twofold doesn't use cookies. It only keeps what it needs on your device, like your sign-in and your planner, so it works.",
   "cn.policy": "Cookie policy",
   "cn.ok": "Got it",
+
+  // ---------------- the founding list, in the checkout window ----------------
+  "fo.tell": "Tell me when I can pay",
+  "fo.then": "Founding price, then {price}. For the first {n} couples, or until {date}.",
+  "fo.once": "Payments open soon. We'll write to you once, when they do. Nothing else.",
+  "fo.saving": "Adding you to the list…",
+  "fo.done": "You're on the list",
+  "fo.done.body": "We'll write to {email} once, when you can pay {price} for {plan}.",
+  "fo.done.bodyNoEmail": "We'll write to you once, when you can pay {price} for {plan}.",
+  "fo.demo": "In the demo nothing is saved; with an account, this puts you on the list.",
+  "fo.close": "Close",
+  "fo.label": "Founding price · payments open soon",
 };
 
 export default text;

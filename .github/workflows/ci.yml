@@ -132,6 +132,16 @@ jobs:
           # optional: a Stripe TEST key (repo secret) adds the checkout step
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
 
+      # screenshots the tests take on purpose (a page on a phone), to look at without running anything
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: test-results/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Keep the trace of a failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -638,6 +638,30 @@ export async function createCheckoutSession(tier: Plan, weddingId: string, curre
 }
 
 /**
+ * Asks to be told when payments open (api/founding-list.ts). Signed in, the
+ * account's own address is used and the plan wanted is recorded; signed out,
+ * the visitor's address, their tick and Cloudflare's check are sent.
+ * Resolves to the address that will be written to, when the server says.
+ */
+export async function joinFoundingList(p:
+  | { signedIn: true; plan: "celebration" | "luxe"; locale: string }
+  | { signedIn: false; email: string; locale: string; weddingDate: string | null; consent: boolean; turnstile: string },
+): Promise<string | null> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (p.signedIn) {
+    const { data } = await requireSb().auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Please sign in again.");
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const { signedIn: _signedIn, ...body } = p;
+  const res = await fetch("/api/founding-list", { method: "POST", headers, body: JSON.stringify(body) });
+  const j = (await res.json().catch(() => ({}))) as { error?: string; email?: string };
+  if (!res.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+  return j.email ?? null;
+}
+
+/**
  * Re-reads the server's view after a checkout.
  *  · plan      — the wedding's plan, the one the planner shows. Authoritative,
  *                and how a partner's purchase reaches the owner.

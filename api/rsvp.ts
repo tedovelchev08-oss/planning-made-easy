@@ -83,7 +83,7 @@ export function statusFor(code: string | undefined): { status: number; error: st
   }
 }
 
-async function verifyTurnstile(secret: string, token: string, ip: string): Promise<boolean> {
+export async function verifyTurnstile(secret: string, token: string, ip: string): Promise<boolean> {
   const form = new URLSearchParams({ secret, response: token });
   if (ip !== "unknown") form.set("remoteip", ip);
   try {

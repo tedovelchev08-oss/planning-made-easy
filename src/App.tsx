@@ -7,6 +7,7 @@ import { arrivedFromResetLink, arrivedFromSignupLink, arrivedWithLinkError } fro
 import AuthLinks from "./components/AuthLinks";
 import CookieNotice from "./components/CookieNotice";
 import { lazyPage } from "./lib/lazyPage";
+import { foundingListOpen } from "./lib/plans";
 import {
   CheckoutModal, CheckoutReturnGate, ErrorBoundary, OnboardingModal, ToastHost, UpgradeModal,
 } from "./components/ui";
@@ -19,7 +20,7 @@ import {
 /** a page that reads lines beyond the built-in English waits for them, so no key ever shows */
 const withText = <T,>(page: Promise<T>, locale = "en-US") => Promise.all([page, loadLocale(locale)]).then(([m]) => m);
 /** before anyone has signed in, the browser's language is all we know: it comes along, so nothing flashes in English */
-const authPage = (name: "SignInPage" | "BeginPage" | "ForgottenPasswordPage" | "NewPasswordPage") =>
+const authPage = (name: "SignInPage" | "BeginPage" | "ForgottenPasswordPage" | "NewPasswordPage" | "FoundingPage") =>
   lazyPage(() => withText(import("./pages/Auth"), browserLocale()).then((m) => ({ default: m[name] })));
 const GuestInvite = lazyPage(() => withText(import("./pages/GuestInvite")));
 const NotFound = lazyPage(() => import("./pages/NotFound"));
@@ -28,6 +29,7 @@ const SignInPage = authPage("SignInPage");
 const BeginPage = authPage("BeginPage");
 const ForgottenPasswordPage = authPage("ForgottenPasswordPage");
 const NewPasswordPage = authPage("NewPasswordPage");
+const FoundingPage = authPage("FoundingPage");
 const Shell = lazyPage(() => withText(import("./components/dashboard/Shell")));
 const PlannerGate = lazyPage(() => import("./components/dashboard/PlannerGate"));
 const Overview = lazyPage(() => import("./components/dashboard/Overview"));
@@ -111,6 +113,8 @@ export default function App() {
               <Route path="/begin" element={<BeginPage />} />
               <Route path="/forgotten-password" element={<ForgottenPasswordPage />} />
               <Route path="/new-password" element={<NewPasswordPage />} />
+              {/* only while the founding list is switched on: it collects addresses */}
+              {foundingListOpen() && <Route path="/founding" element={<FoundingPage />} />}
               {/* a page inside it, or the planner opens with nothing in the middle */}
               <Route path="/demo" element={<DemoGate />}>
                 <Route index element={<Overview />} />

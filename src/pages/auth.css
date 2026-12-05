@@ -275,3 +275,12 @@
   .tf-auth-glint { display: none; }
   .tf-auth-send, .tf-auth-card input { transition: none; }
 }
+
+/* the founding list (/founding): the two prices, and the tick that is the consent */
+.tf-founding-prices { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; }
+.tf-founding-prices li { display: flex; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgb(28 26 23 / .12); }
+.tf-founding-prices span { flex: 1; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 22px; color: var(--k); }
+.tf-founding-prices b { font-weight: 400; font-size: 22px; color: var(--k); font-variant-numeric: tabular-nums; }
+.tf-founding-prices s { font-size: 15px; color: var(--k55); font-variant-numeric: tabular-nums; }
+.tf-auth-consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 22px; font-size: 14.5px; line-height: 1.5; color: var(--k70); cursor: pointer; }
+.tf-auth-consent input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: #7a5c28; cursor: pointer; }

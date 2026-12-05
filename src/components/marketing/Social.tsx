@@ -2,9 +2,9 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { TESTIMONIALS } from "../../lib/data";
-import { PLANS, PLAN_ORDER, formatPrice, type Plan } from "../../lib/plans";
+import { FOUNDING, PLANS, PLAN_ORDER, formatPrice, foundingListOpen, type Plan } from "../../lib/plans";
 import { useCurrency } from "../../lib/currency";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useApp, useMediaQuery } from "../../lib/store";
 import { CurrencySelect, Reveal, Stars } from "../ui";
 
@@ -43,6 +43,14 @@ export function Pricing() {
           Plan the whole wedding on {PLANS.essential.name} for free. When you want every guest and every invitation
           design, upgrade with one payment. No subscription, nothing to cancel.
         </p>
+        {/* before payments open: the founding offer, said plainly, and where to ask for it */}
+        {foundingListOpen() && (
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/70">
+            The first {FOUNDING.seats} couples pay {formatPrice(FOUNDING.celebration, currency)} for {PLANS.celebration.name} and{" "}
+            {formatPrice(FOUNDING.luxe, currency)} for {PLANS.luxe.name}, once.{" "}
+            <Link to="/founding" className="text-champagne underline underline-offset-4">Tell me when I can pay</Link>
+          </p>
+        )}
         <CurrencySelect value={currency} onChange={setCurrency} tone="dark" className="mt-6" />
 
         {/* a menu card: three plans under one rule, set like a list of wines */}

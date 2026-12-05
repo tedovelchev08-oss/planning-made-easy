@@ -98,7 +98,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       removed += paths.length;
     }
 
-    // 2. the account; the database cascades the rest
+    // 2. the founding list, by address: a row joined from /founding before the
+    //    account existed has no user_id, so the cascade wouldn't reach it
+    const { error: listErr } = await admin.rpc("leave_founding_list", { p_email: email });
+    if (listErr) throw new Error(`founding list cleanup failed: ${listErr.message}`);
+
+    // 3. the account; the database cascades the rest
     const { error: delErr } = await admin.auth.admin.deleteUser(userId);
     if (delErr) throw new Error(`deleteUser failed: ${delErr.message}`);
 

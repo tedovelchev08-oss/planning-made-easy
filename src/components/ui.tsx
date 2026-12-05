@@ -3,11 +3,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, Loader2, Lock, RefreshCw, Sparkles, X } from "lucide-react";
 import { TIERS, Plan, planRank } from "../lib/data";
-import { FEATURES, PLANS, PLAN_ORDER, CURRENCIES, CURRENCY_ORDER, FREE_GUEST_LIMIT, formatPrice, upgradePrice, type Currency } from "../lib/plans";
+import { FEATURES, FOUNDING, PLANS, PLAN_ORDER, CURRENCIES, CURRENCY_ORDER, FREE_GUEST_LIMIT, formatPrice, foundingListOpen, foundingPrice, upgradePrice, type Currency } from "../lib/plans";
 import { useCurrency } from "../lib/currency";
 import { purchaseArrived } from "../lib/checkout";
 import { useApp, usePrefersReducedMotion, useToasts } from "../lib/store";
-import { authApi, createCheckoutSession } from "../lib/api";
+import { authApi, createCheckoutSession, joinFoundingList } from "../lib/api";
 import { I18nProvider, LOCALES, browserLocale, spoken, translate, useT, withParts, type Locale } from "../lib/i18n";
 import { captureError, track } from "../lib/report";
 import { SUPPORT_EMAIL } from "../lib/links";
@@ -340,11 +340,15 @@ const PENDING_TIER_KEY = "luma:pendingTier";
 
 export function CheckoutModal() {
   const { checkout, closeCheckout, toast, db, mode, weddingId } = useApp();
-  const { t } = useT();
+  const { t, locale } = useT();
   const [currency, setCurrency] = useCurrency();
-  const [step, setStep] = useState<"review" | "starting" | "error">("review");
+  const [step, setStep] = useState<"review" | "starting" | "error" | "listed">("review");
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  const [listedAs, setListedAs] = useState<string | null>(null);
   const tier = TIERS.find((x) => x.id === checkout);
+  // before payments open: the founding price, and "tell me when I can pay" instead of a checkout
+  const founding = foundingListOpen();
+  const foundingCharge = tier ? foundingPrice(tier.id, db.plan) : null;
   // what this wedding actually pays: the difference when upgrading
   const charge = tier ? upgradePrice(tier.id, db.plan) ?? tier.price : 0;
 
@@ -364,6 +368,21 @@ export function CheckoutModal() {
         "info",
       );
       closeCheckout();
+      return;
+    }
+
+    if (founding) {
+      if (tier.id === "essential") return;
+      setStep("starting");
+      setErrMsg(null);
+      try {
+        // the demo has no account to write to: say what would happen
+        setListedAs(mode === "cloud" ? await joinFoundingList({ signedIn: true, plan: tier.id, locale }) : null);
+        setStep("listed");
+      } catch (err) {
+        setStep("error");
+        setErrMsg(err instanceof Error ? err.message : t("co.failed.body"));
+      }
       return;
     }
 
@@ -394,16 +413,20 @@ export function CheckoutModal() {
     <Modal open={!!checkout} onClose={closeCheckout} label={t("co.label")}>
       {tier && (
         <div className="p-7 sm:p-9">
-          <p className="text-[0.72rem] font-medium uppercase tracking-[0.2em] text-gold-deep">{t("co.secure")}</p>
+          <p className="text-[0.72rem] font-medium uppercase tracking-[0.2em] text-gold-deep">{t(founding ? "fo.label" : "co.secure")}</p>
           <h2 className="mt-2 font-display text-3xl text-ink">{tier.name}</h2>
           <p className="mt-1 text-sm text-ink-2">{t(`plan.${tier.id}`)}</p>
 
           <div className="mt-6 rounded-2xl border border-ink/10 bg-white/70 p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium text-ink-2">{t("co.once")}</span>
-              <span className="font-display text-3xl text-ink">{formatPrice(charge, currency)}</span>
+              <span className="font-display text-3xl text-ink">{formatPrice(founding && foundingCharge !== null ? foundingCharge : charge, currency)}</span>
             </div>
-            <p className="mt-1 text-xs text-ink-mute">{t("co.noSub")}</p>
+            <p className="mt-1 text-xs text-ink-mute">
+              {founding && foundingCharge !== null
+                ? t("fo.then", { price: formatPrice(charge, currency), n: FOUNDING.seats, date: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${FOUNDING.until}T12:00:00`)) })
+                : t("co.noSub")}
+            </p>
             <CurrencySelect value={currency} onChange={setCurrency} label={t("onboard.currency")} className="mt-3" />
             {db.plan !== "essential" && step === "review" && (
               <div className="mt-4 border-t border-dashed border-ink/10 pt-3 text-xs text-ink-2">
@@ -412,7 +435,28 @@ export function CheckoutModal() {
             )}
           </div>
 
-          {step === "review" && (
+          {step === "review" && founding && (
+            <div className="mt-6 space-y-3">
+              <button className={`${btn.ink} w-full`} onClick={() => void startPayment()}>{t("fo.tell")}</button>
+              <p className="text-center text-[0.7rem] text-ink-mute">{t("fo.once")}</p>
+            </div>
+          )}
+
+          {step === "listed" && (
+            <div className="mt-6 rounded-2xl border border-sage/50 bg-sage-soft/50 p-5" role="status">
+              <p className="text-[0.95rem] font-medium text-ink">{t("fo.done")}</p>
+              <p className="mt-1.5 text-[0.85rem] leading-relaxed text-ink-2">
+                {listedAs
+                  ? t("fo.done.body", { email: listedAs, price: formatPrice(foundingCharge ?? charge, currency), plan: tier.name })
+                  : mode === "cloud"
+                    ? t("fo.done.bodyNoEmail", { price: formatPrice(foundingCharge ?? charge, currency), plan: tier.name })
+                    : t("fo.demo")}
+              </p>
+              <button className={`${btn.outline} mt-4 w-full`} onClick={closeCheckout}>{t("fo.close")}</button>
+            </div>
+          )}
+
+          {step === "review" && !founding && (
             <div className="mt-6 space-y-3">
               <button className={`${btn.ink} w-full`} onClick={() => void startPayment()}>
                 <Lock size={14} /> {t("co.pay", { price: formatPrice(charge, currency) })}
@@ -436,7 +480,7 @@ export function CheckoutModal() {
           {step === "starting" && (
             <div className="mt-8 flex flex-col items-center gap-3 py-4 text-ink-2">
               <Loader2 size={26} className="animate-spin text-gold-deep" />
-              <p className="text-sm font-medium">{t("co.opening")}</p>
+              <p className="text-sm font-medium">{founding ? t("fo.saving") : t("co.opening")}</p>
             </div>
           )}
 

@@ -125,6 +125,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  // while the founding list is open, payments aren't: the upgrade window asks
+  // to tell the couple instead, and nobody can start a checkout around it
+  if (process.env.VITE_FOUNDING_LIST === "1") return res.status(409).json({ error: "Payments open soon. Ask to be told from the upgrade window." });
+
   const { tier, wedding_id, currency = "eur" } = (req.body ?? {}) as { tier?: string; wedding_id?: string; currency?: string };
   if (!tier || !(tier in PRICES)) return res.status(400).json({ error: "Unknown tier" });
   if (!(CURRENCIES as readonly string[]).includes(currency)) return res.status(400).json({ error: "Unknown currency" });
