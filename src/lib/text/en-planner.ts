@@ -457,6 +457,24 @@ const text: Record<string, string> = {
   "pl.invite.copied": "Copied",
   "pl.invite.other": "Invite another address",
   "pl.invite.copyThis": "Copy this message",
+
+  // ---------------- the founding list page (/founding) ----------------
+  "fl.label": "The founding list",
+  "fl.title": "Founding couples",
+  "fl.aside": "Two of you. One plan.",
+  "fl.aside.sub": "The first {n} couples to pay, pay less, once.",
+  "fl.free": "Twofold is free to start, and the free plan stays. When payments open, the first couples pay less for a plan, once, never a subscription.",
+  "fl.terms": "For the first {n} couples who pay, or until {date}. After that, the usual price.",
+  "fl.consent": "Email me once, when payments open. Nothing else, and I can ask to be taken off at any time.",
+  "fl.needConsent": "Tick the box first, so we may write to you.",
+  "fl.submit": "Tell me when I can pay",
+  "fl.privacy": "How we keep your address: {privacy}.",
+  "fl.privacy.link": "privacy policy",
+  "fl.now": "No need to wait to plan:",
+  "fl.start": "start free",
+  "fl.done": "You're on the list",
+  "fl.done.body": "We'll write to {email} once, when payments open.",
+  "fl.meanwhile": "In the meantime, your plan is free:",
 };
 
 export default text;

@@ -31,6 +31,7 @@ wedding's members (row-level security, `is_wedding_member()`).
 | `entitlements` · `user_id`, `plan`, `stripe_customer_id`, `stripe_payment_intent_id` | purchase record | system (Stripe webhook) | Service role writes only. |
 | `purchases` · `user_id`, `wedding_id`, `tier`, `stripe_payment_intent_id`, `amount`, `amount_refunded`, `currency`, `status` | payment history | system (Stripe webhook) | Members can read their wedding's rows. |
 | `webhook_events` · `id`, `type` | Stripe event ids | system | No personal data beyond ids. Service role only. |
+| `founding_list` · `email`, `locale`, `wedding_date`, `plan_wanted`, `user_id`, `source`, `consent_at` | **an email address**, and optionally a wedding date and the plan wanted | visitor (`/founding`) or couple (upgrade window) | 0024. Only while `VITE_FOUNDING_LIST=1`. Visitors tick a consent box first; `consent_at` records when. One row per address. Used once, to say payments are open. Service role only; removed with the account (`user_id` cascades, and `delete-account` removes it by address too) or on request (`leave_founding_list`). Privacy wording: `docs/legal-drafts/founding-list-privacy.md`, for the lawyer. |
 | **Storage** bucket `media` · `<wedding_id>/music/<uuid>.<ext>` | uploaded songs | couple | **Public URLs**: anyone with the address can fetch the file. Deleting removes it from storage, but Supabase's CDN can keep serving a cached copy for up to an hour. |
 | **Storage** bucket `media` · `<wedding_id>/photos/<uuid>.jpg` | the couple's invitation photo | couple | Resized and re-encoded as JPEG in the browser first, which drops EXIF (phone location included). **Public URLs**, like songs; replaced and removed photos are deleted. Account deletion removes the wedding's whole folder. |
 
@@ -43,7 +44,7 @@ wedding's members (row-level security, `is_wedding_member()`).
 | **Supabase** | everything in section 1 | database, sign-in, file storage | Production region (staging is `eu-west-1`). Check the dashboard. |
 | **Vercel** | every request: IP address, browser, the pages and API calls | hosting and serverless functions | Log retention period |
 | **Stripe** | buyer's card and billing details (entered on Stripe's own page), email, and metadata `tier`, `user_id`, `wedding_id` | payments, refunds | |
-| **Cloudflare Turnstile** | guest's IP and browser signals when answering an RSVP | stopping spam RSVPs | |
+| **Cloudflare Turnstile** | guest's IP and browser signals when answering an RSVP, and a visitor's when joining the founding list | stopping spam | |
 | **Sentry** | error reports (see section 3) | error monitoring | **Only if `VITE_SENTRY_DSN` is set.** Not set at time of writing. |
 | **Email provider** | sign-up confirmation and sign-in emails | auth emails | Supabase's built-in mailer is in use. Choose a provider (custom SMTP) before launch. |
 

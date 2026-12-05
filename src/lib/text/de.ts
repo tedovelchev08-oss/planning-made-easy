@@ -928,6 +928,33 @@ const text: Record<string, string> = {
   "pl.invite.copied": "Kopiert",
   "pl.invite.other": "Andere Adresse einladen",
   "pl.invite.copyThis": "Diese Nachricht kopieren",
+
+  // ---------------- the founding list ----------------
+  "fo.tell": "Sagen Sie mir, wenn ich bezahlen kann",
+  "fo.then": "Gründerpreis, danach {price}. Für die ersten {n} Paare oder bis zum {date}.",
+  "fo.once": "Zahlungen öffnen bald. Wir schreiben Ihnen einmal, wenn es so weit ist. Sonst nichts.",
+  "fo.saving": "Sie werden eingetragen…",
+  "fo.done": "Sie stehen auf der Liste",
+  "fo.done.body": "Wir schreiben einmal an {email}, sobald Sie {price} für {plan} bezahlen können.",
+  "fo.done.bodyNoEmail": "Wir schreiben Ihnen einmal, sobald Sie {price} für {plan} bezahlen können.",
+  "fo.demo": "In der Demo wird nichts gespeichert; mit einem Konto tragen Sie sich so in die Liste ein.",
+  "fo.close": "Schließen",
+  "fl.label": "Die Gründerliste",
+  "fl.title": "Gründerpaare",
+  "fl.aside": "Zwei Menschen. Ein Plan.",
+  "fl.aside.sub": "Die ersten {n} Paare, die bezahlen, zahlen weniger, einmal.",
+  "fl.free": "Twofold ist zum Start kostenlos, und das kostenlose Paket bleibt. Wenn die Zahlungen öffnen, zahlen die ersten Paare weniger, einmalig, nie im Abo.",
+  "fl.terms": "Für die ersten {n} Paare, die bezahlen, oder bis zum {date}. Danach gilt der normale Preis.",
+  "fl.consent": "Schreiben Sie mir einmal, wenn die Zahlungen öffnen. Sonst nichts, und ich kann mich jederzeit austragen lassen.",
+  "fl.needConsent": "Setzen Sie zuerst das Häkchen, damit wir Ihnen schreiben dürfen.",
+  "fl.submit": "Sagen Sie mir, wenn ich bezahlen kann",
+  "fl.privacy": "Wie wir Ihre Adresse aufbewahren: {privacy}.",
+  "fl.privacy.link": "Datenschutzerklärung",
+  "fl.now": "Mit dem Planen müssen Sie nicht warten:",
+  "fl.start": "kostenlos beginnen",
+  "fl.done": "Sie stehen auf der Liste",
+  "fl.done.body": "Wir schreiben einmal an {email}, wenn die Zahlungen öffnen.",
+  "fl.meanwhile": "Bis dahin ist Ihr Plan kostenlos:",
 };
 
 export default text;

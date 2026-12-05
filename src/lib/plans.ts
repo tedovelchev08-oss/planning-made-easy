@@ -138,6 +138,27 @@ export function upgradePrice(target: Plan, current: Plan): number | null {
   return PLANS[target].price - PLANS[current].price;
 }
 
+/* ------------------------------ the founding list ------------------------------ */
+
+/**
+ * Before payments open, the upgrade window asks couples whether to tell them
+ * when they can pay, at the founding price, instead of starting a checkout
+ * (docs/FOUNDER-FINDINGS.md, section 10; /founding for visitors). On only
+ * when VITE_FOUNDING_LIST is "1": it collects addresses, so the privacy
+ * policy must say so first. api/founding-list.ts and api/create-checkout.ts
+ * read the same setting.
+ */
+export const foundingListOpen = (): boolean => import.meta.env.VITE_FOUNDING_LIST === "1";
+
+/** The founding offer: for the first FOUNDING.seats paying couples, or until FOUNDING.until. Said plainly, no "was" price. */
+export const FOUNDING = { celebration: 39, luxe: 79, seats: 50, until: "2027-03-31" } as const;
+
+/** what a couple would pay at the founding price, given the plan they have */
+export function foundingPrice(target: Plan, current: Plan): number | null {
+  if (target === "essential" || planRank(target) <= planRank(current)) return null;
+  return FOUNDING[target] - (current === "essential" ? 0 : FOUNDING[current]);
+}
+
 /* ------------------------------ limits & features ------------------------------ */
 
 /** Guests on the free plan. Existing guests above it are never hidden or removed. */

@@ -205,6 +205,15 @@ As of 2026-12-05:
   or to copy (`InvitePartner.tsx`). Not yet seen with a real account. A real email can wait for the domain.
   Invites not yet used are listed there and can be removed (`pendingInvites`, `withdrawInvite`; the owner's
   delete policy was already in 0002, so no migration). Removing a partner who has already joined isn't possible in the app.
+- **Founding list (feat/waitlist, PR open 2026-12-05, not merged):** before payments open, `/founding`
+  takes an email (consent tick, Turnstile, optional wedding date) and Upgrade becomes "Tell me when I can
+  pay" (records the plan wanted). One switch, `VITE_FOUNDING_LIST=1`, read by the app and by
+  `api/founding-list.ts` / `api/create-checkout.ts` (409 while on). **Off on live** until a lawyer approves
+  `docs/legal-drafts/founding-list-privacy.md` (it also asks whether the one email counts as marketing:
+  the policy says we send none). Migration 0024 (`founding_list`, service role only), pgTAP block21,
+  e2e `founding.spec.ts` (CI's Playwright server runs with the switch on). Founding prices
+  (`FOUNDING` in `plans.ts`: 39/79, 50 couples, until 2027-03-31) are shown but checkout doesn't charge
+  them yet: do that before Stripe goes live (GO-LIVE 4a and 5).
 - **Go-live is blocked on the owner, not code** (`docs/GO-LIVE.md`): business registration and
   VAT, lawyer review of the legal pages, an email provider on an own domain (until then real
   couples get no sign-up emails), Stripe live mode, Supabase URL settings, Turnstile in

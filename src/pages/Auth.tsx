@@ -1,7 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../lib/store";
-import { authApi } from "../lib/api";
+import { authApi, joinFoundingList } from "../lib/api";
+import { FOUNDING, PLANS, formatPrice } from "../lib/plans";
+import { useCurrency } from "../lib/currency";
 import { Turnstile, turnstileSiteKey, type TurnstileHandle } from "../components/Turnstile";
 import { WeddingDayPicker, daysAway, daysFromToday, fromIso, spell } from "./WeddingDayPicker";
 import { spoken, translate, useT, withParts } from "../lib/i18n";
@@ -444,6 +446,86 @@ export function ForgottenPasswordPage() {
             {mode === "demo" ? <DemoNote /> : <ErrorLine error={error} />}
             <Submit busy={busy} checking={check.checking}>{t("au.fp.send")}</Submit>
             <p className="tf-auth-swap">{t("au.fp.remember")} <Link to="/sign-in">{t("au.in")}</Link></p>
+          </form>
+        </>
+      )}
+    </Stage>
+  );
+}
+
+/* ------------------------------ the founding list ------------------------------ */
+
+/**
+ * /founding: before payments open, a visitor asks to be told when they can
+ * pay, at the founding price (docs/FOUNDER-FINDINGS.md, section 10). Only
+ * routed while VITE_FOUNDING_LIST is "1" (App.tsx). The free plan stays open,
+ * and the page says so first: nothing here is needed to start planning.
+ * The address is written to once; the tick is the consent, and the server
+ * refuses without it.
+ */
+export function FoundingPage() {
+  const { t, locale } = useT();
+  const { mode } = useApp();
+  const [currency] = useCurrency();
+  const [email, setEmail] = useState("");
+  const [date, setDate] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [listed, setListed] = useState<string | null>(null);
+  const { run, busy, error, setError, check } = useAttempt();
+  const price = (n: number) => formatPrice(n, currency);
+  const until = new Intl.DateTimeFormat(spoken(locale), { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${FOUNDING.until}T12:00:00`));
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.includes("@")) { setError(t("au.e.email")); return; }
+    if (!consent) { setError(t("fl.needConsent")); return; }
+    void run(async (token) => {
+      if (mode === "demo") { setListed(email.trim()); return; } // nothing is saved in the demo
+      await joinFoundingList({ signedIn: false, email: email.trim(), locale: spoken(locale), weddingDate: date || null, consent, turnstile: token ?? "" });
+      setListed(email.trim());
+    });
+  };
+
+  const aside = (
+    <>
+      <p className="tf-auth-names">{t("fl.aside")}</p>
+      <p className="tf-auth-when">{t("fl.aside.sub", { n: FOUNDING.seats })}</p>
+    </>
+  );
+
+  return (
+    <Stage aside={aside} label={t("fl.label")}>
+      {listed ? (
+        <div role="status">
+          <h1>{t("fl.done")}</h1>
+          <p className="tf-auth-sub">{withParts(t("fl.done.body"), { email: <strong>{listed}</strong> })}</p>
+          <p className="tf-auth-swap">{t("fl.meanwhile")} <Link to="/begin">{t("fl.start")}</Link></p>
+        </div>
+      ) : (
+        <>
+          <h1>{t("fl.title")}</h1>
+          <p className="tf-auth-sub">{t("fl.free")}</p>
+          <ul className="tf-founding-prices">
+            <li><span>{PLANS.celebration.name}</span><b>{price(FOUNDING.celebration)}</b><s>{price(PLANS.celebration.price)}</s></li>
+            <li><span>{PLANS.luxe.name}</span><b>{price(FOUNDING.luxe)}</b><s>{price(PLANS.luxe.price)}</s></li>
+          </ul>
+          <p className="tf-auth-fine">{t("fl.terms", { n: FOUNDING.seats, date: until })}</p>
+          <form onSubmit={submit} noValidate>
+            <Line id="fl-email" label={t("au.email")}>
+              <input id="fl-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
+            </Line>
+            <Line id="fl-date" label={t("au.begin.day")} hint={t("au.begin.ifKnown")}>
+              <WeddingDayPicker id="fl-date" value={date} onChange={setDate} />
+            </Line>
+            <label className="tf-auth-consent">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
+              <span>{t("fl.consent")}</span>
+            </label>
+            {check.element}
+            <ErrorLine error={error} />
+            <Submit busy={busy} checking={check.checking}>{t("fl.submit")}</Submit>
+            <p className="tf-auth-fine">{withParts(t("fl.privacy"), { privacy: <Link to="/privacy">{t("fl.privacy.link")}</Link> })}</p>
+            <p className="tf-auth-swap">{t("fl.now")} <Link to="/begin">{t("fl.start")}</Link></p>
           </form>
         </>
       )}

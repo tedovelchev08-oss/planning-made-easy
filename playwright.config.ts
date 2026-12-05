@@ -24,6 +24,7 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { E2E_API: "1" },
+    // the founding list on: its page and the upgrade window's "tell me when I can pay" are tested (e2e/founding.spec.ts)
+    env: { E2E_API: "1", VITE_FOUNDING_LIST: "1" },
   },
 });

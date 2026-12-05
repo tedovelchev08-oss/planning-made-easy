@@ -161,8 +161,23 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
   await partnerContext.close();
   await expect(page.getByRole("status").filter({ hasText: "Boris is" })).toBeHidden({ timeout: 20_000 });
 
-  // 8. paying: only with a Stripe test key, and only as far as Stripe's own page
-  if ((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_")) {
+  // 8. before payments open, choosing a plan asks to be told instead (the founding list)
+  if (process.env.VITE_FOUNDING_LIST === "1") {
+    await page.goto("/");
+    await dismissGreetings(page);
+    await page.getByRole("button", { name: "Choose Celebration" }).click();
+    const window = page.getByRole("dialog", { name: "Checkout" });
+    await expect(window.getByText(/^Founding price, then/)).toBeVisible();
+    await window.getByRole("button", { name: "Tell me when I can pay" }).click();
+    await expect(window.getByRole("status")).toContainText(`We'll write to ${email} once`);
+    await page.screenshot({ path: "test-results/founding-upgrade-phone.png" });
+    const [row] = await admin<{ plan_wanted: string; source: string; user_id: string | null }[]>(`/rest/v1/founding_list?select=plan_wanted,source,user_id&email=eq.${encodeURIComponent(email)}`);
+    expect(row).toMatchObject({ plan_wanted: "celebration", source: "upgrade" });
+    expect(row.user_id).toBeTruthy();
+  }
+
+  // 9. paying: only with a Stripe test key, only while payments are open, and only as far as Stripe's own page
+  if ((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_") && process.env.VITE_FOUNDING_LIST !== "1") {
     const res = await page.evaluate(async (wid) => {
       const raw = Object.entries(localStorage).find(([k]) => k.startsWith("sb-") && k.endsWith("-auth-token"))?.[1];
       const jwt = raw ? (JSON.parse(raw) as { access_token: string }).access_token : "";

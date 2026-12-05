@@ -122,4 +122,11 @@ describe("the handler hands Stripe only allowed return URLs", () => {
     expect(args.expires_at).toBeGreaterThanOrEqual(now + 30 * 60);
     expect(args.expires_at).toBeLessThanOrEqual(now + 30 * 60 + 5);
   });
+
+  it("while the founding list is on, no payment can start, whatever the caller sends", async () => {
+    vi.stubEnv("VITE_FOUNDING_LIST", "1");
+    const res = await checkout({ origin: LUMA });
+    expect(res.statusCode).toBe(409);
+    expect(sessionsCreate).not.toHaveBeenCalled();
+  });
 });

@@ -22,6 +22,7 @@ vi.mock("@supabase/supabase-js", () => ({
       getUser: async () => (user ? { data: { user }, error: null } : { data: { user: null }, error: { message: "bad jwt" } }),
       admin: { deleteUser: async (id: string) => { calls.push(`deleteUser:${id}`); return { error: null }; } },
     },
+    rpc: async (fn: string, args: { p_email: string }) => { calls.push(`rpc:${fn}:${args.p_email}`); return { error: null }; },
     from: () => {
       const q = { select: () => q, eq: async () => ({ data: owned, error: null }) };
       return q;
@@ -74,13 +75,13 @@ describe("api/delete-account", () => {
   it("owner: removes the wedding's files, THEN deletes the account", async () => {
     const res = await del({ confirmEmail: "  couple@example.com " });
     expect(res.statusCode).toBe(200);
-    expect(calls).toEqual(["list:w1", "list:w1/music", "remove:w1/music/a.mp3,w1/music/b.mp3", "deleteUser:u1"]);
+    expect(calls).toEqual(["list:w1", "list:w1/music", "remove:w1/music/a.mp3,w1/music/b.mp3", "rpc:leave_founding_list:Couple@Example.com", "deleteUser:u1"]);
   });
 
   it("partner (owns no wedding): no storage calls, just the account", async () => {
     owned = [];
     expect((await del({ confirmEmail: "couple@example.com" })).statusCode).toBe(200);
-    expect(calls).toEqual(["deleteUser:u1"]);
+    expect(calls).toEqual(["rpc:leave_founding_list:Couple@Example.com", "deleteUser:u1"]); // off the founding list too, by address
   });
 
   it("if removing files fails, the account is NOT deleted (safe to retry)", async () => {

@@ -65,7 +65,25 @@ allows addresses on its list.
 - [ ] **Check:** sign in on the live site. If it says "captcha protection: request disallowed", the secret
   doesn't match the site key `0x4AAAAAAFX08Z2NQsVJGx6D`: turn captcha off and recheck.
 
+## 4a. The founding list (before payments open)
+
+While Stripe isn't live, couples can ask to be told when they can pay, at the founding price
+(`/founding`, and "Tell me when I can pay" in the upgrade window). It is off until you switch it on.
+
+- [ ] **A lawyer approves the privacy wording** in `docs/legal-drafts/founding-list-privacy.md`, and it
+  goes into `src/legal/privacy.md`.
+- [ ] **Vercel → Settings → Environment Variables → Production:** `VITE_FOUNDING_LIST` = `1`. Then
+  **Redeploy** (the app reads it at build time). While it is on, `api/create-checkout` refuses to
+  start a payment (409): Upgrade puts the couple on the list instead.
+- [ ] **Check:** open `/founding` on a phone, join with your own address, and see the row in Supabase
+  (Table editor → `founding_list`).
+
 ## 5. Payments: Stripe live mode
+
+- [ ] **Founding prices first:** checkout still charges the usual prices. Before switching the founding
+  list off, make checkout charge `FOUNDING` (`src/lib/plans.ts`) to the first couples, then email
+  everyone in `founding_list` once (that is all they agreed to), then set `VITE_FOUNDING_LIST` to
+  nothing and redeploy.
 
 - [ ] **Activate the Stripe account** (business details, bank account, identity).
 - [ ] **Settings → Customer emails:** turn on **Successful payments** and **Refunds** (Luma refunds

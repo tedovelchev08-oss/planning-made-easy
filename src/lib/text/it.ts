@@ -928,6 +928,33 @@ const text: Record<string, string> = {
   "pl.invite.copied": "Copiato",
   "pl.invite.other": "Invita un altro indirizzo",
   "pl.invite.copyThis": "Copia questo messaggio",
+
+  // ---------------- the founding list ----------------
+  "fo.tell": "Avvisatemi quando potrò pagare",
+  "fo.then": "Prezzo fondatori, poi {price}. Per le prime {n} coppie, o fino al {date}.",
+  "fo.once": "I pagamenti aprono presto. Vi scriveremo una volta, quando apriranno. Nient’altro.",
+  "fo.saving": "Vi aggiungiamo alla lista…",
+  "fo.done": "Siete nella lista",
+  "fo.done.body": "Scriveremo una volta a {email}, quando potrete pagare {price} per {plan}.",
+  "fo.done.bodyNoEmail": "Vi scriveremo una volta, quando potrete pagare {price} per {plan}.",
+  "fo.demo": "Nella demo non si salva nulla; con un account, questo vi mette nella lista.",
+  "fo.close": "Chiudi",
+  "fl.label": "La lista dei fondatori",
+  "fl.title": "Coppie fondatrici",
+  "fl.aside": "In due. Un solo piano.",
+  "fl.aside.sub": "Le prime {n} coppie che pagano pagano meno, una volta.",
+  "fl.free": "Twofold è gratis per iniziare, e il piano gratuito resta. Quando apriranno i pagamenti, le prime coppie pagheranno meno, una volta sola, mai un abbonamento.",
+  "fl.terms": "Per le prime {n} coppie che pagano, o fino al {date}. Poi, il prezzo di sempre.",
+  "fl.consent": "Scrivetemi una volta, quando apriranno i pagamenti. Nient’altro, e posso chiedere di essere tolto/a in qualsiasi momento.",
+  "fl.needConsent": "Spunta prima la casella, così possiamo scriverti.",
+  "fl.submit": "Avvisatemi quando potrò pagare",
+  "fl.privacy": "Come conserviamo il tuo indirizzo: {privacy}.",
+  "fl.privacy.link": "informativa sulla privacy",
+  "fl.now": "Non serve aspettare per organizzare:",
+  "fl.start": "inizia gratis",
+  "fl.done": "Sei nella lista",
+  "fl.done.body": "Scriveremo una volta a {email}, quando apriranno i pagamenti.",
+  "fl.meanwhile": "Nel frattempo, il vostro piano è gratis:",
 };
 
 export default text;
