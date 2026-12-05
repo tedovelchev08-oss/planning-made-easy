@@ -40,7 +40,7 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-05:
 
-- **main** is at PR #153 (merged 2026-12-05; #152 the same day). #152's own test found that the
+- **main** is at PR #155 (the founding list, merged 2026-12-05; #152 and #153 the same day). #152's own test found that the
   confirmation link left a new couple signed in on the landing page; it now opens their planner
   (`arrivedFromSignupLink` in `supabase.ts`, `AuthLinks`). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
   Then, same day: #146 (the reply form goes away after a reply in Celestial, Amalfi and Art Deco; `/demo` opens
@@ -205,7 +205,7 @@ As of 2026-12-05:
   or to copy (`InvitePartner.tsx`). Not yet seen with a real account. A real email can wait for the domain.
   Invites not yet used are listed there and can be removed (`pendingInvites`, `withdrawInvite`; the owner's
   delete policy was already in 0002, so no migration). Removing a partner who has already joined isn't possible in the app.
-- **Founding list (feat/waitlist, PR open 2026-12-05, not merged):** before payments open, `/founding`
+- **Founding list (PR #155, merged 2026-12-05; migration 0024 ran on production at merge):** before payments open, `/founding`
   takes an email (consent tick, Turnstile, optional wedding date) and Upgrade becomes "Tell me when I can
   pay" (records the plan wanted). One switch, `VITE_FOUNDING_LIST=1`, read by the app and by
   `api/founding-list.ts` / `api/create-checkout.ts` (409 while on). **Off on live** until a lawyer approves
@@ -214,6 +214,8 @@ As of 2026-12-05:
   e2e `founding.spec.ts` (CI's Playwright server runs with the switch on). Founding prices
   (`FOUNDING` in `plans.ts`: 39/79, 50 couples, until 2027-03-31) are shown but checkout doesn't charge
   them yet: do that before Stripe goes live (GO-LIVE 4a and 5).
+  While on, the upgrade window's header says "Founding price · payments open soon" instead of Stripe
+  checkout. Live check after merge: `POST /api/founding-list` answers 404 (off), as it should.
 - **Go-live is blocked on the owner, not code** (`docs/GO-LIVE.md`): business registration and
   VAT, lawyer review of the legal pages, an email provider on an own domain (until then real
   couples get no sign-up emails), Stripe live mode, Supabase URL settings, Turnstile in
