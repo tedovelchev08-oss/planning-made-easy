@@ -38,9 +38,11 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-03:
+As of 2026-12-05:
 
-- **main** is at PR #153 (merged 2026-12-03; #152 the same day). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
+- **main** is at PR #153 (merged 2026-12-05; #152 the same day). #152's own test found that the
+  confirmation link left a new couple signed in on the landing page; it now opens their planner
+  (`arrivedFromSignupLink` in `supabase.ts`, `AuthLinks`). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
   Then, same day: #146 (the reply form goes away after a reply in Celestial, Amalfi and Art Deco; `/demo` opens
   on the Overview), #148 (checkout windows and starter tasks translated), #149 (the daily reminder card follows a language that
   arrives late). #147 was closed: a duplicate of #145 from the other chat. Before starting, look at
