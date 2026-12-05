@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "../lib/store";
@@ -37,6 +37,18 @@ export default function CookieNotice() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // it lies over the foot of the page: pages whose main button is down there
+  // leave this much room (--notice-h), so it can be scrolled clear of the note
+  const note = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!open) return;
+    const measure = () => root.style.setProperty("--notice-h", `${note.current?.offsetHeight ?? 0}px`);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => { window.removeEventListener("resize", measure); root.style.removeProperty("--notice-h"); };
+  }, [open, locale, pathname]);
+
   const dismiss = () => {
     setOpen(false);
     try { localStorage.setItem(NOTICE_KEY, "1"); } catch { /* private mode: shown again next visit */ }
@@ -49,6 +61,7 @@ export default function CookieNotice() {
     <AnimatePresence>
       {open && (
         <motion.aside
+          ref={note}
           role="region"
           aria-label={t("cn.label")}
           lang={spoken(locale)}

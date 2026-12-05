@@ -40,7 +40,7 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-03:
 
-- **main** is at PR #149 (merged 2026-12-03). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
+- **main** is at PR #151 (merged 2026-12-03). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
   Then, same day: #146 (the reply form goes away after a reply in Celestial, Amalfi and Art Deco; `/demo` opens
   on the Overview), #148 (checkout windows and starter tasks translated), #149 (the daily reminder card follows a language that
   arrives late). #147 was closed: a duplicate of #145 from the other chat. Before starting, look at
@@ -157,12 +157,20 @@ As of 2026-12-03:
      return from Stripe, onboarding errors, and a new couple's starter tasks (saved in the language
      chosen at sign-up, so they don't change if the language does). These lines are in `text/en.ts`
      (they show outside the planner). Names split at "&" or "and" in the couple's language
-     (`src/lib/names.ts`). **Next PR (`feat/translate-sign-in`):** sign in, begin your plan, both password
+     (`src/lib/names.ts`). **PR #151:** sign in, begin your plan, both password
      pages, the day picker and the cookie note (`au.*`, `day.*`, `cn.*`), in the browser's language,
      since nobody has signed in yet. `spoken(locale)` in `i18n.tsx` picks it ("fr" and "fr-CA" read
      French, Dutch reads English); the set-up form starts from it too. The cookie note is in the visitor's
-     language even over the English landing page. **Still English:** the error screen, the landing page,
-     the legal pages, the emails Supabase sends (confirm, reset), server error messages,
+     language even over the English landing page. **Next PR (`feat/emails-five-languages`):** the
+     confirmation and password emails, `supabase/templates/` (one template each, five languages, picked
+     by `locale`, which sign-up now saves on the account). They are **pasted into the Supabase
+     dashboard by the owner** (GO-LIVE step 2), so a change in the repo changes nothing until pasted.
+     Never put names from sign-up in them (a stranger could write to anyone in our name). CI sends
+     them for real (`e2e/emails.spec.ts`) with a generated `supabase/config.toml`: never commit that
+     file, the GitHub integration could apply it to production. Same PR: on a phone the cookie note
+     covered the sign-up button with no way to scroll it clear; it now sets `--notice-h` while open and
+     the sign-in pages leave that room. **Still English:** the error screen, the landing page,
+     the legal pages, server error messages,
      the link-preview text, the 16 studio designs and their own field labels and track names
      (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
@@ -190,6 +198,9 @@ As of 2026-12-03:
 - The GitHub CLI (`gh`) is installed on the Windows PC, signed in as `tedovelchev08-oss`.
 - `polish/all-designs` has one unmerged commit from 2026-10-21; probably superseded. Check
   before deleting.
+- **Open question (2026-12-03):** "Invite your partner" says "Invitation sent", but nothing sends an
+  email: the plan is shared when the partner signs up with that address. Owner to choose: honest
+  wording plus a message to copy, or a real email.
 - **Go-live is blocked on the owner, not code** (`docs/GO-LIVE.md`): business registration and
   VAT, lawyer review of the legal pages, an email provider on an own domain (until then real
   couples get no sign-up emails), Stripe live mode, Supabase URL settings, Turnstile in

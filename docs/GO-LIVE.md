@@ -23,15 +23,28 @@ badge appears on every project). Do it on **staging first**, then production.
 ## 2. Email that reaches customers
 
 Supabase's built-in mailer only delivers to your own team's addresses and a few per hour. Real couples
-won't get confirmation, magic-link or reset emails until this is done.
+won't get confirmation or reset emails until this is done.
 
 - [ ] Choose a provider: **Resend**, **Postmark** or **Brevo** (all have free tiers). They need a domain
   you own to send from (for example `hello@yourdomain.com`), with the DNS records they give you.
 - [ ] **Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP:** host, port, user and
-  password from the provider, sender name "Luma", sender address on your domain.
+  password from the provider, sender name "Twofold", sender address on your domain.
+- [ ] **At the provider: turn off link and open tracking.** Rewritten links break sign-in links.
+- [ ] **Authentication → Emails → Templates: paste in our two emails** (staging first, then production).
+  Each speaks the language the couple signed up in, English otherwise. Open the file on GitHub, use
+  "Copy raw file", and replace everything in the field:
+
+  | Template in Supabase | Subject | Body |
+  |---|---|---|
+  | Confirm signup | `supabase/templates/confirmation.subject.txt` | `supabase/templates/confirmation.html` |
+  | Reset password | `supabase/templates/recovery.subject.txt` | `supabase/templates/recovery.html` |
+
+  The dashboard's preview may not show the language choice; the real email does. When a file changes in
+  the repo, paste it again: nothing copies it over for you.
 - [ ] **Authentication → Rate Limits:** raise "emails per hour" to suit (the provider's limit applies anyway).
 - [ ] **Check:** sign up with a new address you own on the live site; the email arrives within a minute
-  and the link signs you in. Then try "Forgot password?".
+  and the link signs you in. Then try "Forgot password?". Do it once more with the browser set to
+  French, German, Spanish or Italian: both emails arrive in that language.
 
 ## 3. Where sign-in links may lead
 

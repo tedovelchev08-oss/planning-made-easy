@@ -1,0 +1,64 @@
+{{ $l := printf "%v" .Data.locale }}{{ $lang := "en" }}
+{{ $title := "Your plan is one click away" }}
+{{ $body := "You signed up for Twofold with this address. Confirm it, and your wedding plan begins." }}
+{{ $button := "Confirm my email" }}
+{{ $ignore := "The link works once, for a short while. If you didn’t sign up, ignore this email." }}
+{{ $fallback := "If the button doesn’t work, open this link:" }}
+{{ $foot := "Two of you. One plan." }}
+{{ if eq $l "fr-FR" }}{{ $lang = "fr" }}
+{{ $title = "Votre plan est à un clic" }}
+{{ $body = "Cette adresse a servi à créer un compte Twofold. Confirmez-la, et votre plan de mariage commence." }}
+{{ $button = "Confirmer mon e-mail" }}
+{{ $ignore = "Le lien fonctionne une seule fois, pendant peu de temps. Si l’inscription ne vient pas de vous, ignorez cet e-mail." }}
+{{ $fallback = "Si le bouton ne fonctionne pas, ouvrez ce lien :" }}
+{{ $foot = "Vous deux. Un seul plan." }}
+{{ else if eq $l "es-ES" }}{{ $lang = "es" }}
+{{ $title = "Vuestro plan está a un clic" }}
+{{ $body = "Te has registrado en Twofold con esta dirección. Confírmala, y empieza el plan de vuestra boda." }}
+{{ $button = "Confirmar mi correo" }}
+{{ $ignore = "El enlace funciona una sola vez y durante poco tiempo. Si no te has registrado, ignora este correo." }}
+{{ $fallback = "Si el botón no funciona, abre este enlace:" }}
+{{ $foot = "Vosotros dos. Un solo plan." }}
+{{ else if eq $l "de-DE" }}{{ $lang = "de" }}
+{{ $title = "Ihr Plan ist nur einen Klick entfernt" }}
+{{ $body = "Sie haben sich mit dieser Adresse bei Twofold registriert. Bestätigen Sie sie, und Ihr Hochzeitsplan beginnt." }}
+{{ $button = "E-Mail-Adresse bestätigen" }}
+{{ $ignore = "Der Link funktioniert einmal und nur für kurze Zeit. Falls Sie sich nicht registriert haben, ignorieren Sie diese E-Mail." }}
+{{ $fallback = "Falls die Schaltfläche nicht funktioniert, öffnen Sie diesen Link:" }}
+{{ $foot = "Sie beide. Ein Plan." }}
+{{ else if eq $l "it-IT" }}{{ $lang = "it" }}
+{{ $title = "Il vostro piano è a un clic" }}
+{{ $body = "Hai usato questo indirizzo per registrarti su Twofold. Confermalo, e il piano del vostro matrimonio comincia." }}
+{{ $button = "Conferma la mia email" }}
+{{ $ignore = "Il link funziona una volta sola e per poco tempo. Se la registrazione non viene da te, ignora questa email." }}
+{{ $fallback = "Se il pulsante non funziona, apri questo link:" }}
+{{ $foot = "Voi due. Un solo piano." }}
+{{ end }}<!doctype html>
+<html lang="{{ $lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ $title }}</title>
+</head>
+<body style="margin:0;padding:0;background:#0f0e0d;">
+<div style="display:none;max-height:0;overflow:hidden;">{{ $body }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f0e0d" style="background:#0f0e0d;">
+<tr><td align="center" style="padding:40px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+  <tr><td align="center" style="padding:0 0 28px;font:400 20px/1 Georgia,'Times New Roman',serif;letter-spacing:8px;color:#ede3cf;">TWOFOLD</td></tr>
+  <tr><td bgcolor="#e4d7bb" style="background:#e4d7bb;border-radius:3px;padding:40px 32px 34px;color:#1c1a17;">
+    <h1 style="margin:0;font:400 34px/1.12 'Cormorant Garamond',Georgia,'Times New Roman',serif;color:#1c1a17;">{{ $title }}</h1>
+    <p style="margin:16px 0 28px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#3d382f;">{{ $body }}</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#0f0e0d" style="background:#0f0e0d;border-radius:2px;">
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 28px;font:400 15px/1.2 Helvetica,Arial,sans-serif;color:#ede3cf;text-decoration:none;">{{ $button }}</a>
+    </td></tr></table>
+    <p style="margin:28px 0 0;font:400 13px/1.55 Helvetica,Arial,sans-serif;color:#5a5344;">{{ $fallback }}<br><a href="{{ .ConfirmationURL }}" style="color:#5a4218;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+    <p style="margin:22px 0 0;padding:18px 0 0;border-top:1px solid #c9bb9c;font:400 13px/1.55 Helvetica,Arial,sans-serif;color:#5a5344;">{{ $ignore }}</p>
+  </td></tr>
+  <tr><td align="center" style="padding:26px 0 0;font:italic 400 16px/1.4 Georgia,'Times New Roman',serif;color:#c9a86a;">{{ $foot }}</td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

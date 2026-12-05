@@ -30,8 +30,13 @@ describe("CookieNotice", () => {
   });
 
   it("'Got it' hides it and it stays hidden on the next visit", async () => {
+    // while it is open the page is told how much room to leave under its last button
+    const room = () => document.documentElement.style.getPropertyValue("--notice-h");
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(190);
     const first = await show();
+    expect(room()).toBe("190px");
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(room()).toBe("");
     await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     expect(screen.queryByRole("region", { name: /about cookies/i })).toBeNull();
     expect(localStorage.getItem(NOTICE_KEY)).toBe("1");
