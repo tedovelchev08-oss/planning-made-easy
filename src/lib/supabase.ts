@@ -27,6 +27,8 @@ export const isSupabaseConfigured = Boolean(url && anonKey);
 const arrivedHash = typeof window === "undefined" ? "" : window.location.hash;
 export const arrivedFromResetLink = /(^#|&)type=recovery(&|$)/.test(arrivedHash);
 export const arrivedWithLinkError = /(^#|&)error_code=/.test(arrivedHash);
+/** The confirmation email's link: it signs the new couple in, and their plan is the next step, not the homepage. */
+export const arrivedFromSignupLink = /(^#|&)type=signup(&|$)/.test(arrivedHash);
 
 export const sb: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url as string, anonKey as string, {

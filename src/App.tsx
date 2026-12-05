@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { AppProvider, useApp } from "./lib/store";
 import { I18nProvider, browserLocale, loadLocale, useT } from "./lib/i18n";
 import Home from "./pages/Home";
-import { arrivedFromResetLink, arrivedWithLinkError } from "./lib/supabase";
+import { arrivedFromResetLink, arrivedFromSignupLink, arrivedWithLinkError } from "./lib/supabase";
 import AuthLinks from "./components/AuthLinks";
 import CookieNotice from "./components/CookieNotice";
 import { lazyPage } from "./lib/lazyPage";
@@ -90,7 +90,7 @@ export default function App() {
     <AppProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <AuthLinks reset={arrivedFromResetLink} linkError={arrivedWithLinkError} />
+        <AuthLinks reset={arrivedFromResetLink} signup={arrivedFromSignupLink} linkError={arrivedWithLinkError} />
         <Localised><SkipLink /></Localised>
         <div className="ambient-mesh" aria-hidden="true" />
         <div className="grain-overlay" aria-hidden="true" />
