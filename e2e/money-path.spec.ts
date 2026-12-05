@@ -168,6 +168,9 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
     await page.getByRole("button", { name: "Choose Celebration" }).click();
     const window = page.getByRole("dialog", { name: "Checkout" });
     await expect(window.getByText(/^Founding price, then/)).toBeVisible();
+    // no promise of a Stripe checkout while nothing can be paid
+    await expect(window.getByText("Founding price · payments open soon")).toBeVisible();
+    await expect(window.getByText("Secure checkout · Stripe")).toHaveCount(0);
     await window.getByRole("button", { name: "Tell me when I can pay" }).click();
     await expect(window.getByRole("status")).toContainText(`We'll write to ${email} once`);
     await page.screenshot({ path: "test-results/founding-upgrade-phone.png" });

@@ -939,6 +939,7 @@ const text: Record<string, string> = {
   "fo.done.bodyNoEmail": "Nous vous écrirons une fois, quand vous pourrez payer {price} pour {plan}.",
   "fo.demo": "Dans la démo rien n’est enregistré ; avec un compte, ceci vous inscrit sur la liste.",
   "fo.close": "Fermer",
+  "fo.label": "Prix fondateur · paiements bientôt ouverts",
   "fl.label": "La liste des fondateurs",
   "fl.title": "Couples fondateurs",
   "fl.aside": "Deux personnes. Un seul plan.",

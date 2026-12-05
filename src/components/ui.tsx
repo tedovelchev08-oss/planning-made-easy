@@ -413,7 +413,7 @@ export function CheckoutModal() {
     <Modal open={!!checkout} onClose={closeCheckout} label={t("co.label")}>
       {tier && (
         <div className="p-7 sm:p-9">
-          <p className="text-[0.72rem] font-medium uppercase tracking-[0.2em] text-gold-deep">{t("co.secure")}</p>
+          <p className="text-[0.72rem] font-medium uppercase tracking-[0.2em] text-gold-deep">{t(founding ? "fo.label" : "co.secure")}</p>
           <h2 className="mt-2 font-display text-3xl text-ink">{tier.name}</h2>
           <p className="mt-1 text-sm text-ink-2">{t(`plan.${tier.id}`)}</p>
 

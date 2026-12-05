@@ -512,6 +512,7 @@ const text: Record<string, string> = {
   "fo.done.bodyNoEmail": "We'll write to you once, when you can pay {price} for {plan}.",
   "fo.demo": "In the demo nothing is saved; with an account, this puts you on the list.",
   "fo.close": "Close",
+  "fo.label": "Founding price · payments open soon",
 };
 
 export default text;
