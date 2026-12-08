@@ -19,6 +19,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import Stripe from "stripe";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { hashKey } from "./rsvp";
 
 /**
  * One-time prices in minor units, the same number in every currency
@@ -197,7 +198,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Each call creates a Stripe session: cap them per account. Fails open, so
   // a counter outage never blocks a real payment.
   try {
-    const key = createHmac("sha256", serviceKey).update(userId).digest("hex");
+    const key = createHmac("sha256", hashKey(serviceKey)).update(userId).digest("hex");
     const { data: hits, error: rateErr } = await admin.rpc("api_rate_hit", { p_bucket: "checkout", p_key: key });
     if (rateErr) console.error("[checkout] rate check failed:", rateErr.message);
     else if (typeof hits === "number" && hits > CHECKOUTS_PER_HOUR) {

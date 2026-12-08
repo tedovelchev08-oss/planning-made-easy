@@ -64,6 +64,13 @@ export function parseRsvp(body: unknown): RsvpInput | string {
 /** HMAC of the visitor's IP: stable per visitor, useless if the table leaks. */
 export const hashIp = (ip: string, key: string) => createHmac("sha256", key).update(ip).digest("hex");
 
+/**
+ * The key those hashes are made with: RATE_LIMIT_HASH_KEY, a secret used for nothing
+ * else, so rotating the service role or Turnstile key never resets the counts.
+ * Until it is set in Vercel, each caller's old key keeps working.
+ */
+export const hashKey = (fallback: string) => process.env.RATE_LIMIT_HASH_KEY || fallback;
+
 /** The first address in x-forwarded-for is the client; Vercel sets it. */
 export function clientIp(req: Pick<VercelRequest, "headers">): string {
   const fwd = req.headers["x-forwarded-for"];
@@ -118,7 +125,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const { data: allowed, error: rateErr } = await admin.rpc("rsvp_rate_hit", {
-    p_token: input.token, p_slug: input.slug, p_ip_hash: hashIp(ip, secret), p_limit: PER_VISITOR_LIMIT,
+    p_token: input.token, p_slug: input.slug, p_ip_hash: hashIp(ip, hashKey(secret)), p_limit: PER_VISITOR_LIMIT,
   });
   if (rateErr) {
     console.error("[rsvp] rate check failed:", rateErr.message);
