@@ -6,6 +6,13 @@ import { loadLocale } from "../lib/i18n";
 // the planner's English beyond the first download arrives with the planner; tests start with it here
 await loadLocale("en-US");
 
+// m.* animates only inside <LazyMotion> (App.tsx); a component tested on its own
+// gets the full motion.* instead, so exits finish as they do in the app
+vi.mock("framer-motion", async () => {
+  const actual = await vi.importActual<typeof import("framer-motion")>("framer-motion");
+  return { ...actual, m: actual.motion };
+});
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

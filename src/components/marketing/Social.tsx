@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { TESTIMONIALS } from "../../lib/data";
 import { FOUNDING, PLANS, PLAN_ORDER, formatPrice, foundingListOpen, type FoundingOffer, type Plan } from "../../lib/plans";
@@ -178,13 +178,13 @@ export function Stories() {
         <div className="mt-12">
           <div className="relative overflow-hidden rounded-panel border border-white/70 bg-white/50 p-8 backdrop-blur-md">
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={idx}
                 initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               >
                 <QuoteBlock t={TESTIMONIALS[idx]} big />
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
           <div className="mt-5 flex items-center justify-between">
