@@ -555,7 +555,7 @@ const text: Record<string, string> = {
   "inv.once": "{plan} · {price} una volta", "inv.heard": "Si sente nell’anteprima da ospite, e la sentono i vostri ospiti.",
   "inv.i.onlyImg": "Solo file PNG o JPG", "inv.i.onlyImg.body": "Un’immagine esportata da Canva, Figma o Photoshop.",
   "inv.i.full": "Non c’è più spazio", "inv.i.full.body": "I vostri design possono occupare circa 4 MB in tutto. Rimuovetene uno per aggiungerne un altro.",
-  "inv.i.myDesign": "Il mio design", "inv.i.cantRead": "Impossibile leggere {name}",
+  "inv.i.myDesign": "Il mio design", "inv.i.cantRead": "Impossibile leggere {name}", "inv.i.fail": "{name} non è stato caricato",
   "inv.i.added1": "«{name}» aggiunto", "inv.i.addedN": "{n} design aggiunti", "inv.i.added.body": "Sceglietelo in Design per farne il vostro invito.",
   "inv.i.label": "Usa il vostro design per l’invito",
   "inv.i.body": "Portate un invito creato da voi: un PNG o JPG del biglietto finito. Gli ospiti rispondono comunque sotto, con la scelta del piatto e un messaggio. Incluso in {plan}.",

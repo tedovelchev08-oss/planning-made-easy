@@ -4,6 +4,7 @@
 import { useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
 import { useApp } from "../../lib/store";
+import { uploadDesign } from "../../lib/api";
 import { FEATURES, PLANS } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
 import { Modal } from "../ui";
@@ -11,7 +12,8 @@ import { useT } from "../../lib/i18n";
 
 /* ------------------------------ import designs ------------------------------ */
 
-function compressImage(file: File): Promise<string> {
+/** The image drawn at most 1400px on its longest side (which also drops its metadata). */
+function drawSmaller(file: File): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -25,15 +27,18 @@ function compressImage(file: File): Promise<string> {
       if (!c) { URL.revokeObjectURL(url); reject(new Error("no canvas")); return; }
       c.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.85));
+      resolve(canvas);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
     img.src = url;
   });
 }
 
+const toJpeg = (canvas: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) =>
+  canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no image"))), "image/jpeg", 0.85));
+
 export function ImportDesignsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { db, patch, toast } = useApp();
+  const { db, patch, toast, mode, weddingId } = useApp();
   const { t } = useT();
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -48,11 +53,16 @@ export function ImportDesignsModal({ open, onClose }: { open: boolean; onClose: 
     for (const f of list) {
       if (used > 4 * 1024 * 1024) { toast(t("inv.i.full"), t("inv.i.full.body"), "warn"); break; }
       const pretty = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (ch: string) => ch.toUpperCase()) || t("inv.i.myDesign");
+      let canvas: HTMLCanvasElement;
+      try { canvas = await drawSmaller(f); } catch { toast(t("inv.i.cantRead", { name: f.name }), undefined, "warn"); continue; }
       try {
-        const dataUrl = await compressImage(f);
+        // a real plan stores the file and keeps its address; the demo keeps it in memory
+        const dataUrl = mode === "cloud" && weddingId
+          ? await uploadDesign(weddingId, await toJpeg(canvas))
+          : canvas.toDataURL("image/jpeg", 0.85);
         used += dataUrl.length;
         added.push({ id: `ct-${Date.now()}-${added.length}`, name: pretty, dataUrl, html: null, addedAt: Date.now() });
-      } catch { toast(t("inv.i.cantRead", { name: f.name }), undefined, "warn"); }
+      } catch { toast(t("inv.i.fail", { name: f.name }), undefined, "warn"); }
     }
     if (added.length) {
       patch({ customTemplates: [...added, ...db.customTemplates] });

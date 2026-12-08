@@ -5,7 +5,7 @@ import { TEMPLATE_CATS, Template, seedTemplates } from "../../lib/data";
 import { IMAGES } from "../../lib/images";
 import { useApp, usePrefersReducedMotion } from "../../lib/store";
 import { FEATURES, PLANS, can, designOnPlan, type Feature } from "../../lib/plans";
-import { deletePhoto, isUploadedPhoto } from "../../lib/api";
+import { deleteDesign, deletePhoto, isUploadedPhoto } from "../../lib/api";
 import { PhotoUpload } from "./PhotoUpload";
 import { Lining, Panel } from "./Panel";
 import { joinNames, splitNames } from "./Editable";
@@ -377,6 +377,7 @@ export default function Invitations() {
                     <button
                       onClick={() => {
                         const remaining = db.customTemplates.filter((x) => x.id !== c.id);
+                        if (mode === "cloud" && weddingId) void deleteDesign(weddingId, c.dataUrl).catch(() => {});
                         patch({ customTemplates: remaining, invitation: cfg.templateId === c.id ? { ...cfg, templateId: seedTemplates[0].id } : cfg });
                         toast(tr("inv.removed", { name: c.name }), undefined, "info");
                       }}
