@@ -232,6 +232,19 @@ const fill = (msg: string, vars?: Record<string, string | number>) =>
 export const translate = (locale: string, key: string, vars?: Record<string, string | number>): string =>
   fill(dictionaryFor(locale)[key] ?? dictionaries["en-US"][key] ?? key, vars);
 
+/**
+ * What went wrong, in the reader's language: a refusal from our functions
+ * carries a `code` ("srv.<code>"); anything else keeps its own message.
+ */
+export const errorText = (err: unknown, t: (key: string) => string, fallback: string): string => {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code === "string") {
+    const said = t(`srv.${code}`);
+    if (said !== `srv.${code}`) return said;
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+};
+
 /** A translated line with elements in place of its {tokens}. */
 export const withParts = (line: string, parts: Record<string, React.ReactNode>) =>
   line.split(/\{(\w+)\}/).map((s, i) => <React.Fragment key={i}>{i % 2 ? parts[s] : s}</React.Fragment>);

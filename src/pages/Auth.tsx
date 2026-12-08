@@ -6,7 +6,7 @@ import { FOUNDING, PLANS, formatPrice } from "../lib/plans";
 import { useCurrency } from "../lib/currency";
 import { Turnstile, turnstileSiteKey, type TurnstileHandle } from "../components/Turnstile";
 import { WeddingDayPicker, daysAway, daysFromToday, fromIso, spell } from "./WeddingDayPicker";
-import { spoken, translate, useT, withParts } from "../lib/i18n";
+import { errorText, spoken, translate, useT, withParts } from "../lib/i18n";
 import "./auth.css";
 import { track } from "../lib/report";
 
@@ -119,7 +119,9 @@ function useAttempt({ human = true } = {}) {
     try {
       await action(await check.take());
     } catch (err) {
-      setError(authMessage((err as Error).message, t) || t("au.e.other"));
+      // our own functions name their refusal (founding list); Supabase's are recognised by their words
+      const said = errorText(err, t, "");
+      setError((err as { code?: unknown }).code && said !== (err as Error).message ? said : authMessage((err as Error).message, t) || t("au.e.other"));
     } finally {
       setBusy(false);
       check.reset();

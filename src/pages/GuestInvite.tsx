@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Heart, Loader2, Play, Sparkles, StopCircle } from "lucide-react";
-import { browserLocale, translate, useLocale } from "../lib/i18n";
+import { browserLocale, translate, useLocale, errorText } from "../lib/i18n";
 import { MEALS, RsvpSource, configureFormat, fmtDate, seedTemplates } from "../lib/data";
 import { useApp, usePrefersReducedMotion, type InvitationConfig } from "../lib/store";
 import { getGuestByToken, getPublicInvitation, submitRsvp, type PublicInvitation } from "../lib/api";
@@ -291,7 +291,7 @@ export default function GuestInvite() {
         playChime(answer === "yes" ? "sparkle" : "undo");
         setDone(answer);
       } catch (err) {
-        toast(t("guest.t.failed"), t("guest.t.failedBody", { reason: err instanceof Error ? err.message : t("guest.t.retry") }), "warn");
+        toast(t("guest.t.failed"), t("guest.t.failedBody", { reason: errorText(err, t, t("guest.t.retry")) }), "warn");
         turnstile.current?.reset();
       } finally {
         setSending(false);

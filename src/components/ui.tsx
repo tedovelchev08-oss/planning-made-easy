@@ -8,7 +8,7 @@ import { useCurrency } from "../lib/currency";
 import { purchaseArrived } from "../lib/checkout";
 import { useApp, usePrefersReducedMotion, useToasts } from "../lib/store";
 import { authApi, createCheckoutSession, foundingOffer, joinFoundingList } from "../lib/api";
-import { I18nProvider, LOCALES, browserLocale, spoken, translate, useT, withParts, type Locale } from "../lib/i18n";
+import { I18nProvider, LOCALES, browserLocale, errorText, spoken, translate, useT, withParts, type Locale } from "../lib/i18n";
 import { captureError, track } from "../lib/report";
 import { SUPPORT_EMAIL } from "../lib/links";
 import { localPhoto } from "../lib/images";
@@ -394,7 +394,7 @@ export function CheckoutModal() {
         setStep("listed");
       } catch (err) {
         setStep("error");
-        setErrMsg(err instanceof Error ? err.message : t("co.failed.body"));
+        setErrMsg(errorText(err, t, t("co.failed.body")));
       }
       return;
     }
@@ -418,7 +418,7 @@ export function CheckoutModal() {
     } catch (err) {
       // Never fall through to a fake "done" — a failed start is a real error.
       setStep("error");
-      setErrMsg(err instanceof Error ? err.message : t("co.failed.body"));
+      setErrMsg(errorText(err, t, t("co.failed.body")));
     }
   };
 

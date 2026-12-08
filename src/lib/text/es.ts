@@ -1096,6 +1096,22 @@ const text: Record<string, string> = {
   "er.reload": "Recargar el planificador",
   "er.home": "Volver al principio",
   "er.write": "Si sigue pasando, escribid a {email}. Respondemos rápido.",
+
+  // ---------------- what the server answers ----------------
+  "srv.not_found": "No encontramos esta invitación. Revisa el enlace.",
+  "srv.busy": "Muchos intentos ahora mismo. Espera unos minutos y vuelve a probar.",
+  "srv.rejected": "Algo de la respuesta no se ha aceptado. Revísala y vuelve a probar.",
+  "srv.closed": "Esta invitación aún no acepta respuestas.",
+  "srv.human": "No hemos podido confirmar que eres una persona. Vuelve a hacer la comprobación.",
+  "srv.invalid": "Algo no está como esperábamos. Revísalo y vuelve a probar.",
+  "srv.email": "Revisa la dirección de correo.",
+  "srv.failed": "No ha funcionado. Vuelve a probar.",
+  "srv.session": "Vuelve a iniciar sesión.",
+  "srv.not_member": "No formas parte del plan de esta boda.",
+  "srv.owned": "Esta boda ya tiene ese plan.",
+  "srv.soon": "Los pagos abren pronto. Podéis pedir que os avisemos desde la ventana de mejora.",
+  "srv.confirm": "Escribe el correo con el que inicias sesión para confirmar.",
+  "srv.delete_failed": "No se ha podido borrar tu cuenta ahora. Vuelve a probar o escríbenos.",
 };
 
 export default text;

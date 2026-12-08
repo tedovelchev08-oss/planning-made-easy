@@ -160,7 +160,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // while the founding list is open, payments aren't: the upgrade window asks
   // to tell the couple instead, and nobody can start a checkout around it
-  if (process.env.VITE_FOUNDING_LIST === "1") return res.status(409).json({ error: "Payments open soon. Ask to be told from the upgrade window." });
+  if (process.env.VITE_FOUNDING_LIST === "1") return res.status(409).json({ error: "Payments open soon. Ask to be told from the upgrade window.", code: "soon" });
 
   const { tier, wedding_id, currency = "eur" } = (req.body ?? {}) as { tier?: string; wedding_id?: string; currency?: string };
   if (!tier || !(tier in PRICES)) return res.status(400).json({ error: "Unknown tier" });
@@ -174,7 +174,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // verify the caller with their own JWT — never trust a client-supplied id
   const authHeader = req.headers.authorization ?? "";
   const jwt = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!jwt) return res.status(401).json({ error: "Missing authorization" });
+  if (!jwt) return res.status(401).json({ error: "Missing authorization", code: "session" });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -186,12 +186,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let userId: string;
   try {
     const { data: authed, error: authErr } = await admin.auth.getUser(jwt);
-    if (authErr || !authed?.user) return res.status(401).json({ error: "Invalid session" });
+    if (authErr || !authed?.user) return res.status(401).json({ error: "Invalid session", code: "session" });
     userId = authed.user.id;
   } catch {
     // Unparseable token. Same answer as a rejected one: the caller is not
     // authenticated, and which of the two it was is not their business.
-    return res.status(401).json({ error: "Invalid session" });
+    return res.status(401).json({ error: "Invalid session", code: "session" });
   }
 
   // Each call creates a Stripe session: cap them per account. Fails open, so
@@ -201,7 +201,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { data: hits, error: rateErr } = await admin.rpc("api_rate_hit", { p_bucket: "checkout", p_key: key });
     if (rateErr) console.error("[checkout] rate check failed:", rateErr.message);
     else if (typeof hits === "number" && hits > CHECKOUTS_PER_HOUR) {
-      return res.status(429).json({ error: "Too many checkout attempts. Please try again in an hour." });
+      return res.status(429).json({ error: "Too many checkout attempts. Please try again in an hour.", code: "busy" });
     }
   } catch (err) {
     console.error("[checkout] rate check failed:", (err as Error).message);
@@ -216,7 +216,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     .maybeSingle();
   
   if (membershipErr || !membership) {
-    return res.status(403).json({ error: "Not a member of this wedding" });
+    return res.status(403).json({ error: "Not a member of this wedding", code: "not_member" });
   }
 
   // Priced against the plan the server has, never one the client claims.
@@ -228,10 +228,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     founding = (await foundingFor(admin, wedding_id)).applies;
   } catch (err) {
     console.error("[checkout] failed:", (err as Error).message);
-    return res.status(500).json({ error: "Could not start checkout" });
+    return res.status(500).json({ error: "Could not start checkout", code: "failed" });
   }
   const price = checkoutPrice(tier, currency, wedding.plan, founding);
-  if (!price) return res.status(409).json({ error: "This wedding already has that plan" });
+  if (!price) return res.status(409).json({ error: "This wedding already has that plan", code: "owned" });
   // the webhook marks the purchase from this, so seats can be counted
   const meta = { tier, user_id: userId, wedding_id, founding: founding ? "1" : "0" };
 
@@ -260,6 +260,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ url: session.url });
   } catch (err) {
     console.error("[checkout] failed:", (err as Error).message);
-    return res.status(500).json({ error: "Could not start checkout" });
+    return res.status(500).json({ error: "Could not start checkout", code: "failed" });
   }
 }
