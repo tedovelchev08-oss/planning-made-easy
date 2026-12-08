@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Compass, Eye, Image as ImageIcon, LayoutTemplate, Lock, MessageCircle, Monitor, Music, Palette, Share2, Smartphone, Sparkles, Tablet, Trash2, Type, UploadCloud, X } from "lucide-react";
-import { Template, seedTemplates } from "../../lib/data";
+import { TEMPLATE_CATS, Template, seedTemplates } from "../../lib/data";
 import { IMAGES } from "../../lib/images";
 import { useApp, usePrefersReducedMotion } from "../../lib/store";
 import { FEATURES, PLANS, can, designOnPlan, type Feature } from "../../lib/plans";
