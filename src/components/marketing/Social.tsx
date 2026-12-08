@@ -6,7 +6,8 @@ import { FOUNDING, PLANS, PLAN_ORDER, formatPrice, foundingListOpen, type Foundi
 import { foundingOffer } from "../../lib/api";
 import { useCurrency } from "../../lib/currency";
 import { Link, useNavigate } from "react-router-dom";
-import { useApp, useMediaQuery } from "../../lib/store";
+import { useApp } from "../../lib/store";
+import { useMediaQuery } from "../../lib/hooks";
 import { CurrencySelect, Reveal, Stars } from "../ui";
 import { useT } from "../../lib/i18n";
 

@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
-import { useApp, usePrefersReducedMotion, useStats } from "../../lib/store";
+import { useApp, useStats } from "../../lib/store";
+import { usePrefersReducedMotion } from "../../lib/hooks";
 import { playChime } from "../../lib/sound";
 import { VENDOR_CATEGORIES, fmtDate, fmtMoney, timeAgo } from "../../lib/data";
 import { greetingKey, useT } from "../../lib/i18n";

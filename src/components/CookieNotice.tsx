@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { usePrefersReducedMotion } from "../lib/store";
+import { usePrefersReducedMotion } from "../lib/hooks";
 import { spoken, useT } from "../lib/i18n";
 
 /**

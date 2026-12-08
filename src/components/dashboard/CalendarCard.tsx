@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Clock3, Heart, Inbox } from "lucide-react";
 import { Task, toDayKey } from "../../lib/data";
-import { useApp, usePrefersReducedMotion } from "../../lib/store";
+import { useApp } from "../../lib/store";
+import { usePrefersReducedMotion } from "../../lib/hooks";
 import { playChime } from "../../lib/sound";
 import { useT } from "../../lib/i18n";
 
