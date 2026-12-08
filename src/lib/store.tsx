@@ -21,7 +21,7 @@ import {
 
 // the plan's shape and the empty plan, for the files that already read them from here
 export { emptyDb } from "./storeData";
-export type { InvitationConfig, Db, Toast, User, SyncStatus, SyncState, Mode } from "./storeData";
+export type { InvitationConfig, Db, Toast, User, SyncStatus, SyncState } from "./storeData";
 
 /* ------------------------------------------------------------------ */
 
