@@ -727,7 +727,7 @@ export const musicPath = (weddingId: string, type: string, id: string = crypto.r
   `${weddingId}/music/${id}.${MUSIC_TYPES[type] ?? "mp3"}`;
 
 /** The storage path inside the media bucket for a public URL, if it is in one of this wedding's folders. */
-function mediaPathFromUrl(url: string | null | undefined, weddingId: string, folder: "music" | "photos"): string | null {
+function mediaPathFromUrl(url: string | null | undefined, weddingId: string, folder: "music" | "photos" | "designs"): string | null {
   const marker = "/storage/v1/object/public/media/";
   const i = url ? url.indexOf(marker) : -1;
   if (!url || i < 0) return null;
