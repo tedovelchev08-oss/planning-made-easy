@@ -644,6 +644,15 @@ const text: Record<string, string> = {
   "nf.back": "Back to Twofold",
   "nf.planner": "Into the planner",
   "nf.foot": "twofold · two of you, one plan",
+
+  // ---------------- the error screen (built in: it shows when anything else may have failed) ----------------
+  "er.kicker": "An unexpected snag",
+  "er.a": "The plan hiccuped.",
+  "er.b": "The feeling didn't.",
+  "er.body": "Something broke while we were arranging things. We've already logged it: your data is safe, and a refresh usually puts everything back where it belongs.",
+  "er.reload": "Reload the planner",
+  "er.home": "Back to the beginning",
+  "er.write": "If this keeps happening, write to {email}. We answer fast.",
 };
 
 export default text;

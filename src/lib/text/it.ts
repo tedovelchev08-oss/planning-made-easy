@@ -1087,6 +1087,15 @@ const text: Record<string, string> = {
   "nf.back": "Torna a Twofold",
   "nf.planner": "Al planner",
   "nf.foot": "twofold · in due, un solo piano",
+
+  // ---------------- the error screen ----------------
+  "er.kicker": "Un intoppo inatteso",
+  "er.a": "Il piano ha avuto un singhiozzo.",
+  "er.b": "Il sentimento no.",
+  "er.body": "Qualcosa si è rotto mentre sistemavamo. L’abbiamo già registrato: i vostri dati sono al sicuro, e ricaricare di solito rimette tutto a posto.",
+  "er.reload": "Ricarica il planner",
+  "er.home": "Torna all’inizio",
+  "er.write": "Se continua a succedere, scrivete a {email}. Rispondiamo in fretta.",
 };
 
 export default text;

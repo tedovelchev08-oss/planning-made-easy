@@ -1087,6 +1087,15 @@ const text: Record<string, string> = {
   "nf.back": "Zurück zu Twofold",
   "nf.planner": "Zum Planer",
   "nf.foot": "twofold · zwei Menschen, ein Plan",
+
+  // ---------------- the error screen ----------------
+  "er.kicker": "Ein unerwarteter Haken",
+  "er.a": "Der Plan hat kurz gestockt.",
+  "er.b": "Das Gefühl nicht.",
+  "er.body": "Beim Ordnen ist etwas kaputtgegangen. Wir haben es bereits erfasst: Ihre Daten sind sicher, und Neuladen bringt meist alles wieder in Ordnung.",
+  "er.reload": "Planer neu laden",
+  "er.home": "Zurück zum Anfang",
+  "er.write": "Wenn das wieder passiert, schreiben Sie an {email}. Wir antworten schnell.",
 };
 
 export default text;
