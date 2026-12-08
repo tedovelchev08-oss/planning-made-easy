@@ -15,6 +15,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 import { clientIp, hashIp, verifyTurnstile } from "./rsvp";
+import { FOUNDING, foundingFor } from "./create-checkout";
 
 /** joins per visitor (or account) per hour */
 export const PER_HOUR = 5;
@@ -49,9 +50,49 @@ export function parseJoin(body: unknown, signedIn: boolean): Join | string {
   return { email, locale, weddingDate, plan, turnstile: b.turnstile };
 }
 
+/**
+ * GET /api/founding-list[?wedding=<id>]: the founding offer as it stands,
+ * { open, left, until, celebration, luxe } in whole units. With the couple's
+ * token and their wedding, also `applies`: whether THIS wedding pays the
+ * founding price (it does once it has bought at it, even after the offer ends).
+ * Works whether or not the list itself is collecting addresses.
+ */
+async function offer(req: VercelRequest, res: VercelResponse) {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return res.status(500).json({ error: "The founding offer isn't set up." });
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  let wedding: string | null = null;
+  const asked = typeof req.query?.wedding === "string" ? req.query.wedding : null;
+  const auth = req.headers.authorization ?? "";
+  if (asked && auth.startsWith("Bearer ")) {
+    try {
+      const { data } = await admin.auth.getUser(auth.slice(7));
+      if (data.user) {
+        const { data: m } = await admin.from("wedding_members").select("wedding_id").eq("wedding_id", asked).eq("user_id", data.user.id).maybeSingle();
+        if (m) wedding = asked; // only a member learns whether their wedding is a founding couple
+      }
+    } catch { /* not signed in: the offer only */ }
+  }
+  try {
+    const f = await foundingFor(admin, wedding);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({
+      open: f.open, left: f.left, until: FOUNDING.until,
+      celebration: FOUNDING.celebration / 100, luxe: FOUNDING.luxe / 100,
+      ...(wedding ? { applies: f.applies } : {}),
+    });
+  } catch (err) {
+    console.error("[founding] offer failed:", (err as Error).message);
+    return res.status(500).json({ error: "Something went wrong." });
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === "GET") return offer(req, res);
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (!foundingListOpen()) return res.status(404).json({ error: "The founding list isn't open." });

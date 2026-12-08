@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { TESTIMONIALS } from "../../lib/data";
-import { FOUNDING, PLANS, PLAN_ORDER, formatPrice, foundingListOpen, type Plan } from "../../lib/plans";
+import { FOUNDING, PLANS, PLAN_ORDER, formatPrice, foundingListOpen, type FoundingOffer, type Plan } from "../../lib/plans";
+import { foundingOffer } from "../../lib/api";
 import { useCurrency } from "../../lib/currency";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp, useMediaQuery } from "../../lib/store";
@@ -19,6 +20,14 @@ export function Pricing() {
   const { openCheckout, openAuth, user, mode } = useApp();
   const navigate = useNavigate();
   const [currency, setCurrency] = useCurrency();
+  // once payments are open: the founding offer, while seats are left
+  const [offer, setOffer] = useState<FoundingOffer | null>(null);
+  useEffect(() => {
+    if (foundingListOpen() || mode !== "cloud") return;
+    let live = true;
+    void foundingOffer().then((o) => { if (live) setOffer(o); });
+    return () => { live = false; };
+  }, [mode]);
 
   const choose = (plan: Plan) => {
     if (plan === "essential") {
@@ -49,6 +58,13 @@ export function Pricing() {
             The first {FOUNDING.seats} couples pay {formatPrice(FOUNDING.celebration, currency)} for {PLANS.celebration.name} and{" "}
             {formatPrice(FOUNDING.luxe, currency)} for {PLANS.luxe.name}, once.{" "}
             <Link to="/founding" className="text-champagne underline underline-offset-4">Tell me when I can pay</Link>
+          </p>
+        )}
+        {!foundingListOpen() && offer?.open && (
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/70">
+            The first {FOUNDING.seats} couples pay {formatPrice(FOUNDING.celebration, currency)} for {PLANS.celebration.name} and{" "}
+            {formatPrice(FOUNDING.luxe, currency)} for {PLANS.luxe.name}, once.{" "}
+            <span className="text-champagne">{offer.left} of {FOUNDING.seats} places left.</span>
           </p>
         )}
         <CurrencySelect value={currency} onChange={setCurrency} tone="dark" className="mt-6" />

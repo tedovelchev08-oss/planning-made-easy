@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  */
 let hits = 1;
 let rateError: { message: string } | null = null;
-const rpc = vi.fn(async () => ({ data: rateError ? null : hits, error: rateError }));
+const rpc = vi.fn(async (fn?: string) => (fn === "founding_status" ? { data: [{ seats_taken: 50, wedding_founding: false }], error: null } : { data: rateError ? null : hits, error: rateError }));
 const sessionsCreate = vi.fn(async () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1" }));
 
 vi.mock("stripe", () => ({

@@ -17,7 +17,8 @@ vi.mock("stripe", () => ({
 }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
-    rpc: async () => ({ data: 1, error: null }),
+    // the founding offer is full here: these tests are about the usual prices
+    rpc: async (fn: string) => (fn === "founding_status" ? { data: [{ seats_taken: 50, wedding_founding: false }], error: null } : { data: 1, error: null }),
     auth: { getUser: async () => ({ data: { user: { id: "u1" } }, error: null }) },
     from: (t: string) => {
       const row = t === "weddings" ? { plan: "essential" } : { wedding_id: "w1" };

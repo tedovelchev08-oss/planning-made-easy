@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { PRICES, CURRENCIES, checkoutPrice } from "../../api/create-checkout";
-import { PLANS, PLAN_ORDER, CURRENCY_ORDER, upgradePrice } from "./plans";
+import { PRICES, CURRENCIES, FOUNDING as SERVER_FOUNDING, checkoutPrice, foundingOpen } from "../../api/create-checkout";
+import { PLANS, PLAN_ORDER, CURRENCY_ORDER, FOUNDING, foundingPrice, upgradePrice } from "./plans";
 
 describe("server prices match the plans people see", () => {
   it("charges exactly the displayed price, in minor units", () => {
@@ -35,6 +35,38 @@ describe("checkoutPrice", () => {
     expect(checkoutPrice("essential", "eur", "essential")).toBeNull();
     expect(checkoutPrice("platinum", "eur", "essential")).toBeNull();
     expect(checkoutPrice("celebration", "jpy", "essential")).toBeNull();
+  });
+});
+
+describe("founding prices", () => {
+  it("the server's offer is the one people see", () => {
+    expect(SERVER_FOUNDING).toEqual({ celebration: FOUNDING.celebration * 100, luxe: FOUNDING.luxe * 100, seats: FOUNDING.seats, until: FOUNDING.until });
+  });
+
+  it("charge the founding price, and the founding difference to upgrade, under their own Stripe prices", () => {
+    expect(checkoutPrice("celebration", "eur", "essential", true)).toMatchObject({ amount: 3900, founding: true, lookupKey: "luma_v2_founding_celebration_eur" });
+    expect(checkoutPrice("luxe", "usd", "essential", true)).toMatchObject({ amount: 7900, lookupKey: "luma_v2_founding_luxe_usd" });
+    expect(checkoutPrice("luxe", "eur", "celebration", true)).toMatchObject({ amount: 4000, lookupKey: "luma_v2_founding_luxe_from_celebration_eur" });
+    expect(checkoutPrice("celebration", "eur", "celebration", true)).toBeNull();
+  });
+
+  it("are open until the end of the last day, while seats are left", () => {
+    const last = Date.parse(`${FOUNDING.until}T22:00:00Z`);
+    expect(foundingOpen(last, 0)).toBe(true);
+    expect(foundingOpen(last, FOUNDING.seats - 1)).toBe(true);
+    expect(foundingOpen(last, FOUNDING.seats)).toBe(false);
+    expect(foundingOpen(Date.parse(`${FOUNDING.until}T23:59:59Z`) + 1000, 0)).toBe(false);
+  });
+
+  it("the founding price shown is the founding price charged", () => {
+    for (const current of PLAN_ORDER) {
+      for (const target of PLAN_ORDER) {
+        const shown = foundingPrice(target, current);
+        const charged = target === "essential" ? null : checkoutPrice(target, "eur", current, true);
+        if (shown === null) expect(charged).toBeNull();
+        else expect(charged?.amount).toBe(shown * 100);
+      }
+    }
   });
 });
 

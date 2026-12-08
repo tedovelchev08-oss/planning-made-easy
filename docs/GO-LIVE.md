@@ -80,10 +80,10 @@ While Stripe isn't live, couples can ask to be told when they can pay, at the fo
 
 ## 5. Payments: Stripe live mode
 
-- [ ] **Founding prices first:** checkout still charges the usual prices. Before switching the founding
-  list off, make checkout charge `FOUNDING` (`src/lib/plans.ts`) to the first couples, then email
-  everyone in `founding_list` once (that is all they agreed to), then set `VITE_FOUNDING_LIST` to
-  nothing and redeploy.
+- [ ] **Open payments to the founding list:** checkout already charges the founding price (`FOUNDING`
+  in `src/lib/plans.ts` and `api/create-checkout.ts`: first 50 couples, or until 31 March 2027;
+  migration 0025 counts the seats). Set `VITE_FOUNDING_LIST` to nothing and redeploy, then email
+  everyone in `founding_list` once (that is all they agreed to).
 
 - [ ] **Activate the Stripe account** (business details, bank account, identity).
 - [ ] **Settings → Customer emails:** turn on **Successful payments** and **Refunds** (Luma refunds

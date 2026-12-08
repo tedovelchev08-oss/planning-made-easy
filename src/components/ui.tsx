@@ -3,11 +3,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, Loader2, Lock, RefreshCw, Sparkles, X } from "lucide-react";
 import { TIERS, Plan, planRank } from "../lib/data";
-import { FEATURES, FOUNDING, PLANS, PLAN_ORDER, CURRENCIES, CURRENCY_ORDER, FREE_GUEST_LIMIT, formatPrice, foundingListOpen, foundingPrice, upgradePrice, type Currency } from "../lib/plans";
+import { FEATURES, FOUNDING, PLANS, PLAN_ORDER, CURRENCIES, CURRENCY_ORDER, FREE_GUEST_LIMIT, formatPrice, foundingBeforeDeadline, foundingListOpen, foundingPrice, upgradePrice, type Currency, type FoundingOffer } from "../lib/plans";
 import { useCurrency } from "../lib/currency";
 import { purchaseArrived } from "../lib/checkout";
 import { useApp, usePrefersReducedMotion, useToasts } from "../lib/store";
-import { authApi, createCheckoutSession, joinFoundingList } from "../lib/api";
+import { authApi, createCheckoutSession, foundingOffer, joinFoundingList } from "../lib/api";
 import { I18nProvider, LOCALES, browserLocale, spoken, translate, useT, withParts, type Locale } from "../lib/i18n";
 import { captureError, track } from "../lib/report";
 import { SUPPORT_EMAIL } from "../lib/links";
@@ -348,9 +348,22 @@ export function CheckoutModal() {
   const tier = TIERS.find((x) => x.id === checkout);
   // before payments open: the founding price, and "tell me when I can pay" instead of a checkout
   const founding = foundingListOpen();
+  // once they are open: the founding price while seats are left (the server decides, and charges it)
+  const [offer, setOffer] = useState<FoundingOffer | null | undefined>(undefined);
+  useEffect(() => {
+    if (!checkout || founding) return;
+    if (mode !== "cloud") { setOffer(null); return; }
+    let live = true;
+    setOffer(undefined);
+    void foundingOffer(weddingId).then((o) => { if (live) setOffer(o); });
+    return () => { live = false; };
+  }, [checkout, founding, mode, weddingId]);
   const foundingCharge = tier ? foundingPrice(tier.id, db.plan) : null;
+  const foundingApplies = foundingCharge !== null && (founding || (mode === "cloud" ? !!(offer?.applies ?? offer?.open) : foundingBeforeDeadline()));
   // what this wedding actually pays: the difference when upgrading
-  const charge = tier ? upgradePrice(tier.id, db.plan) ?? tier.price : 0;
+  const usual = tier ? upgradePrice(tier.id, db.plan) ?? tier.price : 0;
+  const charge = foundingApplies && foundingCharge !== null ? foundingCharge : usual;
+  const priceKnown = founding || mode !== "cloud" || offer !== undefined;
 
   useEffect(() => {
     if (checkout) { setStep("review"); setErrMsg(null); }
@@ -420,11 +433,11 @@ export function CheckoutModal() {
           <div className="mt-6 rounded-2xl border border-ink/10 bg-white/70 p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium text-ink-2">{t("co.once")}</span>
-              <span className="font-display text-3xl text-ink">{formatPrice(founding && foundingCharge !== null ? foundingCharge : charge, currency)}</span>
+              <span className="font-display text-3xl text-ink">{priceKnown ? formatPrice(charge, currency) : "…"}</span>
             </div>
             <p className="mt-1 text-xs text-ink-mute">
-              {founding && foundingCharge !== null
-                ? t("fo.then", { price: formatPrice(charge, currency), n: FOUNDING.seats, date: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${FOUNDING.until}T12:00:00`)) })
+              {foundingApplies
+                ? t("fo.then", { price: formatPrice(usual, currency), n: FOUNDING.seats, date: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${FOUNDING.until}T12:00:00`)) })
                 : t("co.noSub")}
             </p>
             <CurrencySelect value={currency} onChange={setCurrency} label={t("onboard.currency")} className="mt-3" />
@@ -447,9 +460,9 @@ export function CheckoutModal() {
               <p className="text-[0.95rem] font-medium text-ink">{t("fo.done")}</p>
               <p className="mt-1.5 text-[0.85rem] leading-relaxed text-ink-2">
                 {listedAs
-                  ? t("fo.done.body", { email: listedAs, price: formatPrice(foundingCharge ?? charge, currency), plan: tier.name })
+                  ? t("fo.done.body", { email: listedAs, price: formatPrice(charge, currency), plan: tier.name })
                   : mode === "cloud"
-                    ? t("fo.done.bodyNoEmail", { price: formatPrice(foundingCharge ?? charge, currency), plan: tier.name })
+                    ? t("fo.done.bodyNoEmail", { price: formatPrice(charge, currency), plan: tier.name })
                     : t("fo.demo")}
               </p>
               <button className={`${btn.outline} mt-4 w-full`} onClick={closeCheckout}>{t("fo.close")}</button>
@@ -458,8 +471,8 @@ export function CheckoutModal() {
 
           {step === "review" && !founding && (
             <div className="mt-6 space-y-3">
-              <button className={`${btn.ink} w-full`} onClick={() => void startPayment()}>
-                <Lock size={14} /> {t("co.pay", { price: formatPrice(charge, currency) })}
+              <button className={`${btn.ink} w-full`} onClick={() => void startPayment()} disabled={!priceKnown}>
+                <Lock size={14} /> {t("co.pay", { price: priceKnown ? formatPrice(charge, currency) : "…" })}
               </button>
               <p className="text-center text-[0.7rem] text-ink-mute">
                 {mode === "cloud"
