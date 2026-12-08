@@ -2,7 +2,6 @@
  * The Luxe extras on the invitation: petals, shimmer, animated type, music.
  */
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { Check, Music, UploadCloud } from "lucide-react";
 import { MUSIC_TRACKS } from "../../lib/data";
 import { useApp } from "../../lib/store";
@@ -12,7 +11,6 @@ import { MUSIC_TYPES, deleteMusic, musicFileProblem, uploadMusic } from "../../l
 import { Panel } from "./Panel";
 import { playChime } from "../../lib/sound";
 import { PlanTag } from "../ui";
-import { track } from "../../lib/report";
 import { useT } from "../../lib/i18n";
 
 /* ------------------------------ luxe studio ------------------------------ */
