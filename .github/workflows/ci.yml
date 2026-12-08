@@ -55,6 +55,10 @@ jobs:
       - name: Dead code
         run: npm run check:dead
 
+      # no known high or critical hole in what ships (devDependencies never reach a visitor)
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
   # Placeholder legal text must never ship. This stays red until the owner
   # replaces src/legal/*.md with reviewed text (see src/legal/README.md); its
   # own job so a red mark here is plainly about the policies, not the code.
