@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./lib/store";
 import { I18nProvider, browserLocale, loadLocale, useT } from "./lib/i18n";
@@ -8,9 +8,7 @@ import AuthLinks from "./components/AuthLinks";
 import CookieNotice from "./components/CookieNotice";
 import { lazyPage } from "./lib/lazyPage";
 import { foundingListOpen } from "./lib/plans";
-import {
-  CheckoutModal, CheckoutReturnGate, ErrorBoundary, OnboardingModal, ToastHost, UpgradeModal,
-} from "./components/ui";
+import { ErrorBoundary, ToastHost } from "./components/ui";
 
 /*
  * Only the landing page ships with the first download. Every other screen
@@ -30,6 +28,11 @@ const BeginPage = authPage("BeginPage");
 const ForgottenPasswordPage = authPage("ForgottenPasswordPage");
 const NewPasswordPage = authPage("NewPasswordPage");
 const FoundingPage = authPage("FoundingPage");
+// the windows for paying and for setting up a wedding: fetched when they open, not with the first page
+const UpgradeModal = lazyPage(() => import("./components/Checkout").then((m) => ({ default: m.UpgradeModal })));
+const CheckoutModal = lazyPage(() => import("./components/Checkout").then((m) => ({ default: m.CheckoutModal })));
+const CheckoutReturnGate = lazyPage(() => import("./components/Checkout").then((m) => ({ default: m.CheckoutReturnGate })));
+const OnboardingModal = lazyPage(() => import("./components/Onboarding").then((m) => ({ default: m.OnboardingModal })));
 const Shell = lazyPage(() => withText(import("./components/dashboard/Shell")));
 const PlannerGate = lazyPage(() => import("./components/dashboard/PlannerGate"));
 const Overview = lazyPage(() => import("./components/dashboard/Overview"));
@@ -84,6 +87,27 @@ function DemoGate() {
 /** Pages for anyone, signed in or not (the landing, the 404): the browser's language. */
 function Visitor({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale={browserLocale()}>{children}</I18nProvider>;
+}
+
+/** The paying windows, mounted only while one is open (or on the way back from Stripe). */
+function Purchases() {
+  const { checkout, upgrade } = useApp();
+  // read once: the gate takes ?checkout= off the address while it confirms the payment
+  const [returning] = useState(() => new URLSearchParams(window.location.search).has("checkout"));
+  return (
+    <Suspense fallback={null}>
+      {checkout && <CheckoutModal />}
+      {upgrade && <UpgradeModal />}
+      {/* confirms the entitlement after returning from Stripe (B2) */}
+      {returning && <CheckoutReturnGate />}
+    </Suspense>
+  );
+}
+
+/** A signed-in account with no wedding yet sets one up. */
+function Onboarding() {
+  const { needsOnboarding } = useApp();
+  return needsOnboarding ? <Suspense fallback={null}><OnboardingModal /></Suspense> : null;
 }
 
 /** Binds the i18n dictionary to the wedding record's locale. */
@@ -145,12 +169,9 @@ export default function App() {
         <Localised>
           <CookieNotice />
           <ToastHost />
-          <CheckoutModal />
-          <UpgradeModal />
-          {/* confirms the entitlement after returning from Stripe (B2) */}
-          <CheckoutReturnGate />
+          <Purchases />
         </Localised>
-        <OnboardingModal />
+        <Onboarding />
       </BrowserRouter>
     </AppProvider>
   );
