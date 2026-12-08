@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { arrowDelta, snapPct } from "./Seating";
+import { arrowDelta, snapPct } from "./SeatingParts";
 
 /**
  * The keyboard alternative to dragging (WCAG 2.2 AA, Dragging Movements).
@@ -54,7 +54,7 @@ describe("snapPct", () => {
   });
 });
 
-import { freeSpot, layoutTables, roomLayout } from "./Seating";
+import { freeSpot, layoutTables, roomLayout } from "./SeatingParts";
 import { seedGuests, seedTables } from "../../lib/data";
 
 describe("freeSpot", () => {
