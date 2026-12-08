@@ -11,7 +11,7 @@ import { leaveFor, siteHost } from "../lib/links";
 import { FREE_DESIGN_ID, can, designOnPlan } from "../lib/plans";
 import { Turnstile, type TurnstileHandle } from "../components/Turnstile";
 import { planAllows, studioDesignOf, studioInviteUrl } from "../../api/_lib/studioDesigns";
-import { InviteArt } from "../components/dashboard/Invitations";
+import { InviteArt } from "../components/dashboard/InviteArt";
 import { DesignFrame, Logo, SafeImg } from "../components/ui";
 import { localPhoto } from "../lib/images";
 

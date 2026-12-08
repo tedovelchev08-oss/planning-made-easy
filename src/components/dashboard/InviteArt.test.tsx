@@ -11,7 +11,7 @@ vi.mock("../../lib/store", async () => {
   const actual = await vi.importActual<typeof import("../../lib/store")>("../../lib/store");
   return { ...actual, usePrefersReducedMotion: () => true };
 });
-const { InviteArt } = await import("./Invitations");
+const { InviteArt } = await import("./InviteArt");
 
 const template = seedTemplates[0];
 const colors = { bg: template.bg, ink: template.ink, accent: template.accent };

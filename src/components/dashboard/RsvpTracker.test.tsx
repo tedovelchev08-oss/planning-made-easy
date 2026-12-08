@@ -13,7 +13,7 @@ vi.mock("../../lib/store", async () => {
   const db = actual.emptyDb({ names: "Ana & Boris", partnerA: "Ana", partnerB: "Boris", date: "2027-06-12T14:00:00Z", venue: "", location: "", timezone: "UTC", locale: "en-GB", currency: "EUR", slug: "ana-boris" });
   return { ...actual, useApp: () => ({ db, patch: vi.fn(), toast: vi.fn(), openUpgrade: vi.fn(), ...app }) };
 });
-const { RsvpTracker } = await import("./Invitations");
+const { RsvpTracker } = await import("./RsvpTracker");
 
 const mount = () => render(<MemoryRouter><RsvpTracker /></MemoryRouter>);
 

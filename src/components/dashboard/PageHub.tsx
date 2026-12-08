@@ -3,7 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp, usePrefersReducedMotion } from "../../lib/store";
 import { useT } from "../../lib/i18n";
-import Invitations, { RsvpTracker } from "./Invitations";
+import Invitations from "./Invitations";
+import { RsvpTracker } from "./RsvpTracker";
 
 /* ------------------------------------------------------------------ */
 /* The invitation: the one page guests open. Choosing and sharing it,  */
