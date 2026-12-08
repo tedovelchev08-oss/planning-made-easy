@@ -8,7 +8,7 @@ import { I18nProvider, loadLocale } from "../lib/i18n";
  * remembered after "Got it", never on a guest's invitation, and never a
  * consent banner (there's nothing to accept or reject).
  */
-vi.mock("../lib/store", () => ({ usePrefersReducedMotion: () => true }));
+vi.mock("../lib/hooks", async () => ({ ...(await vi.importActual<object>("../lib/hooks")), usePrefersReducedMotion: () => true }));
 const { default: CookieNotice, NOTICE_KEY } = await import("./CookieNotice");
 
 const show = async (path = "/") => {

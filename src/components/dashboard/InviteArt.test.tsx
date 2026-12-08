@@ -7,10 +7,7 @@ import { seedTemplates } from "../../lib/data";
  * in place, the date opens a date picker, and missing parts offer "+ Add".
  * Guests never get any of it.
  */
-vi.mock("../../lib/store", async () => {
-  const actual = await vi.importActual<typeof import("../../lib/store")>("../../lib/store");
-  return { ...actual, usePrefersReducedMotion: () => true };
-});
+vi.mock("../../lib/hooks", async () => ({ ...(await vi.importActual<object>("../../lib/hooks")), usePrefersReducedMotion: () => true }));
 const { InviteArt } = await import("./InviteArt");
 
 const template = seedTemplates[0];

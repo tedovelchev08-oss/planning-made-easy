@@ -41,9 +41,9 @@ vi.mock("../lib/store", async () => {
       db: actual.emptyDb({ names: "", partnerA: "", partnerB: "", date: "2027-01-01T00:00:00.000Z", venue: "", location: "", timezone: "UTC", locale: "en-US", currency: "USD", slug: "" }),
       patch: vi.fn(), toast: vi.fn(), mode: "cloud",
     }),
-    usePrefersReducedMotion: () => true,
   };
 });
+vi.mock("../lib/hooks", async () => ({ ...(await vi.importActual<object>("../lib/hooks")), usePrefersReducedMotion: () => true }));
 // Cloudflare's check, answered when a test says so
 let passCheck: (token: string) => void = () => {};
 vi.mock("../components/Turnstile", () => ({

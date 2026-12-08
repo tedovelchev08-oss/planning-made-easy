@@ -18,7 +18,8 @@ const db = {
   vendors: [],
   rsvpLog: [{ id: "r1", name: "Priya", answer: "yes", synced: false }],
 };
-vi.mock("../../lib/store", () => ({ useApp: () => ({ db, weddingId: "w1" }), usePrefersReducedMotion: () => true }));
+vi.mock("../../lib/store", () => ({ useApp: () => ({ db, weddingId: "w1" }) }));
+vi.mock("../../lib/hooks", async () => ({ ...(await vi.importActual<object>("../../lib/hooks")), usePrefersReducedMotion: () => true }));
 const { default: Reminders } = await import("./Reminders");
 
 const mount = () => render(<MemoryRouter><Reminders /></MemoryRouter>);
