@@ -778,19 +778,44 @@ export const photoPathFromUrl = (url: string | null | undefined, weddingId: stri
 export const isUploadedPhoto = (url: string | null | undefined): boolean =>
   !!url && (url.startsWith("blob:") || /\/storage\/v1\/object\/public\/media\/[^/]+\/photos\//.test(url));
 
-/** Upload a prepared (resized, re-encoded) photo and return its public address. */
-export async function uploadPhoto(weddingId: string, photo: Blob): Promise<string> {
+/** Upload a JPEG to the media bucket and return its public address. */
+async function uploadJpeg(path: string, image: Blob): Promise<string> {
   const s = requireSb();
-  const path = photoPath(weddingId);
-  const { error } = await s.storage.from("media").upload(path, photo, { contentType: "image/jpeg", upsert: false });
+  const { error } = await s.storage.from("media").upload(path, image, { contentType: "image/jpeg", upsert: false });
   if (error) throw new Error(error.message);
   return s.storage.from("media").getPublicUrl(path).data.publicUrl;
 }
+
+/** Upload a prepared (resized, re-encoded) photo and return its public address. */
+export const uploadPhoto = (weddingId: string, photo: Blob): Promise<string> => uploadJpeg(photoPath(weddingId), photo);
 
 /** Delete a photo this wedding uploaded, so replaced and removed photos don't pile up. */
 export async function deletePhoto(weddingId: string, url: string | null | undefined): Promise<void> {
   const path = photoPathFromUrl(url, weddingId);
   if (!path) return; // a built-in photo, or not ours: nothing to delete
+  const { error } = await requireSb().storage.from("media").remove([path]);
+  if (error) throw new Error(error.message);
+}
+
+/* ------------------------------ a couple's own designs ------------------------------ */
+
+/*
+ * A couple's own design (an image) used to be stored in its database row as
+ * base64, sent whole to every guest. New ones go to media/<wedding>/designs/
+ * and the row keeps only the address (custom_templates.data_url). Designs
+ * added before this still hold their base64 and keep working.
+ */
+export const designPath = (weddingId: string, id: string = crypto.randomUUID()) => `${weddingId}/designs/${id}.jpg`;
+
+export const designPathFromUrl = (url: string | null | undefined, weddingId: string) => mediaPathFromUrl(url, weddingId, "designs");
+
+/** Upload a design (already resized and re-encoded) and return its public address. */
+export const uploadDesign = (weddingId: string, image: Blob): Promise<string> => uploadJpeg(designPath(weddingId), image);
+
+/** Delete a design's file when the couple removes it. A base64 design has no file: nothing to do. */
+export async function deleteDesign(weddingId: string, url: string | null | undefined): Promise<void> {
+  const path = designPathFromUrl(url, weddingId);
+  if (!path) return;
   const { error } = await requireSb().storage.from("media").remove([path]);
   if (error) throw new Error(error.message);
 }

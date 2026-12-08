@@ -211,7 +211,7 @@ const text: Record<string, string> = {
   // your own design, as an image
   "inv.i.onlyImg": "Only PNG or JPG files", "inv.i.onlyImg.body": "An image exported from Canva, Figma or Photoshop.",
   "inv.i.full": "There's no room for more", "inv.i.full.body": "Your own designs can take up to about 4 MB together. Remove one to add another.",
-  "inv.i.myDesign": "My design", "inv.i.cantRead": "Couldn't read {name}",
+  "inv.i.myDesign": "My design", "inv.i.cantRead": "Couldn't read {name}", "inv.i.fail": "{name} didn't upload",
   "inv.i.added1": "“{name}” added", "inv.i.addedN": "{n} designs added", "inv.i.added.body": "Choose it under Designs to make it your invitation.",
   "inv.i.label": "Use your own invitation design",
   "inv.i.body": "Bring an invitation you made yourself: a PNG or JPG of the finished card. Guests still reply beneath it, with meal choices and notes. Part of {plan}.",

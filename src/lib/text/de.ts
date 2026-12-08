@@ -555,7 +555,7 @@ const text: Record<string, string> = {
   "inv.once": "{plan} · einmalig {price}", "inv.heard": "Zu hören in der Gastvorschau und bei Ihren Gästen.",
   "inv.i.onlyImg": "Nur PNG- oder JPG-Dateien", "inv.i.onlyImg.body": "Ein Bild, exportiert aus Canva, Figma oder Photoshop.",
   "inv.i.full": "Kein Platz mehr", "inv.i.full.body": "Ihre eigenen Designs dürfen zusammen etwa 4 MB belegen. Entfernen Sie eines, um ein weiteres hinzuzufügen.",
-  "inv.i.myDesign": "Mein Design", "inv.i.cantRead": "{name} konnte nicht gelesen werden",
+  "inv.i.myDesign": "Mein Design", "inv.i.cantRead": "{name} konnte nicht gelesen werden", "inv.i.fail": "{name} wurde nicht hochgeladen",
   "inv.i.added1": "„{name}“ hinzugefügt", "inv.i.addedN": "{n} Designs hinzugefügt", "inv.i.added.body": "Wählen Sie es unter Designs, um es zu Ihrer Einladung zu machen.",
   "inv.i.label": "Eigenes Einladungsdesign verwenden",
   "inv.i.body": "Bringen Sie eine selbst gestaltete Einladung mit: ein PNG oder JPG der fertigen Karte. Gäste antworten weiterhin darunter, mit Menüauswahl und Nachrichten. In {plan} enthalten.",

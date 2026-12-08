@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PHOTO_MAX_BYTES, isUploadedPhoto, photoFileProblem, photoPath, photoPathFromUrl } from "./api";
+import { PHOTO_MAX_BYTES, designPath, designPathFromUrl, isUploadedPhoto, photoFileProblem, photoPath, photoPathFromUrl } from "./api";
 import { PHOTO_MAX_SIDE, fitWithin } from "./images";
 
 /** The couple's own invitation photo: what's accepted, where it's stored, what's ever deleted. */
@@ -47,5 +47,19 @@ describe("fitWithin: the size a photo is stored at", () => {
   });
   it("never enlarges a small photo", () => {
     expect(fitWithin(800, 600)).toEqual({ width: 800, height: 600 });
+  });
+});
+
+describe("where a couple's own design is stored", () => {
+  it("is <wedding>/designs/<random>.jpg", () => {
+    expect(designPath(W, "abc")).toBe(`${W}/designs/abc.jpg`);
+    expect(designPath(W)).not.toBe(designPath(W));
+  });
+  it("only this wedding's design files are ever deleted; base64 designs have none", () => {
+    expect(designPathFromUrl(url(`${W}/designs/abc.jpg`), W)).toBe(`${W}/designs/abc.jpg`);
+    expect(designPathFromUrl(url(`${OTHER}/designs/abc.jpg`), W)).toBeNull();
+    expect(designPathFromUrl(url(`${W}/photos/abc.jpg`), W)).toBeNull();
+    expect(designPathFromUrl("data:image/jpeg;base64,AAAA", W)).toBeNull();
+    expect(designPathFromUrl(null, W)).toBeNull();
   });
 });
