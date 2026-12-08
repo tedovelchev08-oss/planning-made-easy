@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { usePrefersReducedMotion } from "../lib/hooks";
 import { spoken, useT } from "../lib/i18n";
 
@@ -60,7 +60,7 @@ export default function CookieNotice() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.aside
+        <m.aside
           ref={note}
           role="region"
           aria-label={t("cn.label")}
@@ -82,7 +82,7 @@ export default function CookieNotice() {
           >
             {t("cn.ok")}
           </button>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

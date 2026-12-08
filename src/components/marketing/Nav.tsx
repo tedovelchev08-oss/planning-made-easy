@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "../ui";
@@ -95,7 +95,7 @@ export default function Nav() {
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             className="fixed inset-0 z-[70] flex flex-col bg-onyx px-8 py-7 md:hidden"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
           >
@@ -107,7 +107,7 @@ export default function Nav() {
             </div>
             <nav className="mt-16 flex flex-col gap-2" aria-label="Mobile">
               {LINKS.map((l, i) => (
-                <motion.button
+                <m.button
                   key={l.id}
                   initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.08 + i * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -115,10 +115,10 @@ export default function Nav() {
                   className="text-left font-display text-4xl text-ivory/90 transition hover:text-champagne cursor-pointer"
                 >
                   {t(l.label)}
-                </motion.button>
+                </m.button>
               ))}
             </nav>
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }}
               className="mt-auto flex flex-col gap-3"
             >
@@ -128,8 +128,8 @@ export default function Nav() {
               <button onClick={() => { setOpen(false); if (user) navigate("/planner"); else openAuth(); }} className="rounded-[2px] border border-ivory/25 px-6 py-4 text-[12px] uppercase tracking-[0.2em] text-ivory cursor-pointer">
                 {user ? t("ld.nav.signedIn", { name: user.name.split(" ")[0] }) : t("ld.nav.signIn")}
               </button>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </header>

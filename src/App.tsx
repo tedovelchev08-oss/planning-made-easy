@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { LazyMotion, domAnimation } from "framer-motion";
 import { AppProvider, useApp } from "./lib/store";
 import { I18nProvider, browserLocale, loadLocale, useT } from "./lib/i18n";
 import Home from "./pages/Home";
@@ -119,6 +120,8 @@ function Localised({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <AppProvider>
+      {/* the landing page's animations use m.* with only the features they need (about 15 KB less than motion.*); planner pages may still use motion.* */}
+      <LazyMotion features={domAnimation}>
       <BrowserRouter>
         <ScrollToTop />
         <AuthLinks reset={arrivedFromResetLink} signup={arrivedFromSignupLink} linkError={arrivedWithLinkError} />
@@ -173,6 +176,7 @@ export default function App() {
         </Localised>
         <Onboarding />
       </BrowserRouter>
+      </LazyMotion>
     </AppProvider>
   );
 }

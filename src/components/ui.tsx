@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, Lock, RefreshCw, X } from "lucide-react";
 import { Plan } from "../lib/data";
@@ -113,12 +113,12 @@ export function Modal({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
         >
           <button aria-label={t("ui.closeDialog")} className="absolute inset-0 bg-ink/45 backdrop-blur-[3px] cursor-default" onClick={onClose} />
-          <motion.div
+          <m.div
             ref={dlgRef} tabIndex={-1}
             role="dialog" aria-modal="true" aria-label={label}
             initial={{ y: 46, opacity: 0, scale: 0.98 }}
@@ -134,8 +134,8 @@ export function Modal({
               <X size={18} strokeWidth={1.6} />
             </button>
             {children}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>,
     document.body,
@@ -146,7 +146,7 @@ export function Modal({
 
 export function Reveal({ children, delay = 0, y = 30, className = "" }: { children: React.ReactNode; delay?: number; y?: number; className?: string }) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -154,7 +154,7 @@ export function Reveal({ children, delay = 0, y = 30, className = "" }: { childr
       transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -184,9 +184,8 @@ export function ToastHost() {
     <div className="pointer-events-none fixed bottom-5 right-5 z-[95] flex w-[min(92vw,360px)] flex-col gap-2.5" aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => (
-          <motion.div
+          <m.div
             key={t.id}
-            layout
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: 40 }}
@@ -203,7 +202,7 @@ export function ToastHost() {
             <button onClick={() => dismissToast(t.id)} aria-label={tr("ui.dismiss")} className="text-cream/50 transition hover:text-cream cursor-pointer">
               <X size={14} />
             </button>
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>,
