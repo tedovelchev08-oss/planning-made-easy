@@ -1,17 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { DesignData } from "../../api/_lib/studioDesigns";
-import {
-  BudgetCategory, CustomTemplate, Guest, Plan, RegistryItem, RsvpEntry, SeatTable, Task, Vendor, Wedding,
-  catCommitted, catPaid, configureFormat,
-  seedBudget, seedGuests, seedRegistry, seedRsvpLog, seedTables, seedTasks, seedVendors, seedWedding,
-  FloorObject, seedVenueObjects,
-} from "./data";
-import { isSupabaseConfigured } from "./supabase";
+import { Plan, catCommitted, catPaid, configureFormat } from "./data";
 import { guestLimit, type Feature } from "./plans";
 import { starterTasks } from "./starterTasks";
 import { loadLocale, translate } from "./i18n";
 import { formatLocale } from "./format";
-import { localPhoto } from "./images";
 import { go } from "./go";
 import {
   type Queue, bucketOf, clearQueue, countQueue, emptyQueue, loadQueue, mergeUnder, persistQueue, retryDelay, sendQueue,
@@ -22,66 +14,16 @@ import {
   refreshEntitlement as apiRefreshEntitlement, registryToRow, rsvpToRow, syncEntity, tableToRow, taskToRow, venueObjectToRow,
   versionKey, subscribeToWedding, joinPresence, type Peer, type RemoteChange, type Versions,
 } from "./api";
+import {
+  seedDb, emptyDb, placeholderDb, bootMode, LIVE_ENTITY, hasRow, readCache, writeCache, clearCache,
+  type Db, type Toast, type User, type SyncState, type Mode,
+} from "./storeData";
+
+// the plan's shape and the empty plan, for the files that already read them from here
+export { emptyDb } from "./storeData";
+export type { InvitationConfig, Db, Toast, User, SyncStatus, SyncState } from "./storeData";
 
 /* ------------------------------------------------------------------ */
-
-export interface InvitationConfig {
-  templateId: string;
-  names: string;
-  line1: string;
-  line2: string;
-  venueLine: string;
-  rsvp: boolean;
-  meal: boolean;
-  notes: boolean;
-  photo: string | null;
-  colors: { bg: string; ink: string; accent: string } | null;
-  fontSerif: boolean | null;
-  motion: { petals: "off" | "gentle" | "lush"; shimmer: boolean; type: boolean };
-  /** uploadUrl: the song's public address in storage (media/<wedding>/music/…), saved as invitation_config.music_url */
-  music: { track: "serene" | "golden" | "dance" | "upload"; uploadName: string | null; uploadUrl: string | null };
-  /** open to guests. New invitations start closed: guests see "not open yet" until the couple shares it */
-  live: boolean;
-  /** what the owner's own designs show (dress code, schedule, FAQ...): invitation_config.design_data (0020) */
-  designData?: DesignData;
-}
-
-export interface Db {
-  wedding: Wedding;
-  guests: Guest[];
-  budget: BudgetCategory[];
-  tasks: Task[];
-  vendors: Vendor[];
-  tables: SeatTable[];
-  venueObjects: FloorObject[];
-  registry: RegistryItem[];
-  plan: Plan;
-  invitation: InvitationConfig;
-  customTemplates: CustomTemplate[];
-  rsvpLog: RsvpEntry[];
-}
-
-export interface Toast {
-  id: number;
-  title: string;
-  desc?: string;
-  tone: "success" | "info" | "warn";
-}
-
-export interface User { name: string; email: string }
-
-export type SyncStatus = "demo" | "booting" | "saved" | "saving" | "offline" | "error";
-export interface SyncState {
-  status: SyncStatus;
-  lastSaved: number | null;
-  pending: number;
-  /** false when unsaved edits exist only in memory (storage full or blocked) */
-  durable?: boolean;
-  /** a change the server keeps rejecting — shown until it saves or is undone */
-  problem?: string | null;
-}
-
-export type Mode = "demo" | "cloud";
 
 interface AppCtx {
   db: Db;
@@ -115,131 +57,11 @@ interface AppCtx {
   saveNow: () => Promise<number>;
 }
 
-/* ------------------------------ seeds & factories ------------------------------ */
-
 /**
  * The store sits outside I18nProvider, so its messages read the wedding's locale
  * directly. Their lines are in text/en.ts: they can show before the planner's are here.
  */
 const say = (key: string, vars?: Record<string, string | number>) => translate(formatLocale(), key, vars);
-
-/** The fully-populated workspace. Demo mode ONLY — real accounts start empty. */
-const seedDb: Db = {
-  wedding: seedWedding,
-  guests: seedGuests,
-  budget: seedBudget,
-  tasks: seedTasks,
-  vendors: seedVendors,
-  tables: seedTables,
-  venueObjects: seedVenueObjects,
-  registry: seedRegistry,
-  plan: "celebration",
-  invitation: {
-    templateId: "tp13",
-    names: "Maya & Theo",
-    line1: "Together with their families",
-    line2: "request the pleasure of your company",
-    venueLine: "The Glasshouse · Hudson Yards, New York",
-    rsvp: true,
-    meal: true,
-    notes: true,
-    photo: null,
-    colors: null,
-    fontSerif: null,
-    motion: { petals: "gentle", shimmer: true, type: true },
-    music: { track: "serene", uploadName: null, uploadUrl: null },
-    live: true,
-  },
-  customTemplates: [],
-  rsvpLog: seedRsvpLog,
-};
-
-const defaultInvitation = (names: string, venue: string): InvitationConfig => ({
-  templateId: "tp13", names,
-  line1: "Together with their families", line2: "request the pleasure of your company",
-  venueLine: venue, rsvp: true, meal: true, notes: true,
-  photo: null, colors: null, fontSerif: null,
-  motion: { petals: "gentle", shimmer: true, type: true },
-  music: { track: "serene", uploadName: null, uploadUrl: null },
-  live: false,
-});
-
-export const emptyDb = (wedding: Wedding): Db => ({
-  wedding,
-  guests: [], budget: [], tasks: [], vendors: [], tables: [], venueObjects: [], registry: [],
-  plan: "essential",
-  invitation: defaultInvitation(wedding.names, [wedding.venue, wedding.location].filter(Boolean).join(" · ")),
-  customTemplates: [],
-  rsvpLog: [],
-});
-
-const placeholderDb = (): Db =>
-  emptyDb({
-    names: "", partnerA: "", partnerB: "",
-    date: new Date(Date.now() + 365 * 864e5).toISOString(),
-    venue: "", location: "", timezone: "UTC",
-    locale: typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-US",
-    currency: "USD", slug: "",
-  });
-
-/* ------------------------------ boot mode ------------------------------ */
-
-/**
- * demo  → the seeded workspace, purely in-memory (?demo=1, the /demo route,
- *         or simply no Supabase env configured)
- * cloud → Supabase is the source of truth; localStorage is an offline cache
- */
-function bootMode(): Mode {
-  if (typeof window !== "undefined") {
-    if (window.location.search.includes("demo=1")) return "demo";
-    if (window.location.pathname.startsWith("/demo")) return "demo";
-  }
-  return isSupabaseConfigured ? "cloud" : "demo";
-}
-
-/** Realtime table → the entity the store tracks versions under */
-const LIVE_ENTITY: Record<string, EntityKey> = {
-  weddings: "wedding", guests: "guests", tables: "tables", venue_objects: "venueObjects",
-  budget_categories: "budget", tasks: "tasks", vendors: "vendors", registry_items: "registry",
-  custom_templates: "customTemplates", invitation_config: "invitation",
-};
-
-/** whether this planner holds that row (for deletes, which arrive for every wedding) */
-function hasRow(db: Db, entity: EntityKey, id: string): boolean {
-  const rows: Record<string, { id: string }[] | undefined> = {
-    guests: db.guests, tables: db.tables, venueObjects: db.venueObjects, budget: db.budget, tasks: db.tasks,
-    vendors: db.vendors, registry: db.registry, customTemplates: db.customTemplates,
-  };
-  return entity in rows ? (rows[entity] ?? []).some((r) => r.id === id) : true;
-}
-
-const cacheKey = (uid: string) => `luma.cache.${uid}`;
-
-function readCache(uid: string): Db | null {
-  try {
-    const raw = localStorage.getItem(cacheKey(uid));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Db;
-    if (!parsed || !parsed.wedding || !Array.isArray(parsed.guests)) return null;
-    // A cache written before a collection existed comes back without it.
-    // Backfill rather than reject, so a returning couple keeps their offline
-    // copy instead of it being silently dropped.
-    return {
-      ...parsed,
-      venueObjects: parsed.venueObjects ?? [],
-      // photos chosen before they were self-hosted still hold the old address
-      invitation: { ...parsed.invitation, photo: localPhoto(parsed.invitation?.photo ?? null) },
-    };
-  } catch { return null; }
-}
-
-function writeCache(uid: string, db: Db) {
-  try { localStorage.setItem(cacheKey(uid), JSON.stringify(db)); } catch { /* full — Supabase still has it */ }
-}
-
-function clearCache(uid: string) {
-  try { localStorage.removeItem(cacheKey(uid)); } catch { /* nothing to clear */ }
-}
 
 /* ------------------------------ context ------------------------------ */
 
@@ -934,48 +756,4 @@ export function useStats() {
     const confirmedPlates = confirmed;
     return { totalBudget, committed, paid, remaining, confirmed, pending, declined, total: db.guests.length, hosts, plusOnes, confirmedPlates, tasksDone, tasksTotal: db.tasks.length, progressPct, days, seated };
   }, [db]);
-}
-
-/* ------------------------------ hooks ------------------------------ */
-
-export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return reduced;
-}
-
-export function useCountUp(target: number, duration = 1300) {
-  const reduced = usePrefersReducedMotion();
-  const [val, setVal] = useState(reduced ? target : 0);
-  useEffect(() => {
-    if (reduced) { setVal(target); return; }
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / duration);
-      setVal(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration, reduced]);
-  return val;
-}
-
-export function useMediaQuery(query: string) {
-  const [match, setMatch] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [query]);
-  return match;
 }

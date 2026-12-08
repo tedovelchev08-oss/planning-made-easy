@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { useApp, usePrefersReducedMotion } from "../../lib/store";
+import { useApp } from "../../lib/store";
+import { usePrefersReducedMotion } from "../../lib/hooks";
 import { useT } from "../../lib/i18n";
 import Invitations from "./Invitations";
 import { RsvpTracker } from "./RsvpTracker";

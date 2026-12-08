@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Bell, CalendarClock, Heart, Lightbulb, X } from "lucide-react";
-import { useApp, usePrefersReducedMotion } from "../../lib/store";
+import { useApp } from "../../lib/store";
+import { usePrefersReducedMotion } from "../../lib/hooks";
 import { toDayKey } from "../../lib/data";
 import { useT } from "../../lib/i18n";
 import {

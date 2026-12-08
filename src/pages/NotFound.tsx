@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Compass, HeartHandshake } from "lucide-react";
 import { Logo } from "../components/ui";
-import { usePrefersReducedMotion } from "../lib/store";
+import { usePrefersReducedMotion } from "../lib/hooks";
 import { spoken, useT } from "../lib/i18n";
 
 /** Top-level 404 for any unrecognised hash route. */

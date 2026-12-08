@@ -2,7 +2,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { BudgetCategory, Vendor, catCommitted, catPaid, fmtMoney } from "../../lib/data";
-import { useApp, useCountUp } from "../../lib/store";
+import { useApp } from "../../lib/store";
+import { useCountUp } from "../../lib/hooks";
 import { Field, Modal, btn, inputCls } from "../ui";
 import { useT } from "../../lib/i18n";
 
