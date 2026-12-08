@@ -153,6 +153,12 @@ export const foundingListOpen = (): boolean => import.meta.env.VITE_FOUNDING_LIS
 /** The founding offer: for the first FOUNDING.seats paying couples, or until FOUNDING.until. Said plainly, no "was" price. */
 export const FOUNDING = { celebration: 39, luxe: 79, seats: 50, until: "2027-03-31" } as const;
 
+/** The offer as the server sees it (GET /api/founding-list). `applies`: this wedding pays the founding price. */
+export interface FoundingOffer { open: boolean; left: number; until: string; celebration: number; luxe: number; applies?: boolean }
+
+/** Before the offer's last day ends (the demo, which has no server to count seats). */
+export const foundingBeforeDeadline = (now = Date.now()): boolean => now <= Date.parse(`${FOUNDING.until}T23:59:59Z`);
+
 /** what a couple would pay at the founding price, given the plan they have */
 export function foundingPrice(target: Plan, current: Plan): number | null {
   if (target === "essential" || planRank(target) <= planRank(current)) return null;

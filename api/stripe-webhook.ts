@@ -204,6 +204,8 @@ async function grantFromCheckout(supabase: ReturnType<typeof admin>, session: St
         stripe_payment_intent_id: paymentIntent,
         amount: session.amount_total ?? 0,
         currency: session.currency ?? "usd",
+        // bought at the founding price (create-checkout set it; only the server writes metadata)
+        founding: session.metadata?.founding === "1",
       },
       { onConflict: "stripe_payment_intent_id", ignoreDuplicates: true },
     );

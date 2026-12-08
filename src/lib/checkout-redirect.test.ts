@@ -14,12 +14,18 @@ vi.mock("stripe", () => ({
   },
 }));
 
+// the founding offer: seats taken, and whether the wedding already bought at it
+let founding: { seats_taken: number; wedding_founding: boolean } | "error" = { seats_taken: 50, wedding_founding: false };
 const tables: Record<string, unknown> = {
   wedding_members: { wedding_id: "w1" },
   weddings: { plan: "essential" },
 };
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
+    rpc: async (fn: string) =>
+      fn === "founding_status"
+        ? founding === "error" ? { data: null, error: { message: "down" } } : { data: [founding], error: null }
+        : { data: 1, error: null },
     auth: { getUser: async () => ({ data: { user: { id: "u1" } }, error: null }) },
     from: (t: string) => {
       const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: tables[t], error: null }) };
@@ -121,6 +127,35 @@ describe("the handler hands Stripe only allowed return URLs", () => {
     const args = (sessionsCreate.mock.calls[0] as unknown as [{ expires_at: number }])[0];
     expect(args.expires_at).toBeGreaterThanOrEqual(now + 30 * 60);
     expect(args.expires_at).toBeLessThanOrEqual(now + 30 * 60 + 5);
+  });
+
+  const meta = () => (sessionsCreate.mock.calls[0] as unknown as [{ metadata: Record<string, string> }])[0].metadata;
+
+  it("while seats are left, the purchase is marked founding, so the webhook can count it", async () => {
+    founding = { seats_taken: 49, wedding_founding: false };
+    expect((await checkout({ origin: LUMA })).statusCode).toBe(200);
+    expect(meta()).toMatchObject({ tier: "celebration", founding: "1" });
+    founding = { seats_taken: 50, wedding_founding: false };
+  });
+
+  it("once the 50 seats are taken, the usual price", async () => {
+    expect((await checkout({ origin: LUMA })).statusCode).toBe(200);
+    expect(meta().founding).toBe("0");
+  });
+
+  it("a founding couple keeps the founding price, even when the seats are gone", async () => {
+    founding = { seats_taken: 50, wedding_founding: true };
+    await checkout({ origin: LUMA });
+    expect(meta().founding).toBe("1");
+    founding = { seats_taken: 50, wedding_founding: false };
+  });
+
+  it("if the database can't say, no checkout starts rather than a wrong price", async () => {
+    founding = "error";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await checkout({ origin: LUMA })).statusCode).toBe(500);
+    expect(sessionsCreate).not.toHaveBeenCalled();
+    founding = { seats_taken: 50, wedding_founding: false };
   });
 
   it("while the founding list is on, no payment can start, whatever the caller sends", async () => {

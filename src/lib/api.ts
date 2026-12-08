@@ -11,7 +11,7 @@ import {
   Vendor, Wedding, slugify, toDayKey,
 } from "./data";
 import type { Db, InvitationConfig } from "./store";
-import type { Currency } from "./plans";
+import type { Currency, FoundingOffer } from "./plans";
 import { localPhoto } from "./images";
 
 export const isUuid = (s: string) =>
@@ -643,6 +643,26 @@ export async function createCheckoutSession(tier: Plan, weddingId: string, curre
  * the visitor's address, their tick and Cloudflare's check are sent.
  * Resolves to the address that will be written to, when the server says.
  */
+/**
+ * The founding offer as it stands: seats left, and, for a member asking about
+ * their own wedding, whether it pays the founding price. Null when it can't be
+ * read: callers then show the usual price (Stripe's page shows what is charged).
+ */
+export async function foundingOffer(weddingId?: string | null): Promise<FoundingOffer | null> {
+  try {
+    const headers: Record<string, string> = {};
+    if (weddingId) {
+      const { data } = await requireSb().auth.getSession();
+      if (data.session?.access_token) headers.Authorization = `Bearer ${data.session.access_token}`;
+    }
+    const res = await fetch(`/api/founding-list${weddingId ? `?wedding=${encodeURIComponent(weddingId)}` : ""}`, { headers });
+    if (!res.ok) return null;
+    return (await res.json()) as FoundingOffer;
+  } catch {
+    return null;
+  }
+}
+
 export async function joinFoundingList(p:
   | { signedIn: true; plan: "celebration" | "luxe"; locale: string }
   | { signedIn: false; email: string; locale: string; weddingDate: string | null; consent: boolean; turnstile: string },

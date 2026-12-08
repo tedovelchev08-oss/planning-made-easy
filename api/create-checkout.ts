@@ -30,6 +30,19 @@ export const PRICES: Record<"celebration" | "luxe", { name: string; amount: numb
   celebration: { name: "Twofold — Celebration", amount: 4900 },
   luxe: { name: "Twofold — Luxe", amount: 9900 },
 };
+/**
+ * The founding offer (mirrors FOUNDING in src/lib/plans.ts; checkout-price.test.ts
+ * fails if they drift): the first `seats` couples who pay, or anyone until the
+ * end of `until`, pay these instead. A couple who bought at the founding price
+ * keeps it for an upgrade (the founding difference), even after the offer ends.
+ */
+export const FOUNDING = { celebration: 3900, luxe: 7900, seats: 50, until: "2027-03-31" } as const;
+
+/** Is the offer still open to a couple who hasn't bought at it yet? */
+export function foundingOpen(now: number, seatsTaken: number): boolean {
+  return now <= Date.parse(`${FOUNDING.until}T23:59:59Z`) && seatsTaken < FOUNDING.seats;
+}
+
 export const CURRENCIES = ["eur", "usd", "gbp"] as const;
 type Currency = (typeof CURRENCIES)[number];
 const RANK: Record<string, number> = { essential: 0, celebration: 1, luxe: 2 };
@@ -68,19 +81,39 @@ export function checkoutBase(origin: string | undefined, env: SiteEnv): string {
  * from Celebration to Luxe charges the difference — nobody pays twice for
  * what they already own. Returns null when there is nothing to buy.
  */
-export function checkoutPrice(tier: string, currency: string, currentPlan: string) {
+export function checkoutPrice(tier: string, currency: string, currentPlan: string, founding = false) {
   if (!(tier in PRICES) || !(CURRENCIES as readonly string[]).includes(currency)) return null;
   const t = tier as keyof typeof PRICES;
   if ((RANK[currentPlan] ?? 0) >= RANK[t]) return null;
-  const owned = currentPlan in PRICES ? PRICES[currentPlan as keyof typeof PRICES].amount : 0;
+  const list = (p: keyof typeof PRICES) => (founding ? FOUNDING[p] : PRICES[p].amount);
+  const owned = currentPlan in PRICES ? list(currentPlan as keyof typeof PRICES) : 0;
   const upgrade = owned > 0;
+  const name = upgrade ? `${PRICES[t].name} (upgrade from ${PRICES[currentPlan as keyof typeof PRICES].name.replace("Twofold — ", "")})` : PRICES[t].name;
   return {
-    amount: PRICES[t].amount - owned,
+    amount: list(t) - owned,
     currency: currency as Currency,
-    name: upgrade ? `${PRICES[t].name} (upgrade from ${PRICES[currentPlan as keyof typeof PRICES].name.replace("Twofold — ", "")})` : PRICES[t].name,
+    name: founding ? `${name}, founding price` : name,
+    founding,
     // v2: the old luma_<tier> USD prices stay in Stripe for past purchases
-    lookupKey: `luma_v2_${t}${upgrade ? `_from_${currentPlan}` : ""}_${currency}`,
+    lookupKey: `luma_v2_${founding ? "founding_" : ""}${t}${upgrade ? `_from_${currentPlan}` : ""}_${currency}`,
   };
+}
+
+/** just what foundingFor needs of a service-role client */
+type Admin = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> };
+
+/**
+ * Does this wedding pay the founding price? It does if it already bought at
+ * it, or if the offer is still open. Throws when the database can't say, so
+ * nobody is charged the wrong price on a guess.
+ */
+export async function foundingFor(admin: Admin, weddingId: string | null, now = Date.now()) {
+  const { data, error } = await admin.rpc("founding_status", { p_wedding: weddingId });
+  if (error) throw new Error(`founding status: ${error.message}`);
+  const row = (Array.isArray(data) ? data[0] : data) as { seats_taken?: number; wedding_founding?: boolean } | null;
+  const taken = row?.seats_taken ?? 0;
+  const open = foundingOpen(now, taken);
+  return { applies: !!row?.wedding_founding || open, open, left: Math.max(0, FOUNDING.seats - taken), wedding: !!row?.wedding_founding };
 }
 
 const stripe = () => {
@@ -190,8 +223,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { data: wedding, error: weddingErr } = await admin
     .from("weddings").select("plan").eq("id", wedding_id).maybeSingle();
   if (weddingErr || !wedding) return res.status(404).json({ error: "Wedding not found" });
-  const price = checkoutPrice(tier, currency, wedding.plan);
+  let founding: boolean;
+  try {
+    founding = (await foundingFor(admin, wedding_id)).applies;
+  } catch (err) {
+    console.error("[checkout] failed:", (err as Error).message);
+    return res.status(500).json({ error: "Could not start checkout" });
+  }
+  const price = checkoutPrice(tier, currency, wedding.plan, founding);
   if (!price) return res.status(409).json({ error: "This wedding already has that plan" });
+  // the webhook marks the purchase from this, so seats can be counted
+  const meta = { tier, user_id: userId, wedding_id, founding: founding ? "1" : "0" };
 
   try {
     const origin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
@@ -205,8 +247,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success_url: `${base}/planner?checkout=success`,
       cancel_url: `${base}/planner?checkout=cancelled`,
       client_reference_id: userId,
-      metadata: { tier, user_id: userId, wedding_id },
-      payment_intent_data: { metadata: { tier, user_id: userId, wedding_id } },
+      metadata: meta,
+      payment_intent_data: { metadata: meta },
       allow_promotion_codes: true,
       // an abandoned tab can't be paid hours later, after the plan changed
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
@@ -214,7 +256,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(tax ? { automatic_tax: { enabled: true } } : {}),
     });
 
-    console.log(`[checkout] session ${session.id} created for ${userId} (${tier}, ${price.amount} ${price.currency})`);
+    console.log(`[checkout] session ${session.id} created for ${userId} (${tier}, ${price.amount} ${price.currency}${founding ? ", founding" : ""})`);
     return res.status(200).json({ url: session.url });
   } catch (err) {
     console.error("[checkout] failed:", (err as Error).message);
