@@ -38,7 +38,7 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-08:
+As of 2026-12-08 (evening):
 
 - **2026-12-08 (Windows), all merged:** #157 founding prices charged at checkout (migration 0025:
   `purchases.founding`, `founding_status()`; the server decides, Stripe lookup keys
@@ -213,6 +213,18 @@ As of 2026-12-08:
 - **Design audit (2026-11-15), parked:** `docs/DESIGN-AUDIT.md`. Golden Hour prototype (the
   proposed Plaster replacement: live sky, sea and sun for the couple's date and place) is on
   `proto/golden-hour`, draft PR #131, not for merging as is.
+- **Three new studio designs (2026-12-08, Windows), the Plaster remake candidates** (mocks:
+  https://claude.ai/artifact/3byuncdzW8fq7jzED1c3Qh; owner said "build the three of them"):
+  `wax-and-silk` (celebration: a cotton card under a silk band and a wax seal; tap the seal, it
+  cracks, the card turns over to the names pressed into the paper), `golden-hour` (luxe: one evening
+  behind the page, scrolled from afternoon to stars; the sunset time is the couple's own text
+  `sunsetTime`, no geocoding), `atelier` (celebration: linen, a stitched card under tissue; drag or tap
+  the tissue away and the names are written in ink). Written from scratch, not on wedding-core: each
+  `luma-<name>.js` carries the same small helper block (dates, facts, calendar links, reply form) and
+  calls `lumaAfterRender`; openings skip through `[data-skip-intro]` in the planner. Tests:
+  `src/lib/new-designs.test.ts`. Matte on purpose (owner found the friend's site "too AI-ish": no gloss,
+  no photoreal satin, one ornament). **Plaster is still in the catalogue**: once the owner picks, retire
+  it (couples who chose it need a fallback, e.g. map `studio:plaster` to the winner).
 - **To do: remake the Plaster design from scratch.** Owner, 2026-11-14, on a phone screenshot of
   the card half out of its envelope: "looks like shit". Not a polish pass: a new direction,
   pitched in words first (romance and luxury sell; see the bar set by Celestial and Mirror Palace).

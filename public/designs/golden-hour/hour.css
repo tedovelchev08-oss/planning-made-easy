@@ -1,0 +1,146 @@
+/* ============================================================
+   GOLDEN HOUR
+   The sky is the design. Flat colour fields that blend into one
+   another, a sun with a soft edge, the sea as a darker band with
+   light on it. No photographs, no lens flare, no glass panels.
+   ============================================================ */
+:root{
+  --top:rgb(44,58,92); --mid:rgb(176,128,128); --low:rgb(238,178,112);
+  --seaA:rgb(92,96,112); --seaB:rgb(40,50,72); --sun:rgb(255,232,176); --glow:.55; --sunY:0vh; --stars:0;
+  --cream:#f8eedd; --soft:#e4d6c0; --gold:#e6c48a; --ink:#141a2a;
+  --serif:'Cormorant Garamond', Georgia, serif; --sans:'Jost', system-ui, sans-serif;
+  --horizon:64svh;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--top)}
+body{margin:0;color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--gold)}
+.luma-empty{display:none !important}
+[hidden]{display:none !important}
+
+/* ---------------- the sky ---------------- */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.air{position:absolute;left:0;right:0;top:0;height:var(--horizon);overflow:hidden;
+  background:linear-gradient(180deg, var(--top) 0%, var(--top) 12%, var(--mid) 58%, var(--low) 100%)}
+/* the light the sun throws across the sky, strongest at the horizon */
+.air::before{content:"";position:absolute;inset:0;opacity:var(--glow);
+  background:radial-gradient(70% 55% at 50% 100%, color-mix(in srgb, var(--sun) 70%, transparent) 0%, transparent 70%)}
+.stars{position:absolute;inset:0;opacity:var(--stars);
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 28% 8%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 41% 26%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 57% 12%, rgba(255,255,255,.8) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 69% 22%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 82% 6%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 91% 30%, rgba(255,255,255,.85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 6% 40%, rgba(255,255,255,.7) 50%, transparent 52%),
+    radial-gradient(1px 1px at 35% 44%, rgba(255,255,255,.6) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 74% 46%, rgba(255,255,255,.7) 50%, transparent 52%),
+    radial-gradient(1px 1px at 50% 36%, rgba(255,255,255,.65) 50%, transparent 52%),
+    radial-gradient(1px 1px at 20% 54%, rgba(255,255,255,.5) 50%, transparent 52%),
+    radial-gradient(1px 1px at 63% 58%, rgba(255,255,255,.5) 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 88% 52%, rgba(255,255,255,.55) 50%, transparent 52%);
+}
+.sun{position:absolute;left:50%;top:calc(100% - 15svh + var(--sunY));width:min(22vw,120px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle, var(--sun) 0%, var(--sun) 60%, transparent 71%);
+  box-shadow:0 0 90px 34px color-mix(in srgb, var(--sun) 38%, transparent)}
+.sea{position:absolute;left:0;right:0;top:var(--horizon);bottom:0;background:linear-gradient(180deg, var(--seaA) 0%, var(--seaB) 70%)}
+.sea::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:color-mix(in srgb, var(--sun) 55%, transparent);opacity:calc(.3 + var(--glow))}
+/* the path of light on the water, under the sun */
+.glitter{position:absolute;left:50%;top:0;width:min(34vw,190px);height:70%;transform:translateX(-50%);opacity:calc(var(--glow) * .55);filter:blur(.6px);
+  background:repeating-linear-gradient(180deg, color-mix(in srgb, var(--sun) 60%, transparent) 0 1px, transparent 1px 6px);
+  -webkit-mask:linear-gradient(180deg, #000 0%, transparent 100%), radial-gradient(50% 100% at 50% 0, #000 30%, transparent 75%);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+  mask:linear-gradient(180deg, #000 0%, transparent 100%), radial-gradient(50% 100% at 50% 0, #000 30%, transparent 75%);
+  animation:glint 5s ease-in-out infinite alternate}
+.swell{position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 1px, transparent 1px 11px)}
+@keyframes glint{from{transform:translateX(-50%) scaleX(.9)}to{transform:translateX(-50%) scaleX(1.12)}}
+
+/* ---------------- the words ---------------- */
+main{position:relative;z-index:1}
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(64px + env(safe-area-inset-top,0px)) 22px 0;position:relative}
+.date{margin:0;font-size:12px;letter-spacing:.32em;color:var(--soft)}
+.line{margin:22px 0 0;font:italic 400 clamp(18px,4.8vw,22px)/1.3 var(--serif);color:var(--soft)}
+.names{margin:14px 0 0;font:300 clamp(54px,16vw,104px)/.92 var(--serif);color:var(--cream);display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 30px rgba(20,20,40,.25)}
+.names .amp{font-style:italic;font-size:.55em;line-height:1.3}
+.sunset{position:absolute;left:0;right:0;top:calc(var(--horizon) + 8svh);margin:0;font-size:13px;letter-spacing:.06em;color:var(--soft)}
+.scroll{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));margin:0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft);opacity:.8}
+
+.sec{padding:clamp(80px,14vw,140px) 22px;text-shadow:0 1px 18px rgba(10,12,24,.35)}
+.wrap{max-width:960px;margin:0 auto}
+.wrap.narrow{max-width:560px}
+.eyebrow{margin:0 0 14px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+h2{margin:0 0 28px;font:300 clamp(36px,8.5vw,52px)/1.06 var(--serif);color:var(--cream);text-wrap:balance}
+.body{margin:0 0 1em;font:400 clamp(19px,4.8vw,21px)/1.65 var(--serif);color:var(--cream);white-space:pre-line}
+.story{display:grid;gap:40px;align-items:center}
+@media (min-width:760px){ .story{grid-template-columns:1fr 1.1fr;gap:64px} }
+.print{margin:0;padding:10px;background:rgba(248,238,221,.92);box-shadow:0 24px 60px rgba(10,12,24,.35)}
+.print img{width:100%;aspect-ratio:4/5;object-fit:cover}
+
+.bigdate{margin:0;font:300 clamp(52px,15vw,88px)/1 var(--serif)}
+.bigdate span{color:var(--gold)}
+.weekday{margin:10px 0 30px;font:italic 400 21px/1.3 var(--serif);color:var(--soft)}
+.facts{margin:0 0 30px;display:grid;gap:14px}
+.fact{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:baseline;border-top:1px solid rgba(248,238,221,.25);padding-top:14px}
+.fact dt{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.fact dd{margin:0;font:400 20px/1.45 var(--serif)}
+.links{display:flex;flex-wrap:wrap;gap:12px 22px;margin:0}
+.links a{font-size:12px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(230,196,138,.45);padding-bottom:3px}
+
+.order{list-style:none;margin:0;padding:0}
+.order li{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:18px 0;border-top:1px solid rgba(248,238,221,.22)}
+.order li:last-child{border-bottom:1px solid rgba(248,238,221,.22)}
+.order time{font:400 20px/1.3 var(--serif);color:var(--gold)}
+.order h3{margin:0;font:400 22px/1.3 var(--serif)}
+.order p{margin:2px 0 0;font:italic 400 17px/1.4 var(--serif);color:var(--soft)}
+
+.prints{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (min-width:760px){ .prints{grid-template-columns:repeat(3,1fr);gap:26px} }
+.prints figure{margin:0}
+.prints img{width:100%;aspect-ratio:4/5;object-fit:cover;box-shadow:0 18px 40px rgba(10,12,24,.35)}
+.prints figcaption{padding-top:8px;font:italic 400 16px/1.3 var(--serif);color:var(--soft)}
+
+.asks details{border-top:1px solid rgba(248,238,221,.22);padding:16px 0}
+.asks details:last-child{border-bottom:1px solid rgba(248,238,221,.22)}
+.asks summary{cursor:pointer;list-style:none;font:400 21px/1.35 var(--serif);display:flex;justify-content:space-between;gap:16px}
+.asks summary::-webkit-details-marker{display:none}
+.asks summary::after{content:"+";font-family:var(--sans);font-weight:300;color:var(--gold)}
+.asks details[open] summary::after{content:"–"}
+.asks p{margin:10px 0 0;font:400 18px/1.6 var(--serif);color:var(--soft);white-space:pre-line}
+
+/* the reply: a plain card of night, so the form reads whatever the sky is doing */
+.replycard{background:#121829;padding:clamp(28px,7vw,48px);border-top:1px solid rgba(230,196,138,.5);text-shadow:none;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.replycard h2{margin-bottom:8px}
+.deadline{margin:0 0 26px;font:italic 400 18px/1.4 var(--serif);color:var(--soft)}
+.field{margin:0 0 20px;border:0;padding:0;min-width:0}
+.field label,.field legend{display:block;margin:0 0 8px;padding:0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.field input[type=text],.field select,.field textarea{width:100%;font:400 19px/1.4 var(--serif);color:var(--cream);background:transparent;border:0;border-bottom:1px solid rgba(248,238,221,.3);border-radius:0;padding:8px 0;outline:none;-webkit-appearance:none;appearance:none}
+.field select option{color:#141a2a}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--gold)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(248,238,221,.4)}
+.field.two{display:grid;grid-template-columns:132px 1fr;gap:18px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;display:block;margin:0 !important;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:block;text-align:center;padding:13px 8px;border:1px solid rgba(248,238,221,.3);font:italic 400 18px/1 var(--serif);letter-spacing:0;text-transform:none;color:var(--cream);transition:background .2s,color .2s}
+.opt.on span{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.opt input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+form.declining .if-yes{display:none}
+.send{width:100%;margin-top:6px;padding:16px;border:0;border-radius:2px;background:var(--gold);color:var(--ink);font:500 12px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;cursor:pointer}
+.send:disabled{opacity:.6;cursor:progress}
+.err{margin:12px 0 0;color:#f2a58e;font-size:14px}
+.err:empty{display:none}
+.done{text-align:center;padding:12px 0}
+.dline{margin:0;font:300 42px/1.1 var(--serif)}
+.dsub{margin:8px 0 22px;font:italic 400 19px/1.4 var(--serif);color:var(--soft)}
+.again{background:none;border:0;border-bottom:1px solid rgba(230,196,138,.45);padding:0 0 3px;color:var(--gold);font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+
+footer{padding:90px 22px 20px;text-align:center;color:var(--soft)}
+.close{margin:0 0 6px;font:italic 400 28px/1.3 var(--serif);color:var(--cream)}
+.foot{margin:0;font-size:11px;letter-spacing:.26em;text-transform:uppercase}
+
+[data-reveal]{opacity:0;transform:translateY(18px);transition:opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1)}
+[data-reveal].in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){ .glitter{animation:none} [data-reveal]{transition:none} }

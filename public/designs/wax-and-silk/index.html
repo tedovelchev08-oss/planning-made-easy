@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#211d18">
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="wax.css?v=1">
+<style>
+  html.luma-loading { background: #211d18; }
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f3ecdd; color: #2a241c; font-family: 'Jost', sans-serif; }
+  .luma-notice h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: 32px; margin: 0; }
+  .luma-notice p { font-size: 16px; max-width: 30rem; margin: 0; opacity: .8; }
+  .luma-notice a { margin-top: 8px; color: #6d1f1a; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+  .luma-check:empty { display: none; }
+</style>
+</head>
+<body class="sealed">
+
+<main id="main">
+
+<!-- THE CARD. One heavy cotton card under a silk band and a wax seal.
+     The guest breaks the seal, the band slips away and the card turns
+     over: their names are pressed into the paper. Two faces of one
+     object, so nothing is faked by swapping screens. -->
+<section class="opening" id="hero">
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="side outside">
+        <div class="band" aria-hidden="true"><i></i></div>
+        <button type="button" class="seal" id="seal" data-skip-intro aria-label="Break the seal and open the invitation">
+          <span class="half l" aria-hidden="true"><b class="ini"></b></span>
+          <span class="half r" aria-hidden="true"><b class="ini"></b></span>
+        </button>
+        <p class="for" id="forLine" hidden></p>
+      </div>
+      <div class="side face">
+        <p class="above" id="cardAbove" data-edit="cardAbove" data-edit-label="Above your names"></p>
+        <h1 class="names" id="cardNames"></h1>
+        <span class="rule" aria-hidden="true"></span>
+        <p class="when" id="cardWhen"></p>
+        <p class="where" id="cardWhere"></p>
+        <p class="line" id="cardLine" data-edit="cardLine" data-edit-label="A line at the foot of the card"></p>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="hint">Tap the seal</p>
+  <a class="down" href="#story" aria-label="Read on"><span></span></a>
+</section>
+
+<div class="paper">
+
+<section class="sec" id="story" data-luma-story>
+  <div class="wrap story">
+    <figure class="print" data-reveal hidden><img id="storyPhoto" alt="The two of you"></figure>
+    <div class="words" data-reveal>
+      <p class="eyebrow">How it began</p>
+      <h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline" data-luma-story-text></h2>
+      <p class="body" id="story-text-1" data-edit="story1" data-luma-story-text></p>
+      <p class="body" id="story-text-2" data-edit="story2" data-luma-story-text></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="the-day">
+  <div class="wrap narrow" data-reveal>
+    <p class="eyebrow">The day</p>
+    <p class="bigdate" id="bigDate"></p>
+    <p class="weekday" id="weekday"></p>
+    <dl class="facts" id="facts"></dl>
+    <p class="links">
+      <a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a>
+      <a id="gcal-link" href="#" target="_blank" rel="noopener">Google Calendar</a>
+      <a id="ics-link" href="#">Apple Calendar</a>
+    </p>
+  </div>
+</section>
+
+<section class="sec" id="schedule">
+  <div class="wrap narrow">
+    <h2 class="head" id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Above the order of the day"></h2>
+    <ol class="order" id="order" data-reveal></ol>
+  </div>
+</section>
+
+<section class="sec" id="gallery">
+  <div class="wrap">
+    <h2 class="head" id="galleryHeading" data-edit="galleryHeading" data-edit-label="Photographs heading"></h2>
+    <div class="prints" id="prints" data-reveal></div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap narrow">
+    <h2 class="head">Worth knowing</h2>
+    <div class="asks" id="asks" data-reveal></div>
+  </div>
+</section>
+
+<section class="sec" id="rsvp">
+  <div class="wrap narrow">
+    <div class="replycard" data-reveal>
+      <p class="eyebrow">Kindly reply</p>
+      <h2>Will you join us?</h2>
+      <p class="deadline" id="rsvp-deadline-text"></p>
+      <form class="reply" id="rsvp-form" name="rsvp" method="POST" novalidate>
+        <input type="hidden" name="form-name" value="rsvp">
+        <div class="field">
+          <label for="rsvpName">Your name</label>
+          <input type="text" id="rsvpName" name="guest_names" autocomplete="name" required>
+        </div>
+        <fieldset class="field">
+          <legend>Will you be there?</legend>
+          <div class="choice">
+            <label class="opt"><input type="radio" name="attending" value="yes" checked><span>With pleasure</span></label>
+            <label class="opt"><input type="radio" name="attending" value="no"><span>Sadly not</span></label>
+          </div>
+        </fieldset>
+        <div class="field two if-yes">
+          <span>
+            <label for="rsvp-guest-count">How many</label>
+            <select id="rsvp-guest-count" name="guest_count">
+              <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            </select>
+          </span>
+          <span>
+            <label for="rsvpDietary">Dietary notes</label>
+            <input type="text" id="rsvpDietary" name="dietary" placeholder="Optional">
+          </span>
+        </div>
+        <div class="field">
+          <label for="rsvpMessage">A note for us</label>
+          <textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea>
+        </div>
+        <button type="submit" class="send"><span>Send my answer</span></button>
+        <p class="err" id="rsvp-error" role="alert"></p>
+      </form>
+      <div class="done" id="rsvp-confirmed" hidden>
+        <span class="drop" aria-hidden="true"></span>
+        <p class="dline">Thank you.</p>
+        <p class="dsub" id="sentTo"></p>
+        <button type="button" class="again" id="rsvpAgain">Change my answer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="close" id="closingLine" data-edit="closingLine" data-edit-label="Under your names at the end"></p>
+  <p class="foot" id="footNames"></p>
+</footer>
+
+</div>
+</main>
+
+<script src="../_shared/luma-bridge.js?v=14"></script>
+<script src="luma-wax.js?v=1"></script>
+</body>
+</html>
