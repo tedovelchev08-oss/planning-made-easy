@@ -25,6 +25,19 @@ describe("what the preview says", () => {
     expect(longDate("not a date")).toBeNull();
   });
 
+  it("speaks the wedding's language", () => {
+    expect(previewFor({ ...OPEN, locale: "fr-FR" })).toEqual({
+      title: "Ana & Boris se marient",
+      description: "samedi 12 juin 2027 · Villa Lago, Lake Como. Vous êtes parmi les invités : ouvrez l’invitation pour répondre.",
+      lang: "fr",
+    });
+    expect(longDate("2027-06-12", "de")).toBe("Samstag, 12. Juni 2027");
+    expect(longDate("2027-06-12", "es")).toBe("sábado 12 de junio de 2027");
+    expect(previewFor({ ...OPEN, locale: "it-IT" })?.title).toBe("Ana & Boris si sposano");
+    expect(previewFor({ ...OPEN, locale: "nl-NL" })?.title).toBe("Ana & Boris are getting married");
+    expect(withPreview('<html lang="en"><title>x</title>', previewFor({ ...OPEN, locale: "es-ES" })!, "https://x.app")).toContain('<html lang="es"');
+  });
+
   it("says less, not something wrong, when details are missing", () => {
     expect(previewFor({ names: "Ana & Boris" })?.description).toBe("You're invited: open the invitation to reply.");
     expect(previewFor({ names: "  " })).toBeNull();
