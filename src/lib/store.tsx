@@ -16,7 +16,7 @@ import {
 } from "./api";
 import {
   seedDb, emptyDb, placeholderDb, bootMode, LIVE_ENTITY, hasRow, readCache, writeCache, clearCache,
-  type InvitationConfig, type Db, type Toast, type User, type SyncStatus, type SyncState, type Mode,
+  type Db, type Toast, type User, type SyncState, type Mode,
 } from "./storeData";
 
 // the plan's shape and the empty plan, for the files that already read them from here
