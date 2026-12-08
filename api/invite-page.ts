@@ -24,36 +24,86 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
-export interface Preview { title: string; description: string }
+export interface Preview { title: string; description: string; lang?: string }
 
 /** Text that goes inside an HTML attribute or element: nothing can break out of it. */
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/**
+ * The preview's words in the wedding's language (its `locale`), spelled out by
+ * hand: Intl's punctuation differs between Node versions ("Saturday, 12 June").
+ * The guest page speaks to a guest the same way (German Sie, Spanish tú).
+ */
+const WORDS = {
+  en: {
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    date: (w: string, d: number, m: string, y: number) => `${w} ${d} ${m} ${y}`,
+    title: (names: string) => `${names} are getting married`,
+    invited: "You're invited: open the invitation to reply.",
+  },
+  fr: {
+    days: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+    months: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    date: (w: string, d: number, m: string, y: number) => `${w} ${d} ${m} ${y}`,
+    title: (names: string) => `${names} se marient`,
+    invited: "Vous êtes parmi les invités : ouvrez l’invitation pour répondre.",
+  },
+  es: {
+    days: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+    months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    date: (w: string, d: number, m: string, y: number) => `${w} ${d} de ${m} de ${y}`,
+    title: (names: string) => `${names} se casan`,
+    invited: "Te esperamos: abre la invitación para responder.",
+  },
+  de: {
+    days: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+    months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    date: (w: string, d: number, m: string, y: number) => `${w}, ${d}. ${m} ${y}`,
+    title: (names: string) => `${names} heiraten`,
+    invited: "Sie sind eingeladen: Öffnen Sie die Einladung, um zu antworten.",
+  },
+  it: {
+    days: ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
+    months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    date: (w: string, d: number, m: string, y: number) => `${w} ${d} ${m} ${y}`,
+    title: (names: string) => `${names} si sposano`,
+    invited: "Sei tra gli invitati: apri l’invito per rispondere.",
+  },
+} as const;
+type Lang = keyof typeof WORDS;
 
-/** "Saturday 12 June 2027", in English, on the wedding's own calendar day. */
-export function longDate(iso: string): string | null {
+/** "fr-CA" or "fr" reads French; a language we don't speak reads English. */
+export const langOf = (locale: string | null | undefined): Lang => {
+  const l = (locale ?? "").slice(0, 2).toLowerCase();
+  return l in WORDS ? (l as Lang) : "en";
+};
+
+/** "Saturday 12 June 2027" (or the wedding's language), on the wedding's own calendar day. */
+export function longDate(iso: string, lang: Lang = "en"): string | null {
   const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
   if (!day) return null;
   const d = new Date(Date.UTC(+day[1], +day[2] - 1, +day[3]));
   if (Number.isNaN(d.getTime())) return null;
-  // spelled out by hand: Intl's punctuation differs between Node versions ("Saturday, 12 June")
-  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const w = WORDS[lang];
+  return w.date(w.days[d.getUTCDay()], d.getUTCDate(), w.months[d.getUTCMonth()], d.getUTCFullYear());
 }
 
 /** What the preview says for an open invitation. */
-export function previewFor(w: { names?: string | null; partnerA?: string | null; partnerB?: string | null; date?: string | null; venue?: string | null; location?: string | null }): Preview | null {
+export function previewFor(w: { names?: string | null; partnerA?: string | null; partnerB?: string | null; date?: string | null; venue?: string | null; location?: string | null; locale?: string | null }): Preview | null {
+  const lang = langOf(w.locale);
+  const say = WORDS[lang];
   const pair = [w.partnerA, w.partnerB].map((n) => (n ?? "").trim()).filter(Boolean);
   const names = (pair.length === 2 ? `${pair[0]} & ${pair[1]}` : (w.names ?? "").trim()).slice(0, 120);
   if (!names) return null;
-  const when = w.date ? longDate(w.date) : null;
+  const when = w.date ? longDate(w.date, lang) : null;
   const where = [w.venue, w.location].map((s) => (s ?? "").trim()).filter(Boolean).join(", ").slice(0, 160);
   const details = [when, where].filter(Boolean).join(" · ");
   return {
-    title: `${names} are getting married`,
-    description: details ? `${details}. You're invited: open the invitation to reply.` : "You're invited: open the invitation to reply.",
+    title: say.title(names),
+    description: details ? `${details}. ${say.invited}` : say.invited,
+    ...(lang === "en" ? {} : { lang }),
   };
 }
 
@@ -61,6 +111,7 @@ export function previewFor(w: { names?: string | null; partnerA?: string | null;
 export function withPreview(html: string, p: Preview, url: string): string {
   const t = escapeHtml(p.title), d = escapeHtml(p.description), u = escapeHtml(url);
   return html
+    .replace(/<html lang="[^"]*"/, `<html lang="${p.lang ?? "en"}"`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${d}$2`)
     .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${t}$2`)
