@@ -14,7 +14,7 @@
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
-import { clientIp, hashIp, verifyTurnstile } from "./rsvp";
+import { clientIp, hashIp, hashKey, verifyTurnstile } from "./rsvp";
 import { FOUNDING, foundingFor } from "./create-checkout";
 
 /** joins per visitor (or account) per hour */
@@ -125,7 +125,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(403).json({ error: "We couldn't confirm you're a person. Please try the check again.", code: "human" });
   }
 
-  const { data: hits, error: rateErr } = await admin.rpc("api_rate_hit", { p_bucket: "founding", p_key: hashIp(user ? `u:${user.id}` : ip, serviceKey) });
+  const { data: hits, error: rateErr } = await admin.rpc("api_rate_hit", { p_bucket: "founding", p_key: hashIp(user ? `u:${user.id}` : ip, hashKey(serviceKey)) });
   if (rateErr) {
     console.error("[founding] rate check failed:", rateErr.message);
     return res.status(500).json({ error: "Something went wrong. Please try again.", code: "failed" });

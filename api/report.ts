@@ -21,6 +21,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { hashKey } from "./rsvp";
 
 const MAX_BODY = 16 * 1024;
 export const REPORTS_PER_HOUR = 60;
@@ -42,7 +43,7 @@ async function withinLimit(req: VercelRequest): Promise<boolean> {
   if (!url || !serviceKey) return true;
   try {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const key = createHmac("sha256", serviceKey).update(clientIp(req)).digest("hex");
+    const key = createHmac("sha256", hashKey(serviceKey)).update(clientIp(req)).digest("hex");
     const { data: hits, error } = await admin.rpc("api_rate_hit", { p_bucket: "report", p_key: key });
     if (error || typeof hits !== "number") return true;
     if (hits === REPORTS_PER_HOUR + 1) console.warn("[report] one visitor reached the hourly limit; their further reports this hour are dropped");

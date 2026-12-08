@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const rpc = vi.fn();
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc }) }));
 
-const { default: handler, parseRsvp, hashIp, clientIp, statusFor, PER_VISITOR_LIMIT } = await import("../../api/rsvp");
+const { default: handler, parseRsvp, hashIp, hashKey, clientIp, statusFor, PER_VISITOR_LIMIT } = await import("../../api/rsvp");
 import vercelJson from "../../vercel.json?raw";
 
 function call(body: unknown, headers: Record<string, string> = { "x-forwarded-for": "203.0.113.7, 10.0.0.1" }) {
@@ -120,6 +120,15 @@ describe("parseRsvp", () => {
 });
 
 describe("helpers", () => {
+  it("hashKey prefers the dedicated rate-limit key, else the caller's own", () => {
+    const before = process.env.RATE_LIMIT_HASH_KEY;
+    delete process.env.RATE_LIMIT_HASH_KEY;
+    expect(hashKey("old")).toBe("old");
+    process.env.RATE_LIMIT_HASH_KEY = "dedicated";
+    expect(hashKey("old")).toBe("dedicated");
+    if (before === undefined) delete process.env.RATE_LIMIT_HASH_KEY; else process.env.RATE_LIMIT_HASH_KEY = before;
+  });
+
   it("hashIp is stable per visitor and different per key", () => {
     expect(hashIp("1.2.3.4", "k")).toBe(hashIp("1.2.3.4", "k"));
     expect(hashIp("1.2.3.4", "k")).not.toBe(hashIp("1.2.3.5", "k"));

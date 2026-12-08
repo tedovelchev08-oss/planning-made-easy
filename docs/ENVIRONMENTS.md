@@ -32,6 +32,7 @@ except where the table says "same".
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` of the production endpoint | `whsec_…` of the staging endpoint | `api/stripe-webhook`. **Secret** |
 | `VITE_TURNSTILE_SITE_KEY` | `0x4AAAAAAFX08Z2NQsVJGx6D` | `1x00000000000000000000AA` (test) | browser |
 | `TURNSTILE_SECRET_KEY` | real secret | `1x0000000000000000000000000000000AA` (test) | `api/rsvp`. **Secret** in production |
+| `RATE_LIMIT_HASH_KEY` | a long random string | another one | functions only: the key visitor and rate-limit hashes are made with. Optional (until set, the service role and Turnstile keys are used). Changing it restarts the counts. **Secret** |
 | `VITE_PUBLIC_SITE_URL` | `https://planning-made-easy.vercel.app` | **unset** (links then point at the preview itself) | browser |
 | `VITE_SENTRY_DSN` | unset (optional) | unset | browser |
 | `STRIPE_AUTOMATIC_TAX` | `true` once Stripe Tax is set up (VAT), else unset | unset | `api/create-checkout` |

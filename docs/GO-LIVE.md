@@ -62,6 +62,7 @@ allows addresses on its list.
 - [ ] **Staging:** Authentication → Attack Protection → Captcha on → Turnstile → the test secret
   `1x0000000000000000000000000000000AA`.
 - [ ] **Production:** the same, with the real Turnstile secret (Vercel `TURNSTILE_SECRET_KEY`, Production).
+- [ ] Vercel `RATE_LIMIT_HASH_KEY` (Production and Preview, different values): a long random string, e.g. `openssl rand -hex 32`. Used only to hash visitors for rate limits, so rotating the Supabase or Turnstile keys later doesn't reset them.
 - [ ] **Check:** sign in on the live site. If it says "captcha protection: request disallowed", the secret
   doesn't match the site key `0x4AAAAAAFX08Z2NQsVJGx6D`: turn captcha off and recheck.
 
