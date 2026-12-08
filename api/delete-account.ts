@@ -64,7 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const authHeader = req.headers.authorization ?? "";
   const jwt = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!jwt) return res.status(401).json({ error: "Missing authorization" });
+  if (!jwt) return res.status(401).json({ error: "Missing authorization", code: "session" });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -72,16 +72,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let email: string;
   try {
     const { data: authed, error: authErr } = await admin.auth.getUser(jwt);
-    if (authErr || !authed?.user) return res.status(401).json({ error: "Invalid session" });
+    if (authErr || !authed?.user) return res.status(401).json({ error: "Invalid session", code: "session" });
     userId = authed.user.id;
     email = authed.user.email ?? "";
   } catch {
-    return res.status(401).json({ error: "Invalid session" });
+    return res.status(401).json({ error: "Invalid session", code: "session" });
   }
 
   const confirm = (req.body as { confirmEmail?: unknown } | undefined)?.confirmEmail;
   if (typeof confirm !== "string" || !email || confirm.trim().toLowerCase() !== email.toLowerCase()) {
-    return res.status(400).json({ error: "Type the email address you sign in with to confirm." });
+    return res.status(400).json({ error: "Type the email address you sign in with to confirm.", code: "confirm" });
   }
 
   try {
@@ -111,6 +111,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error("[delete-account] failed:", userId, (err as Error).message);
-    return res.status(500).json({ error: "Your account couldn't be deleted just now. Please try again, or email us." });
+    return res.status(500).json({ error: "Your account couldn't be deleted just now. Please try again, or email us.", code: "delete_failed" });
   }
 }

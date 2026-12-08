@@ -73,13 +73,13 @@ export function clientIp(req: Pick<VercelRequest, "headers">): string {
 }
 
 /** Database error codes from 0011, as HTTP statuses and words a guest can act on. */
-export function statusFor(code: string | undefined): { status: number; error: string } {
+export function statusFor(code: string | undefined): { status: number; error: string; code: string } {
   switch (code) {
-    case "P0001": return { status: 404, error: "We couldn't find this invitation. Check the link." };
-    case "P0002": return { status: 429, error: "Lots of answers just now. Please try again in a few minutes." };
-    case "P0003": return { status: 400, error: "Something in the answer wasn't accepted. Please check it and try again." };
-    case "P0006": return { status: 403, error: "This invitation isn't open for RSVPs yet." };
-    default: return { status: 500, error: "Your RSVP couldn't be sent. Please try again." };
+    case "P0001": return { status: 404, error: "We couldn't find this invitation. Check the link.", code: "not_found" };
+    case "P0002": return { status: 429, error: "Lots of answers just now. Please try again in a few minutes.", code: "busy" };
+    case "P0003": return { status: 400, error: "Something in the answer wasn't accepted. Please check it and try again.", code: "rejected" };
+    case "P0006": return { status: 403, error: "This invitation isn't open for RSVPs yet.", code: "closed" };
+    default: return { status: 500, error: "Your RSVP couldn't be sent. Please try again.", code: "failed" };
   }
 }
 
@@ -107,11 +107,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!secret || !url || !serviceKey) return res.status(500).json({ error: "RSVPs are not configured" });
 
   const input = parseRsvp(req.body);
-  if (typeof input === "string") return res.status(400).json({ error: input });
+  // `code` names the message, so the guest's page can say it in the wedding's language
+  if (typeof input === "string") return res.status(400).json({ error: input, code: input === "Please complete the check" ? "human" : "invalid" });
 
   const ip = clientIp(req);
   if (!(await verifyTurnstile(secret, input.turnstile, ip))) {
-    return res.status(403).json({ error: "We couldn't confirm you're a person. Please try the check again." });
+    return res.status(403).json({ error: "We couldn't confirm you're a person. Please try the check again.", code: "human" });
   }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -121,9 +122,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   });
   if (rateErr) {
     console.error("[rsvp] rate check failed:", rateErr.message);
-    return res.status(500).json({ error: statusFor(undefined).error });
+    return res.status(500).json({ error: statusFor(undefined).error, code: "failed" });
   }
-  if (allowed === false) return res.status(429).json({ error: statusFor("P0002").error });
+  if (allowed === false) return res.status(429).json({ error: statusFor("P0002").error, code: "busy" });
 
   const { error } = await admin.rpc("submit_rsvp_verified", {
     p_token: input.token, p_slug: input.slug, p_name: input.name, p_answer: input.answer,
@@ -133,7 +134,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (error) {
     const out = statusFor(error.code);
     if (out.status === 500) console.error("[rsvp] submit failed:", error.code, error.message);
-    return res.status(out.status).json({ error: out.error });
+    return res.status(out.status).json({ error: out.error, code: out.code });
   }
   return res.status(200).json({ ok: true });
 }

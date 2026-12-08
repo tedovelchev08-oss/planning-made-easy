@@ -110,27 +110,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (jwt) {
     try {
       const { data, error } = await admin.auth.getUser(jwt);
-      if (error || !data.user?.email) return res.status(401).json({ error: "Please sign in again." });
+      if (error || !data.user?.email) return res.status(401).json({ error: "Please sign in again.", code: "session" });
       user = { id: data.user.id, email: data.user.email };
     } catch {
-      return res.status(401).json({ error: "Please sign in again." });
+      return res.status(401).json({ error: "Please sign in again.", code: "session" });
     }
   }
 
   const input = parseJoin(req.body, !!user);
-  if (typeof input === "string") return res.status(400).json({ error: input });
+  if (typeof input === "string") return res.status(400).json({ error: input, code: /email/.test(input) ? "email" : /check$/.test(input) ? "human" : "invalid" });
 
   const ip = clientIp(req);
   if (!user && !(await verifyTurnstile(secret, input.turnstile!, ip))) {
-    return res.status(403).json({ error: "We couldn't confirm you're a person. Please try the check again." });
+    return res.status(403).json({ error: "We couldn't confirm you're a person. Please try the check again.", code: "human" });
   }
 
   const { data: hits, error: rateErr } = await admin.rpc("api_rate_hit", { p_bucket: "founding", p_key: hashIp(user ? `u:${user.id}` : ip, serviceKey) });
   if (rateErr) {
     console.error("[founding] rate check failed:", rateErr.message);
-    return res.status(500).json({ error: "Something went wrong. Please try again." });
+    return res.status(500).json({ error: "Something went wrong. Please try again.", code: "failed" });
   }
-  if (typeof hits === "number" && hits > PER_HOUR) return res.status(429).json({ error: "That's a lot of tries. Please wait a little and try again." });
+  if (typeof hits === "number" && hits > PER_HOUR) return res.status(429).json({ error: "That's a lot of tries. Please wait a little and try again.", code: "busy" });
 
   const { error } = await admin.rpc("join_founding_list", {
     p_email: user ? user.email : input.email, p_locale: input.locale, p_wedding_date: input.weddingDate,
@@ -138,7 +138,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   });
   if (error) {
     console.error("[founding] join failed:", error.code, error.message);
-    return res.status(error.code === "23514" ? 400 : 500).json({ error: error.code === "23514" ? "Please check the email address." : "Something went wrong. Please try again." });
+    return res.status(error.code === "23514" ? 400 : 500).json(error.code === "23514" ? { error: "Please check the email address.", code: "email" } : { error: "Something went wrong. Please try again.", code: "failed" });
   }
   return res.status(200).json({ ok: true, email: user ? user.email : undefined });
 }

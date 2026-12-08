@@ -653,6 +653,22 @@ const text: Record<string, string> = {
   "er.reload": "Reload the planner",
   "er.home": "Back to the beginning",
   "er.write": "If this keeps happening, write to {email}. We answer fast.",
+
+  // ---------------- what the server answers, by the code it sends (built in: shown on the guest page and sign-in too) ----------------
+  "srv.not_found": "We couldn't find this invitation. Check the link.",
+  "srv.busy": "Lots of tries just now. Please wait a few minutes and try again.",
+  "srv.rejected": "Something in the answer wasn't accepted. Please check it and try again.",
+  "srv.closed": "This invitation isn't open for replies yet.",
+  "srv.human": "We couldn't confirm you're a person. Please try the check again.",
+  "srv.invalid": "Something wasn't filled in as expected. Please check and try again.",
+  "srv.email": "Please check the email address.",
+  "srv.failed": "That didn't work just now. Please try again.",
+  "srv.session": "Please sign in again.",
+  "srv.not_member": "You're not part of this wedding's plan.",
+  "srv.owned": "This wedding already has that plan.",
+  "srv.soon": "Payments open soon. You can ask to be told from the upgrade window.",
+  "srv.confirm": "Type the email address you sign in with to confirm.",
+  "srv.delete_failed": "Your account couldn't be deleted just now. Please try again, or email us.",
 };
 
 export default text;

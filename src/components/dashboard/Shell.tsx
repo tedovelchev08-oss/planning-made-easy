@@ -11,7 +11,7 @@ import { SUPPORT_EMAIL, guestLink } from "../../lib/links";
 import { downloadExport } from "../../lib/exportData";
 import { deleteAccount } from "../../lib/api";
 import { fmtDate, initials, planLabel } from "../../lib/data";
-import { useT } from "../../lib/i18n";
+import { useT, errorText } from "../../lib/i18n";
 import { go } from "../../lib/go";
 import { Logo, Modal, Pill, btn } from "../ui";
 import CmdK from "./CmdK";
@@ -132,7 +132,7 @@ export default function Shell() {
       signOut(); // clears this device's copy of the planner and any unsaved edits
       toast(t("pl.deleted"), t("pl.deleted.body"));
     } catch (err) {
-      setDeleteError((err as Error).message);
+      setDeleteError(errorText(err, t, t("srv.delete_failed")));
     } finally {
       setDeleting(false);
     }

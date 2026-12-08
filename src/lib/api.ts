@@ -577,11 +577,7 @@ export async function submitRsvp(p: {
       turnstile: p.turnstile,
     }),
   });
-  if (!res.ok) {
-    let msg = "Your RSVP couldn't be sent. Please try again.";
-    try { const j = (await res.json()) as { error?: string }; if (j.error) msg = j.error; } catch { /* keep the default */ }
-    throw new Error(msg);
-  }
+  if (!res.ok) throw await refusal(res, "Your RSVP couldn't be sent. Please try again.");
 }
 
 /* ------------------------------ checkout & entitlements ------------------------------ */
@@ -599,14 +595,7 @@ export async function deleteAccount(confirmEmail: string): Promise<void> {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ confirmEmail }),
   });
-  if (!res.ok) {
-    let msg = "Your account couldn't be deleted just now. Please try again.";
-    try {
-      const j = (await res.json()) as { error?: string };
-      if (j.error) msg = j.error;
-    } catch { /* non-JSON error body */ }
-    throw new Error(msg);
-  }
+  if (!res.ok) throw await refusal(res, "Your account couldn't be deleted just now. Please try again.");
 }
 
 /**
@@ -624,14 +613,7 @@ export async function createCheckoutSession(tier: Plan, weddingId: string, curre
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ tier, wedding_id: weddingId, currency }),
   });
-  if (!res.ok) {
-    let msg = "Checkout could not be started.";
-    try {
-      const j = (await res.json()) as { error?: string };
-      if (j.error) msg = j.error;
-    } catch { /* non-JSON error body */ }
-    throw new Error(msg);
-  }
+  if (!res.ok) throw await refusal(res, "Checkout could not be started.");
   const j = (await res.json()) as { url?: string };
   if (!j.url) throw new Error("Checkout returned no redirect URL.");
   return j.url;
@@ -663,6 +645,21 @@ export async function foundingOffer(weddingId?: string | null): Promise<Founding
   }
 }
 
+/** A refusal from one of our functions: the English message, and the code that names it ("srv.<code>"). */
+export class ApiError extends Error {
+  constructor(message: string, readonly code?: string) { super(message); }
+}
+
+/** The function's own message and code, or the fallback when it sent none. */
+async function refusal(res: Response, fallback: string): Promise<ApiError> {
+  try {
+    const j = (await res.json()) as { error?: string; code?: string };
+    return new ApiError(j.error || fallback, j.code);
+  } catch {
+    return new ApiError(fallback);
+  }
+}
+
 export async function joinFoundingList(p:
   | { signedIn: true; plan: "celebration" | "luxe"; locale: string }
   | { signedIn: false; email: string; locale: string; weddingDate: string | null; consent: boolean; turnstile: string },
@@ -676,8 +673,8 @@ export async function joinFoundingList(p:
   }
   const { signedIn: _signedIn, ...body } = p;
   const res = await fetch("/api/founding-list", { method: "POST", headers, body: JSON.stringify(body) });
-  const j = (await res.json().catch(() => ({}))) as { error?: string; email?: string };
-  if (!res.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+  if (!res.ok) throw await refusal(res, "Something went wrong. Please try again.");
+  const j = (await res.json().catch(() => ({}))) as { email?: string };
   return j.email ?? null;
 }
 
