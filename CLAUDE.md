@@ -38,9 +38,25 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-05:
+As of 2026-12-08:
 
-- **main** is at PR #155 (the founding list, merged 2026-12-05; #152 and #153 the same day). #152's own test found that the
+- **2026-12-08 (Windows), all merged:** #157 founding prices charged at checkout (migration 0025:
+  `purchases.founding`, `founding_status()`; the server decides, Stripe lookup keys
+  `luma_v2_founding_*`, which the owner must create in Stripe; a founding couple keeps the founding
+  upgrade difference); #158 landing page, 404 and error screen translated (`ld.*`, `pl.*`, `nf.*`,
+  `er.*`, in the browser's language); #159 server errors carry a `code`, shown translated
+  (`srv.<code>`, `errorText()`); #160 the WhatsApp link preview in the couple's language;
+  #161-#164 the 1,000-line files split (`Checkout.tsx`, `Onboarding.tsx`, `InviteArt.tsx`,
+  `LivePreview.tsx`, `ShareCard.tsx`, `RsvpTracker.tsx`, `LuxeStudio.tsx`, `ImportDesigns.tsx`,
+  `SeatingParts.tsx`, `storeData.ts`, `hooks.ts`; `usePrefersReducedMotion`/`useCountUp`/
+  `useMediaQuery` now come from `lib/hooks`, and tests mock them there); #165 `RATE_LIMIT_HASH_KEY`
+  (optional; owner to set in Vercel, GO-LIVE step); #166 `npm audit --omit=dev --audit-level=high`
+  in CI, which forced **react-router-dom 7** (no fixed 6.x); #167 own designs uploaded to
+  `media/<wedding>/designs/` instead of base64 rows (old ones still work); #168 the landing page's
+  animations use `m.*` in `<LazyMotion features={domAnimation}>` (App.tsx): first download 229.9 KB
+  after router 7, now **218.7 KB**. First-download files must use `m.`, not `motion.` (planner pages
+  may use `motion.`); tests map `m` to `motion` in `src/test/setup.ts`.
+- Before 2026-12-08, **main** was at PR #155 (the founding list, merged 2026-12-05; #152 and #153 the same day). #152's own test found that the
   confirmation link left a new couple signed in on the landing page; it now opens their planner
   (`arrivedFromSignupLink` in `supabase.ts`, `AuthLinks`). #145 (merged 2026-12-03: Seating, Invitation, quick search and reminders translated).
   Then, same day: #146 (the reply form goes away after a reply in Celestial, Amalfi and Art Deco; `/demo` opens
@@ -171,17 +187,24 @@ As of 2026-12-05:
      them for real (`e2e/emails.spec.ts`) with a generated `supabase/config.toml`: never commit that
      file, the GitHub integration could apply it to production. Same PR: on a phone the cookie note
      covered the sign-up button with no way to scroll it clear; it now sets `--notice-h` while open and
-     the sign-in pages leave that room. **Still English:** the error screen, the landing page,
-     the legal pages, server error messages,
-     the link-preview text, the 16 studio designs and their own field labels and track names
-     (`api/_lib/studioDesigns.ts`). Translations are mine: a native speaker should read them
+     the sign-in pages leave that room. **Still English:** the legal pages (lawyer's text: never
+     translate them ourselves) and the 16 studio designs with their field labels and track names
+     (`api/_lib/studioDesigns.ts`). The designs are a project of their own: about 350 fixed lines,
+     and 11 designs spell dates and set text in their own JS ("the twentieth of June"), as do
+     `wedding-core.js` and `luma-bridge.js` (`toLocaleDateString('en-US')`); half-translated would
+     mean mixed-language invitations. Plan: pass `locale` in `toInvitationData`, the bridge loads a
+     `_shared` dictionary keyed by the English line, each design's JS takes the locale, bump `?v=`. Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
      **Also in #145:** a guest who presses "Send my answer" before Cloudflare's check clears no
      longer loses the press: the page sends once it clears.
-  6. Split the 1,000-line files (`Invitations.tsx`, `ui.tsx`, `Seating.tsx`, `store.tsx`).
-  7. Smaller: store own designs in storage instead of base64 rows; WebP for `public/images`;
-     a dedicated key for rate-limit hashes; `supabase/config.toml` in the repo; a dependency
-     audit in CI; drop the `website_config` table once nothing needs it.
+  6. **Done (#161-#164):** the 1,000-line files split.
+  7. Smaller. **Done:** own designs in storage (#167), a rate-limit hash key (#165), a
+     dependency audit in CI (#166). **Left on purpose:** WebP for `public/images` (they're
+     planner-only, not on the landing page, and couples' saved choices point at the `.jpg`
+     addresses); `supabase/config.toml` in the repo (the GitHub integration could apply it to
+     production; CI generates its own and it must never be committed); dropping `website_config`
+     deletes couples' old website rows on production for good, and `get_public_wedding`,
+     row versions (0018) and realtime (0019) still name it: a migration needing the owner's yes.
 - **Ad recordings (2026-11-30, Mac):** `marketing/recordings/`: the real screen side of the planned
   short ads (chat receives the invitation link, Celestial opens, the guest replies, the answer lands in
   the planner), 1080x1920 MP4s in `clips/`, re-recordable with `node marketing/recordings/record.mjs`
@@ -212,8 +235,8 @@ As of 2026-12-05:
   `docs/legal-drafts/founding-list-privacy.md` (it also asks whether the one email counts as marketing:
   the policy says we send none). Migration 0024 (`founding_list`, service role only), pgTAP block21,
   e2e `founding.spec.ts` (CI's Playwright server runs with the switch on). Founding prices
-  (`FOUNDING` in `plans.ts`: 39/79, 50 couples, until 2027-03-31) are shown but checkout doesn't charge
-  them yet: do that before Stripe goes live (GO-LIVE 4a and 5).
+  (`FOUNDING` in `plans.ts`: 39/79, 50 couples, until 2027-03-31) are charged at checkout since #157
+  (GO-LIVE 5 lists the Stripe prices to create).
   While on, the upgrade window's header says "Founding price · payments open soon" instead of Stripe
   checkout. Live check after merge: `POST /api/founding-list` answers 404 (off), as it should.
 - **Go-live is blocked on the owner, not code** (`docs/GO-LIVE.md`): business registration and
