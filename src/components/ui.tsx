@@ -934,8 +934,11 @@ export class ErrorBoundary extends React.Component<BoundaryProps, BoundaryState>
 
   render() {
     if (!this.state.error) return this.props.children;
+    // outside every other provider: the browser's language (English until a language has loaded)
+    const lang = browserLocale();
+    const t = (key: string, vars?: Record<string, string>) => translate(lang, key, vars);
     return (
-      <div role="alert" className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 py-16">
+      <div role="alert" lang={spoken(lang)} className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 py-16">
         {/* ambient accents — the page stays alive even when the app isn't */}
         <div className="pointer-events-none absolute -left-24 top-[-8rem] h-[24rem] w-[24rem] rounded-full bg-blush/25 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-20 bottom-[-6rem] h-[22rem] w-[22rem] rounded-full bg-lav/25 blur-3xl" aria-hidden="true" />
@@ -947,15 +950,14 @@ export class ErrorBoundary extends React.Component<BoundaryProps, BoundaryState>
         ))}
 
         <div className="relative w-full max-w-lg text-center">
-          <p className="text-[0.66rem] font-medium uppercase tracking-[0.3em] text-gold-deep">An unexpected snag</p>
+          <p className="text-[0.66rem] font-medium uppercase tracking-[0.3em] text-gold-deep">{t("er.kicker")}</p>
           <h1 className="mt-4 font-display text-4xl leading-[1.08] tracking-tight text-ink sm:text-5xl">
-            The plan hiccuped.
-            <span className="mt-1 block italic text-blush-deep">The feeling didn't.</span>
+            {t("er.a")}
+            <span className="mt-1 block italic text-blush-deep">{t("er.b")}</span>
           </h1>
           <div className="gold-hairline mx-auto my-6 w-40" />
           <p className="mx-auto max-w-md text-[0.95rem] leading-relaxed text-ink-2">
-            Something broke while we were arranging things. We've already logged it —
-            your data is safe, and a refresh usually puts everything back where it belongs.
+            {t("er.body")}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -963,20 +965,20 @@ export class ErrorBoundary extends React.Component<BoundaryProps, BoundaryState>
               onClick={() => window.location.reload()}
               className="inline-flex items-center gap-2.5 rounded-full bg-ink px-8 py-4 text-[0.92rem] font-medium text-cream shadow-lift transition-all duration-300 hover:bg-ink/85 hover:shadow-glass active:scale-[0.97] cursor-pointer"
             >
-              <RefreshCw size={16} /> Reload the planner
+              <RefreshCw size={16} /> {t("er.reload")}
             </button>
             <a
               href="/"
               onClick={() => { this.setState({ error: null }); }}
               className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white/50 px-7 py-4 text-[0.92rem] font-medium text-ink transition-all duration-300 hover:border-ink/45 hover:bg-white/80"
             >
-              Back to the beginning
+              {t("er.home")}
               <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
             </a>
           </div>
 
           <p className="mt-8 text-[0.7rem] font-medium text-ink-mute">
-            If this keeps happening, write to <a href={`mailto:${SUPPORT_EMAIL}`} className="text-gold-deep underline underline-offset-2">{SUPPORT_EMAIL}</a> — we answer fast.
+            {withParts(t("er.write"), { email: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-gold-deep underline underline-offset-2">{SUPPORT_EMAIL}</a> })}
           </p>
         </div>
       </div>

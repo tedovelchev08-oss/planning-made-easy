@@ -8,6 +8,7 @@ import { useCurrency } from "../../lib/currency";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp, useMediaQuery } from "../../lib/store";
 import { CurrencySelect, Reveal, Stars } from "../ui";
+import { useT } from "../../lib/i18n";
 
 /* ------------------------------ pricing ------------------------------ */
 
@@ -20,6 +21,7 @@ export function Pricing() {
   const { openCheckout, openAuth, user, mode } = useApp();
   const navigate = useNavigate();
   const [currency, setCurrency] = useCurrency();
+  const { t } = useT();
   // once payments are open: the founding offer, while seats are left
   const [offer, setOffer] = useState<FoundingOffer | null>(null);
   useEffect(() => {
@@ -46,25 +48,22 @@ export function Pricing() {
     <section id="pricing" className="scroll-mt-10 border-t border-[#3a342b] px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-6xl text-center">
         <h2 className="font-display text-[clamp(36px,8vw,64px)] leading-[1.02] text-ivory">
-          Start free. <em className="text-champagne">Upgrade once, if you love it.</em>
+          {t("ld.price.a")} <em className="text-champagne">{t("ld.price.b")}</em>
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-ivory/70">
-          Plan the whole wedding on {PLANS.essential.name} for free. When you want every guest and every invitation
-          design, upgrade with one payment. No subscription, nothing to cancel.
+          {t("ld.price.body", { free: PLANS.essential.name })}
         </p>
         {/* before payments open: the founding offer, said plainly, and where to ask for it */}
         {foundingListOpen() && (
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/70">
-            The first {FOUNDING.seats} couples pay {formatPrice(FOUNDING.celebration, currency)} for {PLANS.celebration.name} and{" "}
-            {formatPrice(FOUNDING.luxe, currency)} for {PLANS.luxe.name}, once.{" "}
-            <Link to="/founding" className="text-champagne underline underline-offset-4">Tell me when I can pay</Link>
+            {t("ld.price.founding", { n: FOUNDING.seats, celebration: formatPrice(FOUNDING.celebration, currency), luxe: formatPrice(FOUNDING.luxe, currency) })}{" "}
+            <Link to="/founding" className="text-champagne underline underline-offset-4">{t("ld.price.tell")}</Link>
           </p>
         )}
         {!foundingListOpen() && offer?.open && (
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/70">
-            The first {FOUNDING.seats} couples pay {formatPrice(FOUNDING.celebration, currency)} for {PLANS.celebration.name} and{" "}
-            {formatPrice(FOUNDING.luxe, currency)} for {PLANS.luxe.name}, once.{" "}
-            <span className="text-champagne">{offer.left} of {FOUNDING.seats} places left.</span>
+            {t("ld.price.founding", { n: FOUNDING.seats, celebration: formatPrice(FOUNDING.celebration, currency), luxe: formatPrice(FOUNDING.luxe, currency) })}{" "}
+            <span className="text-champagne">{t("ld.price.left", { left: offer.left, n: FOUNDING.seats })}</span>
           </p>
         )}
         <CurrencySelect value={currency} onChange={setCurrency} tone="dark" className="mt-6" />
@@ -79,24 +78,24 @@ export function Pricing() {
               return (
                 <article
                   key={id}
-                  aria-label={`${plan.name}, ${free ? "free" : `${formatPrice(plan.price, currency)} one-time`}`}
+                  aria-label={free ? t("ld.price.ariaFree", { plan: plan.name }) : t("ld.price.ariaPaid", { plan: plan.name, price: formatPrice(plan.price, currency) })}
                   className="flex flex-col border-b border-champagne/20 p-7 last:border-b-0 sm:p-9 lg:border-b-0 lg:border-r lg:last:border-r-0"
                 >
                   <h3 className="font-display text-[30px] leading-none tracking-[0.04em] text-ivory">{plan.name}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-ivory/65">{plan.tagline}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ivory/65">{t(`pl.${id}.tagline`)}</p>
 
                   <p className="mt-8 flex items-baseline gap-3">
                     <span className="font-display text-[56px] leading-none text-champagne">{formatPrice(plan.price, currency)}</span>
-                    <span className="text-[12px] uppercase tracking-[0.2em] text-taupe">{free ? "free forever" : "one payment"}</span>
+                    <span className="text-[12px] uppercase tracking-[0.2em] text-taupe">{free ? t("ld.price.free") : t("ld.price.once")}</span>
                   </p>
 
-                  <p className="mt-6 text-[15px] leading-relaxed text-ivory/70">{plan.value}</p>
+                  <p className="mt-6 text-[15px] leading-relaxed text-ivory/70">{t(`pl.${id}.value`)}</p>
 
                   <ul className="mt-6 flex-1 space-y-2.5 border-t border-champagne/15 pt-6">
-                    {plan.features.map((f) => (
+                    {plan.features.map((f, k) => (
                       <li key={f} className="flex items-start gap-3 text-[15px] text-ivory/85">
                         <Check size={14} strokeWidth={1.6} className="mt-1 shrink-0 text-champagne" aria-hidden="true" />
-                        {f}
+                        {t(`pl.${id}.f${k}`)}
                       </li>
                     ))}
                   </ul>
@@ -109,7 +108,7 @@ export function Pricing() {
                         : "text-ivory shadow-[inset_0_0_0_1px_rgb(237_227_207/0.35)] hover:shadow-[inset_0_0_0_1px_rgb(237_227_207/1)]"
                     }`}
                   >
-                    {free ? "Start planning free" : `Choose ${plan.name}`}
+                    {free ? t("ld.price.startFree") : t("ld.price.choose", { plan: plan.name })}
                   </button>
                 </article>
               );
@@ -119,7 +118,7 @@ export function Pricing() {
 
         <p className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[13px] text-taupe">
           <Lock size={13} className="text-champagne" aria-hidden="true" />
-          Secure checkout via Stripe · one-time payment · no recurring fees
+          {t("ld.price.secure")}
         </p>
       </div>
     </section>

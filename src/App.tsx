@@ -81,6 +81,11 @@ function DemoGate() {
   return <Shell />;
 }
 
+/** Pages for anyone, signed in or not (the landing, the 404): the browser's language. */
+function Visitor({ children }: { children: React.ReactNode }) {
+  return <I18nProvider locale={browserLocale()}>{children}</I18nProvider>;
+}
+
 /** Binds the i18n dictionary to the wedding record's locale. */
 function Localised({ children }: { children: React.ReactNode }) {
   const { db } = useApp();
@@ -103,7 +108,7 @@ export default function App() {
             {/* while a screen's code arrives the page ground shows, for a moment */}
             <Suspense fallback={null}>
             <Routes>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<Visitor><Home /></Visitor>} />
               <Route path="/invite" element={<GuestInvite />} />
               <Route path="/privacy" element={<LegalPage doc="privacy" />} />
               <Route path="/terms" element={<LegalPage doc="terms" />} />
@@ -132,7 +137,7 @@ export default function App() {
                 <Route path="page" element={<OldPageLink />} />
                 <Route path="*" element={<Overview />} />
               </Route>
-              <Route path="*" element={<NotFound />} />
+              <Route path="*" element={<Visitor><NotFound /></Visitor>} />
             </Routes>
             </Suspense>
           </Localised>

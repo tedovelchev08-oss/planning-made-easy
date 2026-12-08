@@ -5,14 +5,15 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "../ui";
 import { useApp } from "../../lib/store";
 import { TESTIMONIALS } from "../../lib/data";
+import { useT } from "../../lib/i18n";
 
 // Stories only appears while there are real testimonials to link to —
 // otherwise the link scrolls to a section that does not render.
 const LINKS = [
-  { label: "Invitations", id: "invitations" },
-  { label: "For your guests", id: "guests" },
-  { label: "Pricing", id: "pricing" },
-  ...(TESTIMONIALS.length > 0 ? [{ label: "Stories", id: "stories" }] : []),
+  { label: "ld.nav.invitations", id: "invitations" },
+  { label: "ld.nav.guests", id: "guests" },
+  { label: "ld.nav.pricing", id: "pricing" },
+  ...(TESTIMONIALS.length > 0 ? [{ label: "ld.nav.stories", id: "stories" }] : []),
 ];
 
 export default function Nav() {
@@ -21,6 +22,7 @@ export default function Nav() {
   const navigate = useNavigate();
   const location = useLocation();
   const { openAuth, user } = useApp();
+  const { t } = useT();
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 28);
@@ -50,7 +52,7 @@ export default function Nav() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${scrolled ? "border-b border-[#3a342b] bg-onyx/92 backdrop-blur" : "border-b border-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:py-5">
-        <Link to="/" aria-label="Twofold home" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        <Link to="/" aria-label={t("ld.nav.home")} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           <Logo dark />
         </Link>
 
@@ -61,7 +63,7 @@ export default function Nav() {
               onClick={() => goSection(l.id)}
               className="text-[12px] uppercase tracking-[0.2em] text-ivory/70 transition hover:text-ivory cursor-pointer"
             >
-              {l.label}
+              {t(l.label)}
             </button>
           ))}
         </nav>
@@ -71,19 +73,19 @@ export default function Nav() {
             onClick={() => (user ? navigate("/planner") : openAuth())}
             className="hidden text-[12px] uppercase tracking-[0.2em] text-ivory/70 transition hover:text-ivory sm:block cursor-pointer"
           >
-            {user ? user.name.split(" ")[0] : "Sign in"}
+            {user ? user.name.split(" ")[0] : t("ld.nav.signIn")}
           </button>
           <Link
             to="/planner"
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-champagne px-3.5 py-3 text-[11px] font-medium uppercase tracking-[0.18em] text-onyx transition-colors duration-300 hover:bg-[#d8b97c] sm:px-4"
           >
-            {user ? "Open planner" : "Start free"}
+            {user ? t("ld.nav.open") : t("ld.nav.start")}
             <ArrowUpRight size={13} aria-hidden="true" className="hidden sm:block" />
           </Link>
           <button
             className="p-2 text-ivory md:hidden cursor-pointer"
             onClick={() => setOpen(true)}
-            aria-label="Open menu"
+            aria-label={t("ld.nav.menu")}
             aria-expanded={open}
           >
             <Menu size={20} />
@@ -99,7 +101,7 @@ export default function Nav() {
           >
             <div className="flex items-center justify-between">
               <Logo dark />
-              <button onClick={() => setOpen(false)} aria-label="Close menu" className="p-2.5 text-ivory cursor-pointer">
+              <button onClick={() => setOpen(false)} aria-label={t("ld.nav.close")} className="p-2.5 text-ivory cursor-pointer">
                 <X size={18} />
               </button>
             </div>
@@ -112,7 +114,7 @@ export default function Nav() {
                   onClick={() => goSection(l.id)}
                   className="text-left font-display text-4xl text-ivory/90 transition hover:text-champagne cursor-pointer"
                 >
-                  {l.label}
+                  {t(l.label)}
                 </motion.button>
               ))}
             </nav>
@@ -121,10 +123,10 @@ export default function Nav() {
               className="mt-auto flex flex-col gap-3"
             >
               <Link to="/planner" onClick={() => setOpen(false)} className="rounded-[2px] bg-champagne px-6 py-4 text-center text-[12px] font-medium uppercase tracking-[0.2em] text-onyx">
-                {user ? "Open planner" : "Start free"}
+                {user ? t("ld.nav.open") : t("ld.nav.start")}
               </Link>
               <button onClick={() => { setOpen(false); if (user) navigate("/planner"); else openAuth(); }} className="rounded-[2px] border border-ivory/25 px-6 py-4 text-[12px] uppercase tracking-[0.2em] text-ivory cursor-pointer">
-                {user ? `Signed in as ${user.name.split(" ")[0]}` : "Sign in"}
+                {user ? t("ld.nav.signedIn", { name: user.name.split(" ")[0] }) : t("ld.nav.signIn")}
               </button>
             </motion.div>
           </motion.div>
