@@ -4,30 +4,32 @@ import { motion } from "framer-motion";
 import { ArrowRight, Compass, HeartHandshake } from "lucide-react";
 import { Logo } from "../components/ui";
 import { usePrefersReducedMotion } from "../lib/store";
+import { spoken, useT } from "../lib/i18n";
 
 /** Top-level 404 for any unrecognised hash route. */
 export default function NotFound() {
   const reduced = usePrefersReducedMotion();
+  const { t, locale } = useT();
   useEffect(() => {
     // a reset link passes through here for a moment before AuthLinks moves on,
     // so give the title back rather than leaving "not found" on the next page
     const prev = document.title;
-    document.title = "Page not found — Twofold";
+    document.title = t("nf.title");
     return () => { document.title = prev; };
-  }, []);
+  }, [t]);
   return (
-    <div className="relative flex min-h-[100svh] flex-col overflow-hidden">
+    <div className="relative flex min-h-[100svh] flex-col overflow-hidden" lang={spoken(locale)}>
       <span className="inv-petal" style={{ left: "16%", animationDuration: "12s" }} aria-hidden="true" />
       <span className="inv-petal" style={{ left: "52%", animationDuration: "14s", animationDelay: "3s" }} aria-hidden="true" />
       <span className="inv-petal" style={{ left: "81%", animationDuration: "11s", animationDelay: "6s" }} aria-hidden="true" />
 
       <header className="flex items-center justify-between px-6 py-6 sm:px-10">
-        <Link to="/" aria-label="Twofold home"><Logo /></Link>
+        <Link to="/" aria-label={t("ld.nav.home")}><Logo /></Link>
         <Link
           to="/planner"
           className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-5 py-2.5 text-[0.8rem] font-medium text-ink backdrop-blur transition hover:border-ink/45"
         >
-          <HeartHandshake size={14} className="text-blush-deep" /> Open planner
+          <HeartHandshake size={14} className="text-blush-deep" /> {t("ld.nav.open")}
         </Link>
       </header>
 
@@ -38,7 +40,7 @@ export default function NotFound() {
           transition={{ duration: 0.7 }}
           className="text-[0.66rem] font-medium uppercase tracking-[0.32em] text-gold-deep"
         >
-          Off the seating chart
+          {t("nf.kicker")}
         </motion.p>
         <motion.h1
           initial={reduced ? false : { opacity: 0, y: 30 }}
@@ -54,7 +56,7 @@ export default function NotFound() {
           transition={{ duration: 0.9, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
           className="mt-4 max-w-md font-display text-2xl italic leading-snug text-ink-2 sm:text-3xl"
         >
-          This page wasn't on the guest list.
+          {t("nf.line")}
         </motion.p>
         <motion.p
           initial={reduced ? false : { opacity: 0 }}
@@ -62,8 +64,7 @@ export default function NotFound() {
           transition={{ duration: 0.9, delay: 0.34 }}
           className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-ink-mute"
         >
-          The address may have changed, or the link lost a letter on the way. Either way —
-          everything worth finding is one tap away.
+          {t("nf.body")}
         </motion.p>
 
         <motion.div
@@ -76,20 +77,20 @@ export default function NotFound() {
             to="/"
             className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-8 py-4 text-[0.92rem] font-medium text-cream shadow-lift transition-all duration-300 hover:bg-ink/85 active:scale-[0.97]"
           >
-            Back to Twofold
+            {t("nf.back")}
             <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
           <Link
             to="/planner"
             className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white/50 px-7 py-4 text-[0.92rem] font-medium text-ink backdrop-blur transition-all duration-300 hover:border-ink/45 hover:bg-white/80"
           >
-            <Compass size={16} className="text-sage-deep" /> Into the planner
+            <Compass size={16} className="text-sage-deep" /> {t("nf.planner")}
           </Link>
         </motion.div>
       </main>
 
       <p className="pb-8 text-center text-[0.66rem] font-medium uppercase tracking-[0.3em] text-ink-mute/60">
-        twofold · two of you, one plan
+        {t("nf.foot")}
       </p>
     </div>
   );

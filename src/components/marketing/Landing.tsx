@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { STUDIO_DESIGNS, designPath, toInvitationData } from "../../../api/_lib/studioDesigns";
+import { spoken, useT } from "../../lib/i18n";
 import "./landing.css";
 
 /* =====================================================================
@@ -22,6 +23,8 @@ const reduceMotion = () =>
  * who has asked for less motion.
  */
 export function Duet({ active = true }: { active?: boolean }) {
+  const { t, locale } = useT();
+  const euros = (n: number) => new Intl.NumberFormat(spoken(locale), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
   const root = useRef<HTMLDivElement>(null);
   const curA = useRef<HTMLDivElement>(null);
   const curB = useRef<HTMLDivElement>(null);
@@ -54,9 +57,9 @@ export function Duet({ active = true }: { active?: boolean }) {
     };
     const steps: [number, () => void][] = [
       [600, () => at(sofiaStatus.current, curB.current)],
-      [1500, () => { setClickB((n) => n + 1); setSofiaComing(true); setFlash((n) => n + 1); say("b", "Boris marked the Lindqvists as coming"); }],
+      [1500, () => { setClickB((n) => n + 1); setSofiaComing(true); setFlash((n) => n + 1); say("b", t("ld.duet.noteB")); }],
       [1600, () => at(flowers.current, curA.current, 30)],
-      [1500, () => { setClickA((n) => n + 1); setFlowerSpend(2100); say("a", "Ana moved flowers to €2,100"); }],
+      [1500, () => { setClickA((n) => n + 1); setFlowerSpend(2100); say("a", t("ld.duet.noteA", { amount: euros(2100) })); }],
       [2400, park],
       [2600, () => { setSofiaComing(false); setFlowerSpend(1800); }],
     ];
@@ -68,36 +71,38 @@ export function Duet({ active = true }: { active?: boolean }) {
     park();
     timers.push(window.setTimeout(run, 900));
     return () => timers.forEach(clearTimeout);
-  }, [active]);
+    // restarts when the language arrives, so the notes speak it too
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, t]);
 
   const still = !active || reduceMotion();
 
   return (
-    <div ref={root} className="tf-planner" aria-label="A shared plan: both partners see each other's changes as they happen">
+    <div ref={root} className="tf-planner" aria-label={t("ld.duet.label")}>
       <div className="tf-p-top">
         <div>
           <p className="tf-p-who">Ana &amp; Boris</p>
-          <p className="tf-p-when">Saturday 12 June 2027 · Lake Como</p>
+          <p className="tf-p-when">{t("ld.duet.when")}</p>
         </div>
-        <p className="tf-p-here"><span className="tf-av a" aria-hidden="true">A</span><span className="tf-av b" aria-hidden="true">B</span><span>both here</span></p>
+        <p className="tf-p-here"><span className="tf-av a" aria-hidden="true">A</span><span className="tf-av b" aria-hidden="true">B</span><span>{t("ld.duet.here")}</span></p>
       </div>
-      <p className="tf-p-tabs" aria-hidden="true"><b>Guests</b><span>Budget</span><span>Seating</span></p>
+      <p className="tf-p-tabs" aria-hidden="true"><b>{t("ld.duet.guests")}</b><span>{t("ld.duet.budget")}</span><span>{t("ld.duet.seating")}</span></p>
       <ul className="tf-rows">
-        <li><span><span className="tf-g-name">Amara &amp; Kwame Okafor</span><span className="tf-g-sub">2 · garden risotto</span></span><span className="tf-st yes">Coming</span></li>
-        <li><span><span className="tf-g-name">Liam Bennett</span><span className="tf-g-sub">1 · best man</span></span><span className="tf-st yes">Coming</span></li>
+        <li><span><span className="tf-g-name">Amara &amp; Kwame Okafor</span><span className="tf-g-sub">{t("ld.duet.risotto")}</span></span><span className="tf-st yes">{t("ld.duet.coming")}</span></li>
+        <li><span><span className="tf-g-name">Liam Bennett</span><span className="tf-g-sub">{t("ld.duet.bestMan")}</span></span><span className="tf-st yes">{t("ld.duet.coming")}</span></li>
         <li key={flash} className={flash ? "tf-flash" : ""}>
-          <span><span className="tf-g-name">Sofia &amp; Erik Lindqvist</span><span className="tf-g-sub">2 · sea bass</span></span>
-          <span ref={sofiaStatus} className={`tf-st ${sofiaComing ? "yes" : "wait"}`}>{sofiaComing ? "Coming" : "Not yet"}</span>
+          <span><span className="tf-g-name">Sofia &amp; Erik Lindqvist</span><span className="tf-g-sub">{t("ld.duet.bass")}</span></span>
+          <span ref={sofiaStatus} className={`tf-st ${sofiaComing ? "yes" : "wait"}`}>{sofiaComing ? t("ld.duet.coming") : t("ld.duet.notYet")}</span>
         </li>
-        <li><span><span className="tf-g-name">Marcus Silva</span><span className="tf-g-sub">1 · vegan</span></span><span className="tf-st wait">Not yet</span></li>
+        <li><span><span className="tf-g-name">Marcus Silva</span><span className="tf-g-sub">{t("ld.duet.vegan")}</span></span><span className="tf-st wait">{t("ld.duet.notYet")}</span></li>
       </ul>
       <div className="tf-p-budget">
-        <span className="tf-lbl">Flowers</span>
-        <span ref={flowers} className="tf-val">€{flowerSpend.toLocaleString("en-GB")} <small>of €2,500</small></span>
+        <span className="tf-lbl">{t("ld.duet.flowers")}</span>
+        <span ref={flowers} className="tf-val">{euros(flowerSpend)} <small>{t("ld.duet.of", { total: euros(2500) })}</small></span>
         <span className="tf-bar" aria-hidden="true"><i style={{ width: `${(flowerSpend / 2500) * 100}%` }} /></span>
       </div>
       <p className={`tf-feed ${note ? "on" : ""}`} aria-live="polite">
-        {note && <><span className={`tf-av ${note.who}`} aria-hidden="true">{note.who === "a" ? "A" : "B"}</span><span>{note.text}</span><small>just now</small></>}
+        {note && <><span className={`tf-av ${note.who}`} aria-hidden="true">{note.who === "a" ? "A" : "B"}</span><span>{note.text}</span><small>{t("ld.duet.now")}</small></>}
       </p>
       {!still && (
         <>
@@ -123,6 +128,7 @@ export function Duet({ active = true }: { active?: boolean }) {
  * reduced motion the card is simply open.
  */
 export function FoldHero() {
+  const { t } = useT();
   const stage = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(reduceMotion());
 
@@ -155,11 +161,11 @@ export function FoldHero() {
         <div className="tf-card">
           <div className="tf-inside">
             <div className="tf-copy">
-              <h1>Two of you.<em>One plan.</em></h1>
-              <p>The wedding planner you share. Guests, budget, seating and invitations, open for both of you and updated live.</p>
+              <h1>{t("ld.hero.a")}<em>{t("ld.hero.b")}</em></h1>
+              <p>{t("ld.hero.body")}</p>
               <div className="tf-ctas">
-                <Link to="/planner" className="tf-btn gold">Start planning, free</Link>
-                <button type="button" onClick={toInvitations} className="tf-btn line-dark">See the invitations</button>
+                <Link to="/planner" className="tf-btn gold">{t("ld.hero.start")}</Link>
+                <button type="button" onClick={toInvitations} className="tf-btn line-dark">{t("ld.hero.see")}</button>
               </div>
             </div>
             <Duet active={open} />
@@ -167,12 +173,12 @@ export function FoldHero() {
           <div className="tf-cover" aria-hidden="true">
             <div className="tf-face">
               <img src="/brand/twofold-wordmark-on-dark.svg" alt="" width={520} height={81} />
-              <p>Two of you. One plan.</p>
+              <p>{t("ld.hero.a")} {t("ld.hero.b")}</p>
             </div>
             <div className="tf-back" />
           </div>
         </div>
-        <p className="tf-hint" aria-hidden="true">Scroll to open</p>
+        <p className="tf-hint" aria-hidden="true">{t("ld.hero.hint")}</p>
       </div>
     </section>
   );
@@ -180,13 +186,8 @@ export function FoldHero() {
 
 /* ------------------------------ the invitations ------------------------------ */
 
-const SHELF: { id: string; line: string }[] = [
-  { id: "celestial", line: "the sky over your venue, that night" },
-  { id: "palm-springs", line: "your initials set in the pool" },
-  { id: "art-deco", line: "brass gates on a lacquer plaque" },
-  { id: "riviera", line: "a postcard from the coast" },
-  { id: "tide", line: "a card the sea washes clean" },
-];
+/** each with its one line, "ld.shelf.<id>" */
+const SHELF: { id: string }[] = [{ id: "celestial" }, { id: "palm-springs" }, { id: "art-deco" }, { id: "riviera" }, { id: "tide" }];
 
 /** a sample couple, so a visitor can open a design and see it working */
 function openSample(id: string) {
@@ -203,6 +204,7 @@ function openSample(id: string) {
 }
 
 export function InvitationShelf() {
+  const { t } = useT();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = SHELF.length;
@@ -217,28 +219,28 @@ export function InvitationShelf() {
   return (
     <section id="invitations" className="tf-shelf" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)}>
       <div className="tf-shelf-text">
-        <h2>Not templates. <em>Each one is its own.</em></h2>
-        <p>Invitations made like stationery and sent as a link. Each one is a page your guests can open, keep and reply on.</p>
+        <h2>{t("ld.shelf.a")} <em>{t("ld.shelf.b")}</em></h2>
+        <p>{t("ld.shelf.body")}</p>
       </div>
       <div className="tf-deck-wrap">
-        <div className="tf-deck" aria-roledescription="carousel" aria-label="Invitation designs">
+        <div className="tf-deck" aria-roledescription="carousel" aria-label={t("ld.shelf.label")}>
           {SHELF.map((s, k) => {
             let d = (k - i + n) % n;
             if (d > n / 2) d -= n;
             const name = STUDIO_DESIGNS.find((x) => x.id === s.id)?.name ?? s.id;
             return (
               <div key={s.id} className="tf-phone" data-pos={Math.max(-2, Math.min(2, d))} aria-hidden={d !== 0}>
-                <img src={`/landing/inv-${s.id}.jpg`} alt={`${name} invitation`} width={600} height={1298} loading={k === 0 ? "eager" : "lazy"} />
+                <img src={`/landing/inv-${s.id}.jpg`} alt={t("ld.shelf.alt", { name })} width={600} height={1298} loading={k === 0 ? "eager" : "lazy"} />
               </div>
             );
           })}
         </div>
         <div className="tf-shelf-ctrl">
-          <button type="button" className="tf-round" onClick={() => step(-1)} aria-label="Previous design"><ChevronLeft size={18} /></button>
-          <p className="tf-shelf-name" aria-live="polite"><b>{cur?.name}</b><span>{SHELF[i].line}</span></p>
-          <button type="button" className="tf-round" onClick={() => step(1)} aria-label="Next design"><ChevronRight size={18} /></button>
+          <button type="button" className="tf-round" onClick={() => step(-1)} aria-label={t("ld.shelf.prev")}><ChevronLeft size={18} /></button>
+          <p className="tf-shelf-name" aria-live="polite"><b>{cur?.name}</b><span>{t(`ld.shelf.${SHELF[i].id}`)}</span></p>
+          <button type="button" className="tf-round" onClick={() => step(1)} aria-label={t("ld.shelf.next")}><ChevronRight size={18} /></button>
         </div>
-        <button type="button" className="tf-btn line" onClick={() => openSample(SHELF[i].id)}>Open {cur?.name}</button>
+        <button type="button" className="tf-btn line" onClick={() => openSample(SHELF[i].id)}>{t("ld.shelf.open", { name: cur?.name ?? "" })}</button>
       </div>
     </section>
   );
@@ -248,30 +250,31 @@ export function InvitationShelf() {
 
 /** a real sequence, so the steps are numbered: message, invitation, reply */
 export function GuestSide() {
+  const { t } = useT();
   return (
     <section id="guests" className="tf-guests">
-      <h2>Your guests get an invitation, <em>not a form.</em></h2>
+      <h2>{t("ld.guests.a")} <em>{t("ld.guests.b")}</em></h2>
       <ol className="tf-steps">
         <li>
           <div className="tf-step-art tf-msg" aria-hidden="true">
-            <p className="tf-bubble">We're getting married! Everything is here, and you can reply in a tap.<span>Open the invitation →</span></p>
+            <p className="tf-bubble">{t("ld.guests.bubble")}<span>{t("ld.guests.openInv")}</span></p>
           </div>
-          <h3><span>1</span>You send one link</h3>
-          <p>By WhatsApp, a text, an email or a family group chat. However you usually reach them.</p>
+          <h3><span>1</span>{t("ld.guests.s1")}</h3>
+          <p>{t("ld.guests.s1.body")}</p>
         </li>
         <li>
           <div className="tf-step-art tf-inv" aria-hidden="true"><img src="/landing/inv-tide.jpg" alt="" width={600} height={1298} loading="lazy" /></div>
-          <h3><span>2</span>They open your invitation</h3>
-          <p>Your design, your words, the day, the place, the schedule. No app, no account.</p>
+          <h3><span>2</span>{t("ld.guests.s2")}</h3>
+          <p>{t("ld.guests.s2.body")}</p>
         </li>
         <li>
           <div className="tf-step-art tf-reply" aria-hidden="true">
-            <p className="tf-r-q">Will you be there?</p>
-            <p className="tf-r-a">Joyfully, yes · 2 · sea bass</p>
-            <p className="tf-r-land"><span className="tf-st yes">Coming</span> Sofia &amp; Erik Lindqvist</p>
+            <p className="tf-r-q">{t("ld.guests.q")}</p>
+            <p className="tf-r-a">{t("ld.guests.ans")}</p>
+            <p className="tf-r-land"><span className="tf-st yes">{t("ld.duet.coming")}</span> Sofia &amp; Erik Lindqvist</p>
           </div>
-          <h3><span>3</span>Their reply lands in your list</h3>
-          <p>Coming or not, how many, meals and notes, straight into the guest list you both share.</p>
+          <h3><span>3</span>{t("ld.guests.s3")}</h3>
+          <p>{t("ld.guests.s3.body")}</p>
         </li>
       </ol>
     </section>
@@ -281,11 +284,12 @@ export function GuestSide() {
 /* ------------------------------ honest notes ------------------------------ */
 
 export function HonestNotes() {
+  const { t } = useT();
   return (
-    <section className="tf-notes" aria-label="What you can count on">
-      <p><b>One payment, if you upgrade at all.</b> No subscription, nothing to cancel.</p>
-      <p><b>No tracking.</b> No cookies, no ads, no selling your guest list.</p>
-      <p><b>Yours to take.</b> Export everything, or delete it all, whenever you like.</p>
+    <section className="tf-notes" aria-label={t("ld.notes.label")}>
+      <p><b>{t("ld.notes.payB")}</b> {t("ld.notes.pay")}</p>
+      <p><b>{t("ld.notes.trackB")}</b> {t("ld.notes.track")}</p>
+      <p><b>{t("ld.notes.yoursB")}</b> {t("ld.notes.yours")}</p>
     </section>
   );
 }
