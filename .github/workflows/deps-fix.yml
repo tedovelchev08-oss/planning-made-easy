@@ -1,0 +1,28 @@
+# TEMPORARY: regenerates package-lock.json on this branch (no local Node on the
+# Windows PC). Removed in the next commit.
+name: deps-fix
+on:
+  push:
+    branches: [ci/dependency-audit]
+    paths: [.github/workflows/deps-fix.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install react-router-dom@^7
+      - run: npm audit fix || true
+      - run: npm audit --omit=dev || true
+      - name: Commit the lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: npm audit fix, react-router-dom 7 (lockfile regenerated in CI)"
+          git push
