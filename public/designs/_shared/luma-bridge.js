@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=3', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=4', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
