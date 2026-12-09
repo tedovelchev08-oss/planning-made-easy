@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+    <meta name="twofold-text" content="fr de es it">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Generic on purpose: a crawler reads this, and design.js rewrites it with the
      couple's names the moment the page runs. Only crawlers ever see this wording. -->
@@ -132,7 +133,7 @@
   <section id="act1" class="act" data-io data-reel="02" data-luma-story>
     <header class="inter">
       <p class="reel rv">Reel 02 · Act I</p>
-      <h2><span class="mask"><span class="mask-in" style="--d:.1s">The <em>Meeting</em></span></span></h2>
+      <h2><span class="mask"><span class="mask-in" style="--d:.1s" data-tf-whole>The <em>Meeting</em></span></span></h2>
       <div class="rule rule-x" style="--d:.3s"></div>
     </header>
     <div class="story-grid">
@@ -159,7 +160,7 @@
   <section id="act2" class="act" data-io data-reel="03">
     <header class="inter">
       <p class="reel rv">Reel 03 · Act II</p>
-      <h2><span class="mask"><span class="mask-in" style="--d:.1s">The <em>Vows</em></span></span></h2>
+      <h2><span class="mask"><span class="mask-in" style="--d:.1s" data-tf-whole>The <em>Vows</em></span></span></h2>
       <div class="rule rule-x" style="--d:.3s"></div>
     </header>
     <div class="date-card">
@@ -180,7 +181,7 @@
   <section id="act3" class="act" data-io data-reel="04">
     <header class="inter">
       <p class="reel rv">Reel 04 · Act III</p>
-      <h2><span class="mask"><span class="mask-in" style="--d:.1s">The <em>Celebration</em></span></span></h2>
+      <h2><span class="mask"><span class="mask-in" style="--d:.1s" data-tf-whole>The <em>Celebration</em></span></span></h2>
       <div class="rule rule-x" style="--d:.3s"></div>
     </header>
     <div class="sheet rv">
@@ -193,7 +194,7 @@
   <section id="gallery-stage" data-reel="04">
     <div class="strip-sticky">
       <div class="strip-head">
-        <h2>The <em>Filmstrip</em></h2>
+        <h2 data-tf-whole>The <em>Filmstrip</em></h2>
         <p>Scroll to advance the reel</p>
       </div>
       <div class="strip">
@@ -209,7 +210,7 @@
     <div class="rsvp-wrap">
       <header class="inter">
         <p class="reel rv" id="rsvpTag">Reel 05 · The Reply</p>
-        <h2><span class="mask"><span class="mask-in" style="--d:.1s">Admit <em>Two</em></span></span></h2>
+        <h2><span class="mask"><span class="mask-in" style="--d:.1s" data-tf-whole>Admit <em>Two</em></span></span></h2>
         <div class="rule rule-x" style="--d:.3s"></div>
       </header>
       <div class="ticket rv" id="ticket">
@@ -400,7 +401,7 @@ let invitationData = {
 </script>
 
 <!-- Luma first: the core awaits window.lumaBoot -->
-<script src="../_shared/luma-bridge.js?v=18"></script>
+<script src="../_shared/luma-bridge.js?v=19"></script>
 
 
 <!-- Shared behaviour for every design: builder, save and share, countdown,
@@ -408,7 +409,7 @@ let invitationData = {
 <script src="../_shared/wedding-core.js?v=15"></script>
 <!-- This design only: the opening sequence, the reveal engine, the tear, and the
      seam onto the shared core. Loaded after the core so it can override by name. -->
-<script src="design.js?v=16"></script>
+<script src="design.js?v=17"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it
      leaves to its old builder. -->

@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=4', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=5', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -82,7 +82,7 @@
   /* Names, the registry and a line being typed are never swapped. Other
      editable lines are, when they are exactly a dictionary line: that is the
      design's English default, shown because the couple left it empty. */
-  var KEEP = '[data-follow-names],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul';
+  var KEEP = '[data-follow-names],[data-tf-whole],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul';
   var LABELS = ['placeholder', 'aria-label', 'title', 'alt'];
   // a field's own label and placeholder are the design's, even on a textarea
   var KEEP_LABELS = '[data-follow-names],.tf-editable,[contenteditable="true"],#luma-registry ul';
@@ -103,9 +103,31 @@
     });
     if (el.tagName === 'INPUT' && (el.type === 'submit' || el.type === 'button') && dict[norm(el.value)]) el.value = dict[norm(el.value)];
   }
+  /* A title split across an <em> ("The <em>Meeting</em>") is one line, not
+     two words: articles change with the noun. Marked data-tf-whole, it is
+     looked up whole and the translation's *…* becomes the <em>. */
+  function swapWhole(el) {
+    if (el.getAttribute('data-tf-done')) return;
+    var line = dict[norm(el.textContent)];
+    if (!line) return;
+    el.setAttribute('data-tf-done', '1');
+    var m = line.match(/^([^*]*)\*([^*]*)\*(.*)$/);
+    var em = el.querySelector('em');
+    if (m && em) {
+      em.textContent = m[2];
+      el.textContent = '';
+      el.appendChild(document.createTextNode(m[1]));
+      el.appendChild(em);
+      el.appendChild(document.createTextNode(m[3]));
+    } else {
+      el.textContent = line.replace(/\*/g, '');
+    }
+  }
   function translateTree(root) {
     if (root.nodeType === 3) { swapText(root); return; }
     if (root.nodeType !== 1) return;
+    if (root.hasAttribute('data-tf-whole')) swapWhole(root);
+    root.querySelectorAll('[data-tf-whole]').forEach(swapWhole);
     var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var n;
     while ((n = walk.nextNode())) swapText(n);

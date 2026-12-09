@@ -18,6 +18,12 @@ function storeSet(s,k,v){ try{ window[s].setItem(k,v); }catch(e){} }
 function txt(v,d){ v=(v==null?'':String(v)).trim(); return v||d||''; }
 function setText(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
 function initialsOf(a,b){ var x=txt(a).charAt(0).toUpperCase(), y=txt(b).charAt(0).toUpperCase(); return (x&&y)?(x+'·'+y):(x||y||''); /* LUMA: no sample initials */ }
+/* Words and dates in the invitation's language (luma-bridge.js); English without it. */
+var T = window.twofoldText || {
+  lang: 'en',
+  t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
+  date: function (iso, o) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o); }
+};
 function fmtDate(iso){ var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+' · '+pad2(p[1])+' · '+p[0] : (iso||''); }
 function fmtDateSlate(iso){ var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+'·'+pad2(p[1])+'·'+String(p[0]).slice(2) : (iso||''); }
 function mapsHref(q){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q||''); }
@@ -75,7 +81,7 @@ function buildSchedule(){
     var row=document.createElement('div'); row.className='sheet-row';
     row.style.transitionDelay=(i*70)+'ms'; row.classList.add('in');
     var act   = actionOf(it.title);
-    var label = 'Scene ' + romanOf(i+1);
+    var label = T.t('Scene {n}', { n: romanOf(i+1) });
     var title = act ? (label + ' \u2014 ' + act) : label;
     /* A real call sheet numbers its shots too. Keep whatever the sample shipped;
        derive a plausible one for rows the couple adds. */
@@ -128,7 +134,7 @@ function buildContent(){
   setText('venueAddr', txt(d.venueAddress,''));
   var vlink=document.getElementById('venueLink'); if(vlink) vlink.href=mapsHref((txt(d.venueName,'')+' '+txt(d.venueAddress,'')).trim());
   var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join(', ');
-  setText('dressLine', dress ? ('Dress code — '+dress) : '');
+  setText('dressLine', dress ? T.t('Dress code — {dress}', { dress: dress }) : '');
 
   /* Act I — story */
   setText('storyP1', txt(d.story1,''));
@@ -141,7 +147,7 @@ function buildContent(){
   /* RSVP wording */
   setText('rsvpTag', txt(d.rsvpTag,'Reel 05 · The Reply'));
   setText('rsvpDeadlinePrefix', txt(d.rsvpDeadlinePrefix,'Kindly reply by'));
-  setText('rsvpDeadlineText', txt(d.rsvpDeadline,''));
+  setText('rsvpDeadlineText', T.date(txt(d.rsvpDeadline,''), { day: 'numeric', month: 'long', year: 'numeric' }));
   setText('rsvpNameLabel', txt(d.rsvpNameLabel,'Your name'));
   setText('rsvpYesLabel', txt(d.rsvpYesLabel,'Joyfully attending'));
   setText('rsvpNoLabel', txt(d.rsvpNoLabel,'Regretfully declining'));
@@ -384,10 +390,12 @@ function weddingStart(){
 (function(){
   var el = document.getElementById('showtime');
   if(!el) return;
-  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   function write(){
     var start = weddingStart();
-    var v = start ? DAYS[start.getDay()] + '  \u00b7  Showtime ' + pad2(start.getHours()) + ':' + pad2(start.getMinutes()) : '';
+    /* built in the invitation's language, so the bridge never has to rewrite
+       it (and this, rewriting each second, never fights the bridge) */
+    var day = start ? start.getFullYear() + '-' + pad2(start.getMonth() + 1) + '-' + pad2(start.getDate()) : '';
+    var v = start ? T.date(day, { weekday: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }) + '  \u00b7  ' + T.t('Showtime {time}', { time: pad2(start.getHours()) + ':' + pad2(start.getMinutes()) }) : '';
     if(el.textContent !== v) el.textContent = v;
   }
   write(); setInterval(write, 1000);
@@ -610,12 +618,12 @@ function handleRsvp(e){
   try{
     var eg = document.getElementById('ecGuest'); if(eg) eg.textContent = name;
     var es = document.getElementById('ecGuestSub');
-    if(es) es.textContent = yes ? 'party of '+n+' \u00b7 orchestra seats held'
-                                : 'missed, with love \u00b7 a seat kept in our hearts';
+    if(es) es.textContent = yes ? T.t('party of {n} · orchestra seats held', { n: n })
+                                : T.t('missed, with love · a seat kept in our hearts');
     var ek = document.getElementById('ecGuestKick');
     if(ek) ek.textContent = yes ? 'RSVP received' : 'Held in absentia';
     var cg = document.getElementById('crGuest');
-    if(cg) cg.textContent = name + ' \u2014 and everyone in the audience';
+    if(cg) cg.textContent = T.t('{name} — and everyone in the audience', { name: name });
   }catch(err){}
   if(yes){
     /* Attending: the ticket is torn — you're admitted. */
