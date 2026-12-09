@@ -38,7 +38,26 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-08:
+As of 2026-12-09:
+
+- **2026-12-09 (Windows), all merged:**
+  - #171: `first_rsvp` is now tracked.
+  - #172: the designs' CREDITS.txt say Twofold.
+  - #173: a joined partner can be removed (migration 0026 `remove_partner()`, owner only; pgTAP block23; `InvitePartner.tsx`).
+  - #174: the planner's mesh layer is `inset: 0`, the likely cause of the dashboard being wider than an iPhone after zooming out. **Still to check:** pinch out on a real iPhone.
+  - #175, #176, #178-#183: **all 16 studio designs speak fr/de/es/it** (#177 closed when its base branch was deleted; #180 replaced it).
+- **How design translation works:**
+  - A design opts in with `<meta name="twofold-text" content="fr de es it">`. Without it, the design stays English, so it never shows mixed languages.
+  - `toInvitationData` passes `locale`. `luma-bridge.js` loads `_shared/i18n/<lang>.js` (one dictionary keyed by the exact English line) and swaps text nodes and labels as they appear (MutationObserver).
+  - Exempt from swapping: the couple's names, `.tf-editable`/contenteditable, textareas, and the registry list.
+  - `window.twofoldText` gives `{lang, t(line, vars), date(iso, opts)}`.
+  - Lines a design builds itself go through `T.t('… {token} …')` before any `toUpperCase()`.
+  - A title split across an `<em>` gets `data-tf-whole`; in the translation, `*…*` marks the em.
+  - Designs that spell dates in words ("the twelfth of June", "four o'clock") use the formatted date and numeric times in other languages, switched at draw time (`localise()`), since the language arrives with the data.
+  - Add lines with `python scripts/design-text-add.py batch.json` (`{"section", "lines": {en: {fr,de,es,it}}}`). `src/lib/design-text.test.ts` checks keys, `{tokens}` and non-empty values.
+  - **Bump the dictionaries' `?v=` in `loadDict` (now 8)** when they change, `luma-bridge.js?v=` in all 16 designs (now 22), and the design's own script `?v=`.
+- Plaster remake: three new directions were built and rejected ("they look like shit"). Parked until the owner has ElevenLabs credits; #170 and #131 stay drafts, not for merging.
+- On 2026-12-09, right after a deploy, the live demo showed the error screen for about 30 s (the edge served stale HTML). It cleared without action; if it recurs, wait a minute before debugging.
 
 - **2026-12-08 (Windows), all merged:** #157 founding prices charged at checkout (migration 0025:
   `purchases.founding`, `founding_status()`; the server decides, Stripe lookup keys
@@ -188,12 +207,9 @@ As of 2026-12-08:
      file, the GitHub integration could apply it to production. Same PR: on a phone the cookie note
      covered the sign-up button with no way to scroll it clear; it now sets `--notice-h` while open and
      the sign-in pages leave that room. **Still English:** the legal pages (lawyer's text: never
-     translate them ourselves) and the 16 studio designs with their field labels and track names
-     (`api/_lib/studioDesigns.ts`). The designs are a project of their own: about 350 fixed lines,
-     and 11 designs spell dates and set text in their own JS ("the twentieth of June"), as do
-     `wedding-core.js` and `luma-bridge.js` (`toLocaleDateString('en-US')`); half-translated would
-     mean mixed-language invitations. Plan: pass `locale` in `toInvitationData`, the bridge loads a
-     `_shared` dictionary keyed by the English line, each design's JS takes the locale, bump `?v=`. Translations are mine: a native speaker should read them
+     translate them ourselves), the studio designs' field labels and track names in the planner
+     (`api/_lib/studioDesigns.ts`), and the design names. **The 16 studio designs themselves are
+     translated (#175-#183, see the 2026-12-09 entry).** Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
      **Also in #145:** a guest who presses "Send my answer" before Cloudflare's check clears no
      longer loses the press: the page sends once it clears.
