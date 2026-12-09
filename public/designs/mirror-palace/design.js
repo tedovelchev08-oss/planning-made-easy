@@ -818,8 +818,11 @@
     if (when){
       const dp = String(invitationData.date || '').split('-');
       const day = dp.length === 3 ? new Date(+dp[0], +dp[1] - 1, +dp[2]) : null;
-      const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-      when.textContent = [day && !isNaN(day) ? DAYS[day.getDay()] : '', invitationData.time || '']
+      // the weekday in the invitation's language (luma-bridge.js)
+      const weekday = day && !isNaN(day)
+        ? (window.twofoldText ? window.twofoldText.date(dp.join('-'), { weekday: 'long' }) : day.toLocaleDateString('en-GB', { weekday: 'long' }))
+        : '';
+      when.textContent = [weekday, invitationData.time || '']
         .filter(Boolean).join(' \u00b7 ');
     }
     document.querySelectorAll('[data-sync="date"]').forEach(el => {
