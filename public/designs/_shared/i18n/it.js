@@ -303,5 +303,32 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Return to the invitation": "Torna all’invito",
   "Written in the credits as…": "Nei titoli di coda come…",
   "Also in the credits…": "Anche nei titoli di coda…",
-  "Photograph": "Fotografia"
+  "Photograph": "Fotografia",
+  // --- Palm Springs ---
+  "at {time}": "alle {time}",
+  "To {names}": "Per {names}",
+  "request the pleasure of your company, poolside": "hanno il piacere di invitarti, a bordo piscina",
+  "How it started": "Come è iniziata",
+  "Itinerary": "Programma",
+  "Good to know": "Da sapere",
+  "Cabana reservation": "Prenotazione della cabana",
+  "Accepts with pleasure": "Accetta con piacere",
+  "Declines with regret": "Declina con rammarico",
+  "Number in party": "Numero di persone",
+  "With": "Con",
+  "Dietary notes": "Note alimentari",
+  "A note": "Un messaggio",
+  "Reserve": "Prenota",
+  "Reserved": "Prenotato",
+  "Your reply is sealed and on its way.": "La tua risposta è sigillata e in viaggio.",
+  "Until then": "Fino ad allora",
+  "The invitation": "L’invito",
+  "The pool at the hotel, in the evening light": "La piscina dell’hotel, nella luce della sera",
+  "An itinerary in a leather holder on a lounger": "Un programma in una custodia di pelle su un lettino",
+  "The pool at dusk": "La piscina al tramonto",
+  // --- Palm Shadow ---
+  "With joy": "Con gioia",
+  "With regret": "Con rammarico",
+  "A note, if you like": "Due righe, se vuoi",
+  "Your reply is on its way to {names}.": "La tua risposta sta arrivando a {names}."
 };
