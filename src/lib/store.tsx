@@ -5,6 +5,7 @@ import { starterTasks } from "./starterTasks";
 import { loadLocale, translate } from "./i18n";
 import { formatLocale } from "./format";
 import { go } from "./go";
+import { track } from "./report";
 import {
   type Queue, bucketOf, clearQueue, countQueue, emptyQueue, loadQueue, mergeUnder, persistQueue, retryDelay, sendQueue,
 } from "./syncQueue";
@@ -429,6 +430,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })();
     return () => subscription?.unsubscribe();
   }, [mode, bootFor]);
+
+  // the funnel's fourth step: the couple's plan holds a guest's answer (live, or found on load).
+  // Real plans only, never the demo; track() records it once per browser.
+  useEffect(() => {
+    if (mode === "cloud" && db.rsvpLog.length > 0) track("first_rsvp");
+  }, [mode, db.rsvpLog.length]);
 
   /* pull RSVPs guests submitted while the planner was open / asleep */
   const pullFreshRsvps = useCallback(async () => {
