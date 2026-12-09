@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=1', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=2', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -79,9 +79,13 @@
   }
   var tx = window.twofoldText = { lang: 'en', locale: 'en-US', t: t, date: formatDate };
 
-  // whatever the couple typed is theirs, in their words: never swapped
-  var KEEP = '[data-edit],[data-follow],[data-follow-names],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul';
+  /* Names, the registry and a line being typed are never swapped. Other
+     editable lines are, when they are exactly a dictionary line: that is the
+     design's English default, shown because the couple left it empty. */
+  var KEEP = '[data-follow-names],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul';
   var LABELS = ['placeholder', 'aria-label', 'title', 'alt'];
+  // a field's own label and placeholder are the design's, even on a textarea
+  var KEEP_LABELS = '[data-follow-names],.tf-editable,[contenteditable="true"],#luma-registry ul';
   function swapText(node) {
     var raw = node.nodeValue;
     var line = dict[norm(raw)];
@@ -91,7 +95,7 @@
     node.nodeValue = raw.match(/^\s*/)[0] + line + raw.match(/\s*$/)[0];
   }
   function swapLabels(el) {
-    if (el.closest(KEEP)) return;
+    if (el.closest(KEEP_LABELS)) return;
     LABELS.forEach(function (a) {
       var v = el.getAttribute(a);
       var line = v && dict[norm(v)];
