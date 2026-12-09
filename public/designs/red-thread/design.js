@@ -16,6 +16,15 @@
    bind to nodes that must already exist, and the rail measures a DOM that must
    already be its final height.
    ============================================================ */
+
+/* Words and dates in the invitation's language (luma-bridge.js); English without it. */
+var T = window.twofoldText || {
+  lang: 'en',
+  t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
+  date: function (iso) { return iso; }
+};
+function bothNames(a, b) { return T.t('{a} and {b}', { a: a, b: b }); }
+
 function txt(v,d){ v=(v==null?'':String(v)).trim(); return v||d||''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function setText(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
@@ -132,7 +141,7 @@ function buildContent(){
   document.querySelectorAll('[data-sync="one"]').forEach(function(el){ el.textContent=w.couple.personOne; });
   document.querySelectorAll('[data-sync="two"]').forEach(function(el){ el.textContent=w.couple.personTwo; });
   document.querySelectorAll('[data-sync="date"]').forEach(function(el){ el.textContent=w.date.display; });
-  document.title = w.couple.personOne+' and '+w.couple.personTwo+' - The Red Thread';
+  document.title = bothNames(w.couple.personOne, w.couple.personTwo)+' - The Red Thread';
 
   var mark=document.querySelector('.nav-mark'); if(mark) mark.textContent=w.couple.initials;
 
@@ -184,7 +193,7 @@ function buildContent(){
   setText('rsvpSubmitLabel', txt(d.rsvpSubmitLabel,'Send our reply'));
   var jl=document.getElementById('joinLabel'); if(jl) jl.textContent=txt(d.rsvpAttendanceLabel,'Will You Join Us?');
 
-  var both = w.couple.personOne+' and '+w.couple.personTwo;
+  var both = bothNames(w.couple.personOne, w.couple.personTwo);
   setText('footNames', both + (w.date.year?(', '+w.date.year):''));
   setText('closeNames', both);
 
@@ -210,7 +219,7 @@ function buildContent(){
     function stamp(dt){ return dt.getUTCFullYear()+pad2(dt.getUTCMonth()+1)+pad2(dt.getUTCDate())+'T'+pad2(dt.getUTCHours())+pad2(dt.getUTCMinutes())+'00Z'; }
     var t0=hhmm(d.time), start=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],t0[0],t0[1])),
         end=new Date(start.getTime()+5*3600*1000);
-    var couple=w.couple.personOne+' and '+w.couple.personTwo;
+    var couple=bothNames(w.couple.personOne, w.couple.personTwo);
     var loc=[txt(d.venueName,''),txt(d.venueAddress,'')].filter(Boolean).join(', ');
     if(g){
       g.href='https://calendar.google.com/calendar/render?action=TEMPLATE'
@@ -762,7 +771,7 @@ if(reduced) finishEntry();
 
     if(!name){
       if(errorEl){
-        errorEl.textContent = 'Please add your name so we know who is replying.';
+        errorEl.textContent = T.t('Please add your name so we know who is replying.');
         errorEl.style.display = '';
       }
       if(nameEl) nameEl.focus();

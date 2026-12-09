@@ -11,6 +11,15 @@
    photographs are doing the work, and motion piled on top of them would be
    decoration rather than meaning.
    ============================================================ */
+
+/* Words and dates in the invitation's language (luma-bridge.js); English without it. */
+var T = window.twofoldText || {
+  lang: 'en',
+  t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
+  date: function (iso) { return iso; }
+};
+function bothNames(a, b) { return T.t('{a} and {b}', { a: a, b: b }); }
+
 function txt(v,d){ v=(v==null?'':String(v)).trim(); return v||d||''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function setText(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
@@ -24,7 +33,7 @@ function seasonOf(iso){
   var p=String(iso||'').split('-'); if(p.length!==3) return 'The Glasshouse';
   var m=+p[1], y=p[0];
   var s = (m<=2||m===12) ? 'Winter' : m<=5 ? 'Spring' : m<=8 ? 'Summer' : 'Autumn';
-  return s+' '+y;
+  return T.t(s+' {year}', { year: y });
 }
 
 /* The backdrops that ship with the design. A key that is not one of these
@@ -102,7 +111,7 @@ function renderGallery(){
   grid.innerHTML = items.map(function(it,i){
     var cls = i<4 ? ('g-item g'+(i+1)) : 'g-item g-extra';
     return '<div class="'+cls+'"><div class="ph">'+
-           (txt(it.photo,'')?'<img class="real" src="'+esc(it.photo)+'" alt="'+esc(wedding.couple.personOne+' and '+wedding.couple.personTwo)+'">':'')+
+           (txt(it.photo,'')?'<img class="real" src="'+esc(it.photo)+'" alt="'+esc(bothNames(wedding.couple.personOne, wedding.couple.personTwo))+'">':'')+
            '<div class="ph-tag"></div></div></div>';
   }).join('');
 }
@@ -114,7 +123,7 @@ function buildContent(){
   document.querySelectorAll('[data-sync="one"]').forEach(function(el){ el.textContent=w.couple.personOne; });
   document.querySelectorAll('[data-sync="two"]').forEach(function(el){ el.textContent=w.couple.personTwo; });
   document.querySelectorAll('[data-sync="date"]').forEach(function(el){ el.textContent=w.date.display; });
-  document.title = w.couple.personOne+' and '+w.couple.personTwo+' - The Glasshouse';
+  document.title = bothNames(w.couple.personOne, w.couple.personTwo)+' - The Glasshouse';
 
   var mark=document.querySelector('.nav-mark');
   /* LUMA: the couple's initials. The venue's first word made "VILLA" or
@@ -139,6 +148,7 @@ function buildContent(){
     var when=document.getElementById('heroWhen'), where=document.getElementById('heroWhere');
     var dateLong = (function(){
       var p=String(txt(d.date,'')).split('-'); if(p.length!==3) return w.date.display;
+      if (T.lang !== 'en') return T.date(txt(d.date,''), { day: 'numeric', month: 'long' });
       var M=['January','February','March','April','May','June','July','August',
              'September','October','November','December'];
       return 'The '+(+p[2])+ordinal(+p[2])+' of '+(M[+p[1]-1]||'');
@@ -204,7 +214,7 @@ function buildContent(){
      this page was showing either, so a guest never learned the deadline. */
   (function(){
     var by = txt(d.rsvpDeadline,''), pre = txt(d.rsvpDeadlinePrefix,'Kindly reply by');
-    setText('rsvpDeadlineLine', by ? (pre+' '+by) : '');
+    setText('rsvpDeadlineLine', by ? (T.t(pre)+' '+T.date(by)) : '');
     var mail = txt(d.rsvpEmailText,''), a = document.getElementById('rsvpEmailLink');
     if(a){
       a.textContent = mail;
@@ -214,7 +224,7 @@ function buildContent(){
   })();
   var jl=document.getElementById('joinLabel'); if(jl) jl.textContent=txt(d.rsvpAttendanceLabel,'Will You Join Us?');
 
-  var both = w.couple.personOne+' and '+w.couple.personTwo;
+  var both = bothNames(w.couple.personOne, w.couple.personTwo);
   setText('footNames', both + (w.date.year?(', '+w.date.year):''));
   setText('closeNames', both);
 
@@ -254,7 +264,7 @@ function buildCalendarLinks(d, w){
   function stamp(dt){ return dt.getUTCFullYear()+pad2(dt.getUTCMonth()+1)+pad2(dt.getUTCDate())+'T'+pad2(dt.getUTCHours())+pad2(dt.getUTCMinutes())+'00Z'; }
   var t0=hhmm(d.time), start=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],t0[0],t0[1])),
       end=new Date(start.getTime()+5*3600*1000);
-  var couple=w.couple.personOne+' and '+w.couple.personTwo;
+  var couple=bothNames(w.couple.personOne, w.couple.personTwo);
   var loc=[txt(d.venueName,''),txt(d.venueAddress,'')].filter(Boolean).join(', ');
   if(g){
     g.href='https://calendar.google.com/calendar/render?action=TEMPLATE'
