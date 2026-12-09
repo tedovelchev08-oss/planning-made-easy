@@ -14,6 +14,11 @@ function setText(id,v){ var el=document.getElementById(id); if(el) el.textConten
 function data(){ return (typeof invitationData==='object'&&invitationData)?invitationData:{}; }
 function pad2(n){ n=+n; return (n<10?'0':'')+n; }
 
+/* Words and dates in the invitation's language (luma-bridge.js); English without it. */
+var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+function isoOf(dt){ return dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate()); }
+function capFirst(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
 /* The pristine sample, for the drawer's "Start over". Captured at parse time,
    before the core's DOMContentLoaded init merges any shared-link payload. */
 var SAMPLE = (function(){ try{ return JSON.stringify(data()); }catch(e){ return null; } })();
@@ -45,6 +50,11 @@ function dateWords(withYear){
   if(own) return own;
   var dt = weddingDate();
   if(!dt) return '';
+  if(T.lang !== 'en'){
+    var o = { weekday:'long', day:'numeric', month:'long' };
+    if(withYear) o.year = 'numeric';
+    return capFirst(T.date(isoOf(dt), o));
+  }
   var s = DAYS[dt.getDay()]+', the '+ORD[dt.getDate()]+' of '+MONTHS[dt.getMonth()];
   return withYear ? s+' '+dt.getFullYear() : s;
 }
@@ -71,7 +81,11 @@ function postcardNote(){
   var one = txt(d.partner1,''), two = txt(d.partner2,'');
   if(own) return { body: own, sign: one+' & '+two };
   var when = dateWords(false), where = txt(d.venueName,'');
-  var body = "We're getting married"+(when ? ' on '+when.replace(/^(\w+), the/, '$1 the') : '')+(where ? ', at '+where : '')+'. Come and celebrate with us by the sea.';
+  var body = T.lang !== 'en'
+    ? T.t('We’re getting married{when}{where}. Come and celebrate with us by the sea.', {
+        when: when ? T.t(' on {date}', { date: when.charAt(0).toLowerCase()+when.slice(1) }) : '',
+        where: where ? T.t(', at {place}', { place: where }) : '' })
+    : "We're getting married"+(when ? ' on '+when.replace(/^(\w+), the/, '$1 the') : '')+(where ? ', at '+where : '')+'. Come and celebrate with us by the sea.';
   return { body: body, sign: one+' & '+two };
 }
 function writeNote(){
@@ -80,7 +94,7 @@ function writeNote(){
   host.textContent = '';
   var hi = document.createElement('p'); hi.className = 'pc-hi'; hi.textContent = txt(data().postcardGreeting,'Dear you,');
   var body = document.createElement('p'); body.className = 'pc-body'; body.textContent = n.body;
-  var love = document.createElement('p'); love.className = 'pc-love'; love.textContent = 'With love,';
+  var love = document.createElement('p'); love.className = 'pc-love'; love.textContent = T.t('With love,');
   var sign = document.createElement('p'); sign.className = 'pc-sign'; sign.textContent = n.sign;
   [hi, body, love, sign].forEach(function(el){ host.appendChild(el); });
 }
@@ -89,7 +103,8 @@ function writeNote(){
 function postmarkText(){
   var dt = weddingDate();
   var short = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  var date = dt ? pad2(dt.getDate())+' '+short[dt.getMonth()]+' '+String(dt.getFullYear()).slice(2) : '';
+  var mon = T.lang !== 'en' && dt ? T.date(isoOf(dt), { month:'short' }).replace('.', '').toUpperCase() : (dt ? short[dt.getMonth()] : '');
+  var date = dt ? pad2(dt.getDate())+' '+mon+' '+String(dt.getFullYear()).slice(2) : '';
   var place = txt(data().heroPlace,'') || txt(data().venueName,'');
   return { date: date, place: place.toUpperCase() };
 }
@@ -233,7 +248,7 @@ function calendarLinks(){
   function stamp(dt){ return dt.getUTCFullYear()+pad2(dt.getUTCMonth()+1)+pad2(dt.getUTCDate())+'T'+pad2(dt.getUTCHours())+pad2(dt.getUTCMinutes())+'00Z'; }
   var t0 = hhmm(d.time), start = new Date(Date.UTC(+p[0],+p[1]-1,+p[2],t0[0],t0[1])),
       end = new Date(start.getTime()+5*3600*1000);
-  var couple = txt(d.partner1,'')+' and '+txt(d.partner2,'');
+  var couple = T.t('{a} and {b}', { a: txt(d.partner1,''), b: txt(d.partner2,'') });
   var loc = [txt(d.venueName,''),txt(d.venueAddress,'')].filter(Boolean).join(', ');
   if(g){
     g.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
@@ -313,7 +328,7 @@ function buildContent(){
   setText('rsvpLead', txt(d.rsvpKicker,''));
   setText('rsvpTitle', txt(d.rsvpTag,'Will you join us?'));
   var dl = txt(d.rsvpDeadline,'');
-  setText('rsvpDeadline', dl ? (txt(d.rsvpDeadlinePrefix,'Kindly reply by')+' '+dl) : '');
+  setText('rsvpDeadline', dl ? (T.t(txt(d.rsvpDeadlinePrefix,'Kindly reply by'))+' '+T.date(dl)) : '');
   setText('rsvpNameLabel', txt(d.rsvpNameLabel,'Your name'));
   setText('joinLabel', txt(d.rsvpAttendanceLabel,'Will you be there?'));
   setText('rsvpYesLabel', txt(d.rsvpYesLabel,'Yes'));
