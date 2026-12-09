@@ -171,9 +171,13 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 /* ---------- atmospheric background ---------- */
+/* Exactly the screen. It was inset -20% for a drift animation (gone, see
+   below), which left a fixed layer 75px past each side of a phone: iOS
+   ignores body's overflow-x when zooming out, so a pinch showed the page
+   wider than the screen. */
 .ambient-mesh {
   position: fixed;
-  inset: -20%;
+  inset: 0;
   z-index: -2;
   background:
     radial-gradient(42% 38% at 18% 22%, rgb(227 207 165 / 0.36), transparent 70%),
@@ -183,7 +187,7 @@ body {
     var(--color-cream);
 }
 
-/* The mesh used to run `mesh-drift` infinitely. It is decorative, fixed, and
+/* The mesh used to run `mesh-drift` infinitely. It was decorative, fixed, and
    inset -20% (~140% of the viewport), so it kept a full-screen composited
    layer scaling for the entire session on every page. The gradient carries
    the atmosphere on its own; the drift was not load-bearing. */
