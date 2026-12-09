@@ -27,6 +27,13 @@
 (function(){
 'use strict';
 
+/* Words and dates in the invitation's language (luma-bridge.js); English without it. */
+var T = window.twofoldText || {
+  lang: 'en',
+  t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
+  date: function (iso, o) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o); }
+};
+
 /* ---- design-specific drawer fields -------------------------------------
    The core syncs anything with a data-mp-field attribute into
    invitationData under this key, so a field can be added in index.html
@@ -197,23 +204,23 @@ function buildWedding(){
     },
     date: dt, /* LUMA: the couple's date, never the sample one */
     hero:{
-      eyebrow:   txt(d.heroEyebrow,'The Wedding Of').toUpperCase(),
+      eyebrow:   T.t(txt(d.heroEyebrow,'The Wedding Of')).toUpperCase(),
       /* heroQuote is two lines in the shared data; this design shows one. */
       /* LUMA: without their own line, the place they marry, not a stock motto */
-      statement: txt((d.heroQuote||'').split('\n')[0], txt(d.venueName,'') ? 'At ' + txt(d.venueName,'') : '')
+      statement: T.t(txt((d.heroQuote||'').split('\n')[0], txt(d.venueName,'') ? T.t('At {place}', { place: txt(d.venueName,'') }) : ''))
     },
     story:{
-      title:      txt(d.storyTitle,'Our Story').toUpperCase(),
-      opener:     txt(d.storyOpener,'HOW IT BEGAN').toUpperCase(),
+      title:      T.t(txt(d.storyTitle,'Our Story')).toUpperCase(),
+      opener:     T.t(txt(d.storyOpener,'How it began')).toUpperCase(),
       /* LUMA: by default the rising lines are theirs (their names, then the
          month they marry) instead of "Two lives / One unexpected moment" */
       /* Luma sends "" for a field the couple left empty, so empty means
          unset here and their names are written instead. */
       statements: listOf(d.storyStatements || undefined,
-                    [txt(d.partner1,''), 'AND', txt(d.partner2,''),
-                     (function(){ var m = /^\d{4}-(\d{2})/.exec(txt(d.date,'')); return m ? 'ONE DAY IN ' + ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][+m[1]-1] : ''; })(),
-                     'US'].filter(Boolean).join(','))
-                    .map(s => s.toUpperCase())
+                    [txt(d.partner1,''), T.t('and'), txt(d.partner2,''),
+                     (function(){ var iso = txt(d.date,''); return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? T.t('One day in {month}', { month: T.date(iso, { month: 'long' }) }) : ''; })(),
+                     T.t('Us')].filter(Boolean).join(','))
+                    .map(s => T.t(s).toUpperCase())
     },
     ceremony:{
       time:        txt(d.time,''),
@@ -234,7 +241,7 @@ function buildWedding(){
          a default - wrapping it would put "Dinner, Music, Dancing" back on
          the page for a couple who deliberately cleared it. */
       words:   listOf(d.celebrationPlace, 'Dinner,Music,Dancing')
-                 .map(s => s.toUpperCase())
+                 .map(s => T.t(s).toUpperCase())
     },
     timeline: Array.isArray(d.schedule) ? d.schedule.map(ev => ({
       time: txt(ev.time,''), title: txt(ev.title,''), description: txt(ev.venue,'')
@@ -271,7 +278,7 @@ function buildContent(){
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const html = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
 
-  set('srTitle', `The wedding of ${w.couple.personOne} and ${w.couple.personTwo} — ${w.date.display}. ${w.hero.statement}`);
+  set('srTitle', `${T.t('The wedding of {a} and {b}', { a: w.couple.personOne, b: w.couple.personTwo })} — ${w.date.display}. ${w.hero.statement}`);
   html('brand', esc(w.couple.initials));
   /* The opening's engraved mark is the couple's own initials, not the
      sample ones sitting in the markup. */
@@ -333,7 +340,7 @@ function buildContent(){
      (assets/pour.jpg, photographed for this design), not a painted one. */
   if (heroImg) heroImg.src = txt(d.heroPhoto, '') || 'assets/pour.jpg';
   if (heroImg) heroImg.classList.toggle('is-pour', !txt(d.heroPhoto, ''));
-  if (heroImg) heroImg.alt = `${w.couple.personOne} and ${w.couple.personTwo}`;
+  if (heroImg) heroImg.alt = T.t("{a} and {b}", { a: w.couple.personOne, b: w.couple.personTwo });
 
   buildGallery();
   buildTimeline();
