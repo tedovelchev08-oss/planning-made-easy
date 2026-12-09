@@ -846,6 +846,21 @@ export async function withdrawInvite(weddingId: string, email: string): Promise<
   return (data ?? []).length > 0;
 }
 
+/** Partners who have joined this plan (their invite was used), newest first. Only the owner sees them. */
+export async function joinedPartners(weddingId: string): Promise<string[]> {
+  const { data, error } = await requireSb().from("wedding_invites").select("email")
+    .eq("wedding_id", weddingId).not("accepted_at", "is", null).order("accepted_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data as { email: string }[]).map((r) => r.email);
+}
+
+/** Takes a partner who has joined off the plan (0026, the owner only). False when they weren't on it. */
+export async function removePartner(weddingId: string, email: string): Promise<boolean> {
+  const { data, error } = await requireSb().rpc("remove_partner", { p_wedding: weddingId, p_email: email });
+  if (error) throw new Error(error.message);
+  return data === true;
+}
+
 /** Claims invites addressed to the signed-in account's email. */
 export async function acceptPendingInvites(): Promise<number> {
   const { data, error } = await requireSb().rpc("accept_pending_invite", {});

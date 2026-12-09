@@ -5,8 +5,10 @@ const invitePartner = vi.fn(async (_email: string) => {});
 const toast = vi.fn();
 const pendingInvites = vi.fn(async (_wedding: string): Promise<string[]> => []);
 const withdrawInvite = vi.fn(async (_wedding: string, _email: string) => true);
+const joinedPartners = vi.fn(async (_wedding: string): Promise<string[]> => []);
+const removePartner = vi.fn(async (_wedding: string, _email: string) => true);
 vi.mock("../../lib/store", () => ({ useApp: () => ({ invitePartner, toast }) }));
-vi.mock("../../lib/api", () => ({ pendingInvites, withdrawInvite }));
+vi.mock("../../lib/api", () => ({ pendingInvites, withdrawInvite, joinedPartners, removePartner }));
 const { default: InvitePartner } = await import("./InvitePartner");
 
 const open = () => render(<InvitePartner weddingId="w1" />);
@@ -73,5 +75,28 @@ describe("inviting your partner", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Remove the invite/ }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith("Couldn’t remove the invite", "offline", "warn"));
     expect(screen.getByText("theo@example.com")).toBeTruthy();
+  });
+
+  it("a partner who has joined can be taken off the plan, after a second press", async () => {
+    joinedPartners.mockResolvedValueOnce(["theo@example.com"]);
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove theo@example.com from the plan" }));
+    expect(removePartner).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("They lose access to the plan straight away");
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove theo@example.com from the plan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(removePartner).toHaveBeenCalledWith("w1", "theo@example.com"));
+    await waitFor(() => expect(screen.queryByText("theo@example.com")).toBeNull());
+    expect(toast).toHaveBeenCalledWith("Removed from the plan", "theo@example.com no longer has access.");
+  });
+
+  it("an invite that turns out to be used moves to the joined list", async () => {
+    pendingInvites.mockResolvedValueOnce(["theo@example.com"]);
+    withdrawInvite.mockResolvedValueOnce(false);
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove the invite for theo@example.com" }));
+    expect(await screen.findByRole("button", { name: "Remove theo@example.com from the plan" })).toBeTruthy();
   });
 });
