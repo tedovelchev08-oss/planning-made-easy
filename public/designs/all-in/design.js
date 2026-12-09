@@ -43,10 +43,14 @@ function weddingDate(){
   var dt = new Date(+p[0], +p[1]-1, +p[2]);
   return isNaN(dt) ? null : dt;
 }
+/* Words and dates in the invitation's language (luma-bridge.js); English without it. */
+var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+function isoOf(dt){ var p = function(n){ return (n<10?'0':'')+n; }; return dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate()); }
 function dateWords(){
   var own = txt(data().dateWords,'');
   if(own) return own;
   var dt = weddingDate(); if(!dt) return '';
+  if(T.lang !== 'en'){ var s = T.date(isoOf(dt), { weekday:'long', day:'numeric', month:'long', year:'numeric' }); return s.charAt(0).toUpperCase()+s.slice(1); }
   return DAYS[dt.getDay()]+', the '+ORD[dt.getDate()]+' of '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();
 }
 function initials(){
@@ -198,7 +202,7 @@ function calendarLinks(){
   function stamp(dt){ return dt.getUTCFullYear()+pad2(dt.getUTCMonth()+1)+pad2(dt.getUTCDate())+'T'+pad2(dt.getUTCHours())+pad2(dt.getUTCMinutes())+'00Z'; }
   var t0 = hhmm(d.time), start = new Date(Date.UTC(+p[0],+p[1]-1,+p[2],t0[0],t0[1])),
       end = new Date(start.getTime()+5*3600*1000);
-  var couple = txt(d.partner1,'')+' and '+txt(d.partner2,'');
+  var couple = T.t('{a} and {b}', { a: txt(d.partner1,''), b: txt(d.partner2,'') });
   var loc = [txt(d.venueName,''),txt(d.venueAddress,'')].filter(Boolean).join(', ');
   if(g){
     g.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
@@ -236,8 +240,9 @@ function buildContent(){
   syncAll('mono', initials());
   syncAll('dateWords', dateWords());
   syncAll('day', dt ? dt.getDate() : '');
-  syncAll('weekday', dt ? DAYS[dt.getDay()] : '');
-  syncAll('month', dt ? MONTHS[dt.getMonth()] : '');
+  var capW = function(s){ return s.charAt(0).toUpperCase()+s.slice(1); };
+  syncAll('weekday', !dt ? '' : T.lang !== 'en' ? capW(T.date(isoOf(dt), { weekday:'long' })) : DAYS[dt.getDay()]);
+  syncAll('month', !dt ? '' : T.lang !== 'en' ? capW(T.date(isoOf(dt), { month:'long' })) : MONTHS[dt.getMonth()]);
   syncAll('roman', dt ? ROMAN[dt.getMonth()] : '');
   syncAll('year', dt ? dt.getFullYear() : '');
   document.title = one+' & '+two+' - All In';
@@ -284,7 +289,7 @@ function buildContent(){
   setText('rsvpLead', txt(d.rsvpKicker,''));
   setText('rsvpTitle', txt(d.rsvpTag,"We're all in. Are you?"));
   var dl = txt(d.rsvpDeadline,'');
-  setText('rsvpDeadline', dl ? (txt(d.rsvpDeadlinePrefix,'Kindly reply by')+' '+dl) : '');
+  setText('rsvpDeadline', dl ? (T.t(txt(d.rsvpDeadlinePrefix,'Kindly reply by'))+' '+T.date(dl)) : '');
   setText('rsvpNameLabel', txt(d.rsvpNameLabel,'Your name'));
   setText('joinLabel', txt(d.rsvpAttendanceLabel,'Will you be there?'));
   setText('rsvpYesLabel', txt(d.rsvpYesLabel,'All in'));

@@ -16,6 +16,21 @@
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  /* In another language (luma-bridge.js): month and weekday names from the
+     browser, times and years as numbers. The spelled-out English ("the
+     twelfth of June", "four o'clock") has no faithful equivalent word for
+     word, so other languages get the formatted date instead. */
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var LOCAL = false;
+  function localise() { // at draw time: the language arrives with the couple's data
+    LOCAL = T.lang !== 'en';
+    if (!LOCAL || localise.done) return;
+    localise.done = true;
+    MONTHS = MONTHS.map(function (_, i) { return T.date('2027-' + (i < 9 ? '0' : '') + (i + 1) + '-15', { month: 'long' }); });
+    DAYS = DAYS.map(function (_, i) { return T.date('2027-06-' + (13 + i), { weekday: 'long' }); }); // 13 June 2027 is a Sunday
+  }
+  function capT(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   var ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth', 'twenty-sixth', 'twenty-seventh', 'twenty-eighth', 'twenty-ninth', 'thirtieth', 'thirty-first'];
   var SVG = 'http://www.w3.org/2000/svg';
 
@@ -125,13 +140,14 @@
 
   /* ---------- the couple's details, into the sheet and the page ---------- */
   function render(d) {
+    localise();
     var one = txt(d.partner1), two = txt(d.partner2);
     var dp = dateParts(d.date);
     var sched = Array.isArray(d.schedule) ? d.schedule : [];
     var venue = txt(d.venueName), address = txt(d.venueAddress);
     var town = address.split(',').map(function (s) { return s.trim(); }).filter(Boolean).pop() || '';
 
-    document.title = one + ' and ' + two + (dp ? ', ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    document.title = T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
     setText('.index .mark', (one.charAt(0) + two.charAt(0)).toUpperCase());
 
     // the sheet: printed on all three panels, so filled alike
@@ -139,7 +155,7 @@
     setText('.face .place.a', from);
     setText('.face .place.b', to);
     setText('.face .region', txt(d.chartTitle, town));
-    setText('.face .passage', from + ' to ' + to);
+    setText('.face .passage', T.t('{from} to {to}', { from: from, to: to }));
     setText('.face .sheetno', '');
     all('.face .sheetno').forEach(function (p) {
       if (!dp) return;
@@ -239,7 +255,7 @@
     }
 
     // the day
-    setText('#dayTitle', dp ? dp.weekday + ' the ' + ORD[dp.d] + ' of ' + dp.month + ', ' + dp.y + '.' : '');
+    setText('#dayTitle', !dp ? '' : LOCAL ? capT(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '.' : dp.weekday + ' the ' + ORD[dp.d] + ' of ' + dp.month + ', ' + dp.y + '.');
     var facts = document.querySelector('#the-day .facts');
     if (facts) {
       facts.textContent = '';
@@ -295,8 +311,8 @@
     if (!faq.length) { var ns = document.getElementById('notes'); if (ns) ns.classList.add('luma-empty'); }
 
     // the reply
-    setText('#rsvp-confirmed .after', 'You are on it, with a light of your own.' + (dp ? ' There is nothing else to do until ' + dp.month + '.' : ''));
-    setText('#footNames', one + ' and ' + two + (dp ? ', ' + dp.y : ''));
+    setText('#rsvp-confirmed .after', T.t('You are on it, with a light of your own.') + (dp ? ' ' + T.t('There is nothing else to do until {month}.', { month: dp.month }) : ''));
+    setText('#footNames', T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.y : ''));
 
     // the calendar links in page.js read this
     var start = clock(d.time);

@@ -12,6 +12,21 @@
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  /* In another language (luma-bridge.js): month and weekday names from the
+     browser, times and years as numbers. The spelled-out English ("the
+     twelfth of June", "four o'clock") has no faithful equivalent word for
+     word, so other languages get the formatted date instead. */
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var LOCAL = false;
+  function localise() { // at draw time: the language arrives with the couple's data
+    LOCAL = T.lang !== 'en';
+    if (!LOCAL || localise.done) return;
+    localise.done = true;
+    MONTHS = MONTHS.map(function (_, i) { return T.date('2027-' + (i < 9 ? '0' : '') + (i + 1) + '-15', { month: 'long' }); });
+    DAYS = DAYS.map(function (_, i) { return T.date('2027-06-' + (13 + i), { weekday: 'long' }); }); // 13 June 2027 is a Sunday
+  }
+  function capT(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   var ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth', 'twenty-sixth', 'twenty-seventh', 'twenty-eighth', 'twenty-ninth', 'thirtieth', 'thirty-first'];
   var ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -31,6 +46,7 @@
   /* 2027 -> "two thousand and twenty seven", as the original was cut */
   function under100(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : ''); }
   function yearWords(y) {
+    if (LOCAL) return String(y);
     var th = Math.floor(y / 1000), rest = y % 1000, hu = Math.floor(rest / 100), lo = rest % 100;
     var out = [];
     if (th) out.push(ONES[th] + ' thousand');
@@ -45,6 +61,7 @@
     var h = +m[1], mi = +(m[2] || 0), ap = (m[3] || '').toLowerCase();
     if (ap === 'p' && h < 12) h += 12;
     if (ap === 'a' && h === 12) h = 0;
+    if (LOCAL) return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
     var h12 = function (x) { x = x % 12; return ONES[x === 0 ? 12 : x]; };
     if (mi === 0) return h12(h) + " o'clock";
     if (mi === 15) return 'quarter past ' + h12(h);
@@ -71,6 +88,7 @@
   function real(url) { return /^(https:|blob:)/.test(txt(url)); }
 
   function render(d) {
+    localise();
     var one = txt(d.partner1), two = txt(d.partner2);
     var dp = dateParts(d.date);
     var sched = Array.isArray(d.schedule) ? d.schedule : [];
@@ -93,7 +111,7 @@
     var below = document.querySelector('.inscription .below');
     if (below && dp) {
       below.textContent = '';
-      below.appendChild(document.createTextNode('The ' + ORD[dp.d] + ' of ' + dp.month));
+      below.appendChild(document.createTextNode(LOCAL ? capT(T.date(txt(d.date), { day: 'numeric', month: 'long' })) : 'The ' + ORD[dp.d] + ' of ' + dp.month));
       below.appendChild(el('br'));
       below.appendChild(document.createTextNode(cap(yearWords(dp.y))));
     }
@@ -115,13 +133,13 @@
     var p2 = byId('storyP2'); if (p2) p2.hidden = blank(d.story2);
 
     // the day
-    setText('dayTitle', dp ? dp.weekday + ' the ' + ORD[dp.d] + ' of ' + dp.month : '');
+    setText('dayTitle', !dp ? '' : LOCAL ? capT(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })) : dp.weekday + ' the ' + ORD[dp.d] + ' of ' + dp.month);
     var facts = document.querySelector('#the-day .facts');
     if (facts) {
       facts.textContent = '';
       [['Where', venue], ['Address', address], ['Time', cap(timeWords(d.time))],
        ['Dress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. ')],
-       ['Reply by', txt(d.rsvpDeadline)]].forEach(function (f) {
+       ['Reply by', blank(d.rsvpDeadline) ? '' : T.date(txt(d.rsvpDeadline))]].forEach(function (f) {
         if (!f[1]) return;
         var div = el('div');
         div.appendChild(el('dt', null, f[0]));
@@ -153,7 +171,7 @@
         hours.appendChild(h);
       });
     }
-    setText('scheduleHeading', txt(d.scheduleHeading, sched.length ? 'From ' + timeWords(sched[0].time) : ''));
+    setText('scheduleHeading', txt(d.scheduleHeading, sched.length ? T.t('From {time}', { time: timeWords(sched[0].time) }) : ''));
     if (!sched.length) { var ss = byId('schedule'); if (ss) ss.classList.add('luma-empty'); }
 
     // plates: the couple's photographs
@@ -186,8 +204,8 @@
     if (!faq.length) { var fs = byId('faq'); if (fs) fs.classList.add('luma-empty'); }
 
     // the reply
-    setText('cutLead', dp ? 'Cut, the ' + ORD[dp.d] + ' of ' + dp.month : 'Cut');
-    setText('footNames', one + ' and ' + two + (dp ? ', ' + dp.y : ''));
+    setText('cutLead', !dp ? T.t('Cut') : LOCAL ? T.t('Cut, {date}', { date: T.date(txt(d.date), { day: 'numeric', month: 'long' }) }) : 'Cut, the ' + ORD[dp.d] + ' of ' + dp.month);
+    setText('footNames', T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.y : ''));
 
     // the calendar links in page.js read this
     var start = clock(d.time);
