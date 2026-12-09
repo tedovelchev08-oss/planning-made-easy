@@ -20,6 +20,12 @@
 (function () {
     'use strict';
 
+    // words and dates in the invitation's language (luma-bridge.js)
+    var T = window.twofoldText || {
+        t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
+        date: function (iso, o) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', o); }
+    };
+
     var SYNODIC = 29.530588853;      // mean lunar month, days
     var NEW_MOON_JD = 2451550.1;     // a known new moon: 2000-01-06 18:14 UT
     var J2000 = 2451545.0;
@@ -258,7 +264,7 @@
         var nameEl = document.getElementById('moon-phase-name');
         var litEl = document.getElementById('moon-phase-lit');
         if (nameEl) nameEl.textContent = phaseName(age);
-        if (litEl) litEl.textContent = Math.round(lit * 100) + '% lit';
+        if (litEl) litEl.textContent = T.t('{n}% lit', { n: Math.round(lit * 100) });
     }
 
     /* ---------- meteor showers ----------
@@ -365,8 +371,6 @@
        Hour marks of right ascension, which turn with the sky (so the rim is
        true for that night, not a decorative dial), and the night itself
        written round the top: where, when. */
-    var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
     function txt(v) { return String(v == null ? '' : v).trim(); }
 
@@ -374,10 +378,9 @@
         var data = (typeof invitationData === 'object' && invitationData) ? invitationData : {};
         var parts = txt(data.date).split('-');
         var bits = [];
-        if (txt(data.venueName)) bits.push('Above ' + txt(data.venueName));
+        if (txt(data.venueName)) bits.push(T.t('Above {place}', { place: txt(data.venueName) }));
         if (parts.length === 3) {
-            var dt = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-            bits.push(DAYS[dt.getDay()] + ' ' + (+parts[2]) + ' ' + MONTHS[+parts[1] - 1] + ' ' + parts[0]);
+            bits.push(T.date(txt(data.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/,/g, ''));
         }
         if (txt(data.time)) bits.push(txt(data.time));
         return bits.join('  ·  ');

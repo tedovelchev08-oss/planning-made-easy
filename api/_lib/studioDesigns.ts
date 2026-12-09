@@ -484,6 +484,8 @@ export function toInvitationData(w: PublicWedding, design: StudioDesign): Record
       given: !!r.purchased,
     })),
     isGuestView: true,
+    // the invitation's language: luma-bridge.js translates the design's own words and dates
+    locale: w.locale || "en-US",
   };
 }
 

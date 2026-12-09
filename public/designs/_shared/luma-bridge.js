@@ -15,6 +15,13 @@
  *     POST /api/rsvp, the same endpoint Luma's own invitation page uses.
  *   - ?preview=1: the couple's preview from the planner, read from
  *     localStorage "luma.designPreview"; nothing is sent from it.
+ *   - Language (designs with <meta name="twofold-text"> only): the
+ *     invitation's `locale` picks a dictionary in
+ *     _shared/i18n/<lang>.js (English line -> that language), loaded before
+ *     the design draws. Every text node and label that is exactly one of
+ *     those lines is swapped, now and whenever the design writes it later;
+ *     the couple's own words never are. Designs build dates and sentences
+ *     with window.twofoldText (t, date) instead of 'en-US'.
  */
 (function () {
   'use strict';
@@ -36,6 +43,100 @@
   var source = SOURCES.indexOf(params.get('src')) >= 0 ? params.get('src') : 'link';
 
   var state = { slug: null, guest: null, siteKey: null };
+
+  /* ------------------------------ language ------------------------------ */
+
+  var BRIDGE_SRC = (document.currentScript && document.currentScript.src) || window.location.href;
+  var LANGS = ['fr', 'de', 'es', 'it'];
+  var dict = null; // English line -> the invitation's language
+  function langOf(tag) {
+    var l = String(tag || '').toLowerCase().split(/[-_]/)[0];
+    return LANGS.indexOf(l) >= 0 ? l : 'en';
+  }
+  function norm(v) { return String(v).replace(/\s+/g, ' ').trim(); }
+  function t(line, vars) {
+    var out = (dict && dict[line]) || line;
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+    return out;
+  }
+  function loadDict(lang) {
+    if (lang === 'en') return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var el = document.createElement('script');
+      el.src = new URL('i18n/' + lang + '.js?v=1', BRIDGE_SRC).href;
+      el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
+      el.onerror = function () { resolve(null); }; // English, rather than no invitation
+      document.head.appendChild(el);
+    });
+  }
+  /* a yyyy-mm-dd date in the invitation's language; anything else as written */
+  function formatDate(iso, opts) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3 || !/^\d{4}$/.test(p[0])) return iso || '';
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var o = opts || { month: 'long', day: 'numeric', year: 'numeric' };
+    try { return d.toLocaleDateString(tx.locale, o); } catch (e) { return d.toLocaleDateString('en-US', o); }
+  }
+  var tx = window.twofoldText = { lang: 'en', locale: 'en-US', t: t, date: formatDate };
+
+  // whatever the couple typed is theirs, in their words: never swapped
+  var KEEP = '[data-edit],[data-follow],[data-follow-names],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul';
+  var LABELS = ['placeholder', 'aria-label', 'title', 'alt'];
+  function swapText(node) {
+    var raw = node.nodeValue;
+    var line = dict[norm(raw)];
+    if (!line || norm(raw) === line) return;
+    var p = node.parentElement;
+    if (!p || p.closest(KEEP)) return;
+    node.nodeValue = raw.match(/^\s*/)[0] + line + raw.match(/\s*$/)[0];
+  }
+  function swapLabels(el) {
+    if (el.closest(KEEP)) return;
+    LABELS.forEach(function (a) {
+      var v = el.getAttribute(a);
+      var line = v && dict[norm(v)];
+      if (line && line !== v) el.setAttribute(a, line);
+    });
+    if (el.tagName === 'INPUT' && (el.type === 'submit' || el.type === 'button') && dict[norm(el.value)]) el.value = dict[norm(el.value)];
+  }
+  function translateTree(root) {
+    if (root.nodeType === 3) { swapText(root); return; }
+    if (root.nodeType !== 1) return;
+    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walk.nextNode())) swapText(n);
+    swapLabels(root);
+    root.querySelectorAll('[placeholder],[aria-label],[title],[alt],input[type=submit],input[type=button]').forEach(swapLabels);
+  }
+  function startTranslating() {
+    if (!dict) return;
+    whenReady(function () {
+      document.documentElement.lang = tx.lang;
+      translateTree(document.body);
+      new MutationObserver(function (changes) {
+        changes.forEach(function (m) {
+          if (m.type === 'characterData') swapText(m.target);
+          else if (m.type === 'attributes') swapLabels(m.target);
+          else m.addedNodes.forEach(translateTree);
+        });
+      }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: LABELS });
+    });
+  }
+  /* the invitation's language, set up before the design sees its data */
+  function speak(inv) {
+    if (!inv) return inv;
+    /* a design speaks other languages only once all its own lines are in the
+       dictionary (<meta name="twofold-text">): half-translated would mix two
+       languages on one invitation */
+    if (!document.querySelector('meta[name="twofold-text"]')) return inv;
+    tx.locale = String(inv.locale || 'en-US');
+    tx.lang = langOf(tx.locale);
+    return loadDict(tx.lang).then(function (d) {
+      dict = d;
+      startTranslating();
+      return inv;
+    });
+  }
 
   document.documentElement.classList.add('luma-loading');
 
@@ -69,7 +170,13 @@
      failed). The returned promise never settles, so the core never renders
      the sample invitation underneath. */
   function notice(title, body, retry) {
-    whenReady(function () {
+    var lang = langOf(navigator.language);
+    tx.locale = navigator.language || 'en-US';
+    tx.lang = lang;
+    loadDict(lang).then(function (d) { dict = d; whenReady(paint); });
+    function paint() {
+      title = t(title);
+      body = t(body);
       var wrap = document.createElement('div');
       wrap.className = 'luma-notice';
       wrap.setAttribute('role', 'status');
@@ -82,7 +189,7 @@
       if (retry) {
         var a = document.createElement('a');
         a.href = window.location.href;
-        a.textContent = 'Try again';
+        a.textContent = t('Try again');
         wrap.appendChild(a);
       }
       document.body.innerHTML = '';
@@ -90,7 +197,7 @@
       document.body.appendChild(wrap);
       document.title = title;
       show();
-    });
+    }
     return new Promise(function () {});
   }
 
@@ -127,7 +234,7 @@
       });
   }
 
-  window.lumaBoot = load();
+  window.lumaBoot = load().then(speak);
 
   // the planner rewrites the preview as the couple types: follow it, gently
   if (preview) {
@@ -441,7 +548,7 @@
     a.target = '_blank';
     a.rel = 'noopener';
     a.style.cssText = 'color:inherit;text-decoration:none';
-    a.textContent = 'Made with Twofold · ' + window.location.host;
+    a.textContent = t('Made with Twofold') + ' · ' + window.location.host;
     p.appendChild(a);
     document.body.appendChild(p);
   }
@@ -478,7 +585,7 @@
 
     var sec = document.createElement('section');
     sec.id = 'luma-registry';
-    sec.setAttribute('aria-label', 'Our registry');
+    sec.setAttribute('aria-label', t('Our registry'));
     // its own ground, above the design's drawn decorations (a thread, stars)
     var ground = [host, document.body, document.documentElement].map(function (el) {
       return el ? window.getComputedStyle(el).backgroundColor : '';
@@ -486,11 +593,11 @@
     sec.style.color = look.color;
     if (ground) sec.style.backgroundColor = ground;
     var h = document.createElement('h2');
-    h.textContent = 'Our registry';
+    h.textContent = t('Our registry');
     h.style.fontFamily = face;
     var lead = document.createElement('p');
     lead.className = 'lr-lead';
-    lead.textContent = 'Having you there is the gift. If you would like to give something more, these are things we would love.';
+    lead.textContent = t('Having you there is the gift. If you would like to give something more, these are things we would love.');
     var ul = document.createElement('ul');
     items.forEach(function (it) {
       var li = document.createElement('li');
@@ -508,15 +615,15 @@
       if (it.given) {
         var g = document.createElement('span');
         g.className = 'lr-given';
-        g.textContent = 'Given';
+        g.textContent = t('Given');
         li.appendChild(g);
       } else if (it.url && /^https?:\/\//i.test(it.url)) {
         var a = document.createElement('a');
         a.href = it.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = 'View';
-        a.setAttribute('aria-label', 'View ' + it.name);
+        a.textContent = t('View');
+        a.setAttribute('aria-label', t('View {name}', { name: it.name }));
         li.appendChild(a);
       }
       ul.appendChild(li);
@@ -527,12 +634,6 @@
     if (host && host.tagName !== 'FOOTER' && host.parentNode) host.parentNode.insertBefore(sec, host.nextSibling);
     else if (host && host.parentNode) host.parentNode.insertBefore(sec, host);
     else document.body.appendChild(sec);
-  }
-
-  function formatDate(iso) {
-    var p = String(iso || '').split('-');
-    if (p.length < 3) return iso || '';
-    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   }
 
   /* ------------------------------ RSVPs ------------------------------ */
@@ -590,7 +691,7 @@
 
   function fail(message) {
     var el = document.getElementById('rsvp-error');
-    if (el) el.textContent = message;
+    if (el) el.textContent = t(message);
     return new Response(JSON.stringify({ error: message }), { status: 400, headers: { 'Content-Type': 'application/json' } });
   }
 
