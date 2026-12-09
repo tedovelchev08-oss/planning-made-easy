@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2c3a5c">
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="hour.css?v=1">
+<style>
+  html.luma-loading { background: #2c3a5c; }
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #1a2238; color: #f6ead6; font-family: 'Jost', sans-serif; position: relative; z-index: 3; }
+  .luma-notice h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: 32px; margin: 0; }
+  .luma-notice p { font-size: 16px; max-width: 30rem; margin: 0; opacity: .8; }
+  .luma-notice a { margin-top: 8px; color: #e6c48a; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+  .luma-check:empty { display: none; }
+</style>
+</head>
+<body>
+
+<!-- THE SKY. One evening behind the whole invitation: the guest's
+     scroll is the hour going by. Afternoon gold at the top, the sun
+     on the sea line at the names, dusk through the day's plans and
+     night, with stars, by the time they reply. -->
+<div class="sky" aria-hidden="true">
+  <div class="air"><div class="stars"></div><div class="sun"></div></div>
+  <div class="sea"><div class="glitter"></div><div class="swell"></div></div>
+</div>
+
+<main id="main">
+
+<section class="hero" id="hero">
+  <p class="date" id="heroDate"></p>
+  <p class="line" id="heroLine" data-edit="heroLine" data-edit-label="Above your names"></p>
+  <h1 class="names" id="heroNames"></h1>
+  <p class="sunset" id="sunsetLine" hidden>Sunset over <span id="sunsetPlace"></span> · <span id="sunsetTime" data-edit="sunsetTime" data-edit-label="Sunset that evening"></span></p>
+  <p class="scroll" aria-hidden="true">Scroll</p>
+</section>
+
+<section class="sec" id="story" data-luma-story>
+  <div class="wrap story">
+    <figure class="print" data-reveal hidden><img id="storyPhoto" alt="The two of you"></figure>
+    <div data-reveal>
+      <p class="eyebrow">How it began</p>
+      <h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline" data-luma-story-text></h2>
+      <p class="body" id="story-text-1" data-edit="story1" data-luma-story-text></p>
+      <p class="body" id="story-text-2" data-edit="story2" data-luma-story-text></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="the-day">
+  <div class="wrap narrow" data-reveal>
+    <p class="eyebrow">The day</p>
+    <p class="bigdate" id="bigDate"></p>
+    <p class="weekday" id="weekday"></p>
+    <dl class="facts" id="facts"></dl>
+    <p class="links">
+      <a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a>
+      <a id="gcal-link" href="#" target="_blank" rel="noopener">Google Calendar</a>
+      <a id="ics-link" href="#">Apple Calendar</a>
+    </p>
+  </div>
+</section>
+
+<section class="sec" id="schedule">
+  <div class="wrap narrow">
+    <h2 id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Above the order of the day"></h2>
+    <ol class="order" id="order" data-reveal></ol>
+  </div>
+</section>
+
+<section class="sec" id="gallery">
+  <div class="wrap">
+    <h2 id="galleryHeading" data-edit="galleryHeading" data-edit-label="Photographs heading"></h2>
+    <div class="prints" id="prints" data-reveal></div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap narrow">
+    <h2>Worth knowing</h2>
+    <div class="asks" id="asks" data-reveal></div>
+  </div>
+</section>
+
+<section class="sec" id="rsvp">
+  <div class="wrap narrow">
+    <div class="replycard" data-reveal>
+      <p class="eyebrow">Under the same stars</p>
+      <h2>Will you be there?</h2>
+      <p class="deadline" id="rsvp-deadline-text"></p>
+      <form class="reply" id="rsvp-form" name="rsvp" method="POST" novalidate>
+        <input type="hidden" name="form-name" value="rsvp">
+        <div class="field">
+          <label for="rsvpName">Your name</label>
+          <input type="text" id="rsvpName" name="guest_names" autocomplete="name" required>
+        </div>
+        <fieldset class="field">
+          <legend>Will you be there?</legend>
+          <div class="choice">
+            <label class="opt"><input type="radio" name="attending" value="yes" checked><span>With pleasure</span></label>
+            <label class="opt"><input type="radio" name="attending" value="no"><span>Sadly not</span></label>
+          </div>
+        </fieldset>
+        <div class="field two if-yes">
+          <span>
+            <label for="rsvp-guest-count">How many</label>
+            <select id="rsvp-guest-count" name="guest_count">
+              <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            </select>
+          </span>
+          <span>
+            <label for="rsvpDietary">Dietary notes</label>
+            <input type="text" id="rsvpDietary" name="dietary" placeholder="Optional">
+          </span>
+        </div>
+        <div class="field">
+          <label for="rsvpMessage">A note for us</label>
+          <textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea>
+        </div>
+        <button type="submit" class="send"><span>Send my answer</span></button>
+        <p class="err" id="rsvp-error" role="alert"></p>
+      </form>
+      <div class="done" id="rsvp-confirmed" hidden>
+        <p class="dline">Thank you.</p>
+        <p class="dsub" id="sentTo"></p>
+        <button type="button" class="again" id="rsvpAgain">Change my answer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="close" id="closingLine" data-edit="closingLine" data-edit-label="Under your names at the end"></p>
+  <p class="foot" id="footNames"></p>
+</footer>
+
+</main>
+
+<script src="../_shared/luma-bridge.js?v=14"></script>
+<script src="luma-hour.js?v=1"></script>
+</body>
+</html>
