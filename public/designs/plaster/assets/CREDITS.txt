@@ -17,5 +17,5 @@ stock.jpg  (the envelope and card paper)
            CSS multiply tints carry the colour; resized to 1000x667.
 
 The original design's sample photographs (a couple and Andalusian
-courtyards, also Pexels) are not shipped: on Luma every photograph on the
+courtyards, also Pexels) are not shipped: on Twofold every photograph on the
 page is the couple's own upload.

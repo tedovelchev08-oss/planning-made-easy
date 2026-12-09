@@ -57,7 +57,7 @@
                         }
                     }
                 } catch (e) {
-                    console.warn('Luma: the invitation could not be loaded', e);
+                    console.warn('Twofold: the invitation could not be loaded', e);
                 }
             }
             else if (shortLinkId) {

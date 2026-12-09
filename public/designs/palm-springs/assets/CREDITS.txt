@@ -11,5 +11,5 @@ frond.png      a palm shadow, cut from a photograph of one on a wall
 The mosaic medallion is drawn in the browser, tile by tile, from the couple's initials.
 
 Generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
-plan's commercial licence, from Luma's own art direction) and graded at
-file level: no third-party photograph, no people, owned by Luma.
+plan's commercial licence, from Twofold's own art direction) and graded at
+file level: no third-party photograph, no people, owned by Twofold.
