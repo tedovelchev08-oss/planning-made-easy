@@ -12,6 +12,20 @@
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
+  /* In another language (luma-bridge.js): month and weekday names from the
+     browser, times and years as numbers. The spelled-out English ("the
+     twelfth of June", "four o'clock") has no faithful equivalent word for
+     word, so other languages get the formatted date instead. */
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var LOCAL = false;
+  function localise() { // at draw time: the language arrives with the couple's data
+    LOCAL = T.lang !== 'en';
+    if (!LOCAL || localise.done) return;
+    localise.done = true;
+    MONTHS = MONTHS.map(function (_, i) { return T.date('2027-' + (i < 9 ? '0' : '') + (i + 1) + '-15', { month: 'long' }); });
+    DAYS = DAYS.map(function (_, i) { return T.date('2027-06-' + (13 + i), { weekday: 'long' }); }); // 13 June 2027 is a Sunday
+  }
+
   function blank(v) { return !v || !String(v).trim(); }
   function txt(v, d) { v = v == null ? '' : String(v).trim(); return v || d || ''; }
   function el(tag, cls, text) {
@@ -43,6 +57,7 @@
   function timeWords(t) {
     var c = clock(t);
     if (!c) return txt(t);
+    if (LOCAL) return (c.h < 10 ? '0' : '') + c.h + ':' + (c.mi < 10 ? '0' : '') + c.mi;
     var h12 = function (x) { x = x % 12; return ONES[x === 0 ? 12 : x]; };
     if (c.mi === 0) return h12(c.h) + ' o’clock';
     if (c.mi === 15) return 'quarter past ' + h12(c.h);
@@ -103,6 +118,7 @@
   }
 
   function render(d) {
+    localise();
     var one = txt(d.partner1), two = txt(d.partner2);
     var dp = dateParts(d.date);
     var sched = Array.isArray(d.schedule) ? d.schedule.filter(function (s) { return s && !blank(s.title); }) : [];
@@ -139,13 +155,13 @@
     if (story && blank(d.story1) && blank(d.story2) && blank(d.storyHeadline) && !real(d.heroPhoto)) story.classList.add('luma-empty');
 
     // the day
-    setText('dayTitle', dp ? dp.weekday + ', ' + dp.d + ' ' + dp.month : '');
+    setText('dayTitle', !dp ? '' : LOCAL ? cap(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })) : dp.weekday + ', ' + dp.d + ' ' + dp.month);
     var facts = document.querySelector('#the-day .facts');
     if (facts) {
       facts.textContent = '';
       [['Where', venue], ['Address', address], ['Time', clock(d.time) ? cap(timeWords(d.time)) : txt(d.time)],
        ['Dress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. ')],
-       ['Reply by', txt(d.rsvpDeadline)]].forEach(function (f) {
+       ['Reply by', blank(d.rsvpDeadline) ? '' : T.date(txt(d.rsvpDeadline))]].forEach(function (f) {
         if (!f[1]) return;
         var div = el('div');
         div.appendChild(el('dt', null, f[0]));
@@ -179,7 +195,7 @@
     }
     drawCurve(byId('tideCurve'), sched);
     var first = sched.length ? timeWords(sched[0].time) : '';
-    setText('scheduleHeading', txt(d.scheduleHeading, first ? 'From ' + first + ', as the tide comes in' : 'As the tide comes in'));
+    setText('scheduleHeading', txt(d.scheduleHeading, first ? T.t('From {time}, as the tide comes in', { time: first }) : T.t('As the tide comes in')));
     if (!sched.length) { var ss = byId('schedule'); if (ss) ss.classList.add('luma-empty'); }
 
     // photographs
@@ -212,12 +228,12 @@
     if (!faq.length) { var fs = byId('faq'); if (fs) fs.classList.add('luma-empty'); }
 
     // the reply
-    setText('replyBy', blank(d.rsvpDeadline) ? '' : 'Please reply by ' + txt(d.rsvpDeadline));
-    setText('sentTo', 'It is on its way to ' + one + ' and ' + two + '.');
+    setText('replyBy', blank(d.rsvpDeadline) ? '' : T.t('Please reply by {date}', { date: T.date(txt(d.rsvpDeadline)) }));
+    setText('sentTo', T.t('It is on its way to {names}.', { names: T.t('{a} and {b}', { a: one, b: two }) }));
     // and the close: their names in the sand
     setText('writtenNames', one + ' & ' + two);
     setText('closingLine', txt(d.closingLine, 'We can\u2019t wait to celebrate with you'));
-    setText('footNames', one + ' and ' + two + (dp ? ', ' + dp.y : ''));
+    setText('footNames', T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.y : ''));
 
     // the calendar links in page.js read this
     var start = clock(d.time) || { h: 17, mi: 0 };
