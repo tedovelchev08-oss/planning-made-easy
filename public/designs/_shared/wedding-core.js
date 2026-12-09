@@ -1177,7 +1177,9 @@
                 dressCode: invitationData.dressCode,
                 dressCodeNote: invitationData.dressCodeNote,
                 rsvpDeadline: invitationData.rsvpDeadline,
-                rsvpDeadlineText: `Please reply by ${invitationData.rsvpDeadline}`,
+                rsvpDeadlineText: window.twofoldText
+                    ? window.twofoldText.t('Please reply by {date}', { date: window.twofoldText.date(invitationData.rsvpDeadline) })
+                    : `Please reply by ${invitationData.rsvpDeadline}`,
                 story1: getStoryText('story1'),
                 story2: getStoryText('story2'),
                 heroPhoto: invitationData.heroPhoto
@@ -1256,6 +1258,8 @@
             if (!dateStr) return "April 17, 2027";
             const parts = dateStr.split('-');
             if (parts.length < 3) return dateStr;
+            // in the invitation's language (luma-bridge.js), English without it
+            if (window.twofoldText) return window.twofoldText.date(dateStr);
             const d = new Date(parts[0], parts[1] - 1, parts[2]);
             return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         }

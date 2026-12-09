@@ -2,6 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
+    <meta name="twofold-text" content="fr de es it">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wedding Invitation</title>
 
@@ -345,18 +346,18 @@
     </script>
 
     <!-- Luma first: the core awaits window.lumaBoot -->
-    <script src="../_shared/luma-bridge.js?v=14"></script>
+    <script src="../_shared/luma-bridge.js?v=15"></script>
 
     <!-- Shared behaviour for every design: builder, save and share, envelope,
          countdown, calendar, gallery, FAQ, RSVP, export. Fix something here
          and all designs inherit it. Loaded after the data block above because
          it reads invitationData. -->
-    <script src="../_shared/wedding-core.js?v=67"></script>
+    <script src="../_shared/wedding-core.js?v=68"></script>
 
     <!-- This design only. Computes the star chart and the moon phase from the
          wedding date and time. Loaded after the core so it can reuse the
          core's time parser instead of keeping a second one. No other design
          loads this, and the core does not know it exists. -->
-    <script src="design.js?v=68"></script>
+    <script src="design.js?v=69"></script>
 </body>
 </html>
