@@ -13,6 +13,20 @@
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
+  /* In another language (luma-bridge.js): month and weekday names from the
+     browser, times and years as numbers. The spelled-out English ("the
+     twelfth of June", "four o'clock") has no faithful equivalent word for
+     word, so other languages get the formatted date instead. */
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var LOCAL = false;
+  function localise() { // at draw time: the language arrives with the couple's data
+    LOCAL = T.lang !== 'en';
+    if (!LOCAL || localise.done) return;
+    localise.done = true;
+    MONTHS = MONTHS.map(function (_, i) { return T.date('2027-' + (i < 9 ? '0' : '') + (i + 1) + '-15', { month: 'long' }); });
+    DAYS = DAYS.map(function (_, i) { return T.date('2027-06-' + (13 + i), { weekday: 'long' }); }); // 13 June 2027 is a Sunday
+  }
+
   function blank(v) { return !v || !String(v).trim(); }
   function txt(v, d) { v = v == null ? '' : String(v).trim(); return v || d || ''; }
   function el(tag, cls, text) {
@@ -36,6 +50,7 @@
   function timeWords(t) {
     var c = clock(t);
     if (!c) return txt(t);
+    if (LOCAL) return hhmm(t);
     var h12 = function (x) { x = x % 12; return ONES[x === 0 ? 12 : x]; };
     if (c.mi === 0) return h12(c.h) + ' o’clock';
     if (c.mi === 15) return 'quarter past ' + h12(c.h);
@@ -68,6 +83,7 @@
   var TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   /* 2027 -> "two thousand and twenty-seven" */
   function yearWords(y) {
+    if (LOCAL) return String(y);
     var r = y % 100, t = Math.floor((y % 1000) / 100), out = '';
     var words = r === 0 ? '' : r < 10 ? ONES[r] : r < 20 ? TEENS[r - 10] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + ONES[r % 10] : '');
     if (y >= 2000 && y < 3000) out = 'two thousand' + (t ? ' ' + ONES[t] + ' hundred' : '') + (words ? ' and ' + words : '');
@@ -76,6 +92,7 @@
   function initial(s) { s = txt(s); return s ? s.charAt(0).toLocaleUpperCase() : ''; }
 
   function render(d) {
+    localise();
     var one = txt(d.partner1), two = txt(d.partner2);
     var dp = dateParts(d.date);
     var sched = Array.isArray(d.schedule) ? d.schedule.filter(function (s) { return s && !blank(s.title); }) : [];
@@ -103,14 +120,14 @@
       names.appendChild(second);
     }
     setText('inviteLine', txt(d.inviteLine, 'request the pleasure of your company, poolside'));
-    setText('inviteDate', dp ? dp.weekday + ', the ' + ORD[dp.d] + ' of ' + dp.month : '');
-    setText('inviteTime', [dp ? yearWords(dp.y) : '', clock(d.time) ? 'at ' + timeWords(d.time) : ''].filter(Boolean).join(', '));
+    setText('inviteDate', !dp ? '' : LOCAL ? cap(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })) : dp.weekday + ', the ' + ORD[dp.d] + ' of ' + dp.month);
+    setText('inviteTime', [dp ? yearWords(dp.y) : '', clock(d.time) ? T.t('at {time}', { time: timeWords(d.time) }) : ''].filter(Boolean).join(', '));
     setText('invitePlace', [venue, place !== venue ? place : ''].filter(Boolean).join('  \u00b7  '));
 
     // the letterhead
     setText('dayVenue', venue);
     setText('dayDate', dp ? dp.weekday + ' ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
-    setText('dayTime', clock(d.time) ? cap(timeWords(d.time)) : txt(d.time));
+    setText('dayTime', clock(d.time) ? (LOCAL ? T.t('at {time}', { time: timeWords(d.time) }) : cap(timeWords(d.time))) : txt(d.time));
     setText('dayAddr', address);
     setText('dayDress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. '));
     var vl = byId('venueLink');
@@ -132,7 +149,7 @@
 
     // the itinerary
     setText('scheduleHeading', txt(d.scheduleHeading, 'Itinerary'));
-    setText('sheetDay', dp ? dp.weekday + ', ' + dp.d + ' ' + dp.month : '');
+    setText('sheetDay', !dp ? '' : LOCAL ? T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' }) : dp.weekday + ', ' + dp.d + ' ' + dp.month);
     var list = byId('tlItems');
     if (list) {
       list.textContent = '';
@@ -179,12 +196,12 @@
     if (!faq.length) { var fs = byId('faq'); if (fs) fs.classList.add('luma-empty'); }
 
     // the reservation card and the close
-    setText('replyBy', blank(d.rsvpDeadline) ? '' : 'Kindly reply by ' + txt(d.rsvpDeadline));
+    setText('replyBy', blank(d.rsvpDeadline) ? '' : T.t('Kindly reply by') + ' ' + T.date(txt(d.rsvpDeadline)));
     setText('stampDate', dp ? pad(dp.d) + ' \u00b7 ' + pad(dp.m) + ' \u00b7 ' + dp.y : '');
-    setText('sentTo', 'To ' + one + ' & ' + two);
+    setText('sentTo', T.t('To {names}', { names: one + ' & ' + two }));
     setText('closingNames', one + ' & ' + two);
     setText('closingLine', txt(d.closingLine, 'Until then'));
-    setText('footNames', one + ' and ' + two + (dp ? ', ' + dp.y : ''));
+    setText('footNames', T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.y : ''));
 
     // page.js sets the medallion and builds the calendar links from these
     var start = clock(d.time) || { h: 16, mi: 0 };
