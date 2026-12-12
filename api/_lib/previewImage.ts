@@ -50,7 +50,7 @@ export interface Look {
   ground: string;
   /** /og/bg/<design>.jpg, drawn over the ground: a crop of the design's artwork, already darkened or washed so the words read */
   image?: string;
-  /** a paper card the words sit on, over the picture */
+  /** a paper card the words sit on, over the picture (its shadow is baked into the crop: a blurred shadow is slow to paint) */
   card?: { paper: string; edge?: string };
   ink: string;
   accent: string;
@@ -199,7 +199,7 @@ export function previewTree(lk: Look, words: Words, image?: string): Node {
           "div",
           {
             display: "flex", alignItems: "center", justifyContent: "center", width: 820, height: 500, background: lk.card.paper, position: "relative",
-            boxShadow: "0 24px 60px rgba(0,0,0,.35)", border: lk.card.edge ? `2px solid ${lk.card.edge}` : undefined,
+            border: lk.card.edge ? `2px solid ${lk.card.edge}` : undefined,
           },
           [el("div", { display: "flex", alignItems: "center", justifyContent: "center", width: 788, height: 468, border: lk.card.edge ? `1px solid ${lk.card.edge}` : undefined }, [content])],
         )
