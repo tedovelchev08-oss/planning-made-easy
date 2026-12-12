@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=8', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=9', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -160,6 +160,7 @@
     return loadDict(tx.lang).then(function (d) {
       dict = d;
       startTranslating();
+      labelEditing(); // the editor's labels were set before the dictionary arrived
       return inv;
     });
   }
@@ -457,7 +458,7 @@
      with nothing in it yet, a closed menu), it stays hidden. */
   var STORY_KEYS = { story: true, story1: true, story2: true, storyHeadline: true };
   function shown(el) { return !!el && el.getClientRects().length > 0; }
-  function revealEmpty(el, key, label) {
+  function revealEmpty(el, key) {
     if (STORY_KEYS[key]) {
       var sec = el.closest('.luma-empty');
       if (sec && sec.querySelector('[data-edit="story1"],[data-edit="story"]')) sec.classList.remove('luma-empty');
@@ -471,8 +472,23 @@
     }
     if (was || !(el.textContent || '').trim()) {
       el.classList.add('tf-add');
-      el.setAttribute('data-ph', '+ Add ' + label.charAt(0).toLowerCase() + label.slice(1));
+      el.setAttribute('data-tf-add', '1');
     }
+    labelOne(el);
+  }
+
+  /* the editor's words for a line, in the invitation's language: kept in
+     English on the element (data-tf-label), so they can be set again once the
+     dictionary arrives */
+  function labelOne(el) {
+    var label = t(el.getAttribute('data-tf-label') || 'Text');
+    el.setAttribute('aria-label', label);
+    el.setAttribute('data-ph', el.getAttribute('data-tf-add')
+      ? t('+ Add {what}', { what: tx.lang === 'en' ? label.charAt(0).toLowerCase() + label.slice(1) : label })
+      : label);
+  }
+  function labelEditing() {
+    document.querySelectorAll('.tf-editable[data-tf-label]').forEach(labelOne);
   }
 
   function makeEditable() {
@@ -495,10 +511,9 @@
       el.classList.add('tf-editable');
       el.setAttribute('contenteditable', 'true');
       el.setAttribute('role', 'textbox');
-      el.setAttribute('aria-label', EDIT_FIELDS[key] || el.getAttribute('data-edit-label') || 'Text');
-      el.setAttribute('data-ph', EDIT_FIELDS[key] || el.getAttribute('data-edit-label') || 'Write here');
+      el.setAttribute('data-tf-label', EDIT_FIELDS[key] || el.getAttribute('data-edit-label') || 'Text');
       el.spellcheck = false;
-      revealEmpty(el, key, EDIT_FIELDS[key] || el.getAttribute('data-edit-label') || 'text');
+      revealEmpty(el, key);
       el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
       el.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' || (e.key === 'Enter' && !MULTILINE[key])) { e.preventDefault(); el.blur(); }

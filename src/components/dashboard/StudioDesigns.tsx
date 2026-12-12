@@ -21,6 +21,13 @@ import { useT } from "../../lib/i18n";
 
 const PREVIEW_KEY = "luma.designPreview";
 
+/** a line from the catalogue (api/_lib/studioDesigns.ts), in the couple's language: keyed "sd.<the English>" */
+const studioText = (t: (key: string) => string, line: string) => {
+  const key = `sd.${line}`;
+  const said = t(key);
+  return said === key ? line : said;
+};
+
 /** what the design page would receive from /api/invitation, built from the planner's own copy */
 export function previewData(db: Db, design: StudioDesign): Record<string, unknown> {
   const cfg = db.invitation;
@@ -103,7 +110,7 @@ export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: 
           const active = cfg.templateId === `${STUDIO_PREFIX}${d.id}`;
           const locked = !planAllows(db.plan, d);
           return (
-            <button key={d.id} onClick={() => choose(d)} aria-pressed={active} title={d.blurb}
+            <button key={d.id} onClick={() => choose(d)} aria-pressed={active} title={studioText(t, d.blurb)}
               className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-[rgb(28_26_23/.3)]"}`}>
               <span className="block"><StudioCard design={d} initials={initials} /></span>
 
@@ -248,7 +255,7 @@ export function StudioDetails({ cfg, setCfg, design }: {
           <button key={tr.id} onClick={() => pickTrack(tr.id)} aria-pressed={track === tr.id}
             className={`flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition cursor-pointer ${track === tr.id ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-[rgb(28_26_23/.3)]"}`}>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14.5px]">{tr.name}</span>
+              <span className="block text-[14.5px]">{studioText(t, tr.name)}</span>
               <span className="block font-accent text-[15px] italic text-[var(--pl-ink-2)]">{tr.composer}</span>
             </span>
             {track === tr.id && <Check size={14} strokeWidth={2} className="text-[var(--pl-bronze)]" aria-hidden="true" />}
@@ -282,9 +289,9 @@ function StudioExtras({ cfg, setCfg, design }: {
         <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.drawings", { name: design.name })}</p>
         {x.photos.map((slot) => (
           <div key={slot.key} className="space-y-1.5">
-            <p className="text-[14.5px]">{slot.label}</p>
-            {slot.hint && <p className="text-[12.5px] text-[var(--pl-ink-2)]">{slot.hint}</p>}
-            <PhotoUpload photo={photos[slot.key] ?? null} label={slot.label}
+            <p className="text-[14.5px]">{studioText(t, slot.label)}</p>
+            {slot.hint && <p className="text-[12.5px] text-[var(--pl-ink-2)]">{studioText(t, slot.hint)}</p>}
+            <PhotoUpload photo={photos[slot.key] ?? null} label={studioText(t, slot.label)}
               onChange={(url) => {
                 const next = { ...photos };
                 if (url) next[slot.key] = url; else delete next[slot.key];
@@ -317,12 +324,12 @@ function StudioExtras({ cfg, setCfg, design }: {
       {(x.choices ?? []).map((c) => {
         const current = dd.choices?.[c.key] ?? c.options[0].value;
         return (
-          <Panel key={c.key} title={c.label}>
-            <div className="pl-seg flex w-full" role="group" aria-label={c.label}>
+          <Panel key={c.key} title={studioText(t, c.label)}>
+            <div className="pl-seg flex w-full" role="group" aria-label={studioText(t, c.label)}>
               {c.options.map((o) => (
                 <button key={o.value} onClick={() => set({ choices: { ...(dd.choices ?? {}), [c.key]: o.value } })} aria-pressed={current === o.value}
                   className="min-w-0 flex-1 !px-2">
-                  {o.label}
+                  {studioText(t, o.label)}
                 </button>
               ))}
             </div>
@@ -334,12 +341,12 @@ function StudioExtras({ cfg, setCfg, design }: {
         <div className="space-y-3">
         <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.leftEmpty", { name: design.name })}</p>
         {x.texts.map((tx) => (
-          <Field key={tx.key} label={tx.label}>
+          <Field key={tx.key} label={studioText(t, tx.label)}>
             {tx.multiline ? (
-              <textarea className={inputCls} rows={2} maxLength={tx.max} placeholder={tx.placeholder} value={texts[tx.key] ?? ""}
+              <textarea className={inputCls} rows={2} maxLength={tx.max} placeholder={studioText(t, tx.placeholder)} value={texts[tx.key] ?? ""}
                 onChange={(e) => set({ texts: { ...texts, [tx.key]: e.target.value } })} />
             ) : (
-              <input className={inputCls} maxLength={tx.max} placeholder={tx.placeholder} value={texts[tx.key] ?? ""}
+              <input className={inputCls} maxLength={tx.max} placeholder={studioText(t, tx.placeholder)} value={texts[tx.key] ?? ""}
                 onChange={(e) => set({ texts: { ...texts, [tx.key]: e.target.value } })} />
             )}
           </Field>

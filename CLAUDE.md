@@ -207,8 +207,11 @@ As of 2026-12-09:
      file, the GitHub integration could apply it to production. Same PR: on a phone the cookie note
      covered the sign-up button with no way to scroll it clear; it now sets `--notice-h` while open and
      the sign-in pages leave that room. **Still English:** the legal pages (lawyer's text: never
-     translate them ourselves), the studio designs' field labels and track names in the planner
-     (`api/_lib/studioDesigns.ts`), and the design names. **The 16 studio designs themselves are
+     translate them ourselves) and the design names. The studio designs' planner lines
+     (`api/_lib/studioDesigns.ts`: descriptions, fields, hints, examples, choices, track names) are
+     translated as `sd.<the English>` in `text/<lang>.ts` (`studioText()` in `StudioDesigns.tsx`;
+     `text.test.ts` fails if a catalogue line has no key), and the in-place editor's labels by the
+     bridge (`data-tf-label`, set again once the dictionary loads). **The 16 studio designs themselves are
      translated (#175-#183, see the 2026-12-09 entry).** Translations are mine: a native speaker should read them
      (German uses Sie; Spanish speaks to the couple as vosotros, to a guest as tú).
      **Also in #145:** a guest who presses "Send my answer" before Cloudflare's check clears no

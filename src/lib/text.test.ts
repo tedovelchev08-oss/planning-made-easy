@@ -9,6 +9,7 @@ import { dictionaryFor, loadLocale, spoken, translate } from "./i18n";
 import { MEALS, PHASES } from "./data";
 import { MILESTONES } from "./nudges";
 import { FEATURES, PLANS, PLAN_ORDER } from "./plans";
+import { STUDIO_DESIGNS, STUDIO_TRACKS } from "../../api/_lib/studioDesigns";
 
 /**
  * The guest page and the planner speak the couple's language: every language
@@ -46,6 +47,19 @@ describe("translations", () => {
       expect(en[`feat.${f}`]).toBeTruthy();
       expect(en[`feat.${f}.body`]).toBeTruthy();
     }
+  });
+
+  it("has every studio design's planner line: description, fields, hints, examples, choices, music", () => {
+    const lines = new Set<string>(STUDIO_TRACKS.map((tr) => tr.name));
+    for (const d of STUDIO_DESIGNS) {
+      lines.add(d.blurb);
+      for (const tr of d.tracks ?? []) lines.add(tr.name);
+      for (const p of d.extras?.photos ?? []) { lines.add(p.label); if (p.hint) lines.add(p.hint); }
+      for (const x of d.extras?.texts ?? []) { lines.add(x.label); lines.add(x.placeholder); }
+      for (const c of d.extras?.choices ?? []) { lines.add(c.label); for (const o of c.options) lines.add(o.label); }
+    }
+    const missing = [...lines].filter((l) => en[`sd.${l}`] !== l);
+    expect(missing).toEqual([]);
   });
 
   it("names every meal, timeline stage and milestone", () => {
