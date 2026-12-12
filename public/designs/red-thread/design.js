@@ -32,7 +32,8 @@ function setHTML(id,v){ var el=document.getElementById(id); if(el) el.innerHTML=
 function data(){ return (typeof invitationData==='object'&&invitationData)?invitationData:{}; }
 function pad2(n){ n=+n; return (n<10?'0':'')+n; }
 /* A single separator, not a chain of them. */
-function fmtDate(iso){ var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+' . '+pad2(p[1])+' . '+p[0] : (iso||''); }
+/* dotted numerals in the couple's order (06 . 12 . 2027 in the US), from the bridge */
+function fmtDate(iso){ if (T.numeric) return T.numeric(iso, ' . '); var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+' . '+pad2(p[1])+' . '+p[0] : (iso||''); }
 function initialsOf(a,b){ var x=txt(a).charAt(0).toUpperCase(), y=txt(b).charAt(0).toUpperCase(); return (x&&y)?(x+' / '+y):(x||y||''); /* LUMA: no sample initials */ }
 
 let wedding = {};

@@ -182,7 +182,9 @@ function dateParts(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt(iso, ''));
   if (!m) return { display:'', iso:'', parts:['','',''] };
   const [, y, mo, d] = m;
-  return { display: `${d} · ${mo} · ${y}`, iso: `${y}-${mo}-${d}`, parts:[d, mo, y] };
+  // in the couple's order (06 · 12 · 2027 in the US), from the bridge
+  const ordered = T.parts ? T.parts(`${y}-${mo}-${d}`) : [d, mo, y];
+  return { display: ordered.join(' · '), iso: `${y}-${mo}-${d}`, parts: ordered };
 }
 
 function initialsOf(a, b){
@@ -249,7 +251,7 @@ function buildWedding(){
     gallery: Array.isArray(d.gallery) ? d.gallery.map(g => ({
       caption: txt(g.caption,''), photo: txt(g.photo,'')
     })) : [],
-    rsvp:{ deadline: txt(d.rsvpDeadline,''), email: txt(d.rsvpEmailText,'') }
+    rsvp:{ deadline: (function(){ var by = txt(d.rsvpDeadline,''); return /^\d{4}-\d{2}-\d{2}$/.test(by) ? T.date(by, { month: 'long', day: 'numeric', year: 'numeric' }) : by; })(), email: txt(d.rsvpEmailText,'') }
   };
   return wedding;
 }

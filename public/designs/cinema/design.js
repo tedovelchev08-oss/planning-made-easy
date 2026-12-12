@@ -24,8 +24,9 @@ var T = window.twofoldText || {
   t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
   date: function (iso, o) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o); }
 };
-function fmtDate(iso){ var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+' · '+pad2(p[1])+' · '+p[0] : (iso||''); }
-function fmtDateSlate(iso){ var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+'·'+pad2(p[1])+'·'+String(p[0]).slice(2) : (iso||''); }
+/* dotted numerals in the couple's order (06 · 12 · 2027 in the US), from the bridge */
+function fmtDate(iso){ if (T.numeric) return T.numeric(iso, ' · '); var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+' · '+pad2(p[1])+' · '+p[0] : (iso||''); }
+function fmtDateSlate(iso){ if (T.numeric) return T.numeric(iso, '·', true); var p=String(iso||'').split('-'); return p.length===3 ? pad2(p[2])+'·'+pad2(p[1])+'·'+String(p[0]).slice(2) : (iso||''); }
 function mapsHref(q){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q||''); }
 function data(){ return (typeof invitationData==='object'&&invitationData)?invitationData:{}; }
 

@@ -17,7 +17,7 @@
      browser, times and years as numbers. The spelled-out English ("the
      twelfth of June", "four o'clock") has no faithful equivalent word for
      word, so other languages get the formatted date instead. */
-  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso, o) { var p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o || { month: 'long', day: 'numeric', year: 'numeric' }) : (iso || ''); } };
   var LOCAL = false;
   function localise() { // at draw time: the language arrives with the couple's data
     LOCAL = T.lang !== 'en';
@@ -100,12 +100,12 @@
     var place = town(address, venue);
     var mono = initial(one) + '\u2009&\u2009' + initial(two);
 
-    document.title = one + ' & ' + two + (dp ? ' · ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    document.title = one + ' & ' + two + (dp ? ' · ' + T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
     document.querySelectorAll('[data-mono]').forEach(function (e) { e.textContent = mono; });
 
     // cut into the travertine at the pool's edge
     setText('poolNames', one + ' & ' + two);
-    setText('poolDate', dp ? dp.d + ' ' + dp.month + ' ' + dp.y + (place ? '  \u00b7  ' + place : '') : place);
+    setText('poolDate', dp ? T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' }) + (place ? '  \u00b7  ' + place : '') : place);
 
     // the invitation
     setText('inviteAbove', txt(d.inviteAbove, 'Together with their families'));
@@ -126,7 +126,7 @@
 
     // the letterhead
     setText('dayVenue', venue);
-    setText('dayDate', dp ? dp.weekday + ' ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    setText('dayDate', dp ? cap(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : '');
     setText('dayTime', clock(d.time) ? (LOCAL ? T.t('at {time}', { time: timeWords(d.time) }) : cap(timeWords(d.time))) : txt(d.time));
     setText('dayAddr', address);
     setText('dayDress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. '));
@@ -149,7 +149,7 @@
 
     // the itinerary
     setText('scheduleHeading', txt(d.scheduleHeading, 'Itinerary'));
-    setText('sheetDay', !dp ? '' : LOCAL ? T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' }) : dp.weekday + ', ' + dp.d + ' ' + dp.month);
+    setText('sheetDay', !dp ? '' : T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' }));
     var list = byId('tlItems');
     if (list) {
       list.textContent = '';
@@ -197,7 +197,7 @@
 
     // the reservation card and the close
     setText('replyBy', blank(d.rsvpDeadline) ? '' : T.t('Kindly reply by') + ' ' + T.date(txt(d.rsvpDeadline)));
-    setText('stampDate', dp ? pad(dp.d) + ' \u00b7 ' + pad(dp.m) + ' \u00b7 ' + dp.y : '');
+    setText('stampDate', dp ? (T.numeric ? T.numeric(txt(d.date), ' \u00b7 ') : pad(dp.d) + ' \u00b7 ' + pad(dp.m) + ' \u00b7 ' + dp.y) : '');
     setText('sentTo', T.t('To {names}', { names: one + ' & ' + two }));
     setText('closingNames', one + ' & ' + two);
     setText('closingLine', txt(d.closingLine, 'Until then'));

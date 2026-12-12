@@ -800,6 +800,8 @@
   function mpFormatDate(iso){
     const parts = String(iso || '').split('-');
     if (parts.length !== 3) return iso || '';
+    // in the couple's order (08 · 24 · 2027 in the US), from the bridge
+    if (window.twofoldText && window.twofoldText.numeric) return window.twofoldText.numeric(iso, ' · ');
     return pad2(parts[2]) + ' · ' + pad2(parts[1]) + ' · ' + parts[0];
   }
 
@@ -850,7 +852,7 @@
 
     // The deadline sits inside a sentence, so it has its own span.
     const deadline = document.getElementById('rsvpDeadlineText');
-    if (deadline && invitationData.rsvpDeadline) deadline.textContent = invitationData.rsvpDeadline;
+    if (deadline && invitationData.rsvpDeadline) deadline.textContent = window.twofoldText ? window.twofoldText.date(invitationData.rsvpDeadline) : invitationData.rsvpDeadline;
 
     // The hero photo is uploaded through the core, which stores it as heroPhoto.
     const heroImg = document.getElementById('heroImg');
@@ -1645,7 +1647,7 @@
       const months = ['January','February','March','April','May','June',
                       'July','August','September','October','November','December'];
       const m = months[parseInt(parts[1], 10) - 1];
-      if (m) pretty = parseInt(parts[2], 10) + ' ' + m + ' ' + parts[0];
+      if (m) pretty = window.twofoldText ? window.twofoldText.date(parts.join('-')) : parseInt(parts[2], 10) + ' ' + m + ' ' + parts[0];
     }
 
     const title = both + ' — ' + (invitationData.shareTitleSuffix || "You're Invited");

@@ -29,7 +29,9 @@ weaker designs (All In, Liquid Gold, Picture House).
 - Empty-photo states unfinished: Art Deco, All In, Red Thread, Amalfi. **Done 2026-12-12:** without a
   photo, the frame steps aside and the story stands alone, centred (Red Thread's frame gets
   `.no-photo`; Amalfi hides an empty print). A new design should never show an empty photo box.
-- English only; three different date formats.
+- English only; three different date formats. **Dates done 2026-12-12:** every date follows the
+  couple's locale (US: June 12, 2027 and 06 · 12 · 2027; elsewhere 12 June 2027 and 12 · 06 · 2027;
+  German 12. Juni). Each design keeps its own style (spelled out, dotted numerals); no ISO dates.
 
 ## Do first
 1. Per-couple link preview (names, date, the design's look). **Done 2026-12-12:** `/api/invite-image` draws the couple's names, day and place in their design's look; `/invite` points `og:image` at it.

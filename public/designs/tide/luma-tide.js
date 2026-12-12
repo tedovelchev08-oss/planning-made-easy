@@ -16,7 +16,7 @@
      browser, times and years as numbers. The spelled-out English ("the
      twelfth of June", "four o'clock") has no faithful equivalent word for
      word, so other languages get the formatted date instead. */
-  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso, o) { var p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o || { month: 'long', day: 'numeric', year: 'numeric' }) : (iso || ''); } };
   var LOCAL = false;
   function localise() { // at draw time: the language arrives with the couple's data
     LOCAL = T.lang !== 'en';
@@ -125,7 +125,7 @@
     var venue = txt(d.venueName), address = txt(d.venueAddress);
     var place = town(address, '');
 
-    document.title = one + ' & ' + two + (dp ? ' · ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    document.title = one + ' & ' + two + (dp ? ' · ' + T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
     // the card on the sand
     setText('cardAbove', txt(d.cardAbove, 'Together with their families'));
@@ -140,7 +140,7 @@
       h1.appendChild(el('em', null, 'and'));
       h1.appendChild(second);
     }
-    setText('cardDate', dp ? dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    setText('cardDate', dp ? T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
     setLines(byId('cardPlace'), venue ? [venue, place !== venue ? place : ''] : [address]);
     setText('cardLine', txt(d.cardLine));
 
@@ -155,7 +155,7 @@
     if (story && blank(d.story1) && blank(d.story2) && blank(d.storyHeadline) && !real(d.heroPhoto)) story.classList.add('luma-empty');
 
     // the day
-    setText('dayTitle', !dp ? '' : LOCAL ? cap(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })) : dp.weekday + ', ' + dp.d + ' ' + dp.month);
+    setText('dayTitle', !dp ? '' : cap(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })));
     var facts = document.querySelector('#the-day .facts');
     if (facts) {
       facts.textContent = '';

@@ -385,6 +385,42 @@ describe("luma-bridge", () => {
   });
 });
 
+describe("luma-bridge: dates in the couple's own order", () => {
+  type Tx = { numeric: (iso: string, sep?: string, short?: boolean) => string; parts: (iso: string) => string[]; date: (iso: string) => string };
+  const tx = () => (window as unknown as { twofoldText: Tx }).twofoldText;
+  // every studio design declares its languages; only then does the bridge follow the couple's locale
+  beforeEach(() => {
+    const meta = document.createElement("meta");
+    meta.name = "twofold-text";
+    meta.content = "fr de es it";
+    document.head.appendChild(meta);
+    onTestFinished(() => meta.remove());
+  });
+
+  it("puts the month first for an American couple, so 12 · 06 never reads as December", async () => {
+    boot(`?token=${TOKEN}`, { locale: "en-US" });
+    await w.lumaBoot;
+    expect(tx().numeric("2027-06-12")).toBe("06 · 12 · 2027");
+    expect(tx().numeric("2027-06-12", "·", true)).toBe("06·12·27");
+    expect(tx().date("2027-05-01")).toBe("May 1, 2027");
+  });
+
+  it("puts the day first everywhere else, in words too", async () => {
+    boot(`?token=${TOKEN}`, { locale: "en-GB" });
+    await w.lumaBoot;
+    expect(tx().numeric("2027-06-12", " . ")).toBe("12 . 06 . 2027");
+    expect(tx().date("2027-05-01")).toBe("1 May 2027");
+    expect(tx().parts("2027-06-12")).toEqual(["12", "06", "2027"]);
+  });
+
+  it("leaves anything that isn't a date as written", async () => {
+    boot(`?token=${TOKEN}`, { locale: "en-US" });
+    await w.lumaBoot;
+    expect(tx().numeric("someday")).toBe("someday");
+    expect(tx().parts("")).toEqual([]);
+  });
+});
+
 describe("luma-bridge: the planner's preview follows the couple's edits", () => {
   it("reloads shortly after the preview copy changes, once", async () => {
     vi.useFakeTimers();
