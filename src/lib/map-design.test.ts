@@ -40,7 +40,7 @@ describe("The Crossing on Twofold (luma-map.js)", () => {
     await render(couple);
     expect(texts(".face .title .nm")).toEqual(["AnaandBoris", "AnaandBoris", "AnaandBoris"]);
     expect(texts(".face .passage")).toEqual(Array(3).fill("Lake Como to Villa Lago"));
-    expect(texts(".face .when")).toEqual(Array(3).fill("Saturday 12 June 2027"));
+    expect(texts(".face .when")).toEqual(Array(3).fill("Saturday, June 12, 2027"));
     expect(texts(".face .sheetno")[0]).toBe("No. 120627Ed. 1");
   });
 

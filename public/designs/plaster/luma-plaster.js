@@ -18,7 +18,7 @@
      browser, times and years as numbers. The spelled-out English ("the
      twelfth of June", "four o'clock") has no faithful equivalent word for
      word, so other languages get the formatted date instead. */
-  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso, o) { var p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o || { month: 'long', day: 'numeric', year: 'numeric' }) : (iso || ''); } };
   var LOCAL = false;
   function localise() { // at draw time: the language arrives with the couple's data
     LOCAL = T.lang !== 'en';
@@ -95,13 +95,13 @@
     var venue = txt(d.venueName), address = txt(d.venueAddress);
     var initials = (one.charAt(0) + two.charAt(0)).toUpperCase();
 
-    document.title = one + ' & ' + two + (dp ? ' · ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    document.title = one + ' & ' + two + (dp ? ' · ' + T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
     var mono = document.querySelector('.index .ix-mono');
     if (mono) mono.textContent = initials;
     document.querySelectorAll('.seal b.initials').forEach(function (b) { b.textContent = initials; });
 
     // the card
-    setText('cardWhen', !dp ? '' : LOCAL ? capT(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })) : dp.weekday + ' ' + dp.d + ' ' + dp.month);
+    setText('cardWhen', !dp ? '' : capT(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })));
     var h1 = byId('cardNames');
     if (h1) {
       h1.textContent = '';
@@ -141,7 +141,8 @@
     // the day
     var big = byId('bigDate');
     if (big && dp) {
-      big.textContent = dp.d + ' ' + dp.month + ' ';
+      var dm = T.date(txt(d.date), { day: 'numeric', month: 'long' });
+      big.textContent = dm + (/\d$/.test(dm) ? ', ' : ' '); // June 12, 2027 / 12 June 2027
       big.appendChild(el('span', null, String(dp.y)));
     }
     setText('markPlace', town(address, venue).toUpperCase());

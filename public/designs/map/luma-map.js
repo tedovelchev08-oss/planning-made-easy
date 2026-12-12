@@ -21,7 +21,7 @@
      browser, times and years as numbers. The spelled-out English ("the
      twelfth of June", "four o'clock") has no faithful equivalent word for
      word, so other languages get the formatted date instead. */
-  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
+  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso, o) { var p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o || { month: 'long', day: 'numeric', year: 'numeric' }) : (iso || ''); } };
   var LOCAL = false;
   function localise() { // at draw time: the language arrives with the couple's data
     LOCAL = T.lang !== 'en';
@@ -147,7 +147,7 @@
     var venue = txt(d.venueName), address = txt(d.venueAddress);
     var town = address.split(',').map(function (s) { return s.trim(); }).filter(Boolean).pop() || '';
 
-    document.title = T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
+    document.title = T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
     setText('.index .mark', (one.charAt(0) + two.charAt(0)).toUpperCase());
 
     // the sheet: printed on all three panels, so filled alike
@@ -172,8 +172,8 @@
     all('.face .when').forEach(function (w) {
       w.textContent = '';
       if (!dp) return;
-      w.appendChild(document.createTextNode(dp.weekday + ' '));
-      w.appendChild(el('b', null, dp.d + ' ' + dp.month + ' ' + dp.y));
+      w.appendChild(document.createTextNode(dp.weekday + ', '));
+      w.appendChild(el('b', null, T.date(txt(d.date), { day: 'numeric', month: 'long', year: 'numeric' })));
     });
     // sailing directions: the first three moments, then the reply-by date
     all('.face .detail dl').forEach(function (dl) {
@@ -184,7 +184,7 @@
       });
       if (!blank(d.rsvpDeadline)) {
         dl.appendChild(el('dt', null, 'Reply by'));
-        dl.appendChild(el('dd', null, txt(d.rsvpDeadline)));
+        dl.appendChild(el('dd', null, T.date(txt(d.rsvpDeadline))));
       }
     });
 
@@ -262,7 +262,7 @@
       [['Ceremony', [venue, txt(d.time)].filter(Boolean).join(', ')],
        ['Where', address],
        ['Dress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join(', ')],
-       ['Reply by', txt(d.rsvpDeadline)]].forEach(function (f) {
+       ['Reply by', blank(d.rsvpDeadline) ? '' : T.date(txt(d.rsvpDeadline))]].forEach(function (f) {
         if (!f[1]) return;
         var div = el('div');
         div.appendChild(el('dt', null, f[0]));

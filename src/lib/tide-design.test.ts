@@ -31,14 +31,14 @@ describe("The Tide on Twofold (luma-tide.js)", () => {
     expect(text("#cardAbove")).toBe("Together with their families");
     expect(text("#cardNames")).toBe("AnaandBoris");
     expect(document.querySelector("#cardNames em")!.textContent).toBe("and");
-    expect(text("#cardDate")).toBe("12 June 2027");
+    expect(text("#cardDate")).toBe("June 12, 2027");
     expect(document.getElementById("cardPlace")!.innerHTML).toBe("Villa Lago<br>Lenno");
     expect(text("#cardLine")).toBe("We met on a beach.");
   });
 
   it("the day, written out", async () => {
     await render(couple);
-    expect(text("#dayTitle")).toBe("Saturday, 12 June");
+    expect(text("#dayTitle")).toBe("Saturday, June 12");
     expect([...document.querySelectorAll("#the-day .facts dt")].map((e) => e.textContent)).toEqual(["Where", "Address", "Time", "Dress", "Reply by"]);
     expect(text("#the-day .facts div:nth-child(3) dd")).toBe("Five o’clock");
     expect(text("#replyBy")).toBe("Please reply by 1 May 2027");

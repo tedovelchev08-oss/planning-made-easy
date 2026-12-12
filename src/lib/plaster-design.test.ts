@@ -28,7 +28,7 @@ const text = (sel: string) => document.querySelector(sel)!.textContent!.replace(
 describe("Plaster on Twofold (luma-plaster.js)", () => {
   it("prints the card and addresses the envelope", async () => {
     await render(couple);
-    expect(text("#cardWhen")).toBe("Saturday 12 June");
+    expect(text("#cardWhen")).toBe("Saturday, June 12");
     expect(text("#cardNames")).toBe("Ana&Boris");
     expect(document.getElementById("cardWhere")!.innerHTML).toBe("Villa Lago<br>Lenno");
     expect(text("#cardYear")).toBe("2027");
@@ -46,7 +46,7 @@ describe("Plaster on Twofold (luma-plaster.js)", () => {
 
   it("the day, its postmark, and the order of it", async () => {
     await render(couple);
-    expect(text("#bigDate")).toBe("12 June 2027");
+    expect(text("#bigDate")).toBe("June 12, 2027");
     expect(text("#markPlace")).toBe("LENNO");
     expect(text("#markWhen")).toBe("Saturday · 17:00");
     expect([...document.querySelectorAll("#the-day .facts span")].map((e) => e.textContent)).toEqual(["Where", "Address", "Dress", "Reply by"]);

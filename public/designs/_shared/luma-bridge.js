@@ -77,7 +77,25 @@
     var o = opts || { month: 'long', day: 'numeric', year: 'numeric' };
     try { return d.toLocaleDateString(tx.locale, o); } catch (e) { return d.toLocaleDateString('en-US', o); }
   }
-  var tx = window.twofoldText = { lang: 'en', locale: 'en-US', t: t, date: formatDate };
+  /* a yyyy-mm-dd date as two-digit numerals in the invitation's own order:
+     ['06','12','2027'] for en-US, ['12','06','2027'] for en-GB and the rest.
+     Designs that print a dotted date use this, so 12 · 06 never reads as
+     the sixth of December to an American guest. */
+  function numericParts(iso, shortYear) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3 || !/^\d{4}$/.test(p[0])) return [];
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var o = { day: '2-digit', month: '2-digit', year: shortYear ? '2-digit' : 'numeric' };
+    var f;
+    try { f = new Intl.DateTimeFormat(tx.locale, o); } catch (e) { f = new Intl.DateTimeFormat('en-US', o); }
+    return f.formatToParts(d).filter(function (x) { return x.type === 'day' || x.type === 'month' || x.type === 'year'; })
+      .map(function (x) { return x.value; });
+  }
+  function formatNumeric(iso, sep, shortYear) {
+    var parts = numericParts(iso, shortYear);
+    return parts.length ? parts.join(sep == null ? ' · ' : sep) : (iso || '');
+  }
+  var tx = window.twofoldText = { lang: 'en', locale: 'en-US', t: t, date: formatDate, parts: numericParts, numeric: formatNumeric };
 
   /* Names, the registry and a line being typed are never swapped. Other
      editable lines are, when they are exactly a dictionary line: that is the

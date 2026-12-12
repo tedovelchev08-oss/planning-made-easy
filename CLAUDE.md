@@ -73,6 +73,12 @@ As of 2026-12-12:
   functions on :5180) for local checks; it is not committed.
   Then (#191): Celestial's display lines are Cormorant Garamond Light (upright, 300), Italiana
   removed from `_shared/fonts`; no design uses it now.
+  Then (#192): **dates follow the couple's locale everywhere.** The bridge gives
+  `twofoldText.numeric(iso, sep, shortYear)` and `.parts(iso)` (two-digit numerals in the locale's
+  order: 06 · 12 · 2027 for en-US). A design never builds "12 June" or "12 · 06" by hand: words go
+  through `T.date`, numerals through `T.numeric`; spelled-out English ("the twelfth of June") is
+  fine. Liquid Gold, Mirror Palace and Map no longer print the reply-by date as 2027-05-01.
+  Bridge v=26.
   **Node 22 is now installed on the Windows PC** (winget, user scope): `npm ci`, tests and
   builds run locally; open a new terminal for it to be on PATH.
 
