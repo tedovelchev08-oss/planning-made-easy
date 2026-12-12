@@ -79,6 +79,11 @@ As of 2026-12-12:
   through `T.date`, numerals through `T.numeric`; spelled-out English ("the twelfth of June") is
   fine. Liquid Gold, Mirror Palace and Map no longer print the reply-by date as 2027-05-01.
   Bridge v=26.
+  Then (#193): fonts. Each design downloads only the faces it uses (measure with
+  `document.fonts` per page: Chrome's resource list replays cached fonts from earlier pages and
+  overstates it). Amalfi no longer loads Cormorant for one line, Art Deco no longer loads Cinzel
+  for its menu initials; FAQ answers and the menu's & in Amalfi, Art Deco and Celestial use the
+  design's own faces, not the unshipped Plus Jakarta Sans or Georgia.
   **Node 22 is now installed on the Windows PC** (winget, user scope): `npm ci`, tests and
   builds run locally; open a new terminal for it to be on PATH.
 

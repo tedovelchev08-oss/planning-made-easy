@@ -24,7 +24,10 @@ weaker designs (All In, Liquid Gold, Picture House).
 - 12 of 17 have 17+ pieces of text under 12px (tracked capitals).
 - About 30 font families across the set; Celestial still uses Italiana. **Italiana done 2026-12-12:**
   Celestial's display lines are Cormorant Garamond Light, like the link picture; Italiana is gone
-  from the shared fonts.
+  from the shared fonts. **Fonts measured 2026-12-12:** each design downloads only the faces it
+  uses (2 to 7; the 31 families are spread across 16 designs, each a design's own voice). Cut: the
+  faces used for a single line (Amalfi's Cormorant, Art Deco's Cinzel), and FAQ answers and the
+  menu's & no longer fall back to a font that isn't shipped (Plus Jakarta Sans, Georgia).
 - Eight designs print the design's product name in the guest footer.
 - Empty-photo states unfinished: Art Deco, All In, Red Thread, Amalfi. **Done 2026-12-12:** without a
   photo, the frame steps aside and the story stands alone, centred (Red Thread's frame gets
