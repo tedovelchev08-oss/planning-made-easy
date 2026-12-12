@@ -22,7 +22,9 @@ weaker designs (All In, Liquid Gold, Picture House).
 ## Patterns
 - 15 of 16 designs have no link-preview image, and none shows the couple's names in the preview.
 - 12 of 17 have 17+ pieces of text under 12px (tracked capitals).
-- About 30 font families across the set; Celestial still uses Italiana.
+- About 30 font families across the set; Celestial still uses Italiana. **Italiana done 2026-12-12:**
+  Celestial's display lines are Cormorant Garamond Light, like the link picture; Italiana is gone
+  from the shared fonts.
 - Eight designs print the design's product name in the guest footer.
 - Empty-photo states unfinished: Art Deco, All In, Red Thread, Amalfi. **Done 2026-12-12:** without a
   photo, the frame steps aside and the story stands alone, centred (Red Thread's frame gets
