@@ -256,3 +256,8 @@ body.paper-grain{ background:var(--ivory); color:var(--ink) }
 .dc-close-names{ margin-top:20px; font-family:var(--display); text-transform:uppercase; letter-spacing:.14em; font-size:22px }
 .dc-close-meta{ margin-top:6px; font-family:var(--label); font-size:11.5px; letter-spacing:.24em; text-transform:uppercase; color:hsl(40 20% 72%) }
 #footer-hashtag.dc-close-meta{ text-transform:none; letter-spacing:.06em; font-size:14px }
+
+/* fewer fonts (design audit): the menu's initials were the only Cinzel on the page, and FAQ
+   answers and the music note asked for a font that isn't shipped. Both use the design's own faces. */
+#nav-initial-1, #nav-initial-2{ font-family:'Poiret One', cursive; font-weight:400 }
+[class^="faq-answer"] p, .music-error-toast{ font-family:'Cormorant Garamond', Georgia, serif }
