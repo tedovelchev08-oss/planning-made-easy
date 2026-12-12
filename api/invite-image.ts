@@ -11,7 +11,6 @@
  * that design, for the planner and for checking a design's picture.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { ImageResponse } from "@vercel/og";
 import { openWedding, type OpenWedding } from "./invite-page";
 import { pngToJpeg } from "./_lib/pngToJpeg";
 import { CLASSIC, STUDIO_LOOKS, fontFiles, lookFor, previewTree, wordsFor } from "./_lib/previewImage";
@@ -53,6 +52,7 @@ export async function drawPreview(w: OpenWedding, origin: string): Promise<Buffe
     look.image ? fromSite(origin, `/og/bg/${look.image}.jpg`) : Promise.resolve(null),
   ]);
   const image = bg ? `data:image/jpeg;base64,${Buffer.from(bg).toString("base64")}` : undefined;
+  const { ImageResponse } = await import("@vercel/og");
   const png = new ImageResponse(previewTree(look, words, image) as never, { width: 1200, height: 630, fonts });
   return pngToJpeg(Buffer.from(await png.arrayBuffer()));
 }
@@ -69,6 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       jpeg = await drawPreview(wedding, origin);
     } catch (e) {
       console.error("invite-image: could not draw", e instanceof Error ? e.message : e);
+      if (req.query.debug === "1") return res.status(500).send(String(e instanceof Error ? e.stack : e)); // TEMP
     }
   }
   if (!jpeg) {
