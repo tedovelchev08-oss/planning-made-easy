@@ -228,6 +228,10 @@ a{color:inherit}
 body.ready #brand,body.ready #menuBtn{opacity:.9}
 #brand{left:1.9rem;font-family:var(--serif);font-size:1rem;letter-spacing:.3em}
 #menuBtn{right:1.9rem}#menuBtn:hover{color:var(--g-hi)}
+/* a dark band behind the monogram and Menu, so they never sit on top of the words scrolling under them */
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:calc(1.7rem + 44px + 1.4rem);z-index:11;pointer-events:none;
+  background:linear-gradient(to bottom,var(--blk) 0%,rgb(5 4 3/.88) 55%,rgb(5 4 3/0) 100%);opacity:0;transition:opacity 2s var(--slow)}
+body.ready::before{opacity:1}
 #scrollCue{position:fixed;bottom:2.4rem;left:50%;transform:translateX(-50%);z-index:6;
   font-size:var(--t-eyebrow);letter-spacing:.5em;text-indent:.5em;text-transform:uppercase;color:var(--wgray);
   opacity:0;transition:opacity 1.6s;pointer-events:none;text-align:center}

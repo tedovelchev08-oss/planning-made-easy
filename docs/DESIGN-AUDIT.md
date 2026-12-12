@@ -29,9 +29,9 @@ weaker designs (All In, Liquid Gold, Picture House).
 
 ## Do first
 1. Per-couple link preview (names, date, the design's look).
-2. Fix the visible bugs above.
+2. Fix the visible bugs above. **Done 2026-12-12** (Golden Hour's is the prototype's; The Crossing's labels weren't mirrored, but long names broke mid-word, fixed).
 3. 12px floor for text in every design.
-4. Remove design names from guest footers.
+4. Remove design names from guest footers. **Done 2026-12-12:** the footer shows the wedding's town.
 5. Phone-check the openings of Palm Springs, Palm Shadow, Tide, Picture House, Liquid Gold,
    Inscription, The Crossing; decide on Glasshouse.
 

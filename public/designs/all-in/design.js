@@ -254,6 +254,7 @@ function buildContent(){
   var hero = txt(d.heroPhoto, ''); /* LUMA: the couple's photo or their placeholder; no stock photo ships */
   var heroImg = document.getElementById('heroImg');
   if(heroImg && heroImg.getAttribute('src') !== hero) heroImg.setAttribute('src', hero);
+  if(heroImg) heroImg.parentElement.classList.toggle('no-photo', !hero);
   var storyImg = document.getElementById('storyImg');
   var story = hero; /* LUMA: luma.js hides the wide story photo while it's only the placeholder */
   if(storyImg && storyImg.getAttribute('src') !== story) storyImg.setAttribute('src', story);

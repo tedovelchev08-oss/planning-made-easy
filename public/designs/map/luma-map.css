@@ -53,3 +53,7 @@
   .stop .plate.charted{ aspect-ratio:16/6 }
   .stop{ margin-bottom:clamp(28px,5dvh,52px) }
 }
+
+/* a name is never broken mid-word on the cover ("ALEXANDR / A"): kept whole, it overflows,
+   and map.js's fitNames steps the size down until it fits */
+.face .title .nm > span:not(.amp){ white-space:nowrap }
