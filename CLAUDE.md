@@ -48,6 +48,12 @@ As of 2026-12-12:
   monogram/Menu get a dark band; All In's names clear the Ace on a phone (`--names-overlap`) and
   the Ace shows a heart without a photo; Art Deco hides its empty photo frame; The Crossing never
   breaks a name mid-word on the cover. No mirrored labels found on The Crossing. Bridge v=24.
+  Then (audit "Do first" 3): **no guest text under 12px.** The bridge (`floorText`) raises any
+  element with its own text under 12px to 12px when the page shows, for nodes added later, and
+  again on resize. Lettering that belongs to a drawing is marked `data-tf-art` and left alone
+  (The Crossing's chart cover, All In's playing cards); a new design with drawn lettering needs
+  the same. Inscription's and Plaster's menus, Cinema's opening and call sheet were tightened to
+  fit. Bridge v=25.
 
 - **2026-12-09 (Windows), all merged:**
   - #171: `first_rsvp` is now tracked.

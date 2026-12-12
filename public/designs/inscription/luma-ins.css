@@ -26,3 +26,13 @@
 }
 .hour p{ font-size:clamp(15px,3.9vw,16.5px) !important; color:#4f4840 !important }
 .asks summary{ font-size:clamp(15px,3.9vw,17.5px) !important }
+
+/* the menu at the 12px floor (luma-bridge.js): tighter tracking so every link, Reply included, fits a phone */
+@media (max-width:480px){
+  .index, .index ul{ gap:8px }
+  .index ul a{ letter-spacing:.1em }
+}
+@media (max-width:360px){
+  .index, .index ul{ gap:6px }
+  .index ul a{ letter-spacing:.04em }
+}

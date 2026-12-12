@@ -843,3 +843,15 @@ body.editor-open .site-nav{ transition:right .3s ease; }
   border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
   font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--champ);white-space:pre}
 @media (max-width:480px){.showtime{font-size:11px;letter-spacing:.24em;padding:12px 14px}}
+
+/* the opening at the 12px floor (luma-bridge.js): on a phone the tag keeps one line */
+/* the scroll cue's centring (translateX) is cancelled by the .rv reveal's transform: centre it by its edges instead */
+.hero-cue{left:0;right:0}
+@media (max-width:480px){
+  .hero-tag{gap:10px;letter-spacing:.14em}
+  .hero-tag::before,.hero-tag::after{width:22px}
+  /* no room for the scroll cue under the date on a phone: it sat on top of it */
+  .hero-cue{display:none}
+}
+/* the call sheet head at 12px: "Call time" fits its 90px column */
+.sheet-head{letter-spacing:.16em}
