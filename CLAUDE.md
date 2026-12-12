@@ -56,9 +56,12 @@ As of 2026-12-12:
   fit. Bridge v=25.
   Then (audit "Do first" 1): **the shared link's picture is the couple's own.** `/invite` sets
   `og:image` to `/api/invite-image?slug=…&v=<hash of what's drawn>` (by the wedding, never the
-  guest's token); the function draws names, day and place in the design's look with @vercel/og
-  (pinned 1.0.1: 1.0.3 can't find its hb.wasm) and re-encodes the PNG as JPEG (`pngToJpeg.ts`,
-  jpeg-js) to stay well under WhatsApp's ~300 KB. Looks live in `api/_lib/previewImage.ts`
+  guest's token); the function draws names, day and place in the design's look with satori
+  (layout to SVG) + @resvg/resvg-wasm (pixels) + jpeg-js, well under WhatsApp's ~300 KB. Not
+  @vercel/og: it is ESM-only and Vercel's runtime won't `require()` it (ERR_REQUIRE_ESM).
+  The wasm files are listed in `vercel.json` `functions.includeFiles`. resvg ignores satori's
+  `rgba()` gradient stops, so each design's darkening is baked into its crop (ffmpeg), not drawn.
+  Looks live in `api/_lib/previewImage.ts`
   (`STUDIO_LOOKS`; `CLASSIC` must match `seedTemplates`, a test checks). It reads TTF copies of
   the design fonts in `public/og/fonts` and 1200x630 crops in `public/og/bg`: a new studio design
   needs a look, a crop and its fonts converted (fontTools, from the woff2). `?sample=<design>`

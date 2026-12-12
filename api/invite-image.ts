@@ -12,7 +12,10 @@
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { openWedding, type OpenWedding } from "./invite-page";
-import { pngToJpeg } from "./_lib/pngToJpeg";
+import { readFileSync } from "node:fs";
+import satori from "satori";
+import { initWasm, Resvg } from "@resvg/resvg-wasm";
+import { encode } from "jpeg-js";
 import { CLASSIC, STUDIO_LOOKS, fontFiles, lookFor, previewTree, wordsFor } from "./_lib/previewImage";
 
 const SAMPLE_LANG = /^(en|fr|de|es|it)$/;
@@ -42,6 +45,21 @@ function fromSite(origin: string, path: string): Promise<ArrayBuffer> {
   return got;
 }
 
+/**
+ * resvg's wasm, started once per warm function. Read through require.resolve
+ * so Vercel's file tracing ships it (vercel.json lists it too).
+ */
+let resvgReady: Promise<void> | null = null;
+const startResvg = () => (resvgReady ??= initWasm(readFileSync(require.resolve("@resvg/resvg-wasm/index_bg.wasm"))).catch((e) => {
+  resvgReady = null;
+  throw e;
+}));
+
+/**
+ * The picture as a JPEG: Satori lays it out as SVG, resvg paints the pixels,
+ * jpeg-js encodes them. A photo-backed PNG would be 0.4 to 1 MB, over what
+ * WhatsApp shows (about 300 KB); this comes to 40 to 180 KB.
+ */
 export async function drawPreview(w: OpenWedding, origin: string): Promise<Buffer | null> {
   const words = wordsFor(w);
   if (!words) return null;
@@ -50,11 +68,14 @@ export async function drawPreview(w: OpenWedding, origin: string): Promise<Buffe
   const [fonts, bg] = await Promise.all([
     Promise.all(files.map(async (f) => ({ name: f.name, weight: f.weight as 300 | 400 | 500, style: f.style, data: await fromSite(origin, `/og/fonts/${f.file}.ttf`) }))),
     look.image ? fromSite(origin, `/og/bg/${look.image}.jpg`) : Promise.resolve(null),
+    startResvg(),
   ]);
   const image = bg ? `data:image/jpeg;base64,${Buffer.from(bg).toString("base64")}` : undefined;
-  const { ImageResponse } = await import("@vercel/og");
-  const png = new ImageResponse(previewTree(look, words, image) as never, { width: 1200, height: 630, fonts });
-  return pngToJpeg(Buffer.from(await png.arrayBuffer()));
+  const svg = await satori(previewTree(look, words, image) as never, { width: 1200, height: 630, fonts });
+  const painted = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render();
+  const jpeg = encode({ data: painted.pixels, width: painted.width, height: painted.height }, 84).data;
+  painted.free();
+  return Buffer.from(jpeg);
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -69,7 +90,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       jpeg = await drawPreview(wedding, origin);
     } catch (e) {
       console.error("invite-image: could not draw", e instanceof Error ? e.message : e);
-      if (req.query.debug === "1") return res.status(500).send(String(e instanceof Error ? e.stack : e)); // TEMP
     }
   }
   if (!jpeg) {

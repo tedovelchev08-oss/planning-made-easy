@@ -1,12 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { deflateSync } from "node:zlib";
 import { resolve } from "node:path";
 import { seedTemplates } from "./data";
 import { STUDIO_DESIGNS } from "../../api/_lib/studioDesigns";
 import { CLASSIC, FACES, STUDIO_LOOKS, fontFiles, lookFor, nameSizes, previewTree, wordsFor } from "../../api/_lib/previewImage";
-import { decodePng, pngToJpeg } from "../../api/_lib/pngToJpeg";
 import handler from "../../api/invite-image";
 
 /**
@@ -70,25 +68,6 @@ describe("what it says", () => {
   it("puts the names in the tree as text, never as markup", () => {
     const tree = JSON.stringify(previewTree(STUDIO_LOOKS.tide, wordsFor({ ...COUPLE, partnerA: "<b>Ana</b>" })!));
     expect(tree).toContain('"<b>Ana</b>"');
-  });
-});
-
-describe("the JPEG", () => {
-  function png(width: number, height: number, rows: number[][]) {
-    const chunk = (name: string, body: Buffer) => {
-      const len = Buffer.alloc(4); len.writeUInt32BE(body.length);
-      return Buffer.concat([len, Buffer.from(name, "latin1"), body, Buffer.alloc(4)]);
-    };
-    const ihdr = Buffer.alloc(13);
-    ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4); ihdr[8] = 8; ihdr[9] = 6;
-    return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(Buffer.from(rows.flat()))), chunk("IEND", Buffer.alloc(0))]);
-  }
-
-  it("reads every PNG row filter", () => {
-    // 2x3 RGBA: row 0 unfiltered, row 1 "sub", row 2 "up"
-    const out = decodePng(png(2, 3, [[0, 10, 20, 30, 255, 11, 21, 31, 255], [1, 5, 5, 5, 255, 1, 1, 1, 0], [2, 1, 1, 1, 0, 1, 1, 1, 0]]));
-    expect([...out.data]).toEqual([10, 20, 30, 255, 11, 21, 31, 255, 5, 5, 5, 255, 6, 6, 6, 255, 6, 6, 6, 255, 7, 7, 7, 255]);
-    expect(pngToJpeg(png(1, 1, [[0, 1, 2, 3, 255]])).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
   });
 });
 

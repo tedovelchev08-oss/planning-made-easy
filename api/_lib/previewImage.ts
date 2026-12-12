@@ -48,10 +48,8 @@ interface Type { font: keyof typeof FACES; weight?: number; italic?: boolean; ca
 export interface Look {
   /** colour (or gradient) under everything */
   ground: string;
-  /** /og/bg/<design>.jpg, drawn over the ground */
+  /** /og/bg/<design>.jpg, drawn over the ground: a crop of the design's artwork, already darkened or washed so the words read */
   image?: string;
-  /** laid over the picture so the words read */
-  veil?: string;
   /** a paper card the words sit on, over the picture */
   card?: { paper: string; edge?: string };
   ink: string;
@@ -65,22 +63,22 @@ export interface Look {
 const look = (l: Look) => l;
 /** each studio design, from its own first screen */
 export const STUDIO_LOOKS: Record<string, Look> = {
-  celestial: look({ ground: "#0B1026", image: "celestial", veil: "linear-gradient(180deg, rgba(11,16,38,.25), rgba(11,16,38,.6))", ink: "#F3EAD3", accent: "#E8C87E", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.32 } }),
-  "mirror-palace": look({ ground: "#0a0a0a", image: "mirror-palace", veil: "radial-gradient(circle at 50% 50%, rgba(10,10,10,.35), rgba(10,10,10,.82))", ink: "#f4f0e8", accent: "#d9c08a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Inter", caps: true, tracking: 0.34 } }),
-  "red-thread": look({ ground: "#f6efe1", image: "red-thread", veil: "linear-gradient(180deg, rgba(246,239,225,.55), rgba(246,239,225,.78))", ink: "#2f1219", accent: "#a8323a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Outfit", caps: true, tracking: 0.3 } }),
-  riviera: look({ ground: "#22332c", image: "riviera", veil: "rgba(20,30,26,.25)", card: { paper: "#f2eee3", edge: "#c39a45" }, ink: "#22332c", accent: "#8a6a26", names: { font: "Gloock" }, label: { font: "Albert Sans", caps: true, tracking: 0.28 } }),
-  "all-in": look({ ground: "#0f3b2a", image: "all-in", veil: "radial-gradient(circle at 50% 45%, rgba(8,30,20,.25), rgba(8,22,15,.75))", ink: "#f3f0e8", accent: "#ecd391", names: { font: "DM Serif Display" }, label: { font: "Work Sans", caps: true, tracking: 0.3 } }),
+  celestial: look({ ground: "#0B1026", image: "celestial", ink: "#F3EAD3", accent: "#E8C87E", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.32 } }),
+  "mirror-palace": look({ ground: "#0a0a0a", image: "mirror-palace", ink: "#f4f0e8", accent: "#d9c08a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Inter", caps: true, tracking: 0.34 } }),
+  "red-thread": look({ ground: "#f6efe1", image: "red-thread", ink: "#2f1219", accent: "#a8323a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Outfit", caps: true, tracking: 0.3 } }),
+  riviera: look({ ground: "#22332c", image: "riviera", card: { paper: "#f2eee3", edge: "#c39a45" }, ink: "#22332c", accent: "#8a6a26", names: { font: "Gloock" }, label: { font: "Albert Sans", caps: true, tracking: 0.28 } }),
+  "all-in": look({ ground: "#0f3b2a", image: "all-in", ink: "#f3f0e8", accent: "#ecd391", names: { font: "DM Serif Display" }, label: { font: "Work Sans", caps: true, tracking: 0.3 } }),
   glasshouse: look({ ground: "linear-gradient(160deg, #f1f4ee 0%, #dfe8dc 100%)", ink: "#17251b", accent: "#2f5741", names: { font: "Sora", weight: 300 }, label: { font: "Archivo", caps: true, tracking: 0.3 } }),
-  "liquid-gold": look({ ground: "#050403", image: "liquid-gold", veil: "linear-gradient(90deg, rgba(5,4,3,.85), rgba(5,4,3,.45), rgba(5,4,3,.85))", ink: "#efe6d4", accent: "#d6b36a", names: { font: "Bodoni Moda" }, label: { font: "Manrope", caps: true, tracking: 0.34 } }),
+  "liquid-gold": look({ ground: "#050403", image: "liquid-gold", ink: "#efe6d4", accent: "#d6b36a", names: { font: "Bodoni Moda" }, label: { font: "Manrope", caps: true, tracking: 0.34 } }),
   cinema: look({ ground: "radial-gradient(circle at 50% 30%, #2a1f12 0%, #0b0908 70%)", ink: "#f2ead9", accent: "#c99b4c", names: { font: "Bodoni Moda" }, label: { font: "Space Mono", caps: true, tracking: 0.3 } }),
-  map: look({ ground: "#3b2c20", image: "map", veil: "rgba(20,16,12,.2)", card: { paper: "#eef0e7", edge: "#14304f" }, ink: "#14304f", accent: "#a8323a", names: { font: "Playfair Display", caps: true, tracking: 0.04 }, label: { font: "Azeret Mono", caps: true, tracking: 0.24 } }),
-  inscription: look({ ground: "#ddded9", image: "inscription", veil: "rgba(244,245,241,.25)", ink: "#3d3831", accent: "#a3301f", names: { font: "Cinzel", caps: true, tracking: 0.08 }, label: { font: "Libre Franklin", caps: true, tracking: 0.3 } }),
-  plaster: look({ ground: "#e9dccb", image: "plaster", veil: "rgba(40,20,20,.12)", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),
-  tide: look({ ground: "#d9c7a8", image: "tide", veil: "rgba(0,0,0,.05)", card: { paper: "#fbf7ef" }, ink: "#0b3a55", accent: "#4f6f80", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
-  amalfi: look({ ground: "#e8dcc6", image: "amalfi", veil: "rgba(20,30,40,.18)", card: { paper: "#faf5ea", edge: "#c7a25a" }, ink: "#2c2a27", accent: "#1f5a8a", names: { font: "Marcellus" }, label: { font: "Karla", caps: true, tracking: 0.28 } }),
-  "art-deco": look({ ground: "#16120e", image: "art-deco", veil: "radial-gradient(circle at 50% 50%, rgba(16,13,10,.55), rgba(16,13,10,.85))", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
-  "palm-springs": look({ ground: "#22344f", image: "palm-springs", veil: "rgba(20,30,50,.15)", card: { paper: "#f7f1e7", edge: "#e8a598" }, ink: "#22344f", accent: "#d9776a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
-  "palm-shadow": look({ ground: "#efe4d2", image: "palm-shadow", veil: "linear-gradient(180deg, rgba(239,228,210,.35), rgba(239,228,210,.6))", ink: "#3b2c20", accent: "#8a6a46", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  map: look({ ground: "#3b2c20", image: "map", card: { paper: "#eef0e7", edge: "#14304f" }, ink: "#14304f", accent: "#a8323a", names: { font: "Playfair Display", caps: true, tracking: 0.04 }, label: { font: "Azeret Mono", caps: true, tracking: 0.24 } }),
+  inscription: look({ ground: "#ddded9", image: "inscription", ink: "#3d3831", accent: "#a3301f", names: { font: "Cinzel", caps: true, tracking: 0.08 }, label: { font: "Libre Franklin", caps: true, tracking: 0.3 } }),
+  plaster: look({ ground: "#e9dccb", image: "plaster", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),
+  tide: look({ ground: "#d9c7a8", image: "tide", card: { paper: "#fbf7ef" }, ink: "#0b3a55", accent: "#4f6f80", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  amalfi: look({ ground: "#e8dcc6", image: "amalfi", card: { paper: "#faf5ea", edge: "#c7a25a" }, ink: "#2c2a27", accent: "#1f5a8a", names: { font: "Marcellus" }, label: { font: "Karla", caps: true, tracking: 0.28 } }),
+  "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
+  "palm-springs": look({ ground: "#22344f", image: "palm-springs", card: { paper: "#f7f1e7", edge: "#e8a598" }, ink: "#22344f", accent: "#d9776a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  "palm-shadow": look({ ground: "#efe4d2", image: "palm-shadow", ink: "#3b2c20", accent: "#8a6a46", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
 };
 
 /** the built-in designs' colours, as in src/lib/data.ts (a test keeps them in step): bg, ink, accent, serif, luxe */
@@ -169,7 +167,7 @@ export function nameSizes(words: Pick<Words, "first" | "second">, width: number,
   return { lines: 2 as const, size: Math.round(Math.min(92, width / (longest * per))) };
 }
 
-/** the element tree Satori draws; `image` is the background as a data: address, when the design has one */
+/** the element tree Satori draws (positioned layers paint over the rest, as in a browser: the words are positioned too); `image` is the background as a data: address, when the design has one */
 export function previewTree(lk: Look, words: Words, image?: string): Node {
   const width = lk.card ? 720 : 1000;
   const sizes = nameSizes(words, width, !!lk.names.caps);
@@ -183,7 +181,7 @@ export function previewTree(lk: Look, words: Words, image?: string): Node {
 
   const content = el(
     "div",
-    { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: lk.ink },
+    { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: lk.ink, position: "relative" },
     [
       el("div", { display: "flex", ...label, fontSize: 24, color: lk.quietEyebrow ? lk.ink : lk.accent, opacity: lk.quietEyebrow ? 0.72 : 1, marginBottom: 22 }, words.eyebrow),
       el("div", { display: "flex", flexDirection: "column", alignItems: "center", ...names, fontSize: sizes.size, lineHeight: 1.04 }, nameLines),
@@ -195,13 +193,12 @@ export function previewTree(lk: Look, words: Words, image?: string): Node {
 
   const layers: Node[] = [];
   if (image) layers.push(el("img", { position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover" }, undefined, { src: image, width: 1200, height: 630 }));
-  if (lk.veil) layers.push(el("div", { position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: lk.veil.startsWith("rgba") ? undefined : lk.veil, backgroundColor: lk.veil.startsWith("rgba") ? lk.veil : undefined }));
   layers.push(
     lk.card
       ? el(
           "div",
           {
-            display: "flex", alignItems: "center", justifyContent: "center", width: 820, height: 500, background: lk.card.paper,
+            display: "flex", alignItems: "center", justifyContent: "center", width: 820, height: 500, background: lk.card.paper, position: "relative",
             boxShadow: "0 24px 60px rgba(0,0,0,.35)", border: lk.card.edge ? `2px solid ${lk.card.edge}` : undefined,
           },
           [el("div", { display: "flex", alignItems: "center", justifyContent: "center", width: 788, height: 468, border: lk.card.edge ? `1px solid ${lk.card.edge}` : undefined }, [content])],
