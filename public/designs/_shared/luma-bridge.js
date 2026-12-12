@@ -173,8 +173,63 @@
   }
 
   function show() {
+    floorText(document.body);
+    watchFloor();
     document.documentElement.classList.remove('luma-loading');
     if (quiet) setTimeout(skipOpening, 60);
+  }
+
+  /* No text a guest reads is smaller than 12px (design audit, 2026-12). Every
+     element with its own text whose computed size is under 12px is raised to
+     12px, at whatever width the page is: larger text is never touched, and a
+     resize measures again from the design's own sizes. Lettering that is part
+     of a drawing (a chart's soundings, a playing card's corner) is marked
+     data-tf-art in the design and left as drawn. Hidden elements are measured
+     too (a computed size doesn't need a box), so a thank-you shown later is
+     already right; nodes a design adds later are measured as they arrive. */
+  var FLOOR = 12;
+  var FLOOR_SKIP = '[aria-hidden="true"],[data-tf-art],svg,script,style,noscript,template,#builder-bar,#studio-drawer';
+  function ownText(el) {
+    for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+    return false;
+  }
+  function floorText(root) {
+    if (!root || root.nodeType !== 1) return;
+    var els = [root].concat([].slice.call(root.getElementsByTagName('*')));
+    var low = [];
+    els.forEach(function (el) {
+      if (el.hasAttribute('data-tf-floor') || !ownText(el) || el.closest(FLOOR_SKIP)) return;
+      var size = parseFloat(window.getComputedStyle(el).fontSize);
+      if (size && size < FLOOR - 0.05) low.push(el);
+    });
+    low.forEach(function (el) {
+      el.setAttribute('data-tf-floor', el.style.getPropertyValue('font-size') || '');
+      el.style.setProperty('font-size', FLOOR + 'px', 'important');
+    });
+  }
+  function unfloor() {
+    document.querySelectorAll('[data-tf-floor]').forEach(function (el) {
+      var was = el.getAttribute('data-tf-floor');
+      el.removeAttribute('data-tf-floor');
+      if (was) el.style.setProperty('font-size', was); else el.style.removeProperty('font-size');
+    });
+  }
+  function watchFloor() {
+    if (watchFloor.on || !window.MutationObserver) return;
+    watchFloor.on = true;
+    var queued = [], frame = 0;
+    new MutationObserver(function (list) {
+      list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) queued.push(n); else if (n.parentElement) queued.push(n.parentElement); }); });
+      if (!frame && queued.length) frame = requestAnimationFrame(function () {
+        frame = 0; var q = queued; queued = [];
+        q.forEach(function (n) { if (n.isConnected) floorText(n); });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+    var timer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { unfloor(); floorText(document.body); }, 150);
+    });
   }
 
   /* Open the design straight onto the invitation: the shared envelope is put
@@ -592,7 +647,7 @@
     p.id = 'tf-credit';
     var look = window.getComputedStyle(document.querySelector('footer') || document.body);
     p.style.cssText = 'position:relative;z-index:5;margin:0;padding:1.6rem 1rem calc(1.6rem + env(safe-area-inset-bottom,0px));' +
-      'text-align:center;font:500 10.5px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.5';
+      'text-align:center;font:500 12px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.5';
     p.style.color = look.color;
     var a = document.createElement('a');
     a.href = window.location.origin + '/';
