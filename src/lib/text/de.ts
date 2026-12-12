@@ -509,6 +509,8 @@ const text: Record<string, string> = {
   "inv.toast.open.body": "Alle mit Ihrem Link können sie sehen und antworten.",
   "inv.share.aria": "Ihre Einladung teilen", "inv.share.title": "Der Link, den Ihre Gäste öffnen",
   "inv.share.body": "Ihre Einladung und ihr Antwortformular unter einer Adresse. Senden Sie sie, wie Sie mit Menschen sprechen; jede Antwort landet in Antworten.",
+  "inv.linkPic": "Das sehen Ihre Gäste, wenn Sie den Link senden",
+  "inv.linkPic.alt": "Das Bild, das Ihr Link in einem Chat zeigt",
   "inv.open": "Für Gäste geöffnet", "inv.open.on": "Alle mit dem Link sehen Ihre Einladung und können antworten.",
   "inv.open.off": "Aus. Gäste mit dem Link sehen „noch nicht geöffnet“; Ihre Namen, Datum und Location bleiben privat.",
   "inv.gate.ready": "Bereit, sobald es in Ihrem Plan ist",

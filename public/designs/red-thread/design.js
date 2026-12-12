@@ -62,6 +62,9 @@ function fillPhoto(phEl, src, tag){
   } else if(img){ img.style.display='none'; }
   var t = phEl.querySelector('.ph-tag');
   if(t && tag!=null) t.textContent = tag;
+  // no photo: the frame steps aside rather than leave an empty paper box
+  var frame = phEl.closest('.frame');
+  if(frame) frame.classList.toggle('no-photo', !txt(src,''));
 }
 
 /* ---------------- The order of the day ----------------

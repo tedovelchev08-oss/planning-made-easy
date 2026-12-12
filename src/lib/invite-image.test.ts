@@ -72,13 +72,15 @@ describe("what it says", () => {
 });
 
 describe("the function", () => {
+  const asked: string[] = [];
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
-  async function get(search: string, rpc: Record<string, unknown> = {}) {
+  async function get(search: string, rpc: Record<string, unknown> = {}, headers: Record<string, string> = {}, rows: unknown[] = []) {
     vi.stubEnv("SUPABASE_URL", "https://staging.example.supabase.co");
     vi.stubEnv("VITE_SUPABASE_ANON_KEY", "anon");
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       if (url.includes("/rpc/")) return new Response(JSON.stringify(rpc[url.split("/rpc/")[1]] ?? null));
+      if (url.includes("/rest/v1/weddings")) { asked.push(url); return new Response(JSON.stringify(rows)); }
       const path = `${PUBLIC}${new URL(url).pathname}`;
       return existsSync(path) ? new Response(readFileSync(path)) : new Response("", { status: 404 });
     }));
@@ -89,7 +91,7 @@ describe("the function", () => {
       send(b: Buffer) { out.body = b; return this; },
       redirect(n: number, to: string) { out.status = n; out.location = to; return this; },
     };
-    await handler({ url: `/api/invite-image${search}`, query: Object.fromEntries(new URLSearchParams(search)), headers: { host: "x.app" } } as never, res as never);
+    await handler({ url: `/api/invite-image${search}`, query: Object.fromEntries(new URLSearchParams(search)), headers: { host: "x.app", ...headers } } as never, res as never);
     return out;
   }
 
@@ -99,6 +101,19 @@ describe("the function", () => {
     expect(r.headers["content-type"]).toBe("image/jpeg");
     expect(r.body!.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
     expect(r.body!.length).toBeLessThan(300_000);
+  }, 30_000);
+
+  it("draws the couple's own wedding for the planner, open or not, read with their own token", async () => {
+    const id = "3f2b9c1e-8a4d-4e6f-9b0a-1c2d3e4f5a6b";
+    const row = { slug: "ana-boris", names: "Ana & Boris", partner_a: "Ana", partner_b: "Boris", date: "2027-06-12", venue: "Villa Lago", location: "Como", locale: "it-IT", plan: "luxe", invitation_config: { template_id: "studio:celestial" } };
+    const r = await get(`?wedding=${id}`, {}, { authorization: "Bearer their-token" }, [row]);
+    expect(r.status).toBe(200);
+    expect(r.headers["content-type"]).toBe("image/jpeg");
+    expect(r.headers["cache-control"]).toBe("private, no-store");
+    expect(asked[asked.length - 1]).toContain(`weddings?id=eq.${id}`);
+    // someone who isn't a member: the database returns no row, and they get nothing, not our advert
+    expect((await get(`?wedding=${id}`, {}, { authorization: "Bearer someone-else" }, [])).status).toBe(404);
+    expect((await get(`?wedding=${id}`)).status).toBe(404);
   }, 30_000);
 
   it("a closed invitation gets the plain Twofold picture", async () => {

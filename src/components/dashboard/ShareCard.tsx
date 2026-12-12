@@ -1,19 +1,53 @@
 /**
  * Sharing the invitation: the link, the open-to-guests switch, the share buttons.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Instagram, Link2, Lock, Mail, MessageCircle, Send } from "lucide-react";
 import { fmtDate } from "../../lib/data";
 import { useApp } from "../../lib/store";
 import { PLANS, can } from "../../lib/plans";
 import { guestLink } from "../../lib/links";
-import { deletePhoto, isUploadedPhoto } from "../../lib/api";
+import { deletePhoto, isUploadedPhoto, linkPictureUrl } from "../../lib/api";
 import { gatePlanName, sendGate, sendableNow } from "../../lib/sendGate";
 import { playChime } from "../../lib/sound";
 import { track } from "../../lib/report";
 import { useT } from "../../lib/i18n";
 
 /* ------------------------------ share link card ------------------------------ */
+
+/**
+ * The picture the link will show in WhatsApp or iMessage (api/invite-image.ts),
+ * drawn from the wedding as saved. Asked for again a moment after anything it
+ * draws changes, so the save lands first. Cloud weddings only: the demo and a
+ * local preview have no server to draw it.
+ */
+function LinkPicture({ weddingId, drawn }: { weddingId: string; drawn: string }) {
+  const { t } = useT();
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const ask = new AbortController();
+    const wait = setTimeout(async () => {
+      const url = await linkPictureUrl(weddingId, ask.signal);
+      if (ask.signal.aborted) { if (url) URL.revokeObjectURL(url); return; }
+      if (url) setSrc(url);
+      setFailed(!url);
+    }, 1500);
+    return () => { clearTimeout(wait); ask.abort(); };
+  }, [weddingId, drawn]);
+  // the picture in hand is let go when the next replaces it, and when the sheet closes
+  useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
+
+  if (failed && !src) return null;
+  return (
+    <figure className="m-0">
+      <div className="relative aspect-[1200/630] w-full overflow-hidden rounded-[2px] border border-[rgb(237_227_207/.16)] bg-[rgb(237_227_207/.05)]">
+        {src && <img src={src} alt={t("inv.linkPic.alt")} className="h-full w-full object-cover" />}
+      </div>
+      <figcaption className="mt-2 text-[12.5px] leading-snug text-[rgb(237_227_207/.62)]">{t("inv.linkPic")}</figcaption>
+    </figure>
+  );
+}
 
 export function ShareCard() {
   const { db, patch, toast, openUpgrade, mode, weddingId } = useApp();
@@ -55,6 +89,10 @@ export function ShareCard() {
     { label: t("inv.ch.text"), icon: MessageCircle, href: `sms:?&body=${encodeURIComponent(messageFor("link"))}` },
     { label: t("inv.ch.email"), icon: Mail, href: `mailto:?subject=${encodeURIComponent(t("inv.invitedMail", { names: db.wedding.names }))}&body=${encodeURIComponent(messageFor("email"))}` },
   ];
+
+  // what the link picture draws: when any of it changes, it is drawn again
+  const w = db.wedding;
+  const drawn = [w.names, w.partnerA, w.partnerB, w.date, w.venue, w.location, w.locale, db.plan, db.invitation.templateId].join("|");
 
   const open = db.invitation.live;
   // something the plan doesn't include yet is on the invitation: it isn't sent until it is
@@ -118,6 +156,11 @@ export function ShareCard() {
         </div>
         ) : (
         <div className="min-w-0 self-end">
+          {mode === "cloud" && weddingId && (
+            <div className="mb-4">
+              <LinkPicture weddingId={weddingId} drawn={drawn} />
+            </div>
+          )}
           <div className="flex items-center gap-2 rounded-[2px] border border-[rgb(237_227_207/.2)] bg-[rgb(237_227_207/.05)] p-1.5 pl-3.5">
             <Link2 size={14} strokeWidth={1.6} className="shrink-0 text-[var(--pl-gold)]" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate text-[14px] text-[rgb(237_227_207/.9)]" title={link}>{link.replace(/^https?:\/\//, "")}</span>
