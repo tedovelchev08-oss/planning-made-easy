@@ -906,9 +906,9 @@
            ============================================================ */
 
         /* ---------- typography ----------
-           Italiana only on display lines. It has a single weight, no
-           italic, and very thin strokes, so it is beautiful at 48px and
-           illegible at 14px. Running text stays on Cormorant Garamond. */
+           Display lines are Cormorant Garamond Light, upright, like the rest
+           of Twofold (Italiana retired: its hairlines vanished at heading
+           sizes on a phone). Running text stays on Cormorant Garamond. */
 
         body {
             font-family: 'Jost', 'Plus Jakarta Sans', sans-serif;
@@ -928,14 +928,13 @@
         #gallery-section h2,
         #faq-section h2,
         #rsvp h2 {
-            font-family: 'Italiana', 'Cormorant Garamond', serif;
-            font-weight: 400;
-            letter-spacing: .04em;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 300;
+            letter-spacing: .02em;
         }
 
-        /* Italiana's own thin strokes already read as light - the base
-           markup's font-light would push it to a synthesised weight. */
-        h1.font-light, h2.font-light { font-weight: 400; }
+        /* the base markup's font-light already asks for 300: keep it there */
+        h1.font-light, h2.font-light { font-weight: 300; }
 
         /* ---------- the night itself ----------
            Two star layers at different sizes and speeds. The positions are
@@ -1344,7 +1343,8 @@
         .c-monogram { position: relative; }
 
         .c-monogram {
-            font-family: 'Italiana', serif;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 300;
             font-size: 2.6rem;
             letter-spacing: .06em;
             color: hsl(var(--c-star));
@@ -1621,8 +1621,8 @@
         /* Size and bottom margin come from the shared section-heading rule
            below, so they are deliberately not repeated here. */
         .sky-record-title {
-            font-family: 'Italiana', serif;
-            font-weight: 400;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 300;
             text-align: center;
             color: hsl(var(--c-charcoal));
         }

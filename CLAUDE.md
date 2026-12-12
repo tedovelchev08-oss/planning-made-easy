@@ -71,6 +71,8 @@ As of 2026-12-12:
   change; cloud weddings only. Red Thread and Amalfi no longer show an empty photo box when there
   is no photo (audit pattern done). `.claude/launch.json` has "app-dev" (vite with the `/api`
   functions on :5180) for local checks; it is not committed.
+  Then (#191): Celestial's display lines are Cormorant Garamond Light (upright, 300), Italiana
+  removed from `_shared/fonts`; no design uses it now.
   **Node 22 is now installed on the Windows PC** (winget, user scope): `npm ci`, tests and
   builds run locally; open a new terminal for it to be on PATH.
 

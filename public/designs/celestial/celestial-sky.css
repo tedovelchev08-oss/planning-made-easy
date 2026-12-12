@@ -14,7 +14,7 @@
   --dim:   hsl(var(--c-warmgray));
   --line:  hsl(var(--c-gold) / .22);
   --star:  hsl(var(--c-star));
-  --display: 'Italiana', 'Cormorant Garamond', Georgia, serif;
+  --display: 'Cormorant Garamond', Georgia, serif;
   --serif:   'Cormorant Garamond', Georgia, serif;
   --label:   'Jost', system-ui, sans-serif;
   position:relative; z-index:2;
@@ -38,7 +38,7 @@
 
 .cel-names{
   margin-top:clamp(18px, 4vw, 30px);
-  font-family:var(--display); font-weight:400; line-height:1.02;
+  font-family:var(--display); font-weight:300; line-height:1.02;
   font-size:clamp(46px, 13vw, 92px); letter-spacing:.01em; color:var(--star);
 }
 .cel-names .cel-amp{ font-family:var(--serif); font-style:italic; color:var(--gold); font-size:.62em; margin:0 .08em }
@@ -59,7 +59,7 @@
 /* ---------- SECTIONS ---------- */
 .cel-sec{ padding-block:clamp(48px, 9vw, 88px); border-top:1px solid var(--line) }
 .cel-h{
-  font-family:var(--display); font-weight:400; color:var(--star);
+  font-family:var(--display); font-weight:300; color:var(--star);
   font-size:clamp(30px, 7vw, 44px); line-height:1.12; text-align:center; text-wrap:balance;
 }
 
@@ -204,7 +204,7 @@
 }
 .cel-close-mark{
   display:inline-flex; align-items:center; gap:22px;
-  font-family:'Italiana', serif; font-size:30px; color:hsl(var(--c-star)); letter-spacing:.06em;
+  font-family:var(--display, 'Cormorant Garamond', serif); font-weight:300; font-size:30px; color:hsl(var(--c-star)); letter-spacing:.06em;
 }
 .cel-close-mark i{ width:46px; height:1px; background:hsl(var(--c-gold) / .7); position:relative }
 .cel-close-mark i::before, .cel-close-mark i::after{
