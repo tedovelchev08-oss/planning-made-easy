@@ -24,7 +24,9 @@ weaker designs (All In, Liquid Gold, Picture House).
 - 12 of 17 have 17+ pieces of text under 12px (tracked capitals).
 - About 30 font families across the set; Celestial still uses Italiana.
 - Eight designs print the design's product name in the guest footer.
-- Empty-photo states unfinished: Art Deco, All In, Red Thread, Amalfi.
+- Empty-photo states unfinished: Art Deco, All In, Red Thread, Amalfi. **Done 2026-12-12:** without a
+  photo, the frame steps aside and the story stands alone, centred (Red Thread's frame gets
+  `.no-photo`; Amalfi hides an empty print). A new design should never show an empty photo box.
 - English only; three different date formats.
 
 ## Do first

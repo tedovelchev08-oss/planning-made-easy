@@ -7,12 +7,16 @@
  * plain Twofold picture. The guest's own name is never drawn: the address
  * names the wedding, not the guest.
  *
+ * GET /api/invite-image?wedding=<id> with the couple's token draws their own
+ * wedding, open or not: the planner's Share sheet shows it before they send.
+ *
  * GET /api/invite-image?sample=<design>[&lang=fr] draws a made-up couple in
- * that design, for the planner and for checking a design's picture.
+ * that design, for checking a design's picture.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { openWedding, type OpenWedding } from "./invite-page";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import satori from "satori";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { encode } from "jpeg-js";
@@ -27,6 +31,40 @@ function sample(query: VercelRequest["query"]): OpenWedding | null {
   if (!id) return null;
   const lang = typeof query.lang === "string" && SAMPLE_LANG.test(query.lang) ? query.lang : "en";
   return { partnerA: "Alexandra", partnerB: "Theodore", date: "2027-06-12", venue: "Villa Aurora", location: "Como", locale: lang, plan: "luxe", invitation: { template_id: id } };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * ?wedding=<id> with the couple's own token (Authorization: Bearer): their
+ * wedding as saved, open to guests or not, so the planner can show the picture
+ * before they send the link. Read with their token, so the database's own
+ * rules decide (members only); anyone else gets nothing.
+ */
+async function ownWedding(req: VercelRequest): Promise<OpenWedding | null> {
+  const id = typeof req.query.wedding === "string" && UUID.test(req.query.wedding) ? req.query.wedding : null;
+  const auth = req.headers.authorization ?? "";
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const anon = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!id || !auth.startsWith("Bearer ") || !url || !anon) return null;
+  try {
+    const r = await fetch(
+      `${url.replace(/\/$/, "")}/rest/v1/weddings?id=eq.${id}&select=slug,names,partner_a,partner_b,date,venue,location,locale,plan,invitation_config(template_id)`,
+      { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.timeout(2500) },
+    );
+    if (!r.ok) return null;
+    const row = ((await r.json()) as Record<string, unknown>[])[0];
+    if (!row) return null;
+    const inv = row.invitation_config as { template_id?: string } | { template_id?: string }[] | null;
+    const s = (k: string) => (typeof row[k] === "string" ? (row[k] as string) : null);
+    return {
+      slug: s("slug") ?? undefined, names: s("names"), partnerA: s("partner_a"), partnerB: s("partner_b"), date: s("date"),
+      venue: s("venue"), location: s("location"), locale: s("locale"), plan: s("plan"),
+      invitation: { template_id: (Array.isArray(inv) ? inv[0] : inv)?.template_id ?? null },
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** files from the site itself, kept between requests on a warm function */
@@ -50,7 +88,10 @@ function fromSite(origin: string, path: string): Promise<ArrayBuffer> {
  * so Vercel's file tracing ships it (vercel.json lists it too).
  */
 let resvgReady: Promise<void> | null = null;
-const startResvg = () => (resvgReady ??= initWasm(readFileSync(require.resolve("@resvg/resvg-wasm/index_bg.wasm"))).catch((e) => {
+// require exists on Vercel (CommonJS); the local dev server loads this file as an ES module, without it
+const resvgWasm = () =>
+  typeof require === "function" ? require.resolve("@resvg/resvg-wasm/index_bg.wasm") : join(process.cwd(), "node_modules/@resvg/resvg-wasm/index_bg.wasm");
+const startResvg = () => (resvgReady ??= initWasm(readFileSync(resvgWasm())).catch((e) => {
   resvgReady = null;
   throw e;
 }));
@@ -83,7 +124,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const proto = req.headers["x-forwarded-proto"] ?? "https";
   const origin = `${proto}://${host}`;
 
-  const wedding = sample(req.query) ?? (await openWedding(req.query));
+  const own = typeof req.query.wedding === "string";
+  const wedding = own ? await ownWedding(req) : sample(req.query) ?? (await openWedding(req.query));
   let jpeg: Buffer | null = null;
   if (wedding) {
     try {
@@ -94,7 +136,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (!jpeg) {
     res.setHeader("Cache-Control", "no-store");
-    return res.redirect(302, "/brand/og-image.png");
+    // the planner asked for its own wedding: say no, don't hand it our advert
+    return own ? res.status(404).send("") : res.redirect(302, "/brand/og-image.png");
+  }
+  if (own) {
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Content-Type", "image/jpeg");
+    return res.status(200).send(jpeg);
   }
   // the address changes with what's drawn (?v=); the couple can still close the invitation, so not for long
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600, stale-while-revalidate=3600");

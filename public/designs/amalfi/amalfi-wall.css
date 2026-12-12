@@ -219,3 +219,8 @@ footer.am-close .am-close-meta{ color:hsl(var(--c-warmgray)) !important }
    edge to edge, and the only tiles are the photographed ones */
 main.am, .am > section, .am #schedule{ background:none !important; box-shadow:none !important }
 main.am::before, main.am::after, .am #schedule::before, .am #schedule::after{ display:none !important }
+
+/* no story photo: no empty print on the wall, and the words take the whole row (design audit, empty-photo states) */
+.am-print:not(:has(img[src]:not([src=""]))){ display:none }
+.am-story:not(:has(.am-print:not([hidden]) img[src]:not([src=""]))){ grid-template-columns:1fr }
+#our-story .am-story:not(:has(.am-print:not([hidden]) img[src]:not([src=""]))) .am-words .am-h::before{ margin-left:auto }

@@ -66,6 +66,11 @@ As of 2026-12-12:
   the design fonts in `public/og/fonts` and 1200x630 crops in `public/og/bg`: a new studio design
   needs a look, a crop and its fonts converted (fontTools, from the woff2). `?sample=<design>`
   draws a made-up couple. A design the plan lacks is drawn as the free one, like the guest page.
+  Then (#190): the Share sheet shows the link's picture (`/api/invite-image?wedding=<id>` with the
+  couple's sign-in; RLS limits it to members; `private, no-store`), drawn again 1.5 s after a
+  change; cloud weddings only. Red Thread and Amalfi no longer show an empty photo box when there
+  is no photo (audit pattern done). `.claude/launch.json` has "app-dev" (vite with the `/api`
+  functions on :5180) for local checks; it is not committed.
   **Node 22 is now installed on the Windows PC** (winget, user scope): `npm ci`, tests and
   builds run locally; open a new terminal for it to be on PATH.
 

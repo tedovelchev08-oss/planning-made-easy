@@ -620,6 +620,24 @@ export async function createCheckoutSession(tier: Plan, weddingId: string, curre
 }
 
 /**
+ * The picture a shared link will show (api/invite-image.ts), drawn from the
+ * wedding as saved, open to guests or not. An object URL the caller revokes,
+ * or null when it can't be drawn (signed out, offline, a local preview).
+ */
+export async function linkPictureUrl(weddingId: string, signal?: AbortSignal): Promise<string | null> {
+  try {
+    const { data } = await requireSb().auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return null;
+    const res = await fetch(`/api/invite-image?wedding=${encodeURIComponent(weddingId)}`, { headers: { Authorization: `Bearer ${token}` }, signal });
+    if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("image/")) return null;
+    return URL.createObjectURL(await res.blob());
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Asks to be told when payments open (api/founding-list.ts). Signed in, the
  * account's own address is used and the plan wanted is recorded; signed out,
  * the visitor's address, their tick and Cloudflare's check are sent.
