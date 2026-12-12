@@ -38,7 +38,11 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-09:
+As of 2026-12-12:
+
+- **2026-12-12 (Windows):** #185 the studio designs' planner lines (descriptions, fields, hints,
+  examples, choices, track names) and the in-place editor's labels follow the couple's language.
+  Bridge v=23, design dictionaries v=9. `polish/all-designs` was already deleted.
 
 - **2026-12-09 (Windows), all merged:**
   - #171: `first_rsvp` is now tracked.
@@ -240,8 +244,6 @@ As of 2026-12-09:
 - Unresolved: owner saw the dashboard wider than the phone screen after zooming out on an iPhone,
   on a preview URL with a near-empty plan. Not reproduced with demo data at 375px.
 - The GitHub CLI (`gh`) is installed on the Windows PC, signed in as `tedovelchev08-oss`.
-- `polish/all-designs` has one unmerged commit from 2026-10-21; probably superseded. Check
-  before deleting.
 - **PR #153:** "Invite your partner" no longer claims "Invitation sent" (nothing sends an email: the plan is
   shared when the partner signs up with that address). It says so and hands over a message for WhatsApp
   or to copy (`InvitePartner.tsx`). Not yet seen with a real account. A real email can wait for the domain.
