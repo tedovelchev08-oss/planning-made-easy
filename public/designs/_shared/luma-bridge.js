@@ -361,6 +361,7 @@
     if (blank(d.rsvpDeadline)) hide(document.getElementById('rsvp-deadline-text'));
 
     renderRegistry(d.registry);
+    renderPlace(d);
     renderCredit();
 
     if (d.rsvpOpen === false) {
@@ -576,6 +577,15 @@
   /* "Made with Twofold" at the very end, as the built-in designs have it:
      small, on the design itself in its text colour, a link home for a guest who's curious.
      Built with textContent only; added once. */
+  /* the footer's second line: where the wedding is (the town from the
+     address, else the venue), never the design's own name, which guests
+     read as a place ("Palm Springs") */
+  function renderPlace(d) {
+    var parts = String(d.venueAddress || '').split(',').map(function (x) { return x.replace(/\b\d[\d\s-]*\b/g, '').trim(); }).filter(Boolean);
+    var place = parts.length ? parts[parts.length - 1] : String(d.venueName || '').trim();
+    document.querySelectorAll('[data-tf-place]').forEach(function (el) { el.textContent = place; });
+  }
+
   function renderCredit() {
     if (document.getElementById('tf-credit')) return;
     var p = document.createElement('p');

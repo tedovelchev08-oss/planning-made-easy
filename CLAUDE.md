@@ -43,6 +43,11 @@ As of 2026-12-12:
 - **2026-12-12 (Windows):** #185 the studio designs' planner lines (descriptions, fields, hints,
   examples, choices, track names) and the in-place editor's labels follow the couple's language.
   Bridge v=23, design dictionaries v=9. `polish/all-designs` was already deleted.
+  Then (design audit "Do first" 2 and 4): guest footers show the wedding's town
+  (`data-tf-place`, filled by the bridge's `renderPlace`), never the design's name; Liquid Gold's
+  monogram/Menu get a dark band; All In's names clear the Ace on a phone (`--names-overlap`) and
+  the Ace shows a heart without a photo; Art Deco hides its empty photo frame; The Crossing never
+  breaks a name mid-word on the cover. No mirrored labels found on The Crossing. Bridge v=24.
 
 - **2026-12-09 (Windows), all merged:**
   - #171: `first_rsvp` is now tracked.

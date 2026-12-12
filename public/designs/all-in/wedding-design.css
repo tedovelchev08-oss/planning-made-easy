@@ -54,6 +54,8 @@
   --spread: 15deg;
   --ace-lift: 1.22;
   --names-size: min(22vw, 11svh);
+  /* how far the names rise over the side cards; on a phone the Ace hangs lower, so less, or it cuts the capitals */
+  --names-overlap: .06;
   --fit: 1;
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1){
@@ -63,6 +65,7 @@
     --spread: 14deg;
     --ace-lift: 1.14;
     --names-size: min(15vh, 9vw);
+    --names-overlap: .28;
   }
 }
 
@@ -195,6 +198,10 @@ body.photos-as-taken{ --photo-tone: none }
   box-shadow:0 0 0 1px var(--gold), 0 0 0 4px var(--card), 0 0 0 5px rgba(200,162,78,.6);
 }
 .ace .window img{ width:100%; height:100%; object-fit:cover; object-position:50% 40%; filter:var(--photo-tone) }
+/* no photo yet: the Ace keeps its big heart pip instead of an empty grey window */
+.ace .window.no-photo{ background:none; box-shadow:none; display:grid; place-items:center }
+.ace .window.no-photo img{ display:none }
+.ace .window.no-photo::after{ content:"\2665"; color:var(--red); font-size:calc(var(--cw) * .5); line-height:1 }
 .ace .heart{ position:absolute; left:0; right:0; bottom:9%; text-align:center; color:var(--red); font-size:calc(var(--cw) * .13); line-height:1 }
 
 .c-q{ --a:calc(var(--spread) * -2); z-index:1; --d:0s }
@@ -221,7 +228,7 @@ body.instant .card, body.instant .card .inner, body.instant .hn, body.instant .h
 /* --- names: over the side cards (z 3), under the Ace (z 6) --- */
 .hero-names{
   position:absolute; left:0; right:0; z-index:5; margin:0; text-align:center;
-  top:calc(var(--fan-top) + var(--ch) - var(--names-size) * var(--fit) * .28);
+  top:calc(var(--fan-top) + var(--ch) - var(--names-size) * var(--fit) * var(--names-overlap));
   font-family:var(--display); font-weight:400; color:var(--navy);
   font-size:calc(var(--names-size) * var(--fit)); line-height:.98; letter-spacing:-.01em;
   white-space:nowrap; pointer-events:none;
@@ -231,7 +238,7 @@ body.instant .card, body.instant .card .inner, body.instant .hn, body.instant .h
 
 .hero-details{
   position:absolute; left:0; right:0; z-index:5; text-align:center; padding:0 24px;
-  top:calc(var(--fan-top) + var(--ch) - var(--names-size) * var(--fit) * .28 + var(--names-size) * var(--fit) * 2.1);
+  top:calc(var(--fan-top) + var(--ch) - var(--names-size) * var(--fit) * var(--names-overlap) + var(--names-size) * var(--fit) * 2.1);
 }
 .hero-when{ font-family:var(--display); font-style:italic; font-size:clamp(18px,2.4svh,24px); color:var(--ink); padding-bottom:2px }
 .hero-where{ margin-top:6px; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--red); font-weight:600 }
