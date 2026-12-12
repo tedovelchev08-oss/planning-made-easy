@@ -17,14 +17,17 @@
     "check:dead": "npx --yes knip@6.44.0"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
     "@sentry/react": "^10.73.0",
     "@supabase/supabase-js": "^2.98.0",
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^11.16.1",
+    "jpeg-js": "0.4.4",
     "lucide-react": "^0.294.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.18.7",
+    "satori": "0.64.3",
     "stripe": "^22.6.0"
   },
   "devDependencies": {

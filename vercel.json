@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/invite-image.ts": {
+      "includeFiles": "{node_modules/@resvg/resvg-wasm/index_bg.wasm,node_modules/harfbuzzjs/hb.wasm}"
+    }
+  },
   "rewrites": [
     {
       "source": "/invite",

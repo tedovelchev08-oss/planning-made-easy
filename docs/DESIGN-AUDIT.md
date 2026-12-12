@@ -28,7 +28,7 @@ weaker designs (All In, Liquid Gold, Picture House).
 - English only; three different date formats.
 
 ## Do first
-1. Per-couple link preview (names, date, the design's look).
+1. Per-couple link preview (names, date, the design's look). **Done 2026-12-12:** `/api/invite-image` draws the couple's names, day and place in their design's look; `/invite` points `og:image` at it.
 2. Fix the visible bugs above. **Done 2026-12-12** (Golden Hour's is the prototype's; The Crossing's labels weren't mirrored, but long names broke mid-word, fixed).
 3. 12px floor for text in every design. **Done 2026-12-12:** `luma-bridge.js` raises any text under 12px to 12px (lettering drawn into artwork is marked `data-tf-art` and left: The Crossing's chart cover, All In's cards); menus and lines that no longer fit were tightened.
 4. Remove design names from guest footers. **Done 2026-12-12:** the footer shows the wedding's town.
