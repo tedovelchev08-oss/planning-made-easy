@@ -20,6 +20,7 @@
  * so the guest still gets the invitation, only without the preview.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { createHash } from "node:crypto";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -108,9 +109,10 @@ export function previewFor(w: { names?: string | null; partnerA?: string | null;
 }
 
 /** index.html with the preview written into it. Every replaced tag must already be there. */
-export function withPreview(html: string, p: Preview, url: string): string {
+export function withPreview(html: string, p: Preview, url: string, image?: string | null): string {
   const t = escapeHtml(p.title), d = escapeHtml(p.description), u = escapeHtml(url);
-  return html
+  const out = image ? html.replace(/(<meta\s+property="og:image"\s+content=")[^"]*(")/, `$1${escapeHtml(image)}$2`) : html;
+  return out
     .replace(/<html lang="[^"]*"/, `<html lang="${p.lang ?? "en"}"`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${d}$2`)
@@ -130,8 +132,11 @@ async function rpc<T>(url: string, key: string, fn: string, args: Record<string,
   return (await res.json()) as T | null;
 }
 
-/** The couple's preview, or null for anything that isn't an open invitation. Never throws. */
-async function lookup(query: VercelRequest["query"]): Promise<Preview | null> {
+/** What get_public_wedding says about an open invitation (the fields used here). */
+export type OpenWedding = Parameters<typeof previewFor>[0] & { slug?: string; live?: boolean; plan?: string | null; invitation?: { template_id?: string | null } | null };
+
+/** The open invitation a link points at, or null for anything else. Never throws. */
+export async function openWedding(query: VercelRequest["query"]): Promise<OpenWedding | null> {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const anon = process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !anon) return null;
@@ -140,12 +145,25 @@ async function lookup(query: VercelRequest["query"]): Promise<Preview | null> {
   try {
     if (token) slug = (await rpc<{ slug: string }>(url, anon, "get_guest_by_token", { p_token: token }))?.slug ?? null;
     if (!slug) return null;
-    const pub = await rpc<Parameters<typeof previewFor>[0] & { live?: boolean }>(url, anon, "get_public_wedding", { p_slug: slug });
+    const pub = await rpc<OpenWedding>(url, anon, "get_public_wedding", { p_slug: slug });
     if (!pub || pub.live === false) return null;
-    return previewFor(pub);
+    return { ...pub, slug: pub.slug ?? slug };
   } catch {
     return null;
   }
+}
+
+/**
+ * The link picture's address: by the wedding's slug, never the guest's token
+ * (one picture per wedding, and nothing personal in it), with a short hash of
+ * everything drawn so a chat app that keeps pictures by address fetches a new
+ * one when the couple changes a name, the date or the design.
+ */
+export function imageUrl(origin: string, w: OpenWedding): string | null {
+  if (!w.slug || !SLUG.test(w.slug)) return null;
+  const drawn = [w.names, w.partnerA, w.partnerB, w.date, w.venue, w.location, w.locale, w.plan, w.invitation?.template_id].map((v) => v ?? "").join("|");
+  const v = createHash("sha256").update(drawn).digest("hex").slice(0, 10);
+  return `${origin}/api/invite-image?slug=${w.slug}&v=${v}`;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -153,11 +171,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const host = req.headers["x-forwarded-host"] ?? req.headers.host;
   const proto = req.headers["x-forwarded-proto"] ?? "https";
 
-  const [page, preview] = await Promise.all([
+  const [page, wedding] = await Promise.all([
     fetch(`${proto}://${host}/index.html`, { signal: AbortSignal.timeout(2500) })
       .then((r) => (r.ok ? r.text() : null))
       .catch(() => null),
-    lookup(req.query),
+    openWedding(req.query),
   ]);
 
   if (!page) {
@@ -168,5 +186,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // per link, and the couple can close it at any time: a minute at the edge, no longer
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  return res.status(200).send(preview ? withPreview(page, preview, `${proto}://${host}/invite${search}`) : page);
+  const preview = wedding ? previewFor(wedding) : null;
+  const origin = `${proto}://${host}`;
+  return res.status(200).send(preview && wedding ? withPreview(page, preview, `${origin}/invite${search}`, imageUrl(origin, wedding)) : page);
 }

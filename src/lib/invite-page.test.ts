@@ -62,7 +62,7 @@ describe("writing it into the page", () => {
   });
 
   it("index.html still has every tag the function rewrites", () => {
-    for (const tag of [/<title>/, /<meta\s+name="description"\s+content="/, /property="og:title"\s+content="/, /property="og:description"\s+content="/, /property="og:url"\s+content="/]) {
+    for (const tag of [/property="og:image"\s+content="/, /<title>/, /<meta\s+name="description"\s+content="/, /property="og:title"\s+content="/, /property="og:description"\s+content="/, /property="og:url"\s+content="/]) {
       expect(indexHtml).toMatch(tag);
     }
   });
@@ -109,6 +109,23 @@ describe("the function", () => {
     expect(r.status).toBe(200);
     expect(r.body).toContain("<title>Ana &amp; Boris are getting married</title>");
     expect(r.headers["cache-control"]).toContain("s-maxage=60");
+  });
+
+  it("points the link's picture at the couple's own, by the wedding, never the guest", async () => {
+    rpcAnswers.get_guest_by_token = { name: "Priya Shah", slug: "ana-boris" };
+    rpcAnswers.get_public_wedding = { ...OPEN, invitation: { template_id: "studio:tide" } };
+    const r = await get(`?token=${TOKEN}`);
+    expect(r.body).toMatch(/property="og:image" content="https:\/\/x\.app\/api\/invite-image\?slug=ana-boris&amp;v=[0-9a-f]{10}"/);
+    expect(r.body).not.toContain(`invite-image?token`);
+    const before = /invite-image\?slug=ana-boris&amp;v=([0-9a-f]+)/.exec(r.body!)![1];
+    rpcAnswers.get_public_wedding = { ...OPEN, invitation: { template_id: "studio:celestial" } };
+    const after = /invite-image\?slug=ana-boris&amp;v=([0-9a-f]+)/.exec((await get(`?token=${TOKEN}`)).body!)![1];
+    expect(after).not.toBe(before); // a new design, a new address, so chat apps fetch it again
+  });
+
+  it("a closed invitation keeps the plain Twofold picture", async () => {
+    rpcAnswers.get_public_wedding = { slug: "ana-boris", live: false };
+    expect((await get("?slug=ana-boris")).body).toContain('property="og:image" content="https://planning-made-easy.vercel.app/brand/og-image.png"');
   });
 
   it("a personal link gets the couple's names, never the guest's", async () => {

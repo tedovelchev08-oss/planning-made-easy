@@ -54,6 +54,17 @@ As of 2026-12-12:
   (The Crossing's chart cover, All In's playing cards); a new design with drawn lettering needs
   the same. Inscription's and Plaster's menus, Cinema's opening and call sheet were tightened to
   fit. Bridge v=25.
+  Then (audit "Do first" 1): **the shared link's picture is the couple's own.** `/invite` sets
+  `og:image` to `/api/invite-image?slug=…&v=<hash of what's drawn>` (by the wedding, never the
+  guest's token); the function draws names, day and place in the design's look with @vercel/og
+  (pinned 1.0.1: 1.0.3 can't find its hb.wasm) and re-encodes the PNG as JPEG (`pngToJpeg.ts`,
+  jpeg-js) to stay well under WhatsApp's ~300 KB. Looks live in `api/_lib/previewImage.ts`
+  (`STUDIO_LOOKS`; `CLASSIC` must match `seedTemplates`, a test checks). It reads TTF copies of
+  the design fonts in `public/og/fonts` and 1200x630 crops in `public/og/bg`: a new studio design
+  needs a look, a crop and its fonts converted (fontTools, from the woff2). `?sample=<design>`
+  draws a made-up couple. A design the plan lacks is drawn as the free one, like the guest page.
+  **Node 22 is now installed on the Windows PC** (winget, user scope): `npm ci`, tests and
+  builds run locally; open a new terminal for it to be on PATH.
 
 - **2026-12-09 (Windows), all merged:**
   - #171: `first_rsvp` is now tracked.
