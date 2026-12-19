@@ -188,12 +188,14 @@ Trust roughly halved. Design-led couples moved most (3 of 5 bought; thin sample)
 
 | Check | Result |
 |---|---|
-| Trademark | **to do**: EUIPO / TMview, classes 9, 42, 35. Other apps use the name (an AI medical scribe, a puzzle game, a camera app); none in weddings |
+| Trademark | first search done 2026-12-19, see `docs/TRADEMARK-SEARCH.md`: no EU-wide TWOFOLD mark; "twofoldsweet" (EU, software) and two UK TWOFOLD marks need a lawyer |
 | twofold.com / .co / .love | in use |
 | twofold.app | parked with a domain marketplace |
-| **twofold.wedding**, twofold.eu, twofold.bg, twofoldwedding.com | no DNS found: possibly free, **confirm at a registrar** |
+| **twofold.wedding**, twofoldwedding.com | not registered on 2026-12-19 |
+| twofold.bg | no DNS found: possibly free, **confirm at a registrar** |
+| twofold.eu | taken (a domain seller) |
 
-**Recommendation:** register **twofold.wedding** (`twofold.wedding/ana-and-boris`) + **twofold.eu**.
+**Recommendation:** register **twofold.wedding** (`twofold.wedding/ana-and-boris`) + twofoldwedding.com (twofold.eu is taken).
 
 **Promise:** *Your invitation, exactly as you'll send it, before you pay, and every reply in one list you both see.*
 **Voice:** quiet, exact, warm.
