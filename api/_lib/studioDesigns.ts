@@ -18,6 +18,8 @@ export interface StudioDesign {
   name: string;
   /** the plan a wedding needs for guests to see this design */
   plan: StudioPlan;
+  /** no longer offered; a couple who already chose it keeps it, and so do their guests */
+  retired?: boolean;
   /** one line for the planner's gallery */
   blurb: string;
   /** colours for the photo placeholder, matching the design */
@@ -132,7 +134,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
     },
   },
   {
-    id: "glasshouse", name: "The Glasshouse", plan: "celebration", motif: "frame", heroPlaceholder: "design", mainPhotoKey: "storyPhoto",
+    id: "glasshouse", name: "The Glasshouse", plan: "celebration", retired: true, motif: "frame", heroPlaceholder: "design", mainPhotoKey: "storyPhoto",
     blurb: "A morning under glass: palms, ferns and warm light, with your names over the canopy",
     placeholder: { from: "#DFE7E0", to: "#B9C9BD", ink: "#2E4A3A" },
     tracks: [
@@ -313,6 +315,10 @@ export function studioDesignOf(templateId: string | null | undefined): StudioDes
   if (!templateId || !templateId.startsWith(STUDIO_PREFIX)) return null;
   return STUDIO_DESIGNS.find((d) => d.id === templateId.slice(STUDIO_PREFIX.length)) ?? null;
 }
+
+/** the designs a couple can choose from: everything on offer, plus a retired one they already have */
+export const designsFor = (templateId: string | null | undefined) =>
+  STUDIO_DESIGNS.filter((d) => !d.retired || templateId === `${STUDIO_PREFIX}${d.id}`);
 
 const RANK: Record<string, number> = { essential: 0, celebration: 1, luxe: 2 };
 /** whether a wedding on `plan` may show `design` to its guests */

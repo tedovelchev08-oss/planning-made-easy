@@ -48,6 +48,9 @@ As of 2026-12-19:
   its list. The other designs wait for a tap or start after the reveal. To test: serve `public/` with
   `/api/invitation` answering 4 s late; GSAP openings stand still in the in-app browser (2 frames in
   1.5 s), so call `gsap.ticker.tick()` on a timer.
+  Merged as #194. Then **The Glasshouse is retired** (owner's choice): `retired: true` in
+  `studioDesigns.ts` takes a design out of the planner's choice (`designsFor`); a couple who already
+  has it keeps it, and their guests still see it. Never delete a retired design's files, look or lines.
 - **2026-12-12 (Windows):** #185 the studio designs' planner lines (descriptions, fields, hints,
   examples, choices, track names) and the in-place editor's labels follow the couple's language.
   Bridge v=23, design dictionaries v=9. `polish/all-designs` was already deleted.
