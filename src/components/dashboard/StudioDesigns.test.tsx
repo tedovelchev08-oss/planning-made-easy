@@ -66,10 +66,10 @@ describe("StudioGallery", () => {
     expect(app.toast).toHaveBeenCalledWith("Design: Celestial", expect.stringContaining("once you're on Luxe"));
   });
 
-  it("no longer offers The Glasshouse", () => {
+  it("no longer offers the retired designs", () => {
     app.db = makeDb("luxe");
     render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
-    expect(screen.queryByRole("button", { name: /The Glasshouse/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /The Glasshouse|Plaster/ })).toBeNull();
     expect(screen.getAllByRole("button")).toHaveLength(STUDIO_DESIGNS.filter((d) => !d.retired).length);
   });
 
