@@ -238,7 +238,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
     },
   },
   {
-    id: "plaster", name: "Plaster", plan: "celebration", motif: "frame", heroPlaceholder: "design",
+    id: "plaster", name: "Plaster", plan: "celebration", retired: true, motif: "frame", heroPlaceholder: "design",
     blurb: "A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out",
     placeholder: { from: "#E7B79F", to: "#C4826F", ink: "#B8296B" },
     tracks: [],

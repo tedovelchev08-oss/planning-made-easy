@@ -51,6 +51,7 @@ As of 2026-12-19:
   Merged as #194. Then **The Glasshouse is retired** (owner's choice): `retired: true` in
   `studioDesigns.ts` takes a design out of the planner's choice (`designsFor`); a couple who already
   has it keeps it, and their guests still see it. Never delete a retired design's files, look or lines.
+  (#195, merged.) Then **Plaster is retired** the same way; its remake is still wanted (see below).
 - **2026-12-12 (Windows):** #185 the studio designs' planner lines (descriptions, fields, hints,
   examples, choices, track names) and the in-place editor's labels follow the couple's language.
   Bridge v=23, design dictionaries v=9. `polish/all-designs` was already deleted.
