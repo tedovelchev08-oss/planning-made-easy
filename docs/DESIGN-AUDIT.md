@@ -42,7 +42,9 @@ weaker designs (All In, Liquid Gold, Picture House).
 3. 12px floor for text in every design. **Done 2026-12-12:** `luma-bridge.js` raises any text under 12px to 12px (lettering drawn into artwork is marked `data-tf-art` and left: The Crossing's chart cover, All In's cards); menus and lines that no longer fit were tightened.
 4. Remove design names from guest footers. **Done 2026-12-12:** the footer shows the wedding's town.
 5. Phone-check the openings of Palm Springs, Palm Shadow, Tide, Picture House, Liquid Gold,
-   Inscription, The Crossing; decide on Glasshouse.
+   Inscription, The Crossing; decide on Glasshouse. **Timing fixed 2026-12-19:** the openings of
+   Picture House, Liquid Gold, Red Thread and Glasshouse now start once the page shows, not while the
+   couple's details load. How they look on a real phone is still to check.
 
 ## Ideas kept for later
 Guest's name set into the material; the reply as each design's finale; a living invitation that

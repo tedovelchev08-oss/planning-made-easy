@@ -969,17 +969,32 @@ lgSyncBarOffset();
    trusting the observer and simply show everything. A page that fades in
    all at once is a small disappointment; a page that shows nothing is a
    refund. */
-setTimeout(function(){
+function armFailsafe(){ setTimeout(function(){
   if (document.querySelector('.rv.in')) return;
   document.querySelectorAll('.rv,.gal,.tl-item')
     .forEach(function(el){ el.classList.add('in'); });
-}, INTRO_MS + 2500);
+}, INTRO_MS + 2500); }
 
 /* Skipping. Any deliberate input during the opening ends it. */
 ['wheel','keydown','pointerdown','touchstart'].forEach(ev =>
   addEventListener(ev, () => skipIntro(), {passive:true}));
 
-if (RM) fastForward(); else playIntro();
+/* LUMA: the planner's preview (?quiet=1) reloads after every edit and goes
+   straight to the invitation; this design has no Skip button to press. */
+if (RM || /[?&]quiet=1(&|$)/.test(location.search)) { armFailsafe(); fastForward(); }
+else if (document.documentElement.classList.contains('luma-loading')) {
+  /* LUMA: start once guests can see the page, or the whole pour plays to a
+     hidden page while the couple's details load. A touch while it waits
+     already ended the opening (introDone), so it isn't played after all. */
+  const seen = new MutationObserver(() => {
+    if (document.documentElement.classList.contains('luma-loading')) return;
+    seen.disconnect();
+    if (introEl && !introEl.isConnected) return; // a closed or missing invitation shows a message instead
+    armFailsafe();
+    if (!introDone) playIntro();
+  });
+  seen.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+} else { armFailsafe(); playIntro(); }
 
 /* ============================================================
    CORE OVERRIDES
@@ -1140,6 +1155,10 @@ window.resetEnvelopeIntro = function(){
    opening - restoring a shared link, or entering guest preview - so it must
    land on the finished state without playing anything. */
 window.resetEnvelopeIntroInstant = function(){
+  /* LUMA: the core also calls this on every guest's visit, as their details
+     arrive and before they can see the page. That isn't a link being
+     restored: it is a first visit, and it gets the opening. */
+  if (document.documentElement.classList.contains('luma-loading')) return;
   try{ if (typeof skipIntro === 'function') skipIntro(); }catch(e){}
   document.documentElement.classList.remove('lock');
 };

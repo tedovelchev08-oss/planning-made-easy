@@ -344,6 +344,16 @@ function runIntro(){
 }
 if(RM || storeGet('sessionStorage','pictureHouseVisited')==='1'){
   intro.classList.add('done'); hero.classList.add('in');
+}else if(document.documentElement.classList.contains('luma-loading')){
+  /* LUMA: start once guests can see the page, or the countdown and the
+     clapperboard play to a hidden page while the couple's details load */
+  var introSeen = new MutationObserver(function(){
+    if(!document.documentElement.classList.contains('luma-loading')){
+      introSeen.disconnect();
+      if(intro.isConnected) runIntro(); // a closed or missing invitation shows a message instead
+    }
+  });
+  introSeen.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
 }else{ runIntro(); }
 skipBtn.addEventListener('click', finishIntro);
 

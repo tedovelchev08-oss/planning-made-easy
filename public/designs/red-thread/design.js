@@ -616,12 +616,26 @@ function startIntro(){
 /* Two failsafes. A guest must never be stranded on a blank overlay because a
    font, a photo or a CDN was slow: the entry starts even if `load` never fires,
    and it is abandoned outright after six seconds. */
-var entryFailsafe = setTimeout(function(){ finishEntry(); }, 6000);
+var entryFailsafe = 0;
 var entryStarted = false;
 function beginOnce(){ if(entryStarted) return; entryStarted = true; startIntro(); }
-window.addEventListener('load', beginOnce);
-setTimeout(function(){ if(!entryStarted) beginOnce(); }, 2600);
-if(introSkip) introSkip.addEventListener('click', function(){ clearTimeout(entryFailsafe); finishEntry(); });
+function armEntry(){
+  entryFailsafe = setTimeout(function(){ finishEntry(); }, 6000);
+  if(document.readyState === 'complete'){ beginOnce(); return; }
+  window.addEventListener('load', beginOnce);
+  setTimeout(beginOnce, 2600);
+}
+/* LUMA: both clocks start once guests can see the page, or the opening plays
+   to a hidden page while the couple's details load, and the cut-off with it. */
+if(document.documentElement.classList.contains('luma-loading')){
+  var entrySeen = new MutationObserver(function(){
+    if(document.documentElement.classList.contains('luma-loading')) return;
+    entrySeen.disconnect();
+    if(introEl && introEl.isConnected) armEntry(); // a closed or missing invitation shows a message instead
+  });
+  entrySeen.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
+}else armEntry();
+if(introSkip) introSkip.addEventListener('click', function(){ entryStarted = true; clearTimeout(entryFailsafe); finishEntry(); });
 if(reduced) finishEntry();
 
 /* ------------------------------------------------------------
