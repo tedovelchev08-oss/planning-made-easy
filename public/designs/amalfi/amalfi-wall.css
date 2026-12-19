@@ -224,3 +224,10 @@ main.am::before, main.am::after, .am #schedule::before, .am #schedule::after{ di
 .am-print:not(:has(img[src]:not([src=""]))){ display:none }
 .am-story:not(:has(.am-print:not([hidden]) img[src]:not([src=""]))){ grid-template-columns:1fr }
 #our-story .am-story:not(:has(.am-print:not([hidden]) img[src]:not([src=""]))) .am-words .am-h::before{ margin-left:auto }
+
+/* fewer fonts (design audit): the schedule's venue line was the only Cormorant on the page,
+   FAQ answers and the music note asked for a font that isn't shipped, and the menu's & fell back
+   to Georgia. All three now use the design's own Garamond. */
+.am .am-moments .schedule-venue{ font-family:var(--serif) }
+[class^="faq-answer"] p, .music-error-toast{ font-family:'EB Garamond', Georgia, serif }
+body.luma-refine header .font-script{ font-family:'EB Garamond', Georgia, serif !important; font-style:italic }

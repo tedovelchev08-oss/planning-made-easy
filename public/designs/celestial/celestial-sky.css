@@ -256,3 +256,8 @@ body .page-sky-far, body .page-sky-near{ display:none }
   box-shadow:0 0 0 1px hsl(var(--c-gold) / .25), 0 30px 60px -20px rgba(0,0,0,.65), inset 0 0 40px rgba(0,0,0,.35);
 }
 .cel-chart svg{ z-index:1 }
+
+/* fewer fonts (design audit): FAQ answers and the music note asked for a font that isn't shipped,
+   and the menu's & fell back to Georgia. Both use the design's own Cormorant. */
+[class^="faq-answer"] p, .music-error-toast{ font-family:'Cormorant Garamond', Georgia, serif }
+body.luma-refine header .font-script{ font-family:'Cormorant Garamond', Georgia, serif !important; font-style:italic }
