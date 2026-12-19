@@ -61,6 +61,23 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
 });
 
 /*
+ * The page is hidden (html.luma-loading) until the couple's details load. An
+ * opening that runs on its own clock must wait for that, or on a slow phone it
+ * plays to nobody: guests of Liquid Gold never saw theirs.
+ */
+describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"]])(
+  "public/designs/%s: its timed opening",
+  (id) => {
+    const dir = resolve(__dirname, `../../public/designs/${id}`);
+    const code = ["design.js", "index.html"].map((f) => readFileSync(resolve(dir, f), "utf8")).join("\n");
+
+    it("starts only once guests can see the page", () => {
+      expect(code).toMatch(/classList\.contains\(['"]luma-loading['"]\)|luma-loading [^{}]*\{\s*animation-play-state:\s*paused/);
+    });
+  },
+);
+
+/*
  * Designs with their own RSVP handler (patched for Twofold) must read the form
  * BEFORE disabling its fields: disabled fields are left out of FormData, so
  * the answer would arrive empty (it did, once, in Riviera's first patch).

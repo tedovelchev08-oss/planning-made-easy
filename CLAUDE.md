@@ -38,8 +38,16 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-12:
+As of 2026-12-19:
 
+- **2026-12-19 (Windows):** #193 merged. Then **timed openings wait for the page to show** in Cinema,
+  Liquid Gold, Red Thread and Glasshouse (the #111 rule; they ran while `html.luma-loading` hid the
+  page). Guests never saw Liquid Gold's opening at all: the core's `resetEnvelopeIntroInstant` skipped
+  it as their details arrived. Openings don't start on the closed/missing message page, and Skip is
+  final. `studio-design-pages.test.ts` checks the six designs with a timed opening: add a new one to
+  its list. The other designs wait for a tap or start after the reveal. To test: serve `public/` with
+  `/api/invitation` answering 4 s late; GSAP openings stand still in the in-app browser (2 frames in
+  1.5 s), so call `gsap.ticker.tick()` on a timer.
 - **2026-12-12 (Windows):** #185 the studio designs' planner lines (descriptions, fields, hints,
   examples, choices, track names) and the in-place editor's labels follow the couple's language.
   Bridge v=23, design dictionaries v=9. `polish/all-designs` was already deleted.
