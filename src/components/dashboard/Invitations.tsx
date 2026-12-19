@@ -15,7 +15,7 @@ import { gatePlanName, sendGate } from "../../lib/sendGate";
 import { GuideField, GuideSwitch, InviteGuide, guideSeen, markGuideSeen, type GuideStep } from "./InviteGuide";
 import { playChime } from "../../lib/sound";
 import { DesignFrame, Field, PlanTag, inputCls } from "../ui";
-import { STUDIO_DESIGNS, designPath, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
+import { designPath, designsFor, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
 import { StudioDetails, StudioGallery, openStudioPreview, writePreview } from "./StudioDesigns";
 import { useT } from "../../lib/i18n";
 import { InviteArt, resolveColors, type InviteEdit } from "./InviteArt";
@@ -327,7 +327,7 @@ export default function Invitations() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-[32px] leading-none">{tr("inv.designs")}</h2>
-            <p className="mt-2 text-[14px] text-[var(--pl-ink-2)]">{tr("inv.designs.count", { n: seedTemplates.length + STUDIO_DESIGNS.length + db.customTemplates.length })}</p>
+            <p className="mt-2 text-[14px] text-[var(--pl-ink-2)]">{tr("inv.designs.count", { n: seedTemplates.length + designsFor(cfg.templateId).length + db.customTemplates.length })}</p>
           </div>
           <button onClick={() => (can(db.plan, "customDesigns") ? setImportOpen(true) : openUpgrade("customDesigns"))} className="pl-quiet">
             <UploadCloud size={14} strokeWidth={1.6} /> {tr("inv.useOwn")}

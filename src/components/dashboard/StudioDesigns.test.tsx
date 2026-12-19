@@ -65,6 +65,22 @@ describe("StudioGallery", () => {
     expect(app.openUpgrade).not.toHaveBeenCalled();
     expect(app.toast).toHaveBeenCalledWith("Design: Celestial", expect.stringContaining("once you're on Luxe"));
   });
+
+  it("no longer offers The Glasshouse", () => {
+    app.db = makeDb("luxe");
+    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
+    expect(screen.queryByRole("button", { name: /The Glasshouse/ })).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(STUDIO_DESIGNS.filter((d) => !d.retired).length);
+  });
+
+  it("keeps The Glasshouse for a couple who already chose it, also while they try another", () => {
+    app.db = makeDb("luxe", { templateId: "studio:glasshouse" });
+    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
+    expect(screen.getByRole("button", { name: /The Glasshouse/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: /Celestial/ }));
+    fireEvent.click(screen.getByRole("button", { name: /The Glasshouse/ }));
+    expect(latest.templateId).toBe("studio:glasshouse");
+  });
 });
 
 describe("StudioDetails", () => {

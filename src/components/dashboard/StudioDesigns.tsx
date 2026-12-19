@@ -1,7 +1,7 @@
 import React from "react";
 import { Check, Music, Plus, Trash2 } from "lucide-react";
 import {
-  DESIGN_LIMITS, STUDIO_DESIGNS, STUDIO_PREFIX, designPath, planAllows, toInvitationData, tracksOf,
+  DESIGN_LIMITS, STUDIO_PREFIX, designPath, designsFor, planAllows, toInvitationData, tracksOf,
   type DesignData, type StudioDesign,
 } from "../../../api/_lib/studioDesigns";
 import { useApp, type Db, type InvitationConfig } from "../../lib/store";
@@ -91,6 +91,8 @@ export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: 
   const { db, toast } = useApp();
   const { t } = useT();
   const initials = [db.wedding.partnerA, db.wedding.partnerB].map((n) => (n ?? "").trim()[0] ?? "").filter(Boolean).join(" & ") || "A & B";
+  // taken once: a couple trying others can still go back to a retired design they had
+  const [designs] = React.useState(() => designsFor(cfg.templateId));
 
   const choose = (d: StudioDesign) => {
     // never a template's stock photo on the owner's designs: the couple's own, or their initials
@@ -106,7 +108,7 @@ export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: 
       <h3 className="font-display text-[22px] leading-none">{t("inv.s.title")}</h3>
       <p className="mt-1.5 text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.sub")}</p>
       <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:px-0">
-        {STUDIO_DESIGNS.map((d) => {
+        {designs.map((d) => {
           const active = cfg.templateId === `${STUDIO_PREFIX}${d.id}`;
           const locked = !planAllows(db.plan, d);
           return (
