@@ -353,6 +353,76 @@ describe("luma-bridge", () => {
     }]);
   });
 
+  describe("the couple's extra questions and Good to know", () => {
+    const FIELDS = `
+      <div class="field"><label>Will you come?</label>
+        <label><input type="radio" name="attending" value="yes" checked></label><label><input type="radio" name="attending" value="no"></label></div>
+      <div class="field"><label for="n">A note</label><textarea id="n" name="notes"></textarea></div>`;
+    const form = () => document.getElementById("rsvp-form")!;
+    const chip = (name: string) => Array.from(document.querySelectorAll<HTMLButtonElement>(".tf-chip")).find((b) => b.textContent === name)!;
+    const open = async (live: Record<string, unknown>, fields = FIELDS) => {
+      boot("?slug=ana-boris", live);
+      form().insertAdjacentHTML("afterbegin", fields);
+      const d = await w.lumaBoot;
+      w.lumaAfterRender(d);
+      w.lumaAfterRender(d);
+    };
+    const send = (rest: string) => fetch("/", { method: "POST", body: `form-name=rsvp&guest_names=Priya&${rest}` });
+
+    it("asks them once, before the note, and sends the answers", async () => {
+      await open({ questions: { drinks: true, transfer: true, allergies: true } });
+      expect(document.querySelectorAll("#tf-asks")).toHaveLength(1);
+      expect(document.getElementById("tf-asks")!.nextElementSibling!.querySelector('[name="notes"]')).toBeTruthy();
+      chip("Nothing alcoholic").click();
+      chip("Red wine").click();
+      chip("Beer").click();
+      chip("Yes, please").click();
+      expect(chip("Red wine").getAttribute("aria-pressed")).toBe("true");
+      expect(chip("Nothing alcoholic").getAttribute("aria-pressed")).toBe("false");
+      (document.getElementById("tf-allergies") as HTMLInputElement).value = " nuts ";
+      await send("attending=yes&guest_count=3");
+      expect(rsvpBodies[0].details).toEqual({ drinks: ["red", "beer"], seats: 3, allergies: "nuts" });
+    });
+
+    it("hides them, and sends nothing of them, when the answer is no", async () => {
+      await open({ questions: { drinks: true, transfer: false, allergies: false } });
+      chip("Beer").click();
+      const no = form().querySelector<HTMLInputElement>('[value="no"]')!;
+      no.checked = true;
+      no.dispatchEvent(new Event("change", { bubbles: true }));
+      expect(document.getElementById("tf-asks")!.hidden).toBe(true);
+      await send("attending=no");
+      expect(rsvpBodies[0]).not.toHaveProperty("details");
+    });
+
+    it("doesn't ask twice about allergies where the design already does", async () => {
+      await open({ questions: { drinks: false, transfer: false, allergies: true } }, FIELDS + `<input name="dietary">`);
+      expect(document.getElementById("tf-allergies")).toBeNull();
+      await send("attending=yes&dietary=shellfish&notes=See+you");
+      expect(rsvpBodies[0]).toMatchObject({ details: { allergies: "shellfish" }, note: "See you" });
+    });
+
+    it("asks nothing when the couple asks nothing", async () => {
+      await open({ questions: null, goodToKnow: null });
+      expect(document.getElementById("tf-asks")).toBeNull();
+      expect(document.getElementById("tf-know")).toBeNull();
+    });
+
+    it("shows Good to know between the reply and the registry, as text", async () => {
+      await open({
+        goodToKnow: { stays: [{ name: "<b>Belvedere</b>", note: "Near", url: "https://b.example/" }, { name: "Stella", note: "", url: "javascript:alert(1)" }], travel: "A bus at 15:00", children: "", gifts: "" },
+        registry: [{ name: "Cups", store: "", url: "", given: false }],
+      });
+      const know = document.getElementById("tf-know")!;
+      expect(document.getElementById("rsvp")!.nextElementSibling).toBe(know);
+      expect(know.nextElementSibling!.id).toBe("luma-registry");
+      expect(know.querySelector("b")).toBeNull();
+      expect(know.textContent).toContain("<b>Belvedere</b>");
+      expect(know.querySelectorAll("a")).toHaveLength(1);
+      expect(Array.from(know.querySelectorAll("h3")).map((h) => h.textContent)).toEqual(["Where to stay", "Getting there"]);
+    });
+  });
+
   it("a decline sends no plus-one or party size", async () => {
     boot("?slug=ana-boris");
     await w.lumaBoot;

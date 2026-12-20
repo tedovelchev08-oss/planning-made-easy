@@ -38,7 +38,22 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-19:
+As of 2026-12-20:
+
+- **2026-12-20 (Windows), `feat/guest-details`: extra reply questions and "Good to know", on every
+  design.** Both live in `invitation_config.design_data` (`questions`, `goodToKnow`; shared code in
+  `api/_lib/guestDetails.ts`). Questions (drinks, transfer, allergies; plan feature `rsvpDetails`) are
+  switched on in the Replies sheet; answers go to `rsvps.details` (migration 0027, new last argument
+  `p_details` on `submit_rsvp_verified`); totals for the caterer and the driver on the replies page
+  (`src/lib/replyDetails.ts`). "Good to know" (stays, travel, children, gifts) is written in the
+  Wording sheet, on every plan. Classic designs: `src/components/GuestDetails.tsx`. Studio designs: the bridge
+  (`renderQuestions`, `renderGoodToKnow`) borrows the classes of the form's own note and attendance
+  fields, so a new design needs `[name="attending"]` and `[name="notes"]` inside a `.field`-like
+  wrapper; a design with its own `[name="dietary"]` isn't given a second allergies line. Bridge v=27,
+  dictionaries v=10. Same PR: "added to the list" never saved (the planner upserted `rsvps`, which has
+  no insert policy on purpose); it now updates the row. The privacy policy needs the lawyer:
+  `docs/legal-drafts/reply-details-privacy.md`. Ideas came from tuchka.studio; not built: dress-code
+  swatches, a language switch for guests, Bulgarian, a design gallery on the home page.
 
 - **2026-12-19 (Windows):** #193 merged. Then **timed openings wait for the page to show** in Cinema,
   Liquid Gold, Red Thread and Glasshouse (the #111 rule; they ran while `html.luma-loading` hid the

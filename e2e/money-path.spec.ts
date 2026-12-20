@@ -122,6 +122,12 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
   await dismissGreetings(page);
   await expect(page.getByText("Priya Shah").first()).toBeVisible();
 
+  // adding it to the guest list is saved, so it doesn't come back as new
+  await page.getByRole("button", { name: "Add to the list" }).click();
+  await expect
+    .poll(async () => (await admin<{ synced: boolean }[]>(`/rest/v1/rsvps?select=synced&wedding_id=eq.${wedding.id}`)).map((r) => r.synced), { timeout: 20_000 })
+    .toEqual([true]);
+
   // the owner invites their partner, mistyping the address first, and takes that one back
   const pending = async () => (await admin<{ email: string }[]>(`/rest/v1/wedding_invites?select=email&wedding_id=eq.${wedding.id}`)).map((i) => i.email).sort();
   await page.getByRole("button", { name: "Account menu" }).click();

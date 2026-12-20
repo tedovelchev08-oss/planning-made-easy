@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=9', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=10', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -100,7 +100,7 @@
   /* Names, the registry and a line being typed are never swapped. Other
      editable lines are, when they are exactly a dictionary line: that is the
      design's English default, shown because the couple left it empty. */
-  var KEEP = '[data-follow-names],[data-tf-whole],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul';
+  var KEEP = '[data-follow-names],[data-tf-whole],.tf-editable,[contenteditable="true"],script,style,textarea,#luma-registry ul,[data-tf-own]';
   var LABELS = ['placeholder', 'aria-label', 'title', 'alt'];
   // a field's own label and placeholder are the design's, even on a textarea
   var KEEP_LABELS = '[data-follow-names],.tf-editable,[contenteditable="true"],#luma-registry ul';
@@ -434,6 +434,8 @@
     if (blank(d.rsvpDeadline)) hide(document.getElementById('rsvp-deadline-text'));
 
     renderRegistry(d.registry);
+    renderGoodToKnow(d.goodToKnow);
+    renderQuestions(d.questions);
     renderPlace(d);
     renderCredit();
 
@@ -677,39 +679,29 @@
     document.body.appendChild(p);
   }
 
-  /* The couple's registry, under the reply: a short list in the design's
-     own colours and heading face. Built with textContent only. */
-  function renderRegistry(items) {
-    var old = document.getElementById('luma-registry');
+  /* A section of ours under the reply (the registry, "Good to know"), in the
+     design's own colours and heading face. Built with textContent only. Each
+     goes directly after the reply, so the last one added comes first. */
+  function afterReply(id, title, css) {
+    var old = document.getElementById(id);
     if (old) old.parentNode.removeChild(old);
-    if (!items || !items.length) return;
     var anchor = document.getElementById('rsvp');
     var host = anchor && anchor.style.display !== 'none' ? anchor : document.querySelector('footer');
     var look = window.getComputedStyle(host || document.body);
     var heading = document.querySelector('#rsvp h2, h2');
-    var face = heading ? window.getComputedStyle(heading).fontFamily : 'inherit';
 
-    if (!document.getElementById('luma-registry-style')) {
-      var css = document.createElement('style');
-      css.id = 'luma-registry-style';
-      css.textContent =
-        '#luma-registry{position:relative;z-index:5;isolation:isolate;padding:4.5rem 1.5rem;text-align:center}' +
-        '#luma-registry h2{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:400;line-height:1.1;margin:0}' +
-        '#luma-registry p.lr-lead{margin:.9rem auto 0;max-width:30rem;opacity:.72;font-size:.98rem;line-height:1.6}' +
-        '#luma-registry ul{list-style:none;margin:2.2rem auto 0;padding:0;max-width:34rem;text-align:left}' +
-        '#luma-registry li{display:flex;align-items:baseline;gap:1rem;padding:.95rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
-        '#luma-registry li:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
-        '#luma-registry .lr-name{flex:1;min-width:0;font-size:1.05rem}' +
-        '#luma-registry .lr-store{display:block;font-size:.82rem;opacity:.62;margin-top:.15rem}' +
-        '#luma-registry a{color:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}' +
-        '#luma-registry .lr-given{font-size:.85rem;font-style:italic;opacity:.6;white-space:nowrap}' +
-        '#luma-registry li.is-given .lr-name{opacity:.55}';
-      document.head.appendChild(css);
+    if (!document.getElementById(id + '-style')) {
+      var sheet = document.createElement('style');
+      sheet.id = id + '-style';
+      sheet.textContent =
+        '#' + id + '{position:relative;z-index:5;isolation:isolate;padding:4.5rem 1.5rem;text-align:center}' +
+        '#' + id + ' h2{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:400;line-height:1.1;margin:0}' +
+        '#' + id + ' a{color:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}' + css;
+      document.head.appendChild(sheet);
     }
-
     var sec = document.createElement('section');
-    sec.id = 'luma-registry';
-    sec.setAttribute('aria-label', t('Our registry'));
+    sec.id = id;
+    sec.setAttribute('aria-label', t(title));
     // its own ground, above the design's drawn decorations (a thread, stars)
     var ground = [host, document.body, document.documentElement].map(function (el) {
       return el ? window.getComputedStyle(el).backgroundColor : '';
@@ -717,8 +709,96 @@
     sec.style.color = look.color;
     if (ground) sec.style.backgroundColor = ground;
     var h = document.createElement('h2');
-    h.textContent = t('Our registry');
-    h.style.fontFamily = face;
+    h.textContent = t(title);
+    h.style.fontFamily = heading ? window.getComputedStyle(heading).fontFamily : 'inherit';
+    sec.appendChild(h);
+    if (host && host.tagName !== 'FOOTER' && host.parentNode) host.parentNode.insertBefore(sec, host.nextSibling);
+    else if (host && host.parentNode) host.parentNode.insertBefore(sec, document.getElementById('luma-registry') || host);
+    else document.body.appendChild(sec);
+    return sec;
+  }
+
+  function webLink(href, name) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = t('View');
+    a.setAttribute('aria-label', t('View {name}', { name: name }));
+    return a;
+  }
+
+  /* Where to stay, getting there, children, gifts: only what the couple wrote
+     (toInvitationData has already dropped empty lines and unsafe links). */
+  function renderGoodToKnow(info) {
+    var old = document.getElementById('tf-know');
+    if (old) old.parentNode.removeChild(old);
+    if (!info) return;
+    var sec = afterReply('tf-know', 'Good to know',
+      '#tf-know .tk-list{margin:2.2rem auto 0;max-width:34rem;text-align:left}' +
+      '#tf-know .tk-part{padding:1.1rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
+      '#tf-know .tk-part:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
+      '#tf-know h3{margin:0 0 .4rem;font-size:1.15rem;font-weight:500;line-height:1.3}' +
+      '#tf-know p{margin:0;font-size:1rem;line-height:1.6;opacity:.82;white-space:pre-line;overflow-wrap:anywhere}' +
+      '#tf-know ul{list-style:none;margin:0;padding:0}' +
+      '#tf-know li{display:flex;align-items:baseline;gap:1rem;padding:.4rem 0}' +
+      '#tf-know li>span{flex:1;min-width:0;font-size:1.05rem;overflow-wrap:anywhere}' +
+      '#tf-know small{display:block;font-size:.88rem;opacity:.72;margin-top:.15rem;line-height:1.5}');
+    var face = sec.firstChild.style.fontFamily;
+    var list = document.createElement('div');
+    list.className = 'tk-list';
+    function part(title) {
+      var box = document.createElement('div');
+      box.className = 'tk-part';
+      var h = document.createElement('h3');
+      h.textContent = t(title);
+      h.style.fontFamily = face;
+      box.appendChild(h);
+      list.appendChild(box);
+      return box;
+    }
+    if (info.stays && info.stays.length) {
+      var ul = document.createElement('ul');
+      info.stays.forEach(function (s) {
+        var li = document.createElement('li');
+        var name = document.createElement('span');
+        name.setAttribute('data-tf-own', '');
+        name.textContent = s.name;
+        if (s.note) {
+          var note = document.createElement('small');
+          note.textContent = s.note;
+          name.appendChild(note);
+        }
+        li.appendChild(name);
+        if (/^https?:\/\//i.test(s.url || '')) li.appendChild(webLink(s.url, s.name));
+        ul.appendChild(li);
+      });
+      part('Where to stay').appendChild(ul);
+    }
+    [['travel', 'Getting there'], ['children', 'Children'], ['gifts', 'Gifts']].forEach(function (x) {
+      if (blank(info[x[0]])) return;
+      var p = document.createElement('p');
+      p.setAttribute('data-tf-own', '');
+      p.textContent = info[x[0]];
+      part(x[1]).appendChild(p);
+    });
+    sec.appendChild(list);
+  }
+
+  /* The couple's registry, under the reply: a short list. */
+  function renderRegistry(items) {
+    var old = document.getElementById('luma-registry');
+    if (old) old.parentNode.removeChild(old);
+    if (!items || !items.length) return;
+    var sec = afterReply('luma-registry', 'Our registry',
+      '#luma-registry p.lr-lead{margin:.9rem auto 0;max-width:30rem;opacity:.72;font-size:.98rem;line-height:1.6}' +
+      '#luma-registry ul{list-style:none;margin:2.2rem auto 0;padding:0;max-width:34rem;text-align:left}' +
+      '#luma-registry li{display:flex;align-items:baseline;gap:1rem;padding:.95rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
+      '#luma-registry li:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
+      '#luma-registry .lr-name{flex:1;min-width:0;font-size:1.05rem}' +
+      '#luma-registry .lr-store{display:block;font-size:.82rem;opacity:.62;margin-top:.15rem}' +
+      '#luma-registry .lr-given{font-size:.85rem;font-style:italic;opacity:.6;white-space:nowrap}' +
+      '#luma-registry li.is-given .lr-name{opacity:.55}');
     var lead = document.createElement('p');
     lead.className = 'lr-lead';
     lead.textContent = t('Having you there is the gift. If you would like to give something more, these are things we would love.');
@@ -742,22 +822,152 @@
         g.textContent = t('Given');
         li.appendChild(g);
       } else if (it.url && /^https?:\/\//i.test(it.url)) {
-        var a = document.createElement('a');
-        a.href = it.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = t('View');
-        a.setAttribute('aria-label', t('View {name}', { name: it.name }));
-        li.appendChild(a);
+        li.appendChild(webLink(it.url, it.name));
       }
       ul.appendChild(li);
     });
-    sec.appendChild(h);
     sec.appendChild(lead);
     sec.appendChild(ul);
-    if (host && host.tagName !== 'FOOTER' && host.parentNode) host.parentNode.insertBefore(sec, host.nextSibling);
-    else if (host && host.parentNode) host.parentNode.insertBefore(sec, host);
-    else document.body.appendChild(sec);
+  }
+
+  /* ---------------- the couple's extra questions ---------------- */
+
+  /* Drinks, the transfer and allergies, inside the design's own reply form,
+     just before its note. Each question borrows the classes of a field the
+     design already has, so its labels and lines look native; the choices are
+     ours (reset with all:unset, or a design's own button and label rules
+     would reach them). Shown only while the answer is yes. */
+  var DRINKS = [['sparkling', 'Sparkling wine'], ['white', 'White wine'], ['red', 'Red wine'], ['beer', 'Beer'], ['spirits', 'Spirits'], ['none', 'Nothing alcoholic']];
+  var asked = null; // { asks, drinks: [], transfer: null | true | false, allergies: input | null }
+
+  function fieldOf(el, form) {
+    var n = el && el.closest('.field,.f-row,.line-field,[class$="-field"]');
+    return n && form.contains(n) ? n : null;
+  }
+
+  function renderQuestions(asks) {
+    var form = document.getElementById('rsvp-form');
+    if (!form || !asks || document.getElementById('tf-asks')) return;
+    var notes = form.querySelector('[name="notes"]');
+    var own = form.querySelector('[name="dietary"]');
+    var textField = fieldOf(notes, form);
+    var choiceField = fieldOf(form.querySelector('[name="attending"]'), form) || textField;
+    asked = { asks: asks, drinks: [], transfer: null, allergies: null };
+
+    if (!document.getElementById('tf-asks-style')) {
+      var css = document.createElement('style');
+      css.id = 'tf-asks-style';
+      css.textContent =
+        '#rsvp-form #tf-asks{display:contents}#rsvp-form #tf-asks[hidden]{display:none}' +
+        '#rsvp-form .tf-ask{display:block}' +
+        '#rsvp-form .tf-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0 .2rem}' +
+        '#rsvp-form .tf-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:.35rem 1rem;' +
+        'font-size:15px;line-height:1.25;letter-spacing:normal;text-transform:none;cursor:pointer;' +
+        'border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:2px;transition:background-color .2s,border-color .2s}' +
+        '#rsvp-form .tf-chip:hover{border-color:currentColor}' +
+        '#rsvp-form .tf-chip[aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}' +
+        '#rsvp-form .tf-chip:focus-visible{outline:2px solid currentColor;outline-offset:3px}';
+      document.head.appendChild(css);
+    }
+
+    var box = document.createElement('div');
+    box.id = 'tf-asks';
+    // some designs drop the space above a form's first field; ours never is the first
+    box.appendChild(document.createElement('div')).hidden = true;
+
+    function field(like, title, forId) {
+      var f = document.createElement('div');
+      f.className = like ? like.className : '';
+      f.classList.remove('two');
+      // the field's own label, not the label around one of its radios
+      var model = like && Array.prototype.filter.call(like.querySelectorAll('label,[class$="-label"],.label'), function (x) {
+        return !x.querySelector('input');
+      })[0];
+      var l = document.createElement(forId ? 'label' : 'span');
+      if (!forId && model && model.tagName === 'LABEL') l = document.createElement('label');
+      if (model) l.className = model.className;
+      if (forId) l.setAttribute('for', forId);
+      else l.id = 'tf-ask-' + box.childNodes.length;
+      l.textContent = t(title);
+      f.appendChild(l);
+      box.appendChild(f);
+      return f;
+    }
+    function chips(title, options, pick) {
+      var f = field(choiceField, title);
+      f.classList.add('tf-ask');
+      var row = document.createElement('div');
+      row.className = 'tf-chips';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-labelledby', f.firstChild.id);
+      var all = options.map(function (o) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tf-chip';
+        b.textContent = t(o[1]);
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          var on = pick(o[0]);
+          all.forEach(function (x, i) { x.setAttribute('aria-pressed', String(on(options[i][0]))); });
+        });
+        row.appendChild(b);
+        return b;
+      });
+      f.appendChild(row);
+    }
+
+    if (asks.drinks) chips('What would you like to drink?', DRINKS, function (d) {
+      var at = asked.drinks.indexOf(d);
+      if (at >= 0) asked.drinks.splice(at, 1);
+      else asked.drinks = d === 'none' ? ['none'] : asked.drinks.filter(function (x) { return x !== 'none'; }).concat(d);
+      return function (x) { return asked.drinks.indexOf(x) >= 0; };
+    });
+    if (asks.transfer) chips('Would you like a seat on the transfer?', [[true, 'Yes, please'], [false, 'No, thank you']], function (v) {
+      asked.transfer = v;
+      return function (x) { return asked.transfer === x; };
+    });
+    // a design with its own dietary line already asks this one
+    if (asks.allergies && !own) {
+      var f = field(textField, 'Any allergies?', 'tf-allergies');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'tf-allergies';
+      input.maxLength = 200;
+      input.autocomplete = 'off';
+      // a design that floats its labels needs the blank placeholder its own fields have
+      var ph = notes && notes.getAttribute('placeholder');
+      input.placeholder = ph && !ph.trim() ? ph : t('Leave blank if there are none');
+      f.appendChild(input);
+      var line = textField && textField.querySelector('.field-underline,.field-line');
+      if (line) f.appendChild(line.cloneNode(false));
+      asked.allergies = input;
+    }
+
+    var before = textField || form.querySelector('button[type="submit"]');
+    while (before && before.parentNode !== form && !(before.parentNode && before.parentNode.id === 'rsvp-attending-extra-fields')) before = before.parentNode;
+    if (before) before.parentNode.insertBefore(box, before); else form.appendChild(box);
+
+    Array.prototype.forEach.call(box.querySelectorAll('.tf-chips'), function (row) {
+      if (window.getComputedStyle(row).textAlign === 'center') row.style.justifyContent = 'center';
+    });
+
+    var follow = function () {
+      var no = form.querySelector('input[name="attending"]:checked');
+      box.hidden = !!no && no.value === 'no';
+    };
+    form.addEventListener('change', follow);
+    follow();
+  }
+
+  /* the answers as /api/rsvp takes them, or null */
+  function questionAnswers(party, dietary) {
+    if (!asked) return null;
+    var out = {}, some = false;
+    if (asked.asks.drinks && asked.drinks.length) { out.drinks = asked.drinks; some = true; }
+    if (asked.asks.transfer && asked.transfer !== null) { out.seats = asked.transfer ? party : 0; some = true; }
+    var allergies = asked.allergies ? clip(asked.allergies.value, 200) : asked.asks.allergies ? dietary : null;
+    if (allergies) { out.allergies = allergies; some = true; }
+    return some ? out : null;
   }
 
   /* ------------------------------ RSVPs ------------------------------ */
@@ -831,7 +1041,11 @@
     var seats = parseInt(form.get('guest_count') || '1', 10) || 1;
     var notes = clip(form.get('notes'), 800);
     // some designs ask for dietary needs in a field of their own
-    var dietary = answer === 'yes' ? clip(form.get('dietary'), 100) : null;
+    var dietary = answer === 'yes' ? clip(form.get('dietary'), 200) : null;
+    var plusOne = answer === 'yes' ? clip(form.get('plusone_name'), 120) : null;
+    var details = answer === 'yes' ? questionAnswers(Math.min(Math.max(seats, plusOne ? 2 : 1), 12), dietary) : null;
+    // counted with the other answers, so not repeated in the note
+    if (details && details.allergies === dietary) dietary = null;
     var note = [answer === 'yes' && seats > 1 ? 'Party of ' + seats : '', dietary ? 'Dietary: ' + dietary : '', notes || '']
       .filter(Boolean).join(' · ');
     var name = clip(form.get('guest_names'), 120);
@@ -846,8 +1060,8 @@
         body: JSON.stringify({
           token: token, slug: state.slug, name: name, answer: answer,
           note: note || null,
-          plusOne: answer === 'yes' ? clip(form.get('plusone_name'), 120) : null,
-          meal: null, plusOneMeal: null,
+          plusOne: plusOne,
+          meal: null, plusOneMeal: null, details: details || undefined,
           source: source, turnstile: human
         })
       }).then(function (res) {

@@ -13,6 +13,9 @@ import { DesignFrame, Pill, SafeImg } from "../ui";
 import type { CustomTemplate } from "../../lib/data";
 import { useT } from "../../lib/i18n";
 import { resolveColors } from "./InviteArt";
+import { goodToKnowOf, questionsOf } from "../../../api/_lib/guestDetails";
+import { GoodToKnow, NO_ANSWERS, ReplyQuestions, type AskState } from "../GuestDetails";
+import { can } from "../../lib/plans";
 
 /* ------------------------------ live preview experience ------------------------------ */
 
@@ -29,6 +32,9 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
   const [rsvpState, setRsvpState] = useState<"idle" | "done">("idle");
   const [attending, setAttending] = useState<"yes" | "no" | null>(null);
   const [meal, setMeal] = useState(MEALS[0]);
+  const [asked, setAsked] = useState<AskState>(NO_ANSWERS);
+  const asks = can(db.plan, "rsvpDetails") ? questionsOf(db.invitation.designData?.questions) : null;
+  const know = goodToKnowOf(db.invitation.designData?.goodToKnow);
   const [countdown, setCountdown] = useState({ d: 0, h: 0, m: 0, s: 0 });
   const activeCustom = db.customTemplates.find((c) => c.id === db.invitation.templateId) ?? null;
   const musicCfg = db.invitation.music;
@@ -192,6 +198,7 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
                         </div>
                       </div>
                     )}
+                    {asks && attending === "yes" && <ReplyQuestions asks={asks} value={asked} onChange={setAsked} colors={colors} t={t} />}
                     {db.invitation.notes && (
                       <textarea placeholder={t("inv.live.note.ph")} className="mt-3 w-full rounded-xl border bg-transparent px-3 py-2 text-[0.8rem] placeholder:opacity-50 focus:outline-none" style={{ borderColor: `${colors.accent}44` }} aria-label={t("guest.note")} />
                     )}
@@ -207,6 +214,8 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
                 )}
               </motion.div>
             </div>
+
+            {know && <div className="-mt-12 px-8 pb-14 sm:px-14"><GoodToKnow info={know} colors={colors} serif={serif} t={t} /></div>}
 
             <p className="border-t px-8 py-6 text-center text-[0.7rem] tracking-[0.25em] opacity-50" style={{ borderColor: `${colors.accent}33` }}>
               {t("inv.live.madeWith", { host: window.location.host.toUpperCase() })}

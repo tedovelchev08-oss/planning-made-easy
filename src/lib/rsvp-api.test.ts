@@ -82,6 +82,21 @@ describe("api/rsvp — the gates, in order", () => {
     expect(rpc.mock.calls[1][1]).toMatchObject({ p_slug: good.slug, p_name: "Priya Desai", p_answer: "yes", p_source: "whatsapp" });
   });
 
+  it("passes the extra answers on, and only when there are some", async () => {
+    rpc.mockResolvedValue({ data: true, error: null });
+    await call({ ...good, details: { drinks: ["red"], seats: 2, allergies: "nuts" } });
+    expect(rpc.mock.calls[1][1]).toMatchObject({ p_details: { drinks: ["red"], seats: 2, allergies: "nuts" } });
+    rpc.mockClear();
+    await call({ ...good, details: null });
+    expect(rpc.mock.calls[1][1]).not.toHaveProperty("p_details");
+  });
+
+  it("refuses extra answers it can't read, before the database", async () => {
+    const res = await call({ ...good, details: { drinks: ["absinthe"] } });
+    expect(res.statusCode).toBe(400);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("turns database refusals into statuses and words a guest can act on", async () => {
     rpc.mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: null, error: { code: "P0006", message: "not open" } });
     const res = await call(good);
