@@ -13,6 +13,8 @@ import {
 import type { Db, InvitationConfig } from "./store";
 import type { Currency, FoundingOffer } from "./plans";
 import { localPhoto } from "./images";
+import type { DesignData } from "../../api/_lib/studioDesigns";
+import type { ReplyDetails } from "../../api/_lib/guestDetails";
 
 export const isUuid = (s: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -120,6 +122,7 @@ export const rowToRsvp = (r: Database["public"]["Tables"]["rsvps"]["Row"]): Rsvp
   id: r.id, name: r.name, answer: r.answer, meal: r.meal, note: r.note ?? "",
   plusOne: r.plus_one, plusOneMeal: r.plus_one_meal,
   at: new Date(r.at).getTime(), source: r.source as RsvpEntry["source"], synced: r.synced,
+  details: (r.details ?? {}) as RsvpEntry["details"],
 });
 
 export const invitationToRow = (c: InvitationConfig, weddingId: string) => ({
@@ -383,7 +386,11 @@ export async function syncEntity(
     case "rsvpLog":
       // guests' answers: not versioned (they're written by the RSVP function)
       if (deletes.length) await run(s.from("rsvps").delete().in("id", deletes));
-      if (upserts.length) await run(s.from("rsvps").upsert(upserts as never, { onConflict: "id" }));
+      // an update, never an upsert: only the RSVP function may insert here (no insert
+      // policy), and Postgres checks that even when the row already exists
+      for (const r of upserts as ReturnType<typeof rsvpToRow>[]) {
+        await run(s.from("rsvps").update({ synced: r.synced } as never).eq("id", r.id));
+      }
       return versions;
     case "invitation":
       if (upserts[0]) await upsertRows("invitation_config", [upserts[0]], "wedding_id", () => "invitation");
@@ -518,6 +525,7 @@ export interface PublicInvitation {
     motion: { petals: "off" | "gentle" | "lush"; shimmer: boolean; type: boolean };
     /** url: the uploaded song's public address (0013), present only when one was uploaded */
     music: { track: "serene" | "golden" | "dance" | "upload"; uploadName?: string | null; url?: string | null };
+    design_data?: DesignData | null;
   };
   /** 0021: the separate website is retired; the server still sends this stub */
   website?: { published: boolean };
@@ -565,6 +573,7 @@ export async function submitRsvp(p: {
   source?: string;
   plusOne?: string | null;
   plusOneMeal?: string | null;
+  details?: ReplyDetails | null;
   turnstile: string;
 }): Promise<void> {
   const res = await fetch("/api/rsvp", {
@@ -573,7 +582,7 @@ export async function submitRsvp(p: {
     body: JSON.stringify({
       token: p.token, slug: p.slug, name: p.name, answer: p.answer,
       meal: p.meal ?? null, note: p.note ?? null, source: p.source ?? "link",
-      plusOne: p.plusOne ?? null, plusOneMeal: p.plusOneMeal ?? null,
+      plusOne: p.plusOne ?? null, plusOneMeal: p.plusOneMeal ?? null, details: p.details ?? null,
       turnstile: p.turnstile,
     }),
   });

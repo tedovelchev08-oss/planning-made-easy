@@ -10,6 +10,8 @@
  * Files starting with "_" under api/ are not routes.
  */
 
+import { goodToKnowOf, questionsOf, type GoodToKnow, type GuestQuestions } from "./guestDetails";
+
 export type StudioPlan = "celebration" | "luxe";
 
 export interface StudioDesign {
@@ -382,6 +384,9 @@ export interface DesignData {
   choices?: Record<string, string>;
   schedule?: { time?: string; title?: string; venue?: string; icon?: string; photo?: string }[];
   faq?: { question?: string; answer?: string }[];
+  /** on every design, not only the studio ones: extra questions on the reply, and what guests should know */
+  questions?: GuestQuestions;
+  goodToKnow?: GoodToKnow;
 }
 
 /** the designs' own music (public domain / CC0, see public/designs/_shared/audio/CREDITS.txt) */
@@ -489,6 +494,9 @@ export function toInvitationData(w: PublicWedding, design: StudioDesign): Record
       url: /^https?:\/\//i.test(r.url ?? "") ? r.url : "",
       given: !!r.purchased,
     })),
+    // asked on the reply form and shown under it by luma-bridge.js
+    questions: questionsOf(dd.questions),
+    goodToKnow: goodToKnowOf(dd.goodToKnow),
     isGuestView: true,
     // the invitation's language: luma-bridge.js translates the design's own words and dates
     locale: w.locale || "en-US",

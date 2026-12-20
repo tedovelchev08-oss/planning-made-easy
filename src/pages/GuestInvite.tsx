@@ -12,6 +12,8 @@ import { leaveFor, siteHost } from "../lib/links";
 import { FREE_DESIGN_ID, can, designOnPlan } from "../lib/plans";
 import { Turnstile, type TurnstileHandle } from "../components/Turnstile";
 import { planAllows, studioDesignOf, studioInviteUrl } from "../../api/_lib/studioDesigns";
+import { goodToKnowOf, questionsOf } from "../../api/_lib/guestDetails";
+import { GoodToKnow, NO_ANSWERS, ReplyQuestions, answersOf, type AskState } from "../components/GuestDetails";
 import { InviteArt } from "../components/dashboard/InviteArt";
 import { DesignFrame, Logo, SafeImg } from "../components/ui";
 import { localPhoto } from "../lib/images";
@@ -176,6 +178,7 @@ export default function GuestInvite() {
           uploadName: pub.invitation.music.uploadName ?? null,
           uploadUrl: pub.invitation.music.url ?? null,
         },
+        designData: pub.invitation.design_data ?? {},
         live: true, // only live invitations return a full payload
       }
     : db.invitation;
@@ -187,6 +190,9 @@ export default function GuestInvite() {
     meal: savedCfg.meal && can(plan, "rsvpDetails"),
     notes: savedCfg.notes && can(plan, "rsvpDetails"),
   };
+  // the couple's extra questions are part of the same feature; "Good to know" is on every plan
+  const asks = can(plan, "rsvpDetails") ? questionsOf(cfg.designData?.questions) : null;
+  const know = goodToKnowOf(cfg.designData?.goodToKnow);
   const custom: PublicCustom = pub ? pub.custom : db.customTemplates.find((c) => c.id === cfg.templateId) ?? null;
   const names = pub ? pub.names : db.wedding.names;
   // guests read the invitation in the couple's language
@@ -243,6 +249,7 @@ export default function GuestInvite() {
   const [note, setNote] = useState("");
   const [plusOne, setPlusOne] = useState("");
   const [plusOneMeal, setPlusOneMeal] = useState<string | null>(null);
+  const [asked, setAsked] = useState<AskState>(NO_ANSWERS);
   const [done, setDone] = useState<null | "yes" | "no">(null);
   const [sending, setSending] = useState(false);
   // proof a person is answering; single-use, so reset after every attempt
@@ -260,7 +267,7 @@ export default function GuestInvite() {
     return () => window.clearTimeout(timer);
   }, [waiting, checkUnavailable]);
   // an answer changed while waiting isn't sent until they press again
-  useEffect(() => { setWaiting(false); }, [name, answer, meal, note, plusOne, plusOneMeal]);
+  useEffect(() => { setWaiting(false); }, [name, answer, meal, note, plusOne, plusOneMeal, asked]);
 
   // personal links pre-fill the invited guest's name
   useEffect(() => { if (knownGuest) setName(knownGuest.name); }, [knownGuest]);
@@ -280,6 +287,7 @@ export default function GuestInvite() {
 
     const po = answer === "yes" && plusOne.trim() ? plusOne.trim() : null;
     const poMeal = po ? (plusOneMeal ?? meal) : null;
+    const details = answer === "yes" ? answersOf(asked, asks, po ? 2 : 1) : null;
 
     if (pub) {
       // real submission through api/rsvp.ts: Turnstile, a per-visitor limit,
@@ -288,7 +296,7 @@ export default function GuestInvite() {
       if (!human) { setWaiting(true); return; }
       setSending(true);
       try {
-        await submitRsvp({ token, slug: pub.slug, name: name.trim(), answer, meal: answer === "yes" ? meal : null, note: note.trim() || null, source, plusOne: po, plusOneMeal: poMeal, turnstile: human });
+        await submitRsvp({ token, slug: pub.slug, name: name.trim(), answer, meal: answer === "yes" ? meal : null, note: note.trim() || null, source, plusOne: po, plusOneMeal: poMeal, details, turnstile: human });
         playChime(answer === "yes" ? "sparkle" : "undo");
         setDone(answer);
       } catch (err) {
@@ -302,7 +310,7 @@ export default function GuestInvite() {
 
     // demo playground — local only, and even here answers wait in the RSVP
     // tracker for the couple's review step, so the flow is honest everywhere
-    const entry = { id: `rv-${Date.now()}`, name: name.trim(), answer, meal: answer === "yes" ? meal : null, note: note.trim(), at: Date.now(), source, plusOne: po, plusOneMeal: poMeal };
+    const entry = { id: `rv-${Date.now()}`, name: name.trim(), answer, meal: answer === "yes" ? meal : null, note: note.trim(), at: Date.now(), source, plusOne: po, plusOneMeal: poMeal, ...(details ? { details } : {}) };
     patch({ rsvpLog: [entry, ...db.rsvpLog] });
     playChime(answer === "yes" ? "sparkle" : "undo");
     setDone(answer);
@@ -478,6 +486,8 @@ export default function GuestInvite() {
                   </motion.div>
                 )}
 
+                {asks && answer === "yes" && <ReplyQuestions asks={asks} value={asked} onChange={setAsked} colors={colors} t={t} />}
+
                 {cfg.notes && (
                   <label className="mt-4 block">
                     <span className="mb-1.5 block text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.note")}</span>
@@ -537,7 +547,7 @@ export default function GuestInvite() {
                       ].filter(Boolean).join(" ")
                     : t("guest.done.noBody")}
                 </p>
-                <button onClick={() => { setDone(null); setAnswer(null); setNote(""); setPlusOne(""); setPlusOneMeal(null); }} className="mt-5 text-caption font-bold underline-offset-4 hover:underline cursor-pointer" style={{ color: colors.accent }}>
+                <button onClick={() => { setDone(null); setAnswer(null); setNote(""); setPlusOne(""); setPlusOneMeal(null); setAsked(NO_ANSWERS); }} className="mt-5 text-caption font-bold underline-offset-4 hover:underline cursor-pointer" style={{ color: colors.accent }}>
                   {t("guest.change")}
                 </button>
               </motion.div>
@@ -545,6 +555,8 @@ export default function GuestInvite() {
           </AnimatePresence>
         </motion.section>
         )}
+
+        {know && <GoodToKnow info={know} colors={colors} serif={serif} t={t} />}
 
         {gifts.length > 0 && (
           <motion.section

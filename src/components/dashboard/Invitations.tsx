@@ -18,6 +18,8 @@ import { DesignFrame, Field, PlanTag, inputCls } from "../ui";
 import { designPath, designsFor, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
 import { StudioDetails, StudioGallery, openStudioPreview, writePreview } from "./StudioDesigns";
 import { useT } from "../../lib/i18n";
+import type { GuestQuestions } from "../../../api/_lib/guestDetails";
+import { GuestInfo } from "./GuestInfo";
 import { InviteArt, resolveColors, type InviteEdit } from "./InviteArt";
 import { LivePreview } from "./LivePreview";
 import { ShareCard } from "./ShareCard";
@@ -242,7 +244,7 @@ export default function Invitations() {
   ];
 
   /* what each tool in the floating bar opens */
-  const wordingBody = studio ? <StudioDetails cfg={cfg} setCfg={setCfg} design={studio} /> : isHtmlDesign ? (
+  const wordsBody = studio ? <StudioDetails cfg={cfg} setCfg={setCfg} design={studio} /> : isHtmlDesign ? (
             <Panel title={tr("inv.own.title")}>
               <p className="text-[14px] leading-relaxed text-[var(--pl-ink-2)]">
                 {tr("inv.own.body")}
@@ -258,6 +260,9 @@ export default function Invitations() {
             </div>
           </Panel>
   );
+  // every design, the couple's own included, can say where to stay and how to get there
+  const wordingBody = <>{wordsBody}<GuestInfo cfg={cfg} setCfg={setCfg} /></>;
+  const questions: GuestQuestions = cfg.designData?.questions ?? {};
   const coloursBody = studio || isHtmlDesign ? null : (
           <Panel title={tr("inv.colours.title")} aside={!can(db.plan, "customize") ? <PlanTag plan="celebration" /> : undefined}>
             <div className="flex flex-wrap gap-3">
@@ -298,7 +303,22 @@ export default function Invitations() {
                   </button>
                 );
               })}
+              {/* on every design; the answers add up under Replies */}
+              {cfg.rsvp && ([["drinks", "inv.ask.drinks"], ["transfer", "inv.ask.transfer"], ["allergies", "inv.ask.allergies"]] as const).map(([key, label]) => {
+                const included = can(db.plan, "rsvpDetails");
+                const on = !!questions[key] && included;
+                return (
+                  <button key={key}
+                    onClick={() => setPaid("rsvpDetails", { designData: { ...(cfg.designData ?? {}), questions: { ...questions, [key]: !on } } })}
+                    aria-pressed={on}
+                    className="pl-row flex min-h-[48px] w-full items-center justify-between gap-3 py-2 text-left text-[14.5px] cursor-pointer">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{tr(label)} {!included && <PlanTag plan="celebration" />}</span>
+                    <span className="pl-switch" aria-hidden="true" />
+                  </button>
+                );
+              })}
             </div>
+            {cfg.rsvp && <p className="mt-4 text-[13px] text-[var(--pl-ink-2)]">{tr("inv.ask.help")}</p>}
           </Panel>
   );
   // a studio design without music (no player) has no song to upload either

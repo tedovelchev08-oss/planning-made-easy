@@ -453,5 +453,22 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Under your names at the end": "Bajo vuestros nombres, al final",
   "Under your names": "Bajo vuestros nombres",
   "Where the celebration is": "Dónde es la celebración",
-  "Where, in a few words": "Dónde, en pocas palabras"
+  "Where, in a few words": "Dónde, en pocas palabras",
+  // --- Questions on the reply, and good to know ---
+  "What would you like to drink?": "¿Qué te gustaría beber?",
+  "Sparkling wine": "Vino espumoso",
+  "White wine": "Vino blanco",
+  "Red wine": "Vino tinto",
+  "Beer": "Cerveza",
+  "Spirits": "Licores",
+  "Nothing alcoholic": "Sin alcohol",
+  "Would you like a seat on the transfer?": "¿Quieres plaza en el transporte?",
+  "Yes, please": "Sí, por favor",
+  "No, thank you": "No, gracias",
+  "Any allergies?": "¿Alguna alergia?",
+  "Leave blank if there are none": "Déjalo en blanco si no hay ninguna",
+  "Where to stay": "Dónde alojarse",
+  "Getting there": "Cómo llegar",
+  "Children": "Niños",
+  "Gifts": "Regalos"
 };

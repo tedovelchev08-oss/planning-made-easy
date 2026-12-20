@@ -10,6 +10,7 @@ import { guestLink } from "../../lib/links";
 import { sendGate } from "../../lib/sendGate";
 import { playChime } from "../../lib/sound";
 import { useT } from "../../lib/i18n";
+import { replyTotals, withAllergies } from "../../lib/replyDetails";
 
 /* ------------------------------ RSVP tracker ------------------------------ */
 
@@ -84,6 +85,7 @@ export function RsvpTracker() {
       ...host,
       rsvp: entry.answer === "yes" ? "confirmed" : "declined",
       meal: entry.meal ?? host.meal,
+      dietary: withAllergies(host.dietary, entry.details?.allergies),
       notes: entry.note ? `${host.notes ? host.notes + " · " : ""}${t("inv.note.rsvp", { note: entry.note })}` : host.notes,
     };
     let out = guests.map((g) => (g.id === host.id ? updatedHost : g));
@@ -126,7 +128,7 @@ export function RsvpTracker() {
       id: `g-${Date.now()}`,
       name: entry.name.trim(), party: "S",
       rsvp: entry.answer === "yes" ? "confirmed" : "declined",
-      meal: entry.meal, table: null, seat: null, plusOneOf: null, dietary: null,
+      meal: entry.meal, table: null, seat: null, plusOneOf: null, dietary: entry.details?.allergies ?? null,
       notes: entry.note ? t("inv.note.addedWith", { note: entry.note }) : t("inv.note.added"),
     };
     let guests: Guest[] = [host, ...db.guests];
@@ -186,6 +188,13 @@ export function RsvpTracker() {
   };
 
   const total = Math.max(1, db.guests.length);
+  const totals = replyTotals(db.rsvpLog);
+  /** "Red wine, Beer · Transfer for 2 · Allergies: nuts" */
+  const detailsLine = (e: RsvpEntry) => [
+    e.details?.drinks?.map((d) => t(`drink.${d}`)).join(", "),
+    e.details?.seats ? t("inv.d.seats", { n: e.details.seats }) : "",
+    e.details?.allergies ? t("inv.d.allergies", { what: e.details.allergies }) : "",
+  ].filter(Boolean).join(" · ");
   const pendingWithToken = db.guests.filter((g) => g.rsvp === "pending" && g.token);
 
   return (
@@ -226,6 +235,44 @@ export function RsvpTracker() {
           </button>
         </div>
       </div>
+
+      {/* what the extra questions add up to */}
+      {totals && (
+        <section className="pl-card" aria-label={t("inv.sum")}>
+          <div className="pl-card-h">
+            <h3>{t("inv.sum")}</h3>
+            <small>{t("inv.sum.sub")}</small>
+          </div>
+          <dl className="grid gap-x-8 gap-y-5 px-5 py-5 text-[14.5px] sm:grid-cols-3 sm:px-6">
+            {totals.drinks.length > 0 && (
+              <div>
+                <dt className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.sum.drinks")}</dt>
+                <dd className="mt-1.5">
+                  <ul className="space-y-1">
+                    {totals.drinks.map((d) => <li key={d.drink} className="flex justify-between gap-3"><span>{t(`drink.${d.drink}`)}</span><span className="tabular-nums">{d.replies}</span></li>)}
+                  </ul>
+                </dd>
+              </div>
+            )}
+            {totals.seats > 0 && (
+              <div>
+                <dt className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.sum.seats")}</dt>
+                <dd className="mt-1.5 text-[28px] font-light leading-none tabular-nums">{totals.seats}</dd>
+              </div>
+            )}
+            {totals.allergies.length > 0 && (
+              <div className="min-w-0">
+                <dt className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.sum.allergies")}</dt>
+                <dd className="mt-1.5">
+                  <ul className="space-y-1">
+                    {totals.allergies.map((a) => <li key={a.name} className="break-words">{a.name}: {a.text}</li>)}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
 
       {/* per-guest personal links: the fastest way to hear from the undecided */}
       {pendingWithToken.length > 0 && (
@@ -277,6 +324,7 @@ export function RsvpTracker() {
                       {e.meal && <span className="text-[13px] text-[var(--pl-ink-2)]">{mealName(e.meal)}</span>}
                       {yes && e.plusOne && <span className="pl-who !text-[15px]">{t("inv.with", { name: e.plusOne })}</span>}
                     </p>
+                    {yes && detailsLine(e) && <p className="mt-0.5 text-[13.5px] text-[var(--pl-ink-2)]">{detailsLine(e)}</p>}
                     {e.note && <p className="mt-0.5 truncate font-accent text-[16px] italic text-[var(--pl-ink-2)]">“{e.note}”</p>}
                     <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-[var(--pl-ink-2)]"><Icon size={12} strokeWidth={1.6} aria-hidden="true" /> {source.label.startsWith("inv.") ? t(source.label) : source.label} · {timeAgo(e.at)}</p>
                   </div>

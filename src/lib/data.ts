@@ -1,5 +1,6 @@
 import { IMAGES } from "./images";
 import { PLANS, PLAN_ORDER, type Plan } from "./plans";
+import type { ReplyDetails } from "../../api/_lib/guestDetails";
 
 /* ------------------------------------------------------------------ */
 /* Twofold — types & seed data                                            */
@@ -564,12 +565,14 @@ export interface RsvpEntry {
   plusOne?: string | null;
   plusOneMeal?: string | null;
   synced?: boolean;
+  /** answers to the couple's extra questions: drinks, transfer, allergies (0027) */
+  details?: ReplyDetails;
 }
 
 export const seedRsvpLog: RsvpEntry[] = [
-  { id: "rv1", name: "Priya Nair", answer: "yes", meal: "Garden Risotto", plusOne: "Arjun Nair", plusOneMeal: "Herb Chicken", note: "Can't wait! Bringing my plus-one Arjun.", at: Date.now() - 2 * 3600000, source: "link", synced: true },
+  { id: "rv1", name: "Priya Nair", answer: "yes", meal: "Garden Risotto", plusOne: "Arjun Nair", plusOneMeal: "Herb Chicken", note: "Can't wait! Bringing my plus-one Arjun.", at: Date.now() - 2 * 3600000, source: "link", synced: true, details: { drinks: ["sparkling", "white"], seats: 2 } },
   { id: "rv2", name: "Jonah Weiss", answer: "no", meal: null, note: "Heartbroken to miss it — in Lisbon for work. Drinks on me when you're back!", at: Date.now() - 26 * 3600000, source: "whatsapp" },
-  { id: "rv3", name: "Amara Osei", answer: "yes", meal: "Sea Bass", note: "YES. Do you need help with the seating chart?", at: Date.now() - 49 * 3600000, source: "instagram" },
+  { id: "rv3", name: "Amara Osei", answer: "yes", meal: "Sea Bass", note: "YES. Do you need help with the seating chart?", at: Date.now() - 49 * 3600000, source: "instagram", details: { drinks: ["none"], seats: 1, allergies: "Shellfish" } },
   { id: "rv4", name: "The Hartley Family", answer: "yes", meal: "Herb Chicken", note: "All four of us will be there. The kids are practicing their dance moves.", at: Date.now() - 4 * 86400000, source: "email", synced: true },
 ];
 

@@ -197,6 +197,8 @@ export interface RsvpRow {
   source: string;
   at: string;
   synced: boolean;
+  /** 0027: drinks, transfer seats, allergies */
+  details: Json;
 }
 
 export interface EntitlementRow {

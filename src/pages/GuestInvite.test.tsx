@@ -244,3 +244,48 @@ describe("GuestInvite — Send pressed before the robot check has cleared", () =
     expect(submitRsvp).toHaveBeenCalledWith(expect.objectContaining({ answer: "no" }));
   });
 });
+
+describe("GuestInvite: the couple's extra questions and Good to know", () => {
+  const asking = (plan: string) => ({
+    ...(unpublished as object), plan,
+    invitation: {
+      ...((unpublished as { invitation: object }).invitation),
+      design_data: {
+        questions: { drinks: true, transfer: true, allergies: true },
+        goodToKnow: { stays: [{ name: "Hotel Belvedere", url: "javascript:alert(1)" }, { name: "Stella", url: "stella.example" }], gifts: "Your company is enough." },
+      },
+    },
+  });
+  const visit = async () => {
+    render(<MemoryRouter initialEntries={["/invite?slug=ana-and-ben"]}><GuestInvite /></MemoryRouter>);
+    await screen.findByText("Will you join us?");
+  };
+
+  it("asks once the guest says yes, and sends the answers", async () => {
+    payload = asking("celebration");
+    vi.mocked(submitRsvp).mockReset().mockResolvedValue(undefined as never);
+    await visit();
+    expect(screen.queryByText("What would you like to drink?")).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("As it appears on the invitation"), { target: { value: "Priya Shah" } });
+    fireEvent.click(screen.getByRole("button", { name: "Joyfully accept" }));
+    fireEvent.click(screen.getByRole("button", { name: "Red wine" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, please" }));
+    fireEvent.change(screen.getByLabelText("Any allergies?"), { target: { value: "nuts" } });
+    act(() => passCheck("person"));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Send my answer/ })); });
+    expect(submitRsvp).toHaveBeenCalledWith(expect.objectContaining({ details: { drinks: ["red"], seats: 1, allergies: "nuts" } }));
+    payload = unpublished;
+  });
+
+  it("asks nothing on a plan without them, but Good to know still shows, with safe links only", async () => {
+    payload = asking("essential");
+    await visit();
+    fireEvent.click(screen.getByRole("button", { name: "Joyfully accept" }));
+    expect(screen.queryByText("What would you like to drink?")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Good to know" })).toBeTruthy();
+    expect(screen.getByText("Your company is enough.")).toBeTruthy();
+    expect(screen.getByText("Hotel Belvedere").closest("li")!.querySelector("a")).toBeNull();
+    expect(screen.getByText("Stella").closest("li")!.querySelector("a")!.getAttribute("href")).toBe("https://stella.example/");
+    payload = unpublished;
+  });
+});

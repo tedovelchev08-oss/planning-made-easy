@@ -14,6 +14,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { parseDetails, type ReplyDetails } from "./_lib/guestDetails";
 
 /** answers per visitor per wedding per hour */
 export const PER_VISITOR_LIMIT = 10;
@@ -31,6 +32,8 @@ export interface RsvpInput {
   source: (typeof SOURCES)[number];
   plusOne: string | null;
   plusOneMeal: string | null;
+  /** drinks, transfer, allergies: only when the couple asks (0027) */
+  details: ReplyDetails | null;
   turnstile: string;
 }
 
@@ -58,7 +61,9 @@ export function parseRsvp(body: unknown): RsvpInput | string {
   if (typeof b.turnstile !== "string" || !b.turnstile || b.turnstile.length > 2048) return "Please complete the check";
   const meal = optional(b.meal, 80), note = optional(b.note, 1000), plusOne = optional(b.plusOne, 120), plusOneMeal = optional(b.plusOneMeal, 80);
   if (meal === undefined || note === undefined || plusOne === undefined || plusOneMeal === undefined) return "An answer is too long";
-  return { token, slug, name: b.name, answer: b.answer, meal, note, source, plusOne, plusOneMeal, turnstile: b.turnstile };
+  const details = parseDetails(b.details);
+  if (details === undefined) return "An answer wasn't understood";
+  return { token, slug, name: b.name, answer: b.answer, meal, note, source, plusOne, plusOneMeal, details: b.answer === "yes" ? details : null, turnstile: b.turnstile };
 }
 
 /** HMAC of the visitor's IP: stable per visitor, useless if the table leaks. */
@@ -137,6 +142,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     p_token: input.token, p_slug: input.slug, p_name: input.name, p_answer: input.answer,
     p_meal: input.meal, p_note: input.note, p_source: input.source,
     p_plus_one: input.plusOne, p_plus_one_meal: input.plusOneMeal,
+    // left out when empty, so a reply never depends on 0027 having run
+    ...(input.details ? { p_details: input.details } : {}),
   });
   if (error) {
     const out = statusFor(error.code);
