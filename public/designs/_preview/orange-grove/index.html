@@ -1,0 +1,399 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orange Grove · proof</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/designs/_shared/fonts/fonts.css">
+<style>
+/* Everything here comes from one book: Volkamer, Continuation der Nürnbergischen Hesperidum, 1714
+   (Bavarian State Library, Public Domain Mark). Paper: a blank leaf; ornaments, headpiece, wreath and plate: its own pages. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+html { background: #3f2a20 url('leather.jpg') center / cover; }
+body { color: #1d1712; font-family: 'EB Garamond', serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+
+/* the book: one leaf per screen on a phone, an open book on a wide screen */
+.book { position: relative; width: 100%; height: 100svh; perspective: 1500px; perspective-origin: 50% 50%; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.form, .form * { user-select: text; -webkit-user-select: text; }
+.leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; touch-action: pan-y; }
+.leaf.gone { visibility: hidden; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate; overflow: hidden;
+  background: #f1e2c4 url('paper.jpg') center / cover; }
+.back { transform: rotateY(180deg); background-position: 30% 60%; }
+.shade, .cast { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5; }
+.shade { background: linear-gradient(90deg, rgb(255 248 230 / 0) 40%, rgb(40 22 10 / .35)); }
+.cast { background: linear-gradient(90deg, rgb(40 22 10 / .45), rgb(40 22 10 / .12) 35%, transparent 70%); }
+.front::before, .back::before { content: ''; position: absolute; top: 0; bottom: 0; width: 26px; z-index: 2; pointer-events: none; }
+.front::before { left: 0; background: linear-gradient(90deg, rgb(70 40 15 / .18), transparent); }
+.back::before { right: 0; background: linear-gradient(270deg, rgb(70 40 15 / .2), transparent); }
+
+.pg { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; justify-content: center; text-align: center;
+  padding: max(40px, env(safe-area-inset-top)) 30px max(50px, calc(env(safe-area-inset-bottom) + 38px)); }
+.pg > .ink { margin: auto 0; }
+.ink { mix-blend-mode: multiply; }
+.folio { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 2; font: italic 13px/1 'EB Garamond', serif; text-align: center; opacity: .5; mix-blend-mode: multiply; }
+.red { color: #be3a3b; }
+.rule { height: 0; border-top: 1px solid currentColor; margin: 12px auto; width: 100%; opacity: .8; }
+.rule2 { margin: 14px auto 10px; width: 100%; height: 4px; border-top: 1.5px solid #1d1712; border-bottom: .75px solid #1d1712; }
+.caps { font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
+.it { font-style: italic; }
+.stars { width: 66px; height: 28px; margin: 0 auto; background: url('stars.jpg') center / contain no-repeat; }
+
+/* title page, ruled in red like a rubricated copy */
+.title::before, .title::after { content: ''; position: absolute; pointer-events: none; mix-blend-mode: multiply; border: 1px solid rgb(190 58 59 / .8); }
+.title::before { inset: max(16px, env(safe-area-inset-top)) 14px max(30px, calc(env(safe-area-inset-bottom) + 24px)); border-width: 1.6px; }
+.title::after { inset: calc(max(16px, env(safe-area-inset-top)) + 5px) 19px calc(max(30px, calc(env(safe-area-inset-bottom) + 24px)) + 5px); border-width: .8px; }
+.title .stars { margin-bottom: 18px; }
+.t1 { font-size: clamp(24px, 7.2vw, 30px); line-height: 1; }
+.of { margin: 6px 0 4px; font-style: italic; font-size: 17px; }
+.name { display: block; font-size: clamp(44px, 13.4vw, 58px); line-height: .95; letter-spacing: .04em; }
+.amp { display: block; margin: 4px 0 2px; font: italic 400 34px/1 'Libre Caslon Text', serif; }
+.small { font-size: 16px; line-height: 1.35; }
+.when { margin-top: 6px; font-size: clamp(19px, 5.6vw, 22px); line-height: 1.2; }
+.year { margin-top: 6px; font-size: 20px; letter-spacing: .22em; }
+.imprint { font-size: 16px; line-height: 1.4; }
+.link { display: inline-block; margin-top: 2px; padding: 6px 4px; font-size: 18px; font-style: italic; color: #be3a3b; background: none; border: 0; cursor: pointer; }
+.link span { border-bottom: 1px solid rgb(190 58 59 / .5); }
+.turnhint { margin-top: 10px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; opacity: .55; background: none; border: 0; padding: 10px; cursor: pointer; }
+
+/* a corner lifted a little, so a thumb knows the page turns */
+.curl { position: absolute; right: 0; bottom: 0; z-index: 4; width: 46px; height: 46px; pointer-events: none;
+  background: linear-gradient(135deg, transparent 50%, #e8d5b0 50%, #f3e6cb 72%, #d9c39b); box-shadow: -3px -3px 6px rgb(60 35 15 / .18);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%); transform-origin: 100% 100%; animation: lift 4.5s ease-in-out 1.6s infinite; }
+@keyframes lift { 0%, 70%, 100% { transform: scale(.55); } 82% { transform: scale(1); } }
+
+/* the plate */
+.platebox { position: relative; width: min(100%, calc((100svh - 170px) * .605)); margin: 0 auto; }
+.plate { display: block; width: 100%; height: auto; }
+.engraved { position: absolute; inset: 0; width: 100%; height: 100%; }
+.engraved text { font: 400 62px 'Pinyon Script', cursive; fill: #2a2420; }
+.cap { margin-top: 14px; font-style: italic; font-size: 16px; line-height: 1.4; }
+
+/* the closed book: real 1714 leather, the couple's names tooled in gold */
+.face.leather { background: #3b261b url('leather.jpg') center / cover; }
+.face.leather::before { left: 0; width: 34px; background: linear-gradient(90deg, rgb(0 0 0 / .5), rgb(0 0 0 / .15) 40%, rgb(255 220 170 / .07) 55%, transparent); }
+.face.leather::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(120% 80% at 50% 38%, transparent 35%, rgb(0 0 0 / .62)), linear-gradient(180deg, rgb(255 230 190 / .06), transparent 30%); }
+.cover { justify-content: center; z-index: 2; }
+.tool { position: relative; margin: auto 0; padding: 44px 0; }
+.frame { position: absolute; z-index: 2; pointer-events: none; inset: max(22px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+  border: 1.2px solid #c9a24e; opacity: .8; box-shadow: 0 1px 0 rgb(0 0 0 / .55), inset 0 1px 0 rgb(0 0 0 / .45); }
+.frame::after { content: ''; position: absolute; inset: 5px; border: .8px solid #c9a24e; opacity: .6; }
+.frame i { position: absolute; width: 34px; height: 15px; background: linear-gradient(100deg, #9a7430, #f6e2a6 45%, #b48a3c);
+  -webkit-mask: url('stars-mask.png') center / contain no-repeat; mask: url('stars-mask.png') center / contain no-repeat; }
+.frame i:nth-child(1) { top: 13px; left: 13px; } .frame i:nth-child(2) { top: 13px; right: 13px; }
+.frame i:nth-child(3) { bottom: 13px; left: 13px; transform: scaleY(-1); } .frame i:nth-child(4) { bottom: 13px; right: 13px; transform: scaleY(-1); }
+.gold { background: linear-gradient(100deg, #7a5a22 0%, #c9a24e 22%, #f6e2a6 34%, #fff6d6 38%, #d8b562 46%, #9a7430 64%, #d9b864 82%, #8a6828 100%);
+  background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / .6)) drop-shadow(0 -1px 0 rgb(255 225 160 / .12)); }
+.ready .gold { animation: glint 2.6s cubic-bezier(.4,.1,.3,1) .5s both, glint 2.6s cubic-bezier(.4,.1,.3,1) 7s infinite; }
+@keyframes glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.gold-stars { width: 70px; height: 30px; margin: 0 auto 22px; background: linear-gradient(100deg, #9a7430, #f6e2a6 45%, #b48a3c);
+  -webkit-mask: url('stars-mask.png') center / contain no-repeat; mask: url('stars-mask.png') center / contain no-repeat; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .6)); }
+.g1 { font-size: 15px; letter-spacing: .3em; }
+.gname { margin-top: 14px; font-size: clamp(44px, 13vw, 56px); line-height: 1; letter-spacing: .1em; }
+.gamp { margin: 6px 0 -4px; font: italic 400 36px/1 'Libre Caslon Text', serif; }
+.grule { width: 64px; height: 1px; margin: 24px auto 16px; background: #c9a24e; opacity: .8; box-shadow: 0 1px 0 rgb(0 0 0 / .55); }
+.g2 { font-size: 17px; letter-spacing: .34em; }
+.touch { position: absolute; left: 0; right: 0; bottom: max(44px, calc(env(safe-area-inset-bottom) + 40px)); margin: 0 auto; width: max-content;
+  padding: 12px 18px; background: none; border: 0; cursor: pointer; font: italic 17px 'EB Garamond', serif; letter-spacing: .04em; color: #e3c787;
+  text-shadow: 0 1px 0 rgb(0 0 0 / .6); animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+/* the page edges of the closed book, on the right */
+.face.leather .edges { position: absolute; top: 10px; bottom: 10px; right: -1px; width: 6px; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #efe0c0 0 1px, #cdb88f 1px 2px); box-shadow: inset 2px 0 3px rgb(0 0 0 / .4); }
+
+/* the entry: the bare engraving is coloured in front of the guest, wash by wash, then the names are written */
+@property --r { syntax: '<percentage>'; inherits: false; initial-value: 0.05%; }
+.wash { position: absolute; inset: 0; background: var(--img) center / 100% 100% no-repeat; mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse var(--r) var(--r) at var(--x) var(--y), #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse var(--r) var(--r) at var(--x) var(--y), #000 55%, transparent 100%); }
+.engraved .pen { fill: transparent; stroke: #2a2420; stroke-width: 1.2; stroke-dasharray: 1600; stroke-dashoffset: 1600; }
+.after { opacity: 0; }
+.painting .wash { animation: bloom var(--d) cubic-bezier(.33,.55,.25,1) var(--s) both; }
+.painting .engraved .pen { animation: write 2.4s cubic-bezier(.45,.1,.4,1) 2.7s both, ink .8s ease 4.6s both; }
+.painting .after { animation: rise 1s ease 5.4s both; }
+.done .wash { --r: 240%; } .done .engraved .pen { fill: #2a2420; stroke-dashoffset: 0; stroke-width: 0; } .done .after { opacity: 1; }
+@keyframes bloom { to { --r: 240%; } }
+@keyframes write { to { stroke-dashoffset: 0; } }
+@keyframes ink { to { fill: #2a2420; stroke-width: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+/* text pages, set like the book's own chapters */
+.head { width: 100%; aspect-ratio: 1000 / 479; background: url('headpiece.jpg') center / contain no-repeat; }
+.chap { margin: 16px 0 4px; font-size: 25px; letter-spacing: .12em; }
+.sub { font-style: italic; font-size: 16px; opacity: .8; }
+.order { margin: 14px 0 0; list-style: none; text-align: left; }
+.order li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; font-size: 17px; line-height: 1.25; }
+.order li::after { content: ''; order: 1; flex: 1; border-bottom: 1.5px dotted rgb(29 23 18 / .45); translate: 0 -4px; min-width: 16px; }
+.order .t { order: 2; font-style: italic; white-space: nowrap; color: #be3a3b; }
+.order .w small { display: block; font-size: 14px; font-style: italic; opacity: .7; }
+.note { margin-top: 14px; font-size: 15.5px; line-height: 1.4; font-style: italic; }
+.know { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.know p { font-size: 16.5px; line-height: 1.38; margin-top: 11px; }
+.know p:first-of-type::first-letter { float: left; font-size: 3.15em; line-height: .8; padding: 6px 6px 0 0; color: #be3a3b; }
+.know b { font-weight: 400; font-variant: small-caps; letter-spacing: .06em; color: #be3a3b; font-size: 1.08em; }
+.dress { margin-top: 16px; text-align: center; }
+
+/* the wreath with the couple's initials, and the reply */
+.wreath { position: relative; height: min(40svh, 470px); aspect-ratio: 1000 / 1590; margin: 0 auto; background: url('wreath.jpg') center / contain no-repeat; container-type: size; }
+.ini { position: absolute; left: 0; right: 0; top: 47%; transform: translateY(-50%); font: 400 23cqw/1 'Pinyon Script', cursive; }
+.ini span { font-size: .7em; padding: 0 .1em; }
+.form { margin-top: 12px; }
+.choice { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 2px; font-size: 18px; }
+.choice label { cursor: pointer; display: inline-flex; gap: 8px; align-items: center; padding: 6px 0; }
+.choice input { appearance: none; width: 14px; height: 14px; border: 1px solid #1d1712; border-radius: 50%; }
+.choice input:checked { background: radial-gradient(#be3a3b 45%, transparent 50%); }
+.form input[type=text] { width: 100%; margin-top: 4px; padding: 9px 2px; border: 0; border-bottom: 1px solid rgb(29 23 18 / .45); border-radius: 0; background: transparent; font: italic 17px 'EB Garamond', serif; text-align: center; color: #1d1712; outline: 0; }
+.form input[type=text]::placeholder { color: rgb(29 23 18 / .55); }
+.send { margin-top: 12px; background: none; border: 0; padding: 10px; font-size: 16px; letter-spacing: .2em; text-transform: uppercase; color: #be3a3b; cursor: pointer; }
+.send::before, .send::after { content: '—'; padding: 0 10px; opacity: .6; }
+.colophon { margin-top: 10px; font-size: 13px; line-height: 1.4; font-style: italic; opacity: .6; }
+
+@media (min-width: 640px) {
+  .book { width: 560px; height: min(920px, calc(100svh - 64px)); margin: 32px auto; overflow: visible; }
+  .book::before { content: ''; position: absolute; inset: 0; box-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 24px 60px rgb(0 0 0 / .5); }
+  .platebox { width: min(100%, calc((min(920px, 100svh - 64px) - 170px) * .605)); }
+  .pg { padding-left: 46px; padding-right: 46px; }
+}
+@media (min-width: 1180px) {
+  .book { transition: translate .9s cubic-bezier(.32,.72,.24,1); }
+  .book.open { translate: 280px 0; }
+  .back { box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+}
+@media (prefers-reduced-motion: reduce) { .curl { animation: none; transform: scale(.7); } }
+</style></head><body>
+<main class="book" aria-label="The invitation"></main>
+
+<!-- the pages, in reading order; the script binds them into leaves -->
+<div id="pages" hidden>
+  <article class="pg cover" aria-label="Elena and Martin's invitation, closed">
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="tool">
+      <div class="gold-stars" aria-hidden="true"></div>
+      <p class="gold caps g1">The Marriage of</p>
+      <p class="gold caps gname">Elena</p>
+      <p class="gold gamp">&amp;</p>
+      <p class="gold caps gname">Martin</p>
+      <div class="grule" aria-hidden="true"></div>
+      <p class="gold caps g2">MMXXVII</p>
+    </div>
+    <button class="touch" data-next>Touch to open</button>
+  </article>
+
+  <article class="pg entry" aria-label="Elena and Martin's invitation">
+    <div class="ink">
+      <div class="platebox">
+        <img class="plate" src="layers/line.jpg" alt="An orange branch above an Italian villa, a hand-coloured engraving from 1714, with Elena and Martin's names on its ribbon">
+        <i class="wash" style="--img:url('layers/wash-fruit.jpg');--x:52%;--y:38%;--s:.5s;--d:1.9s"></i>
+        <i class="wash" style="--img:url('layers/wash-leaves.jpg');--x:30%;--y:18%;--s:1.2s;--d:2.1s"></i>
+        <i class="wash" style="--img:url('layers/wash-ribbon.jpg');--x:12%;--y:50%;--s:2.2s;--d:1.4s"></i>
+        <i class="wash" style="--img:url('layers/wash-sky.jpg');--x:50%;--y:62%;--s:3.4s;--d:2s"></i>
+        <i class="wash" style="--img:url('layers/wash-villa.jpg');--x:70%;--y:72%;--s:3.8s;--d:1.8s"></i>
+        <i class="wash" style="--img:url('layers/wash-land.jpg');--x:30%;--y:92%;--s:4.1s;--d:2s"></i>
+        <svg class="engraved" viewBox="0 0 1000 1653" aria-hidden="true">
+          <defs><path id="rib" d="M150 812 C 250 822, 420 824, 550 806 S 705 788, 768 782"/></defs>
+          <text class="pen"><textPath href="#rib" startOffset="50%" text-anchor="middle">Elena &amp; Martin</textPath></text>
+        </svg>
+      </div>
+      <p class="after caps red" style="margin-top:14px;font-size:14px;letter-spacing:.18em">The twelfth of June · MMXXVII</p>
+      <button class="after turnhint" data-next style="margin-top:2px">Open the invitation</button>
+    </div>
+  </article>
+
+  <article class="pg title" aria-label="The invitation">
+    <div class="ink">
+      <div class="stars" aria-hidden="true"></div>
+      <p class="caps t1">The Marriage</p>
+      <p class="of">of</p>
+      <h1 class="red"><span class="caps name">Elena</span><span class="amp">&amp;</span><span class="caps name">Martin</span></h1>
+      <div class="rule" style="width:46%"></div>
+      <p class="small it">who request the pleasure of your company,<br>together with their families,</p>
+      <p class="when red">on Saturday, the twelfth of June,</p>
+      <p class="small">at four o'clock in the afternoon,</p>
+      <p class="caps year">MMXXVII</p>
+      <div class="rule2"></div>
+      <p class="imprint">At <span class="red">Villa Lago</span>, by the Lake of Como;<br>dinner and dancing to follow.</p>
+      <div class="rule" style="margin-top:10px"></div>
+      <button class="link" data-page="5"><span>Kindly reply by the first of May</span></button>
+      <button class="turnhint" data-next>Turn the page</button>
+    </div>
+  </article>
+
+  <article class="pg" aria-label="The day">
+    <div class="ink">
+      <div class="head" role="img" aria-label="An engraving of a couple joining hands in an orange garden"></div>
+      <h2 class="caps chap">Of the Day</h2>
+      <p class="sub">Saturday, the twelfth of June</p>
+      <ol class="order">
+        <li><span class="w">The ceremony<small>in the lemon garden</small></span><span class="t">four o'clock</span></li>
+        <li><span class="w">Aperitivo<small>on the terrace above the lake</small></span><span class="t">half past five</span></li>
+        <li><span class="w">Dinner<small>beneath the loggia</small></span><span class="t">seven o'clock</span></li>
+        <li><span class="w">Dancing<small>until the candles give out</small></span><span class="t">ten o'clock</span></li>
+      </ol>
+      <p class="note">Boats leave the villa for Bellagio and Como until one in the morning.</p>
+    </div>
+  </article>
+
+  <article class="pg" aria-label="Good to know">
+    <div class="ink">
+      <div class="stars" aria-hidden="true" style="margin-bottom:14px"></div>
+      <h2 class="caps chap" style="margin-top:0">Good to Know</h2>
+      <div class="rule" style="width:40%;margin-bottom:4px"></div>
+      <div class="know">
+        <p><b>Stays.</b> Rooms are held for our guests at the Albergo del Lago in Bellagio until the first of April; mention our names when you write.</p>
+        <p><b>Travel.</b> Milan Malpensa is an hour away by road. A boat leaves Como for the villa's own landing at three o'clock.</p>
+        <p><b>Children.</b> Little ones are most welcome; there is a lawn for them, and someone kind to mind it.</p>
+        <p><b>Gifts.</b> Your company is gift enough. Should you wish to give more, a list is kept with your reply.</p>
+      </div>
+      <p class="dress"><span class="caps" style="font-size:14px;letter-spacing:.16em">Dress</span><br><span class="it" style="font-size:17px">Garden formal. The lawns are soft: mind your heels.</span></p>
+    </div>
+  </article>
+
+  <article class="pg" id="reply" aria-label="Your answer">
+    <div class="ink">
+      <div class="wreath" aria-hidden="true"><p class="ini">E<span>&amp;</span>M</p></div>
+      <form class="form" onsubmit="return false">
+        <p class="caps" style="font-size:19px">Your Answer</p>
+        <div class="choice"><label><input type="radio" name="attending" checked> Joyfully accept</label><label><input type="radio" name="attending"> Regretfully decline</label></div>
+        <input type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name">
+        <input type="text" name="notes" placeholder="A note for the couple" aria-label="A note for the couple">
+        <button class="send">Send my answer</button>
+      </form>
+      <p class="colophon">Paper, ornaments and engravings from J. C. Volkamer's<br>Hesperidum, Nuremberg, 1714.</p>
+    </div>
+  </article>
+</div>
+<script>
+(function () {
+  var book = document.querySelector('.book'), pages = [].slice.call(document.querySelectorAll('#pages > .pg'));
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 1180px)');
+  var EASE = 'cubic-bezier(.32,.72,.24,1)', ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
+  var leaves = [], n = 0, cur = 0, entry = document.querySelector('#pages .entry');
+  pages.forEach(function (p, i) { var f = document.createElement('p'); f.className = 'folio'; f.textContent = i ? ROMAN[i - 1] : ''; p._folio = f; });
+
+  // a phone shows one page per leaf; a wide screen prints on both sides, the title alone on the first recto
+  function bind() {
+    var at = pageOf(cur); book.textContent = ''; leaves = [];
+    var sides = wide.matches ? [pages[0], null].concat(pages.slice(1)) : pages.reduce(function (a, p) { return a.concat([p, null]); }, []);
+    for (var i = 0; i < sides.length; i += 2) {
+      var l = document.createElement('section'); l.className = 'leaf';
+      l.innerHTML = '<div class="face front"><div class="shade"></div><div class="cast"></div></div><div class="face back"><div class="cast"></div></div>';
+      [sides[i], sides[i + 1]].forEach(function (p, k) {
+        if (!p) return; var face = l.children[k]; face.insertBefore(p, face.firstChild);
+        if (p.classList.contains('cover')) { face.classList.add('leather'); var e = document.createElement('div'); e.className = 'edges'; face.appendChild(e); }
+        else face.appendChild(p._folio);
+      });
+      leaves.push(l); book.appendChild(l);
+    }
+    n = leaves.length;
+    leaves.forEach(function (l, i) { if (i > 0 && i < n - 1) { var c = document.createElement('div'); c.className = 'curl'; l.children[0].appendChild(c); } });
+    cur = leafOf(at);
+    leaves.forEach(function (l, i) { l.style.transform = i < cur ? 'rotateY(-180deg)' : 'none'; });
+    layout();
+  }
+  // on a wide screen the cover's inside stays blank, so page k sits on side k + 1
+  function leafOf(page) { return wide.matches ? Math.ceil((page ? page + 1 : 0) / 2) : page; }
+  function pageOf(leaf) { return wide.matches ? Math.max(0, leaf * 2 - 1) : leaf; }
+
+  function layout() {
+    leaves.forEach(function (l, i) {
+      if (i < cur) { l.classList.toggle('gone', !(wide.matches && i === cur - 1)); l.style.zIndex = 10 + i; }
+      else { l.classList.remove('gone'); l.style.zIndex = n - i; }
+    });
+    book.classList.toggle('open', cur > 0);
+    if (cur >= 1 && typeof paint === 'function') paint();
+  }
+  // a = 0 (flat) .. -180 (turned over to the left)
+  function pose(i, a, ms, ease) {
+    var EASE_ = ease || EASE, l = leaves[i], t = Math.min(1, -a / 180), next = leaves[i + 1], prev = leaves[i - 1];
+    var tr = ms ? 'transform ' + ms + 'ms ' + EASE_ : 'none', op = ms ? 'opacity ' + ms + 'ms ' + EASE_ : 'none';
+    l.classList.remove('gone'); l.style.zIndex = 10 + i;
+    l.style.transition = tr; l.style.transform = 'rotateY(' + a + 'deg)';
+    var shade = l.querySelector('.front .shade'); shade.style.transition = op; shade.style.opacity = Math.sin(t * Math.PI / 2) * .9;
+    if (next) { var c = next.querySelector('.front .cast'); c.style.transition = op; c.style.opacity = Math.sin(t * Math.PI) * .9; }
+    if (prev && wide.matches) { var b = prev.querySelector('.back .cast'); b.style.transition = op; b.style.opacity = Math.sin(t * Math.PI) * .6; }
+  }
+  // the cover is a heavy board: it lifts slowly, then falls open
+  var COVER = 'cubic-bezier(.62,.02,.38,1)';
+  function settle(i, turned, ms) {
+    pose(i, turned ? -180 : 0, ms, i === 0 && ms > 700 ? COVER : null);
+    clearTimeout(leaves[i]._t); leaves[i]._t = setTimeout(layout, ms + 30);
+  }
+  function go(to) {
+    to = Math.max(0, Math.min(n - 1, to)); if (to === cur) return;
+    var ms = still ? 0 : (cur === 0 ? 2000 : 900), step = to > cur ? 1 : -1, k = 0;
+    while (cur !== to) {
+      var i = step > 0 ? cur : cur - 1;
+      (function (i, d) { setTimeout(function () { settle(i, step > 0, ms); }, d); })(i, k++ * 160);
+      cur += step;
+    }
+    book.classList.toggle('open', cur > 0);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-page], [data-next]'); if (!b) return;
+    go(b.hasAttribute('data-next') ? cur + 1 : leafOf(+b.dataset.page));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+  });
+
+  // the page follows the thumb
+  var drag = null, swallow = false;
+  book.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('input, button, label, a, textarea')) return;
+    drag = { x: e.clientX, y: e.clientY, t: performance.now(), w: book.clientWidth, live: false };
+  });
+  addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.live) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (dx < 0 && cur < n - 1) drag.i = cur, drag.fwd = true;
+      else if (dx > 0 && cur > 0) drag.i = cur - 1, drag.fwd = false;
+      else { drag = null; return; }
+      drag.live = true; try { book.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    var f = Math.max(0, Math.min(1, Math.abs(dx) / (drag.w * .9)));
+    pose(drag.i, drag.fwd ? -180 * f : -180 * (1 - f), 0);
+    drag.f = f; drag.v = Math.abs(dx) / (performance.now() - drag.t);
+  });
+  function end() {
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.live) return;
+    if (d.i >= 1) finish();
+    swallow = true; setTimeout(function () { swallow = false; }, 400);
+    var done = d.f > .33 || d.v > .6, ms = still ? 0 : Math.round(260 + 520 * (1 - d.f));
+    if (d.fwd) { if (done) cur++; settle(d.i, done, ms); }
+    else { if (done) cur--; settle(d.i, !done, ms); }
+    book.classList.toggle('open', cur > 0);
+  }
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+
+  // a tap on the outer edge turns too
+  book.addEventListener('click', function (e) {
+    if (swallow || e.target.closest('input, button, label, a, form')) return;
+    if (cur === 0) return go(1);
+    var r = book.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (x > .78) go(cur + 1); else if (x < .14) go(cur - 1);
+  });
+
+  wide.addEventListener('change', bind);
+  bind();
+  // colour the engraving once the page is ready; a turn before it finishes completes it at once
+  function finish() { entry.classList.remove('painting'); entry.classList.add('done'); }
+  var loaded = Promise.all([].map.call(document.querySelectorAll('#pages img, .book img'), function (i) { return i.decode().catch(function () {}); }).concat(document.fonts.ready));
+  loaded.then(function () { book.classList.add('ready'); });
+  var painted = false;
+  function paint() {
+    if (painted) return; painted = true;
+    if (still) return finish();
+    loaded.then(function () { entry.classList.add('painting'); setTimeout(finish, 6600); });
+  }
+  // leaving the coloured page early completes it; arriving at it starts it
+  var _go = go; go = function (to) { if (cur >= 2 || to >= 2) finish(); _go(to); };
+  window.twofoldBook = { go: go, get leaf() { return cur; }, get leaves() { return n; } };
+})();
+</script>
+</body></html>
