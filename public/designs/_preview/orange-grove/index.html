@@ -31,6 +31,9 @@ button { font: inherit; color: inherit; }
 /* the book: one leaf per screen on a phone, an open book on a wide screen */
 .book { position: relative; width: 100%; height: 100%; perspective: 1500px; perspective-origin: 50% 50%; overflow: hidden; user-select: none; -webkit-user-select: none; }
 input { user-select: text; -webkit-user-select: text; }
+/* sideways swipes belong to the book, never to the browser (it would take the touch, or go back a page) */
+html, body { overscroll-behavior: none; }
+.book, .book * { touch-action: pan-y; }
 .leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; touch-action: pan-y; }
 .leaf.gone { visibility: hidden; }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate; overflow: hidden;
