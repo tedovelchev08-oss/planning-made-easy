@@ -73,6 +73,13 @@ input { user-select: text; -webkit-user-select: text; }
 .link span { border-bottom: 1px solid rgb(190 58 59 / .5); }
 .turnhint { margin-top: 10px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; opacity: .55; background: none; border: 0; padding: 10px; cursor: pointer; }
 
+/* paper peels from the corner: the flap is the back of the sheet, folded over along the crease */
+.fold { position: absolute; inset: 0; pointer-events: none; display: none; }
+.fold.on { display: block; }
+.fold .fall { position: absolute; inset: 0; z-index: 7; }
+.fold .wrap { position: absolute; inset: 0; z-index: 8; }
+.fold .flap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0;
+  background-image: url('paper.jpg'); background-size: 100% 100%, cover; background-position: 0 0, 30% 60%; }
 /* a corner lifted a little, so a thumb knows the page turns */
 .curl { position: absolute; right: 0; bottom: 0; z-index: 4; width: 46px; height: 46px; pointer-events: none;
   background: linear-gradient(135deg, transparent 50%, #e8d5b0 50%, #f3e6cb 72%, #d9c39b); box-shadow: -3px -3px 6px rgb(60 35 15 / .18);
@@ -113,6 +120,8 @@ input { user-select: text; -webkit-user-select: text; }
 .gamp { margin: 6px 0 -4px; font: italic 400 36px/1 'Libre Caslon Text', serif; }
 .grule { width: 64px; height: 1px; margin: 24px auto 16px; background: #c9a24e; opacity: .8; box-shadow: 0 1px 0 rgb(0 0 0 / .55); }
 .g2 { font-size: 17px; letter-spacing: .34em; }
+.gfor { margin-top: 30px; font: italic 400 21px/1.2 'EB Garamond', serif; letter-spacing: .03em; }
+.gfor:empty { display: none; }
 .touch { position: absolute; left: 0; right: 0; bottom: max(44px, calc(env(safe-area-inset-bottom) + 40px)); margin: 0 auto; width: max-content;
   padding: 12px 18px; background: none; border: 0; cursor: pointer; font: italic 17px 'EB Garamond', serif; letter-spacing: .04em; color: #e3c787;
   text-shadow: 0 1px 0 rgb(0 0 0 / .6); animation: breathe 3.2s ease-in-out infinite; }
@@ -208,7 +217,7 @@ body[data-att=yes] .go-table { display: inline-block; }
 @property --g { syntax: '<percentage>'; inherits: false; initial-value: 0.05%; }
 .wreath2 { position: relative; height: min(42svh, 480px); aspect-ratio: 1000 / 1590; margin: 0 auto; }
 .wreath2 > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wline { background: url('wreath.jpg') center / 100% 100% no-repeat; mix-blend-mode: multiply;
+.wline { background: url('wreath.jpg') center / 100% 100% no-repeat; mix-blend-mode: multiply; filter: grayscale(1) brightness(1.13) contrast(1.32);
   -webkit-mask-image: radial-gradient(ellipse var(--g) var(--g) at 50% 90%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse var(--g) var(--g) at 50% 90%, #000 60%, transparent 100%); }
 .wreath2 svg text { font: 400 96px 'Pinyon Script', cursive; text-anchor: middle; }
 .pen { fill: transparent; stroke: #2a2420; stroke-width: 1.4; stroke-dasharray: 2600; stroke-dashoffset: 2600; }
@@ -265,6 +274,7 @@ body[data-att=yes] .go-table { display: inline-block; }
       <p class="gold caps gname">Martin</p>
       <div class="grule" aria-hidden="true"></div>
       <p class="gold caps g2">MMXXVII</p>
+      <p class="gold gfor" data-for></p>
     </div>
     <button class="touch" data-next>Touch to open</button>
   </article>
@@ -515,6 +525,7 @@ window.tfSound = (function () {
 
   function layout() {
     leaves.forEach(function (l, i) {
+      if (l._busy) return;
       if (i < cur) { l.classList.toggle('gone', !(wide.matches && i === cur - 1)); l.style.zIndex = 10 + i; }
       else { l.classList.toggle('gone', i > cur + 1); l.style.zIndex = n - i; }
     });
@@ -532,16 +543,86 @@ window.tfSound = (function () {
     if (next) { var c = next.querySelector('.front .cast'); c.style.transition = op; c.style.opacity = Math.sin(t * Math.PI) * .9; }
     if (prev && wide.matches) { var b = prev.querySelector('.back .cast'); b.style.transition = op; b.style.opacity = Math.sin(t * Math.PI) * .6; }
   }
+  // ---- on a phone the pages are paper: they peel from the corner and fold over along a crease.
+  // The leather cover is a board and swings rigid. P is where the page's corner has been carried to.
+  function peels(i) { return !wide.matches && i >= 1; }
+  function half(W, H, M, nx, ny, keep) {
+    var pts = [[0, 0], [W, 0], [W, H], [0, H]], out = [];
+    function side(p) { return ((p[0] - M[0]) * nx + (p[1] - M[1]) * ny) * keep; }
+    for (var k = 0; k < 4; k++) {
+      var a = pts[k], b = pts[(k + 1) % 4], sa = side(a), sb = side(b);
+      if (sa >= 0) out.push(a);
+      if ((sa >= 0) !== (sb >= 0)) { var t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out.length < 3 ? 'polygon(0 0, 0 0, 0 0)' : 'polygon(' + out.map(function (q) { return q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join(', ') + ')';
+  }
+  // a gradient across the crease, stops in px measured from it (positive = towards the corner)
+  function across(W, H, M, nx, ny, stops) {
+    var th = Math.atan2(nx, -ny), L = Math.abs(W * Math.sin(th)) + Math.abs(H * Math.cos(th));
+    var pos = (M[0] - (W / 2 - nx * L / 2)) * nx + (M[1] - (H / 2 - ny * L / 2)) * ny;
+    return 'linear-gradient(' + (th * 180 / Math.PI).toFixed(2) + 'deg, ' + stops.map(function (q) { return q[1] + ' ' + (pos + q[0]).toFixed(1) + 'px'; }).join(', ') + ')';
+  }
+  function peel(i, P, cy) {
+    var l = leaves[i], next = leaves[i + 1], W = book.clientWidth, H = book.clientHeight;
+    // the sheet is held at the spine: its corner can't be carried further than the page is wide
+    var ax = P[0], ay = P[1] - cy, d = Math.hypot(ax, ay); if (d > W) P = [ax / d * W, cy + ay / d * W];
+    var bx = P[0], by = P[1] - (H - cy), e = Math.hypot(bx, by), D = Math.hypot(W, H); if (e > D) P = [bx / e * D, (H - cy) + by / e * D];
+    l._P = P; l._cy = cy;
+    if (!l._fold) {
+      var f = document.createElement('div'); f.className = 'fold'; f.innerHTML = '<div class="fall"></div><div class="wrap"><div class="flap"></div></div>';
+      l.appendChild(f); l._fold = f;
+    }
+    l.classList.remove('gone'); l.style.transition = 'none'; l.style.transform = 'none'; l.style.transformStyle = 'flat'; l.style.zIndex = 30;
+    if (next) next.classList.remove('gone');
+    var front = l.children[0], shade = front.querySelector('.shade'), fold = l._fold;
+    var vx = W - P[0], vy = cy - P[1], v = Math.hypot(vx, vy);
+    if (v < 1) { front.style.clipPath = ''; shade.style.background = ''; shade.style.opacity = 0; fold.classList.remove('on'); return; }
+    var nx = vx / v, ny = vy / v, M = [(W + P[0]) / 2, (cy + P[1]) / 2], t = Math.min(1, v / (2 * W));
+    front.style.clipPath = half(W, H, M, nx, ny, -1);
+    // the page bends up towards the crease
+    shade.style.transition = 'none'; shade.style.opacity = 1;
+    shade.style.background = across(W, H, M, nx, ny, [[-Math.min(90, v * .6), 'rgb(40 22 10 / 0)'], [-6, 'rgb(40 22 10 / ' + (.1 + .12 * t) + ')'], [0, 'rgb(255 248 230 / .25)']]);
+    fold.classList.add('on');
+    var fall = fold.children[0], wrap = fold.children[1], flap = wrap.firstChild;
+    // the lifted sheet's shadow on the page beneath
+    fall.style.clipPath = half(W, H, M, nx, ny, 1);
+    fall.style.background = across(W, H, M, nx, ny, [[0, 'rgb(30 15 5 / ' + (.42 - .2 * t) + ')'], [Math.min(70, 12 + v * .3), 'rgb(30 15 5 / 0)']]);
+    // the back of the sheet, mirrored over the crease: darkest in the fold, catching light further out
+    flap.style.clipPath = half(W, H, M, nx, ny, 1);
+    var a = 1 - 2 * nx * nx, b = -2 * nx * ny, c = 1 - 2 * ny * ny;
+    flap.style.transform = 'matrix(' + a + ',' + b + ',' + b + ',' + c + ',' + (M[0] - a * M[0] - b * M[1]) + ',' + (M[1] - b * M[0] - c * M[1]) + ')';
+    flap.style.backgroundImage = (across(W, H, M, nx, ny, [[0, 'rgb(60 35 15 / .3)'], [Math.min(26, v * .12), 'rgb(60 35 15 / .06)'], [v * .3, 'rgb(255 250 236 / .22)'], [v * .5 + 2, 'rgb(90 60 30 / .12)']]) + ", url('paper.jpg')");
+    wrap.style.filter = 'drop-shadow(' + (-nx * 3).toFixed(1) + 'px ' + (-ny * 3).toFixed(1) + 'px 5px rgb(40 22 10 / .22))';
+  }
+  function unpeel(i, turned) {
+    var l = leaves[i], front = l.children[0], shade = front.querySelector('.shade');
+    l._busy = false; l._P = null; front.style.clipPath = ''; shade.style.background = ''; shade.style.opacity = 0;
+    if (l._fold) l._fold.classList.remove('on');
+    l.style.transformStyle = ''; l.style.transform = turned ? 'rotateY(-180deg)' : 'none';
+    layout();
+  }
+  function peelTo(i, turned, ms) {
+    var l = leaves[i], W = book.clientWidth, H = book.clientHeight, cy = l._P ? l._cy : H;
+    var from = l._P || (turned ? [W, cy] : [-W, cy]), to = turned ? [-W, cy] : [W, cy];
+    if (!ms) return unpeel(i, turned);
+    var t0 = performance.now(), lift = (cy ? -1 : 1) * H * .07, fresh = !l._P;
+    l._busy = true; cancelAnimationFrame(l._raf);
+    (function frame(now) {
+      var k = Math.min(1, (now - t0) / ms), q = fresh ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+      peel(i, [from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q + (fresh ? Math.sin(Math.PI * q) * lift : 0)], cy);
+      if (k < 1) l._raf = requestAnimationFrame(frame); else unpeel(i, turned);
+    })(t0);
+  }
   // the cover is a heavy board: it lifts slowly, then falls open
   var COVER = 'cubic-bezier(.62,.02,.38,1)';
   function settle(i, turned, ms) {
-    pose(i, turned ? -180 : 0, ms, i === 0 && ms > 700 ? COVER : null);
+    if (peels(i)) peelTo(i, turned, ms); else pose(i, turned ? -180 : 0, ms, i === 0 && ms > 700 ? COVER : null);
     if (ms) {
       if (i === 0) { if (turned) { tfSound.creak(ms / 1000 * .75); tfSound.thud(ms / 1000 * .84); } else tfSound.thud(ms / 1000 * .9); }
       else tfSound.rustle(turned ? 1 : .55, Math.min(.8, ms / 1000 * .7));
       setTimeout(function () { if (navigator.vibrate) navigator.vibrate(i === 0 ? 14 : 5); }, ms * (i === 0 ? .84 : .8));
     }
-    clearTimeout(leaves[i]._t); leaves[i]._t = setTimeout(layout, ms + 30);
+    if (!peels(i)) { clearTimeout(leaves[i]._t); leaves[i]._t = setTimeout(layout, ms + 30); }
   }
   function go(to) {
     to = Math.max(0, Math.min(maxLeaf(), to)); if (to === cur) return;
@@ -574,15 +655,22 @@ window.tfSound = (function () {
     if (!drag) return;
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.live) {
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      // a corner is lifted on a slant, so a diagonal pull still turns; a mostly vertical one doesn't
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * .7) return;
       if (dx < 0 && cur < maxLeaf()) { drag.i = cur; drag.fwd = true; seen(cur + 1); }
       else if (dx > 0 && cur > 0) drag.i = cur - 1, drag.fwd = false;
       else { drag = null; return; }
       drag.live = true; try { book.setPointerCapture(e.pointerId); } catch (_) {}
+      var r = book.getBoundingClientRect(); drag.H = r.height; drag.cy = drag.y - r.top < r.height * .42 ? 0 : r.height;
+      if (peels(drag.i)) { leaves[drag.i]._busy = true; cancelAnimationFrame(leaves[drag.i]._raf); }
       if (drag.i === 0 && drag.fwd) stage.classList.remove('closed');
     }
     var f = Math.max(0, Math.min(1, Math.abs(dx) / (drag.w * .9)));
-    pose(drag.i, drag.fwd ? -180 * f : -180 * (1 - f), 0);
+    if (peels(drag.i)) {
+      var W = drag.w, P = [(drag.fwd ? W : -W) + dx * 2.1, drag.cy + dy * .9];
+      peel(drag.i, P, drag.cy); P = leaves[drag.i]._P;
+      f = Math.max(0, Math.min(1, drag.fwd ? (W - P[0]) / (2 * W) : (P[0] + W) / (2 * W)));
+    } else pose(drag.i, drag.fwd ? -180 * f : -180 * (1 - f), 0);
     drag.f = f; drag.v = Math.abs(dx) / (performance.now() - drag.t);
   });
   function end() {
@@ -628,6 +716,12 @@ window.tfSound = (function () {
   function label() { sw.setAttribute('aria-pressed', tfSound.on); sw.querySelector('span').textContent = tfSound.on ? 'Sound on' : 'Sound off'; sw.querySelector('.w').style.display = tfSound.on ? '' : 'none'; }
   sw.addEventListener('click', function (e) { e.stopPropagation(); tfSound.on = !tfSound.on; label(); if (tfSound.on) tfSound.rustle(.6); });
   label();
+  // the guest's name comes with their personal link (here: ?guest=)
+  var guestName = (new URLSearchParams(location.search).get('guest') || '').trim().slice(0, 40);
+  if (guestName) {
+    document.querySelector('[data-for]').textContent = 'for ' + guestName;
+    document.querySelector('[name="name"]').value = guestName;
+  }
   // ---- the reply
   var form = document.getElementById('rsvp'), WORDS = ['one', 'two', 'three', 'four', 'five', 'six'], seats = 1;
   var party = document.querySelector('.party'), plates = document.querySelector('.plates'), numEl = document.querySelector('.count .n');
@@ -694,7 +788,7 @@ window.tfSound = (function () {
     'DTSTAMP:20261225T000000Z', 'DTSTART:20270612T140000Z', 'DTEND:20270612T230000Z', 'SUMMARY:The marriage of Elena & Martin',
     'LOCATION:Villa Lago\, Lake of Como', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   endPg.querySelector('[data-ics]').href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  window.twofoldBook = { go: go, get leaf() { return cur; }, get leaves() { return n; } };
+  window.twofoldBook = { peel: function (i, x, y, cy) { peel(i, [x, y], cy); }, go: go, get leaf() { return cur; }, get leaves() { return n; } };
 })();
 </script>
 </body></html>
