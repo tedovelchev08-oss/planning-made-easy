@@ -5,12 +5,31 @@
    (Bavarian State Library, Public Domain Mark). Paper: a blank leaf; ornaments, headpiece, wreath and plate: its own pages. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
-html { background: #3f2a20 url('leather.jpg') center / cover; }
+html { background: #0d0806; }
+/* a dark room lit by one warm light, so the closed book reads as an object */
+.room { position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 42%, rgb(255 186 112 / .2), rgb(120 70 35 / .08) 45%, transparent 75%), radial-gradient(120% 90% at 50% 40%, #2a1a10, #0d0806 70%); }
+.room::after { content: ''; position: absolute; inset: 0; background: radial-gradient(45% 35% at 50% 40%, rgb(255 200 130 / .1), transparent 70%); animation: flame 6s ease-in-out infinite; }
+@keyframes flame { 0%, 100% { opacity: .7; } 23% { opacity: 1; } 31% { opacity: .82; } 56% { opacity: .96; } 74% { opacity: .76; } }
+.stage { position: relative; width: 100%; height: 100svh; transition: scale 1.7s cubic-bezier(.6,0,.22,1), translate .9s cubic-bezier(.32,.72,.24,1); }
+.stage.closed { scale: .8; }
+.block { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease .9s; border-radius: 2px 5px 5px 2px;
+  box-shadow: 0 34px 70px rgb(0 0 0 / .8), 0 10px 22px rgb(0 0 0 / .6); }
+.stage.closed .block { opacity: 1; transition-delay: 0s; }
+/* the edges of the pages under the cover, right and bottom */
+.block::before, .block::after { content: ''; position: absolute; }
+.block::before { top: 5px; bottom: -6px; right: -7px; width: 7px; background: repeating-linear-gradient(90deg, #efe2c4 0 1px, #c9b48b 1px 2px); border-radius: 0 3px 3px 0; }
+.block::after { left: 4px; right: -7px; bottom: -7px; height: 7px; background: repeating-linear-gradient(0deg, #efe2c4 0 1px, #c9b48b 1px 2px); border-radius: 0 0 3px 3px; }
+.stage.closed .book { border-radius: 2px 5px 5px 2px; }
+.sound { position: fixed; z-index: 50; top: max(10px, env(safe-area-inset-top)); right: 10px; padding: 8px 10px; background: none; border: 0; cursor: pointer;
+  font: italic 13px 'EB Garamond', serif; color: #b8925a; text-shadow: 0 1px 0 rgb(0 0 0 / .35); opacity: .8; }
+.sound svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; }
+
 body { color: #1d1712; font-family: 'EB Garamond', serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; }
 
 /* the book: one leaf per screen on a phone, an open book on a wide screen */
-.book { position: relative; width: 100%; height: 100svh; perspective: 1500px; perspective-origin: 50% 50%; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.book { position: relative; width: 100%; height: 100%; perspective: 1500px; perspective-origin: 50% 50%; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .form, .form * { user-select: text; -webkit-user-select: text; }
 .leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; touch-action: pan-y; }
 .leaf.gone { visibility: hidden; }
@@ -83,7 +102,8 @@ button { font: inherit; color: inherit; }
 .frame i:nth-child(3) { bottom: 13px; left: 13px; transform: scaleY(-1); } .frame i:nth-child(4) { bottom: 13px; right: 13px; transform: scaleY(-1); }
 .gold { background: linear-gradient(100deg, #7a5a22 0%, #c9a24e 22%, #f6e2a6 34%, #fff6d6 38%, #d8b562 46%, #9a7430 64%, #d9b864 82%, #8a6828 100%);
   background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / .6)) drop-shadow(0 -1px 0 rgb(255 225 160 / .12)); }
+  /* pressed into the leather: dark above, a lit lip below, and the leather scorched around the tool */
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / .7)) drop-shadow(0 1px 0 rgb(255 214 150 / .25)) drop-shadow(0 0 4px rgb(30 12 2 / .7)); }
 .ready .gold { animation: glint 2.6s cubic-bezier(.4,.1,.3,1) .5s both, glint 2.6s cubic-bezier(.4,.1,.3,1) 7s infinite; }
 @keyframes glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .gold-stars { width: 70px; height: 30px; margin: 0 auto 22px; background: linear-gradient(100deg, #9a7430, #f6e2a6 45%, #b48a3c);
@@ -133,6 +153,12 @@ button { font: inherit; color: inherit; }
 .know b { font-weight: 400; font-variant: small-caps; letter-spacing: .06em; color: #be3a3b; font-size: 1.08em; }
 .dress { margin-top: 16px; text-align: center; }
 
+/* after the reply: a printed line of thanks in red */
+.thanks { display: none; margin-top: 18px; }
+.answered .form { display: none; } .answered .thanks { display: block; animation: rise 1.2s ease both; }
+.thanks .caps { font-size: 20px; letter-spacing: .14em; }
+.thanks .it { margin-top: 8px; font-size: 18px; line-height: 1.4; }
+.thanks .sig { margin-top: 12px; font: 400 38px/1 'Pinyon Script', cursive; }
 /* the wreath with the couple's initials, and the reply */
 .wreath { position: relative; height: min(40svh, 470px); aspect-ratio: 1000 / 1590; margin: 0 auto; background: url('wreath.jpg') center / contain no-repeat; container-type: size; }
 .ini { position: absolute; left: 0; right: 0; top: 47%; transform: translateY(-50%); font: 400 23cqw/1 'Pinyon Script', cursive; }
@@ -149,19 +175,22 @@ button { font: inherit; color: inherit; }
 .colophon { margin-top: 10px; font-size: 13px; line-height: 1.4; font-style: italic; opacity: .6; }
 
 @media (min-width: 640px) {
-  .book { width: 560px; height: min(920px, calc(100svh - 64px)); margin: 32px auto; overflow: visible; }
+  .stage { width: 560px; height: min(920px, calc(100svh - 64px)); margin: 32px auto; }
+  .stage.closed { scale: .9; }
+  .book { overflow: visible; }
   .book::before { content: ''; position: absolute; inset: 0; box-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 24px 60px rgb(0 0 0 / .5); }
   .platebox { width: min(100%, calc((min(920px, 100svh - 64px) - 170px) * .605)); }
   .pg { padding-left: 46px; padding-right: 46px; }
 }
 @media (min-width: 1180px) {
-  .book { transition: translate .9s cubic-bezier(.32,.72,.24,1); }
-  .book.open { translate: 280px 0; }
+  .stage.open { translate: 280px 0; }
   .back { box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
 }
 @media (prefers-reduced-motion: reduce) { .curl { animation: none; transform: scale(.7); } }
 </style></head><body>
-<main class="book" aria-label="The invitation"></main>
+<div class="room" aria-hidden="true"></div>
+<div class="stage closed"><div class="block" aria-hidden="true"></div><main class="book" aria-label="The invitation"></main></div>
+<button class="sound" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path class="w" d="M11 5.5q2 2.5 0 5M12.8 3.8q3.4 4.2 0 8.4" stroke="currentColor" fill="none" stroke-width="1.2"/></svg><span>Sound on</span></button>
 
 <!-- the pages, in reading order; the script binds them into leaves -->
 <div id="pages" hidden>
@@ -251,20 +280,92 @@ button { font: inherit; color: inherit; }
   <article class="pg" id="reply" aria-label="Your answer">
     <div class="ink">
       <div class="wreath" aria-hidden="true"><p class="ini">E<span>&amp;</span>M</p></div>
-      <form class="form" onsubmit="return false">
+      <form class="form">
         <p class="caps" style="font-size:19px">Your Answer</p>
         <div class="choice"><label><input type="radio" name="attending" checked> Joyfully accept</label><label><input type="radio" name="attending"> Regretfully decline</label></div>
         <input type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name">
         <input type="text" name="notes" placeholder="A note for the couple" aria-label="A note for the couple">
         <button class="send">Send my answer</button>
       </form>
+      <div class="thanks" aria-live="polite">
+        <div class="stars" aria-hidden="true" style="margin-bottom:14px"></div>
+        <p class="caps red">Received with Joy</p>
+        <p class="it" data-thanks></p>
+        <p class="sig">Elena &amp; Martin</p>
+      </div>
       <p class="colophon">Paper, ornaments and engravings from J. C. Volkamer's<br>Hesperidum, Nuremberg, 1714.</p>
     </div>
   </article>
 </div>
 <script>
+// Sounds are synthesised, not recorded: stick-slip grains through the resonances of a board for the creak,
+// shaped noise for the paper. Nothing plays until the guest's first touch (phones require it).
+window.tfSound = (function () {
+  var ctx = null, out = null, on = localStorage.getItem('tf.sound') !== 'off';
+  function unlock() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC(); out = ctx.createDynamicsCompressor(); out.threshold.value = -18; out.ratio.value = 3;
+    var g = ctx.createGain(); g.gain.value = .9; out.connect(g); g.connect(ctx.destination);
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { addEventListener(ev, unlock, { capture: true, passive: true }); });
+  function buffer(sec, fill) { var b = ctx.createBuffer(1, Math.ceil(sec * ctx.sampleRate), ctx.sampleRate); fill(b.getChannelData(0), ctx.sampleRate); return b; }
+  function play(buf, chain, at, vol) {
+    var src = ctx.createBufferSource(); src.buffer = buf; var node = src;
+    chain.forEach(function (f) { node.connect(f); node = f; });
+    var g = ctx.createGain(); g.gain.value = vol; node.connect(g); g.connect(out); src.start(ctx.currentTime + (at || 0));
+  }
+  function filt(type, freq, q) { var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; return f; }
+  function ready() { return on && ctx && ctx.state !== 'closed'; }
+  return {
+    get on() { return on; },
+    set on(v) { on = v; localStorage.setItem('tf.sound', v ? 'on' : 'off'); },
+    creak: function (sec, at) {
+      if (!ready()) return; sec = sec || 1.5;
+      var buf = buffer(sec, function (d, sr) {
+        var t = 0, phase = Math.random() * 6;
+        while (t < sec) {
+          var x = t / sec, env = Math.sin(Math.PI * Math.min(1, x * 1.1)) * (0.55 + 0.45 * Math.sin(phase + x * 9));
+          var gap = 0.005 + 0.022 * (1 - env) * Math.random();
+          var i0 = Math.floor(t * sr), len = Math.floor(sr * (0.0015 + Math.random() * 0.003)), a = env * (0.4 + Math.random() * 0.6);
+          for (var k = 0; k < len && i0 + k < d.length; k++) d[i0 + k] += (Math.random() * 2 - 1) * a * Math.exp(-k / (len * .35));
+          t += gap;
+        }
+      });
+      [[260, 14, .9], [470, 16, .7], [830, 12, .45], [1500, 8, .2]].forEach(function (r) { play(buf, [filt('bandpass', r[0] * (0.95 + Math.random() * .1), r[1])], at, r[2] * 2.2); });
+      play(buf, [filt('lowpass', 2400)], at, .25);
+    },
+    thud: function (at) {
+      if (!ready()) return;
+      var buf = buffer(.45, function (d, sr) {
+        for (var i = 0; i < d.length; i++) { var t = i / sr; d[i] = Math.sin(2 * Math.PI * (62 + 30 * Math.exp(-t * 30)) * t) * Math.exp(-t * 14) * .9 + (Math.random() * 2 - 1) * Math.exp(-t * 40) * .5; }
+      });
+      play(buf, [filt('lowpass', 520, .7)], at, .9);
+      var air = buffer(.25, function (d, sr) { for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / sr * 22); });
+      play(air, [filt('bandpass', 900, .8)], (at || 0) - .04, .22);
+    },
+    rustle: function (strength, sec) {
+      if (!ready()) return; strength = strength == null ? 1 : strength; sec = sec || .55;
+      var buf = buffer(sec, function (d, sr) {
+        var bumps = [], nb = 5 + Math.floor(Math.random() * 5);
+        for (var b = 0; b < nb; b++) bumps.push([Math.random() * .85 + .05, .015 + Math.random() * .05, .3 + Math.random() * .7]);
+        var brown = 0;
+        for (var i = 0; i < d.length; i++) {
+          var x = i / d.length, env = Math.pow(Math.sin(Math.PI * Math.min(1, x * 1.15)), 1.4) * .5;
+          bumps.forEach(function (q) { var z = (x - q[0]) / q[1]; env += q[2] * Math.exp(-z * z); });
+          var w = Math.random() * 2 - 1; brown = brown * .9 + w * .1;
+          var crack = Math.random() < .004 ? (Math.random() * 2 - 1) * 3 : 0;
+          d[i] = (w * .7 + brown * 1.6 + crack) * env * .5;
+        }
+      });
+      play(buf, [filt('highpass', 450), filt('peaking', 3200, 1), filt('lowpass', 9000)], 0, .55 * strength);
+    }
+  };
+})();
+</script>
+<script>
 (function () {
-  var book = document.querySelector('.book'), pages = [].slice.call(document.querySelectorAll('#pages > .pg'));
+  var stage = document.querySelector('.stage'), book = document.querySelector('.book'), pages = [].slice.call(document.querySelectorAll('#pages > .pg'));
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 1180px)');
   var EASE = 'cubic-bezier(.32,.72,.24,1)', ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
   var leaves = [], n = 0, cur = 0, entry = document.querySelector('#pages .entry');
@@ -299,7 +400,7 @@ button { font: inherit; color: inherit; }
       if (i < cur) { l.classList.toggle('gone', !(wide.matches && i === cur - 1)); l.style.zIndex = 10 + i; }
       else { l.classList.remove('gone'); l.style.zIndex = n - i; }
     });
-    book.classList.toggle('open', cur > 0);
+    stage.classList.toggle('open', cur > 0); stage.classList.toggle('closed', cur === 0);
     if (cur >= 1 && typeof paint === 'function') paint();
   }
   // a = 0 (flat) .. -180 (turned over to the left)
@@ -316,6 +417,11 @@ button { font: inherit; color: inherit; }
   var COVER = 'cubic-bezier(.62,.02,.38,1)';
   function settle(i, turned, ms) {
     pose(i, turned ? -180 : 0, ms, i === 0 && ms > 700 ? COVER : null);
+    if (ms) {
+      if (i === 0) { if (turned) { tfSound.creak(ms / 1000 * .75); tfSound.thud(ms / 1000 * .84); } else tfSound.thud(ms / 1000 * .9); }
+      else tfSound.rustle(turned ? 1 : .55, Math.min(.8, ms / 1000 * .7));
+      setTimeout(function () { if (navigator.vibrate) navigator.vibrate(i === 0 ? 14 : 5); }, ms * (i === 0 ? .84 : .8));
+    }
     clearTimeout(leaves[i]._t); leaves[i]._t = setTimeout(layout, ms + 30);
   }
   function go(to) {
@@ -326,7 +432,7 @@ button { font: inherit; color: inherit; }
       (function (i, d) { setTimeout(function () { settle(i, step > 0, ms); }, d); })(i, k++ * 160);
       cur += step;
     }
-    book.classList.toggle('open', cur > 0);
+    stage.classList.toggle('open', cur > 0); if (cur > 0) stage.classList.remove('closed');
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-page], [data-next]'); if (!b) return;
@@ -353,6 +459,7 @@ button { font: inherit; color: inherit; }
       else if (dx > 0 && cur > 0) drag.i = cur - 1, drag.fwd = false;
       else { drag = null; return; }
       drag.live = true; try { book.setPointerCapture(e.pointerId); } catch (_) {}
+      if (drag.i === 0 && drag.fwd) stage.classList.remove('closed');
     }
     var f = Math.max(0, Math.min(1, Math.abs(dx) / (drag.w * .9)));
     pose(drag.i, drag.fwd ? -180 * f : -180 * (1 - f), 0);
@@ -363,11 +470,12 @@ button { font: inherit; color: inherit; }
     var d = drag; drag = null;
     if (!d.live) return;
     if (d.i >= 1) finish();
+    if (d.i === 0 && cur === 0 && !(d.fwd && (d.f > .33 || d.v > .6))) stage.classList.add('closed');
     swallow = true; setTimeout(function () { swallow = false; }, 400);
     var done = d.f > .33 || d.v > .6, ms = still ? 0 : Math.round(260 + 520 * (1 - d.f));
     if (d.fwd) { if (done) cur++; settle(d.i, done, ms); }
     else { if (done) cur--; settle(d.i, !done, ms); }
-    book.classList.toggle('open', cur > 0);
+    stage.classList.toggle('open', cur > 0); if (cur > 0) stage.classList.remove('closed');
   }
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
 
@@ -393,6 +501,19 @@ button { font: inherit; color: inherit; }
   }
   // leaving the coloured page early completes it; arriving at it starts it
   var _go = go; go = function (to) { if (cur >= 2 || to >= 2) finish(); _go(to); };
+  var sw = document.querySelector('.sound');
+  function label() { sw.setAttribute('aria-pressed', tfSound.on); sw.querySelector('span').textContent = tfSound.on ? 'Sound on' : 'Sound off'; sw.querySelector('.w').style.display = tfSound.on ? '' : 'none'; }
+  sw.addEventListener('click', function (e) { e.stopPropagation(); tfSound.on = !tfSound.on; label(); if (tfSound.on) tfSound.rustle(.6); });
+  label();
+  var form = document.querySelector('#reply .form');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (form.elements.name.value || '').trim().split(/\s+/)[0], yes = form.querySelector('[name=attending]').checked;
+    document.querySelector('[data-thanks]').textContent = yes
+      ? (name ? 'Thank you, ' + name + '. ' : 'Thank you. ') + 'We cannot wait to see you by the lake.'
+      : (name ? 'We shall miss you, ' + name + '. ' : 'We shall miss you. ') + 'Thank you for letting us know.';
+    form.closest('.pg').classList.add('answered'); tfSound.rustle(.8, .7); if (navigator.vibrate) navigator.vibrate([8, 60, 8]);
+  });
   window.twofoldBook = { go: go, get leaf() { return cur; }, get leaves() { return n; } };
 })();
 </script>
