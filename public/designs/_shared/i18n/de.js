@@ -533,5 +533,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "The wedding": "Die Hochzeit",
   "The end": "Das Ende",
   "Paper, ornaments and engravings from J. C. Volkamer’s Hesperidum, Nuremberg, 1714.": "Papier, Ornamente und Kupferstiche aus J. C. Volkamers Hesperidum, Nürnberg 1714.",
-  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Papier, Ornamente und Kupferstiche aus J. C. Volkamers Continuation der Nürnbergischen Hesperidum, Nürnberg 1714, nach dem Exemplar der Bayerischen Staatsbibliothek."
+  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Papier, Ornamente und Kupferstiche aus J. C. Volkamers Continuation der Nürnbergischen Hesperidum, Nürnberg 1714, nach dem Exemplar der Bayerischen Staatsbibliothek.",
+  // --- In Bloom ---
+  "A pink peony, Pivoine de la Chine, a colour-printed engraving after Redouté, 1827": "Eine rosa Pfingstrose, Pivoine de la Chine, Farbstich nach Redouté, 1827",
+  "A red peony, Pivoine officinale à fleurs simples, a colour-printed engraving after Redouté, 1827": "Eine rote Pfingstrose, Pivoine officinale à fleurs simples, Farbstich nach Redouté, 1827",
+  "A white peony, Pivoine odorante, a colour-printed engraving after Redouté, 1827": "Eine weiße Pfingstrose, Pivoine odorante, Farbstich nach Redouté, 1827",
+  "Finis": "Ende",
+  "Invite you to their wedding": "laden Sie zu ihrer Hochzeit ein",
+  "Lift the cover": "Den Umschlag heben",
+  "Lift the sheet": "Das Blatt heben",
+  "Lift the sheet to answer": "Das Blatt heben, um zu antworten",
+  "The livraison of three plates, and a reply": "Die Lieferung von drei Tafeln, und eine Antwort",
+  "The wrapper, the plates and their paper from P.-J. Redouté’s Choix des plus belles fleurs, Paris, 1827, from the copy in the Missouri Botanical Garden.": "Umschlag, Tafeln und Papier stammen aus P.-J. Redoutés Choix des plus belles fleurs, Paris 1827, nach dem Exemplar des Missouri Botanical Garden.",
+  "by {date}": "bis {date}"
 };

@@ -79,6 +79,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
   "palm-springs": look({ ground: "#22344f", image: "palm-springs", card: { paper: "#f7f1e7", edge: "#e8a598" }, ink: "#22344f", accent: "#d9776a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
   "orange-grove": look({ ground: "#2a1a10", image: "orange-grove", ink: "#f1e2c4", accent: "#e3c787", names: { font: "EB Garamond", caps: true, tracking: 0.1 }, label: { font: "EB Garamond", caps: true, tracking: 0.3 } }),
+  "in-bloom": look({ ground: "#dcbcb1", image: "in-bloom", card: { paper: "#f8f1de", edge: "#a8434f" }, ink: "#2a2321", accent: "#a8434f", names: { font: "Bodoni Moda", caps: true, tracking: 0.04 }, label: { font: "Bodoni Moda", caps: true, tracking: 0.24 } }),
   "palm-shadow": look({ ground: "#efe4d2", image: "palm-shadow", ink: "#3b2c20", accent: "#8a6a46", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
 };
 

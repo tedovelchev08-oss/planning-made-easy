@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="twofold-text" content="fr de es it">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d9b8ae">
+
+<!-- Fonts served by Twofold (licences beside each file in ../_shared/fonts) -->
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="bloom.css?v=1">
+<style>
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { position: relative; z-index: 60; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f8f1de url('assets/paper.jpg') center / cover; color: #2a2321; font-family: 'Bodoni Moda', serif; }
+  .luma-notice h1 { font-size: 26px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #a8434f; margin: 0; }
+  .luma-notice p { font-size: 17px; font-style: italic; max-width: 30rem; margin: 0; opacity: .85; }
+  .luma-notice a { margin-top: 8px; color: #a8434f; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
+  .luma-check:empty { display: none; }
+</style>
+</head>
+<body>
+<!--
+  IN BLOOM. Everything here comes from one work: P.-J. Redouté, Choix des plus
+  belles fleurs et des plus beaux fruits, Paris, Panckoucke, 1827-1833 (the
+  Missouri Botanical Garden's copy, digitised by the Biodiversity Heritage
+  Library; public domain). The wrapper is one of its own printed paper covers,
+  the sheets are its plates of peonies and its bare paper. The work was sold in
+  livraisons, a few loose plates in a printed wrapper: this is one, for a guest.
+  luma-bloom.js writes the couple's words in and deals the sheets.
+-->
+<div class="table" aria-hidden="true"></div>
+<main class="livraison closed" aria-label="The invitation">
+  <div class="stack"></div>
+
+  <!-- the printed wrapper: its own border, the couple's words set where Redouté's title was -->
+  <section class="cover" aria-label="The invitation, closed">
+    <div class="face front">
+      <div class="panel">
+        <h1 class="fat names" data-fit><span class="n1" data-follow="partner1"></span><span class="amp">&amp;</span><span class="n2" data-follow="partner2"></span></h1>
+        <div class="crule" aria-hidden="true"></div>
+        <p class="caps c1">Invite you to their wedding</p>
+        <p class="caps c2" data-cover-day></p>
+        <div class="crule short" aria-hidden="true"></div>
+        <p class="fat c3">Invitation</p>
+        <div class="dots" aria-hidden="true"></div>
+        <p class="caps c4">The livraison of three plates, and a reply</p>
+        <div class="dots" aria-hidden="true"></div>
+        <p class="hand c5" data-for></p>
+        <div class="imprint">
+          <p class="hand town" data-cover-town></p>
+          <p class="caps c6" data-follow="venueName"></p>
+          <p class="c7" data-follow="venueAddress"></p>
+        </div>
+      </div>
+      <button class="touch" type="button" data-open>Lift the cover</button>
+    </div>
+    <div class="face back" aria-hidden="true"></div>
+  </section>
+</main>
+<button class="sound" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path class="w" d="M11 5.5q2 2.5 0 5M12.8 3.8q3.4 4.2 0 8.4" stroke="currentColor" fill="none" stroke-width="1.2"/></svg><span class="sound-on">Sound on</span><span class="sound-off">Sound off</span></button>
+<button type="button" class="skip" data-skip-intro hidden>Skip</button>
+
+<!-- the sheets, in the order they lie in the wrapper; the script deals them -->
+<div id="sheets" hidden>
+  <article class="sh plate-sh pink" aria-label="The invitation">
+    <div class="plate" data-plate="pink">
+      <img class="line" src="assets/layers/pink-line.jpg" alt="A pink peony, Pivoine de la Chine, a colour-printed engraving after Redouté, 1827">
+      <i class="wash" style="--img:url('assets/layers/pink-leaves.jpg');--x:50%;--y:80%;--s:.3s;--d:2.4s"></i>
+      <i class="wash" style="--img:url('assets/layers/pink-petals.jpg');--x:51%;--y:41%;--s:1.5s;--d:2.6s"></i>
+      <i class="wash" style="--img:url('assets/layers/pink-rest.jpg');--x:50%;--y:30%;--s:3.4s;--d:1.6s"></i>
+      <svg class="engraved" viewBox="0 0 1000 1344" aria-hidden="true" data-tf-art>
+        <text class="pen p1" x="82" y="1212" data-cap-names data-follow-names></text>
+        <text class="pen p2" x="912" y="1222" text-anchor="end" data-cap-day></text>
+      </svg>
+    </div>
+    <div class="under seq">
+      <p class="caps dateline" data-dateline></p>
+      <button class="hint" type="button" data-next>Lift the sheet</button>
+    </div>
+  </article>
+
+  <article class="sh title" aria-label="The invitation">
+    <div class="ink seq">
+      <div class="orn" aria-hidden="true"></div>
+      <p class="caps t1">The Marriage</p>
+      <p class="of">of</p>
+      <h1 class="tnames"><span class="name" data-edit="partner1"></span><span class="amp">&amp;</span><span class="name" data-edit="partner2"></span></h1>
+      <div class="rule2" aria-hidden="true"></div>
+      <p class="it small" data-edit="request" data-edit-label="The line under your names" data-text="request"></p>
+      <p class="when" data-when></p>
+      <p class="small" data-at></p>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="place-lines"><span class="caps vn" data-edit="venueName"></span><span data-edit="venueAddress"></span><span class="it" data-edit="follow" data-edit-label="The line under the place" data-text="follow"></span></p>
+      <button class="link" type="button" data-to="ask" data-reply-link><span data-reply-by></span></button>
+    </div>
+  </article>
+
+  <article class="sh day" aria-label="The day">
+    <div class="ink seq">
+      <div class="orn" aria-hidden="true"></div>
+      <h2 class="caps chap">Of the Day</h2>
+      <p class="sub" data-day></p>
+      <ol class="order" data-order></ol>
+    </div>
+  </article>
+
+  <article class="sh know-sh" aria-label="Good to know">
+    <div class="ink">
+      <div class="orn" aria-hidden="true"></div>
+      <h2 class="caps chap">Good to Know</h2>
+      <div class="know" data-know></div>
+      <p class="dress" data-dress><span class="caps dress-h">Dress</span><br><span class="it dress-l" data-edit="dressCode"></span><span class="it dress-n" data-edit="dressCodeNote"></span></p>
+    </div>
+  </article>
+
+  <article class="sh plate-sh red" aria-label="Will you come?">
+    <div class="plate" data-plate="red">
+      <img class="line" src="assets/layers/red-line.jpg" alt="A red peony, Pivoine officinale à fleurs simples, a colour-printed engraving after Redouté, 1827">
+      <i class="wash" style="--img:url('assets/layers/red-leaves.jpg');--x:57%;--y:70%;--s:.3s;--d:2.4s"></i>
+      <i class="wash" style="--img:url('assets/layers/red-petals.jpg');--x:52%;--y:28%;--s:1.4s;--d:2.4s"></i>
+      <i class="wash" style="--img:url('assets/layers/red-heart.jpg');--x:50%;--y:28%;--s:2.6s;--d:1.2s"></i>
+      <i class="wash" style="--img:url('assets/layers/red-rest.jpg');--x:50%;--y:50%;--s:3.2s;--d:1.4s"></i>
+      <svg class="engraved" viewBox="0 0 1000 1344" aria-hidden="true" data-tf-art>
+        <text class="pen p1" x="40" y="1178" data-cap-ask>Will you come?</text>
+        <text class="pen p2" x="940" y="1178" text-anchor="end" data-cap-by></text>
+      </svg>
+    </div>
+    <div class="under seq">
+      <p class="it sub" data-favour></p>
+      <button class="hint" type="button" data-next>Lift the sheet to answer</button>
+    </div>
+  </article>
+
+  <article class="sh ask" id="rsvp" aria-label="Your answer">
+    <div class="ink seq">
+      <div class="orn" aria-hidden="true"></div>
+      <h2 class="caps chap">Your Answer</h2>
+      <p class="mline"><input type="text" name="guest_names" form="rsvp-form" placeholder="Your name" aria-label="Your name" autocomplete="name" maxlength="120" required></p>
+      <div class="card" role="radiogroup" aria-label="Will you come?">
+        <label class="opt"><input type="radio" name="attending" value="yes" form="rsvp-form"><span>joyfully accepts</span>
+          <svg viewBox="0 0 300 40" aria-hidden="true"><path class="under" d="M30 33 C 90 38, 200 36, 272 30"/><path class="strike" d="M24 22 C 60 15, 80 27, 120 19 S 190 15, 230 22 S 270 20, 282 17"/></svg></label>
+        <label class="opt"><input type="radio" name="attending" value="no" form="rsvp-form"><span>regretfully declines</span>
+          <svg viewBox="0 0 300 40" aria-hidden="true"><path class="under" d="M24 33 C 90 38, 200 36, 278 30"/><path class="strike" d="M18 22 C 60 15, 80 27, 120 19 S 190 15, 230 22 S 270 20, 288 17"/></svg></label>
+      </div>
+      <div class="seats yes-only">
+        <p class="lab">Seats to keep</p>
+        <p class="count"><button type="button" class="step" data-step="-1" aria-label="One fewer">&minus;</button><span class="n" aria-live="polite"></span><button type="button" class="step" data-step="1" aria-label="One more">+</button></p>
+        <div class="party"></div>
+      </div>
+      <p class="mline"><input type="text" name="note_line" form="rsvp-form" data-note-for aria-label="A note for the couple" maxlength="600"></p>
+      <button class="go-table yes-only" type="button" data-next>Turn to the table &rarr;</button>
+      <p class="err" data-err role="alert"></p>
+      <button class="send no-only" type="submit" form="rsvp-form">Send my answer</button>
+    </div>
+  </article>
+
+  <article class="sh table-sh" aria-label="At table">
+    <form id="rsvp-form" class="ink seq" novalidate>
+      <div class="orn" aria-hidden="true"></div>
+      <h2 class="caps chap">At Table</h2>
+      <p class="sub">For the kitchen, and the dancing</p>
+      <p class="mline"><input type="text" name="dietary" placeholder="Anything the kitchen should know" aria-label="Allergies or anything the kitchen should know" maxlength="200"></p>
+      <p class="mline"><input type="text" name="song" placeholder="A song to bring you to the floor" aria-label="A song for the dancing" maxlength="120"></p>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button class="send" type="submit">Send my answer</button>
+    </form>
+  </article>
+
+  <article class="sh plate-sh white thanks" aria-label="Your answer is received">
+    <div class="plate" data-plate="white">
+      <img class="line" src="assets/layers/white-line.jpg" alt="A white peony, Pivoine odorante, a colour-printed engraving after Redouté, 1827">
+      <i class="wash" style="--img:url('assets/layers/white-leaves.jpg');--x:46%;--y:80%;--s:.2s;--d:2.2s"></i>
+      <i class="wash" style="--img:url('assets/layers/white-blush.jpg');--x:54%;--y:31%;--s:1.2s;--d:2.4s"></i>
+      <i class="wash" style="--img:url('assets/layers/white-heart.jpg');--x:43%;--y:36%;--s:2.2s;--d:1.4s"></i>
+      <i class="wash" style="--img:url('assets/layers/white-rest.jpg');--x:50%;--y:40%;--s:2.8s;--d:1.4s"></i>
+      <svg class="engraved" viewBox="0 0 1000 1344" aria-hidden="true" data-tf-art>
+        <text class="pen p1" x="78" y="1200" data-thanks-word>Thank you,</text>
+        <text class="pen p2" x="905" y="1200" text-anchor="end" data-guest></text>
+      </svg>
+    </div>
+    <div class="under tseq">
+      <p class="caps tl" data-head></p>
+      <p class="it tx" data-thanks></p>
+      <p class="it tx small2" data-kept></p>
+      <p class="links"><a class="link" data-ics><span>Add the day to my calendar</span></a> <button class="link quiet" type="button" data-change><span>Change my answer</span></button></p>
+    </div>
+  </article>
+
+  <article class="sh finis" aria-label="The end">
+    <div class="ink">
+      <div class="orn" aria-hidden="true"></div>
+      <p class="caps finis-w">Finis</p>
+      <p class="it place" data-tf-place></p>
+      <svg class="sig" viewBox="0 0 600 110" data-tf-art aria-hidden="true"><text class="pen p3" x="300" y="78" data-follow-names></text></svg>
+      <div class="rule" style="width:30%;margin:16px auto" aria-hidden="true"></div>
+      <div class="colophon credit-slot"><p>The wrapper, the plates and their paper from P.-J. Redouté&rsquo;s Choix des plus belles fleurs, Paris, 1827, from the copy in the Missouri Botanical Garden.</p></div>
+    </div>
+  </article>
+</div>
+
+<script src="../_shared/luma-bridge.js?v=29"></script>
+<script src="luma-bloom.js?v=1"></script>
+</body>
+</html>

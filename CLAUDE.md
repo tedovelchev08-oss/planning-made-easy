@@ -40,6 +40,22 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-26:
 
+- **2026-12-26 (Windows), `feat/in-bloom`: In Bloom, a new Luxe studio design** by the Orange Grove method
+  (owner: "the same quality if not better"). One work: Redouté's *Choix des plus belles fleurs* (Paris 1827,
+  Missouri Botanical Garden copy via BHL / Internet Archive `mobot31753000795820`, public domain). The
+  object is a *livraison*: the printed pink wrapper (its own border kept, title cleared, library stamp
+  removed) with the couple's names set in fat Bodoni where "REDOUTÉ" was. A tap lifts the cover; loose
+  sheets lie on the wrapper's inside and slide off the stack to the left (drag, tap the edge, arrow keys;
+  a swipe right brings one back, on the first sheet closes the cover). Three peony plates are split into a
+  proof plus colour washes and print themselves in as they are reached; their captions are written by
+  hand: pink "Ana & Boris / June 12, 2027", red "Will you come? / by May 1", white "Thank you, <guest>"
+  after a reply. Sheets: plate, title, Of the Day, Good to Know, plate, Your Answer, At Table, thanks
+  plate, Finis. Empty day/know sheets are left out; with replies closed the red plate, reply and thanks
+  are left out. Files: `public/designs/in-bloom/` (`luma-bloom.js`, `bloom.css`, `assets/`); the image
+  scripts are not in the repo (scratch). Second in `FIRST`, in `OPENS_ON_TAP` (shown from its cover).
+  Link preview: `in-bloom` look (card on the two plates). Dictionaries v=12, bridge v=29.
+  Not checked: Safari/iOS and the sounds on a phone speaker.
+
 - **2026-12-26 (Windows), `feat/gallery-review`: the gallery on a phone, and which designs it leads with.**
   The owner found the phone in the gallery "too zoomed out" and the first seven "the most basic ones".
   The phone frame was 270px wide on any phone (live page laid out at 252px, its picture shrunk to 65%).

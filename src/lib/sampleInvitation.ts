@@ -7,7 +7,7 @@ const ORDER = [
 ];
 const place = (d: StudioDesign) => { const i = ORDER.indexOf(d.id); return i < 0 ? ORDER.length : i; };
 /** designs whose opening waits on a closed cover for a tap: shown from that cover, not skipped past it */
-export const OPENS_ON_TAP = new Set(["orange-grove"]);
+export const OPENS_ON_TAP = new Set(["orange-grove", "in-bloom"]);
 
 export const GALLERY: StudioDesign[] = STUDIO_DESIGNS.filter((d) => !d.retired).sort((a, b) => place(a) - place(b));
 
