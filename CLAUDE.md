@@ -40,6 +40,21 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-26:
 
+- **2026-12-26 (Windows), `feat/gallery-review`: the gallery on a phone, and which designs it leads with.**
+  The owner found the phone in the gallery "too zoomed out" and the first seven "the most basic ones".
+  The phone frame was 270px wide on any phone (live page laid out at 252px, its picture shrunk to 65%).
+  On a phone it is now `min(340px, 100vw - 36px)`. The live page is laid out at 390px, like its
+  picture (`PHONE_W`), and scaled to the screen (`--s`, set by a ResizeObserver), so no design is
+  squeezed below a real phone's width. Desktop looks the same. `FIRST` is now Orange Grove, Palm Springs, Celestial,
+  All In, Picture House, Palm Shadow, The Crossing, Riviera, The Tide; "See all" adds Amalfi, Art Deco,
+  Red Thread, Mirror Palace, Liquid Gold and Inscription. Review (every design scrolled through at
+  390px), against the owner's "real objects" bar: weakest are **Liquid Gold** (brown gradient washes,
+  a story of spaced capitals), **Mirror Palace** (on a phone, whole screens of empty black and
+  drawn arches), **Red Thread** (a drawn line on flat cream) and **Inscription** (flat marble, red
+  capitals, a plain form). Not retired: the owner decides. Most designs' reply forms are the same
+  plain boxed form, the weakest part of nearly all of them. The gallery shows designs with their
+  opening skipped (`&quiet=1`), except Orange Grove.
+
 - **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
   foil, silk) on the Windows laptop with the RTX 3060 Ti through the `blender-mcp` connector. Not set up
   yet. First test: a wax seal still, then its crack-open clip, judged on a phone next to Orange Grove.
