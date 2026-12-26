@@ -58,11 +58,14 @@ On the laptop's RTX 2070 (2026-12-26) a 1080 × 1350 clip frame at 64 samples ta
 the scene is kept between frames and denoised on the card (it was 12 s before). Two Forms, still and
 clip, took 15 minutes at the old speed.
 
-Blender ignores packages pip installs with `--user`. Either install into Blender's own folder (needs an
-administrator terminal), or point Blender at them:
+Blender ignores packages pip installs with `--user`, and a `--user` install run from inside the Claude
+app lands in the app's private AppData, which Blender started anywhere else can't see. Install them into
+a plain folder instead (leave numpy out of it: Blender has its own) and add that folder to `PYTHONPATH`:
 
 ```
-$env:PYTHONPATH = "C:\Users\tedov\AppData\Roaming\Python\Python313\site-packages"
+& "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -m pip install --target C:\Users\tedov\Desktop\Work\renders\pylib scipy pillow imageio-ffmpeg
+Remove-Item -Recurse C:\Users\tedov\Desktop\Work\renders\pylib\numpy*
+$env:PYTHONPATH = "C:\Users\tedov\Desktop\Work\renders\pylib"
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --python-use-system-env -P art\blender\concepts\twoforms.py -- both C:\Users\tedov\Desktop\Work\renders
 ```
 
