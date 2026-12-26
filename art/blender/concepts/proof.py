@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 
 mode, out = args()
-sc = reset(800, 1000, 128)
+sc = reset(1080, 1350, 256)
 world((0.03, 0.028, 0.025), 0.25)
 
 CW, CH = 0.127, 0.178
@@ -76,4 +76,4 @@ if mode in ("still", "both"):
     sc.frame_set(F_END)
     render_still(os.path.join(out, "proof.png"))
 if mode in ("clip", "both"):
-    render_clip(out, "proof", 1, F_END, 432, 540, 24)
+    render_clip(out, "proof", 1, F_END, 1080, 1350, 64)

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 
 mode, out = args()
-sc = reset(800, 1000, 128)
+sc = reset(1080, 1350, 256)
 world((0.60, 0.40, 0.32), 0.12)
 
 WALL_Y = 0.42
@@ -83,4 +83,4 @@ if mode in ("still", "both"):
     sc.frame_set(STILL)
     render_still(os.path.join(out, "campaign.png"))
 if mode in ("clip", "both"):
-    render_clip(out, "campaign", 1, F_END, 432, 540, 16)
+    render_clip(out, "campaign", 1, F_END, 1080, 1350, 64)

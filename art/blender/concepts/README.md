@@ -38,8 +38,8 @@ Preferences → System → Cycles Render Devices.
 
    The word after `--` is the mode:
    - `test`: one small frame (400 × 500), to check a change quickly. Add a frame number to pick it.
-   - `still`: the full-quality still (800 × 1000), as `<name>.png`
-   - `clip`: the entry clip (432 × 540) as `<name>_frames/` and `<name>.mp4`
+   - `still`: the full-quality still (1080 × 1350, 256 samples), as `<name>.png`
+   - `clip`: the entry clip (1080 × 1350, 64 samples) as `<name>_frames/` and `<name>.mp4`
    - `both`: still, then clip
 
    The seal takes its own arguments: `seal.py <out.png> <width> <height> <samples>`.
@@ -49,8 +49,9 @@ Preferences → System → Cycles Render Devices.
 
 ## Rendering bigger
 
-Sizes and samples are set at the top of each script (`reset(800, 1000, 128)`) and in its last
-lines (`render_clip(..., 432, 540, 16)`). On the graphics card, 1080 × 1350 clips at 64 samples
-are practical; on the cloud's processors the clips took 15–30 minutes each at the small size.
+Sizes and samples are set at the top of each script (`reset(1080, 1350, 256)`) and in its last
+lines (`render_clip(..., 1080, 1350, 64)`). These sizes are meant for the graphics card. On the
+cloud's processors the clips took 15–30 minutes each at the old small size (432 × 540, 16–24
+samples): on a processor, go back to those sizes.
 
 `TWOFOLD_CPU=1` forces the processor, for comparing.
