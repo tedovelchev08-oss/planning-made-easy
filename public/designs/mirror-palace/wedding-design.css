@@ -2231,16 +2231,14 @@ a.detail-btn:hover{ color:var(--ivory); }
 /* ============================================================
    THE LAST MIRROR
    The panel that opens behind their initials at the close was a grey
-   gradient standing in for glass. It is an old mirror now
-   (assets/glass.jpg, photographed for this design): silvering gone soft
-   with age and candlelight caught in it, darkened so the initials stay
-   the brightest thing on the screen.
+   gradient standing in for glass. It is the opening's own doors now,
+   closed again, with the candles still burning in them.
    ============================================================ */
 .closing-mirror{
   background:
     radial-gradient(60% 34% at 50% 48%, rgba(10,10,10,.62), transparent 100%),
     linear-gradient(180deg, rgba(10,10,10,.55), rgba(10,10,10,.3) 45%, rgba(10,10,10,.7)),
-    #141316 url("assets/glass.jpg") center / cover;
+    #141316 url("assets/hall/doors-tall.jpg") center 42% / cover;
   opacity:.9;
   box-shadow:inset 0 0 0 1px rgba(198,184,156,.28), inset 0 0 60px rgba(0,0,0,.6);
 }
@@ -2278,11 +2276,8 @@ body.nav-backed nav.site-nav{
 #story.no-photo .story-panel,
 .no-photo .editorial img,
 .no-photo .editorial::after{ display:none; }
-#hero.no-photo{
-  background:
-    linear-gradient(180deg, rgba(10,10,10,.35), rgba(10,10,10,.12) 40%, rgba(10,10,10,.8)),
-    #141316 url("assets/glass.jpg") center / cover;
-}
+#hero.no-photo{ background:#0d0a08 url("assets/hall/hall-tall.jpg") center / cover; }
+@media (min-aspect-ratio:1/1){ #hero.no-photo{ background-image:url("assets/hall/hall-wide.jpg"); } }
 #story.no-photo .section-label{ padding-bottom:0; }
 #story.no-photo .story-stage,
 #story.no-photo .story-sticky,
@@ -2292,3 +2287,38 @@ body.nav-backed nav.site-nav{
 .no-photo .editorial-info{ position:static; padding:clamp(64px,11vw,120px) clamp(24px,7vw,64px); }
 #celebration.no-photo .editorial{ border-top:1px solid rgba(198,184,156,.18); }
 .no-photo .editorial-info .eyebrow{ text-indent:0.32em; }
+
+/* ============================================================
+   THE DOORS (assets/hall): the opening is a film of two mirrored
+   doors opening on a hall of mirrors. The names stand on the doors.
+   ============================================================ */
+#intro{ background:#0d0a08; transition:opacity 1000ms ease; }
+#intro.leave{ opacity:0; }
+.hall-film{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; pointer-events:none; }
+.intro-names,.intro-sub{ text-shadow:0 0 28px rgba(8,6,5,.9), 0 0 6px rgba(8,6,5,.7); }
+/* between the chandelier in the glass and the candles, so nothing is read against a flame */
+.intro-names,.intro-sub{ top:-7svh; position:relative; }
+/* Two become one is said in the hall, with the lights low */
+.tbo-sticky{ background:
+  radial-gradient(75% 36% at 50% 50%, rgba(10,8,7,.72), rgba(10,8,7,.30) 70%, transparent 100%),
+  linear-gradient(180deg, var(--ink), rgba(10,10,10,.45) 22%, rgba(10,10,10,.45) 78%, var(--ink)),
+  #0d0a08 url("assets/hall/hall-tall.jpg") center / cover; }
+@media (min-aspect-ratio:1/1){ .tbo-sticky{ background:
+  radial-gradient(46% 46% at 50% 50%, rgba(10,8,7,.72), rgba(10,8,7,.30) 70%, transparent 100%),
+  linear-gradient(180deg, var(--ink), rgba(10,10,10,.45) 22%, rgba(10,10,10,.45) 78%, var(--ink)),
+  #0d0a08 url("assets/hall/hall-wide.jpg") center / cover; } }
+/* a laptop sees the doors smaller, so the names on them are too; in the hall they stand low, over the dark floor */
+@media (min-aspect-ratio:1/1){
+  .intro-names .name-row{ font-size:min(4.4vw,8svh); }
+  .intro-names,.intro-sub{ top:-9svh; }
+  .intro-sub{ margin-top:2svh; }
+  #hero.no-photo .hero-title{ font-size:min(5vw,9.5svh); }
+  #hero.no-photo .hero-content{ padding-bottom:7svh; }
+  #hero.no-photo::after{ background:
+    radial-gradient(42% 46% at 50% 82%, rgba(10,8,7,.86), rgba(10,8,7,.4) 60%, transparent 100%),
+    linear-gradient(180deg, rgba(10,10,10,.10) 0%, rgba(10,10,10,.05) 45%, rgba(10,10,10,.8) 100%); }
+}
+/* the first screen's words come with the hall: the date stands so low that the
+   scroll reveal never counted it as seen, and it stayed hidden until a guest scrolled */
+body.intro-complete #hero .reveal{ opacity:1; transform:none; }
+#hero .scroll-cue{ height:26px; bottom:8px; }

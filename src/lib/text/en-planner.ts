@@ -569,7 +569,7 @@ const text: Record<string, string> = {
   "sd.Your names (e.g. Warm in December)": "Your names (e.g. Warm in December)",
   "sd.Still growing": "Still growing",
   "sd.Two lives. One promise.": "Two lives. One promise.",
-  "sd.Left empty: your names, then the month you marry": "Left empty: your names, then the month you marry",
+  "sd.Left empty, this part isn't shown": "Left empty, this part isn't shown",
   "sd.Scene 01 — Ext. Lake Como — Dusk": "Scene 01 — Ext. Lake Como — Dusk",
   "sd.Where you start, e.g. your town": "Where you start, e.g. your town",
   "sd.Where you arrive, e.g. the venue": "Where you arrive, e.g. the venue",

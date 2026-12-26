@@ -40,6 +40,19 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-27:
 
+- **2026-12-27 (Windows), `feat/blender-invitations` (on top of `feat/full-sample-wedding` and the Blender branch):
+  Liquid Gold and Mirror Palace rebuilt around Blender objects.** Owner: no photos until ElevenLabs is paid for;
+  "use the blender stuff to improve the invitations". Scripts in `art/blender/invitations/` (README there).
+  **Liquid Gold:** the couple's own initials cast in molten gold (A-Z and &, 20 frames each, played by `cast.js`:
+  they well up as the opening, then the light drifts over them), the date in gold figures, two pools running into
+  one for "Two become one". With a hero photo the letters rise in the opening and give way to it. A name that
+  doesn't start with A-Z (Cyrillic, say) has no cast letter: the names stay large and gold runs in from the edge.
+  The "rising lines" show only when the couple wrote them. **Mirror Palace:** the opening is a 3.5 s film (tall and
+  wide) of two mirrored doors opening on a candlelit hall of mirrors, names on the doors; its last frame is the
+  first screen's ground when there is no photo. A phone that refuses to play it goes straight in. Both designs'
+  AI-made pictures (`pour.jpg`, `glass.jpg`) are gone, and their shared-link crops in `public/og/bg` are new.
+  Not checked on a real phone. Next: Inscription and Red Thread the same way; cast Cyrillic letters.
+
 - **2026-12-27 (Windows), `feat/full-sample-wedding`: the gallery's sample couple has a whole wedding**, and the
   faults it uncovered. `sampleDetails()` in `src/lib/sampleInvitation.ts` (story, five moments, dress code, reply-by,
   two questions, Good to know, registry), words `sw.*` in all five languages. **No photos on purpose**:

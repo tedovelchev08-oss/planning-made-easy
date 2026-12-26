@@ -1225,7 +1225,7 @@ const text: Record<string, string> = {
   "sd.Your names (e.g. Warm in December)": "Vuestros nombres (p. ej., Cálidos en diciembre)",
   "sd.Still growing": "Siempre creciendo",
   "sd.Two lives. One promise.": "Dos vidas. Una promesa.",
-  "sd.Left empty: your names, then the month you marry": "Si queda vacío: vuestros nombres y luego el mes de la boda",
+  "sd.Left empty, this part isn't shown": "Si lo dejáis vacío, esta parte no se muestra",
   "sd.Scene 01 — Ext. Lake Como — Dusk": "Escena 01 — Ext. Lago de Como — Atardecer",
   "sd.Where you start, e.g. your town": "Dónde empezáis, p. ej., vuestra ciudad",
   "sd.Where you arrive, e.g. the venue": "Dónde llegáis, p. ej., el lugar",

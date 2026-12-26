@@ -254,6 +254,7 @@
 
   function finishIntro(){
     clearIntroTimers();
+    try { film.pause(); } catch (e) {}
     intro.classList.add('done');
     body.classList.add('intro-complete');
     body.style.overflow = '';
@@ -261,29 +262,43 @@
     skipBtn.classList.remove('show');
   }
 
+  // The doors stand closed with the couple's names on them, then swing open
+  // and we walk in. The film's last picture is the first screen's own ground,
+  // so without a photograph the hall simply stays; with one, it gives way.
+  const film = document.getElementById('hallFilm');
+  function hallShape(){ return window.innerWidth > window.innerHeight ? 'wide' : 'tall'; }
+  function loadFilm(){
+    const shape = hallShape();
+    if (film.dataset.shape === shape) return;
+    film.dataset.shape = shape;
+    film.poster = 'assets/hall/doors-' + shape + '.jpg';
+    film.src = 'assets/hall/hall-' + shape + '.mp4';
+  }
+
   function runIntro(){
     body.style.overflow = 'hidden';
-    // Each stage's start time is spaced to let its own transition actually
-    // finish (with a little overlap for continuity) before the next begins,
-    // and "names" / "subtitle" get a real hold so they're readable.
-    const stages = ['glow','expand','lights','sync','names','subtitle','split'];
-    const timing =  [300,   900,     1700,   2500,  2900,   3900,      5100];
-    const doorDuration = 1900; // matches .mirror-door transform transition
-    stages.forEach((cls, i) => {
-      introTimers.push(setTimeout(() => intro.classList.add(cls), timing[i]));
-    });
-    const splitTime = timing[timing.length - 1];
-    // Reveal the site + enable scrolling as soon as the doors begin
-    // parting, so the camera feels like it pushes through the opening
-    // rather than waiting for the doors to finish before anything happens.
-    introTimers.push(setTimeout(() => {
+    loadFilm();
+    try { film.pause(); film.currentTime = 0; } catch (e) {}
+    const at = (ms, fn) => introTimers.push(setTimeout(fn, ms));
+    let through = false;
+    function arrive(){                       // the hall is reached: words up, film away
+      if (through || intro.classList.contains('done')) return;
+      through = true;
       body.classList.add('intro-complete');
       body.style.overflow = '';
-    }, splitTime + 150));
-    // Only tear down the intro overlay once the door animation has
-    // actually completed, so the payoff is fully seen, not cut off.
-    introTimers.push(setTimeout(finishIntro, splitTime + doorDuration + 300));
-    introTimers.push(setTimeout(() => skipBtn.classList.add('show'), 300));
+      intro.classList.add('leave');
+      at(1000, finishIntro);
+    }
+    film.onended = arrive;
+    at(300,  () => { intro.classList.add('names'); skipBtn.classList.add('show'); });
+    at(1100, () => intro.classList.add('subtitle'));
+    at(2900, () => intro.classList.add('split'));
+    at(3300, () => {
+      // a phone saving power refuses to play it: walk straight in instead
+      const p = film.play();
+      if (p && p.catch) p.catch(arrive);
+    });
+    at(9500, arrive);                        // a film that never ends or never loads
   }
 
   if (reduceMotion || visited) {
@@ -638,7 +653,7 @@
     storeRemove('sessionStorage', 'mirrorPalaceVisited');
     played.clear();
     window.scrollTo({ top: 0, behavior: 'auto' });
-    intro.classList.remove('done','glow','expand','lights','sync','names','subtitle','split');
+    intro.classList.remove('done','leave','names','subtitle','split');
     body.classList.remove('intro-complete');
 
     // The RSVP form belongs to the core now; put it back to its unsent state.
@@ -1227,7 +1242,7 @@
   window.resetEnvelopeIntroInstant = function(){
     storeRemove('sessionStorage', 'mirrorPalaceVisited');
     if (reduceMotion) { finishIntro(); return; }
-    intro.classList.remove('done','glow','expand','lights','sync','names','subtitle','split');
+    intro.classList.remove('done','leave','names','subtitle','split');
     body.classList.remove('intro-complete');
     runIntro();
   };

@@ -177,7 +177,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       gallery: 5,
       texts: [
         { key: "heroQuote", label: "Opening line", max: 80, placeholder: "Two lives. One promise." },
-        { key: "storyStatements", label: "The rising lines, one per line", max: 200, multiline: true, placeholder: "Left empty: your names, then the month you marry" },
+        { key: "storyStatements", label: "The rising lines, one per line", max: 200, multiline: true, placeholder: "Left empty, this part isn't shown" },
         { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
       ],
     },

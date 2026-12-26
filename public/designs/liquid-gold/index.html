@@ -65,7 +65,7 @@
      loads after it so the Liquid Gold styling always wins the tie, and
      wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=70">
-<link rel="stylesheet" href="wedding-design.css?v=76">
+<link rel="stylesheet" href="wedding-design.css?v=77">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=71">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -117,27 +117,10 @@
   </defs>
 </svg>
 
-<!-- THE OPENING.
-     The original ran on the shader and was therefore never once seen on a
-     phone. Same choreography, rebuilt in CSS so it plays everywhere: a
-     glint wanders the dark, a drop of gold falls and lands, the gold
-     floods out from where it struck, the initials resolve inside it, and
-     then the gold splits like curtains onto the photograph.
-     One timeline, all of it declared in wedding-design.css. -->
-<div id="intro" aria-hidden="true">
-  <div id="introGlint"></div>
-  <div id="introDrop"></div>
-  <div id="introRing"></div>
-  <!-- Warm light spilling through the widening gap. Sits BEFORE the gold in
-       the DOM so it paints beneath the halves and is only seen through the
-       opening, which is the whole point of it. -->
-  <div id="openGlow"></div>
-  <div id="introGold">
-    <div class="lq lql"></div>
-    <div class="lq lqr"></div>
-  </div>
-  <div id="introMark" class="engraved"><span class="m1" id="introMarkA"></span><span class="m2" id="introMarkB"></span></div>
-</div>
+<!-- THE OPENING: the couple's initials well up out of the dark in molten gold (cast.js).
+     Without a photograph this black sheet is not used: the letters rise where they will stay.
+     With one, they rise here and the sheet fades to the photograph. -->
+<div id="intro" aria-hidden="true"><div id="introCast" class="cast-mark"></div></div>
 
 <a id="brand" href="#s-hero"></a>
 <button id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">Menu</button>
@@ -165,6 +148,7 @@
       <img alt="" id="heroImg" fetchpriority="high" decoding="async">
     </figure>
     <div class="wrap hero-inner">
+      <div id="heroCast" class="cast-mark" aria-hidden="true"></div>
       <p class="hero-eyebrow" id="heroEyebrow"></p>
       <!-- h1, not h2: this is the page's one true heading. There was no h1
            anywhere in the document, so every screen reader and every crawler
@@ -193,15 +177,10 @@
   </section>
 
   <!-- ================= TWO BECOME ONE ================= -->
-  <!-- TWO BECOME ONE. Kept, because it is the one idea in the middle of the
-       page worth stopping for - but it is a reveal now, not a stage. It was
-       230vh of sticky scroll driving a shader across two words; it is two
-       words that arrive, and the second one is gold. -->
+  <!-- TWO BECOME ONE: two pools of gold run together, once, as a guest gets here. -->
   <section id="s-transform" aria-label="Two become one">
-    <div class="wrap word-stage">
-      <div class="giant rv" id="wordTwo" aria-label="Two"></div>
-      <div class="giant rv" id="wordOne" style="--d:.24s" aria-label="One"></div>
-    </div>
+    <canvas id="mergeGold" aria-hidden="true"></canvas>
+    <p class="merge-line rv" id="mergeLine" style="--d:2.4s">Two become one</p>
   </section>
 
   <!-- ================= THE DAY ================= -->
@@ -397,6 +376,7 @@
     <div class="wrap end-wrap">
       <div id="endCard">
         <p id="endForever" class="goldtext rv">FOREVER</p>
+        <div id="endCast" class="cast-mark rv" style="--d:.16s" aria-hidden="true"></div>
         <p class="end-names rv" id="endNames" style="--d:.16s"></p>
         <button id="restart" class="rv" style="--d:.32s" onclick="resetEnvelopeIntro()">Begin again</button>
       </div>
@@ -482,7 +462,8 @@ let invitationData = {
 <!-- This design only: the opening sequence, the reveal engine, the gallery
      viewer and the seam onto the shared core.
      Loaded after the core so it can override the core's gallery renderer. -->
-<script src="design.js?v=77"></script>
+<script src="cast.js?v=1"></script>
+<script src="design.js?v=78"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it
      leaves to its old builder. -->
