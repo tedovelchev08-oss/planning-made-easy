@@ -46,11 +46,17 @@ As of 2026-12-27:
   **Liquid Gold:** the couple's own initials cast in molten gold (A-Z and &, 20 frames each, played by `cast.js`:
   they well up as the opening, then the light drifts over them), the date in gold figures, two pools running into
   one for "Two become one". With a hero photo the letters rise in the opening and give way to it. A name that
-  doesn't start with A-Z (Cyrillic, say) has no cast letter: the names stay large and gold runs in from the edge.
+  doesn't start with A-Z (Cyrillic, say) has no cast letter: the names stay large.
   The "rising lines" show only when the couple wrote them. **Mirror Palace:** the opening is a 3.5 s film (tall and
   wide) of two mirrored doors opening on a candlelit hall of mirrors, names on the doors; its last frame is the
   first screen's ground when there is no photo. A phone that refuses to play it goes straight in. Both designs'
   AI-made pictures (`pour.jpg`, `glass.jpg`) are gone, and their shared-link crops in `public/og/bg` are new.
+  **Then the owner found Liquid Gold "pretty black and empty"**: its opening is now a pour (`LGCast.flood`,
+  `assets/flow/`): gold runs down the screen in streams, covers it, tears open, their initials rise in the hole, and
+  the pools left at the edges keep moving (a 3 s loop). Rivers of gold between the sections, gold beads on the hours,
+  a melted frame round the reply, the pools again at the end. Everyone gets the pour, names without cast letters too;
+  with a photo it plays first and then gives way. A phone that refuses the film gets the still pools and the letters.
+  A clipped or fully masked element never counts as in view: observe its wrapper (`.river`).
   Not checked on a real phone. Next: Inscription and Red Thread the same way; cast Cyrillic letters.
 
 - **2026-12-27 (Windows), `feat/full-sample-wedding`: the gallery's sample couple has a whole wedding**, and the

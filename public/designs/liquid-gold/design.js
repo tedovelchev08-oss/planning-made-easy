@@ -334,9 +334,8 @@ function buildContent(){
   /* Photographs. The hero and the story frame take the couple's own when
      they have uploaded one. */
   const heroImg = document.getElementById('heroImg');
-  /* Without a photograph the hero is the cast initials on black; if theirs
-     can't be cast, gold run in from the edges round their names. */
-  if (heroImg) heroImg.src = txt(d.heroPhoto, '') || 'assets/cast/spill.webp';
+  /* Without a photograph the first screen is the poured gold (#heroFlow). */
+  if (heroImg) { if (hasPhoto) heroImg.src = txt(d.heroPhoto, ''); else heroImg.removeAttribute('src'); }
   if (heroImg) heroImg.classList.toggle('is-pour', !hasPhoto);
   if (heroImg) heroImg.alt = T.t("{a} and {b}", { a: w.couple.personOne, b: w.couple.personTwo });
 
@@ -580,7 +579,7 @@ function finishIntro(){
   state = 'journey';
   document.body.classList.add('ready','reveal');
   document.documentElement.classList.remove('lock');
-  document.body.classList.remove('casting');
+  document.body.classList.remove('casting','poured');
   if (introEl) introEl.classList.add('gone');
   lgObserveAll();
 }
@@ -590,13 +589,14 @@ function finishIntro(){
 function fastForward(){
   if (introEl) introEl.classList.add('instant');
   LGCast.rest(castHost());
+  LGCast.pools(document.getElementById('heroFlow'));
   finishIntro();
 }
 function skipIntro(){ if (state === 'intro') fastForward(); }
 
 /* The longest the opening may take (letters that load late included) before
    the failsafe below opens the page whatever happened. */
-const INTRO_MS = 6200;
+const INTRO_MS = 9000;
 const castHost = () => document.getElementById(document.body.classList.contains('has-photo') ? 'introCast' : 'heroCast');
 
 function playIntro(){
@@ -617,10 +617,15 @@ function playIntro(){
   introEl.classList.remove('gone','instant','fade');
   const photo = document.body.classList.contains('has-photo');
   const host = castHost();
-  if (!host || !host.dataset.cast) return finishIntro();
   if (!photo) introEl.classList.add('gone');
   document.body.classList.add('casting');
-  LGCast.pour(host).then(() => {
+  LGCast.rest(host); /* load them while the gold runs; hidden until they are poured */
+  /* the gold covers the screen and tears open; their letters rise in the opening */
+  LGCast.flood(document.getElementById(photo ? 'introFlow' : 'heroFlow')).then(() => {
+    if (introDone) return;
+    document.body.classList.add('poured');
+    return LGCast.pour(host);
+  }).then(() => {
     if (introDone) return;
     if (!photo) return finishIntro();
     /* the photograph comes up behind the gold as the black lets go */

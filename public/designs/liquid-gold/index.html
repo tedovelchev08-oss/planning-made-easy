@@ -65,7 +65,7 @@
      loads after it so the Liquid Gold styling always wins the tie, and
      wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=70">
-<link rel="stylesheet" href="wedding-design.css?v=77">
+<link rel="stylesheet" href="wedding-design.css?v=78">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=71">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -120,7 +120,7 @@
 <!-- THE OPENING: the couple's initials well up out of the dark in molten gold (cast.js).
      Without a photograph this black sheet is not used: the letters rise where they will stay.
      With one, they rise here and the sheet fades to the photograph. -->
-<div id="intro" aria-hidden="true"><div id="introCast" class="cast-mark"></div></div>
+<div id="intro" aria-hidden="true"><div id="introFlow" class="gold-flow"></div><div id="introCast" class="cast-mark"></div></div>
 
 <a id="brand" href="#s-hero"></a>
 <button id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">Menu</button>
@@ -147,6 +147,7 @@
     <figure id="heroFig" aria-hidden="true">
       <img alt="" id="heroImg" fetchpriority="high" decoding="async">
     </figure>
+    <div id="heroFlow" class="gold-flow" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div id="heroCast" class="cast-mark" aria-hidden="true"></div>
       <p class="hero-eyebrow" id="heroEyebrow"></p>
@@ -177,6 +178,7 @@
   </section>
 
   <!-- ================= TWO BECOME ONE ================= -->
+  <div class="river rv" aria-hidden="true"><img src="assets/flow/river-0.webp" alt="" width="1280" height="460" loading="lazy" decoding="async"></div>
   <!-- TWO BECOME ONE: two pools of gold run together, once, as a guest gets here. -->
   <section id="s-transform" aria-label="Two become one">
     <canvas id="mergeGold" aria-hidden="true"></canvas>
@@ -259,6 +261,7 @@
        Netlify in the same shape no matter which invitation a couple bought.
        The core owns the submit, the decline handling, the plus-one reveal
        and the guest-count chips. Only the appearance below is this design's. -->
+  <div class="river river-b rv" aria-hidden="true"><img src="assets/flow/river-1.webp" alt="" width="1280" height="460" loading="lazy" decoding="async"></div>
   <section id="s-rsvp" aria-label="RSVP">
     <div class="wrap rsvp-wrap">
       <p class="tag rv" id="rsvpTag">RSVP</p>
@@ -362,6 +365,7 @@
   <!-- ================= QUESTIONS =================
        Starts hidden. renderFaqPublic() shows it only when there is at least
        one question, so an emptied list never leaves a heading over nothing. -->
+  <div class="river river-c rv" aria-hidden="true"><img src="assets/flow/river-0.webp" alt="" width="1280" height="460" loading="lazy" decoding="async"></div>
   <section id="faq-section" aria-label="Questions" style="display:none;">
     <div class="wrap">
       <p class="tag rv" id="faqTag">Questions</p>
@@ -373,6 +377,7 @@
        FOREVER moved here from the deleted ring section, so the word still
        lands - it simply arrives as type rather than as a shader event. -->
   <section id="s-close" aria-label="Forever">
+    <div class="end-pools" aria-hidden="true"></div>
     <div class="wrap end-wrap">
       <div id="endCard">
         <p id="endForever" class="goldtext rv">FOREVER</p>
@@ -462,8 +467,8 @@ let invitationData = {
 <!-- This design only: the opening sequence, the reveal engine, the gallery
      viewer and the seam onto the shared core.
      Loaded after the core so it can override the core's gallery renderer. -->
-<script src="cast.js?v=1"></script>
-<script src="design.js?v=78"></script>
+<script src="cast.js?v=2"></script>
+<script src="design.js?v=79"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it
      leaves to its old builder. -->

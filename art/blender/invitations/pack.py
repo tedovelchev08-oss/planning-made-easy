@@ -21,7 +21,6 @@ for c in "0123456789":                       # each figure cut to its own width,
     im = frame(c + "-12"); x0, _, x1, _ = im.getchannel("A").point(lambda a: 255 * (a > 20)).getbbox()
     im.crop((max(0, x0 - 8), 26, min(im.width, x1 + 8), im.height - 26)).save(os.path.join(out, "f-%s.webp" % c), quality=82, method=6)
 g = Image.new("RGBA", (1200, 630), (5, 4, 3, 255)); g.alpha_composite(frame("spill").resize((1200, 630)))
-g.convert("RGB").save(os.path.join(out, "spill.webp"), quality=80, method=6)
 if len(sys.argv) > 3:
     ImageEnhance.Brightness(g.convert("RGB")).enhance(0.9).save(sys.argv[3], quality=84)
 print(sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, "KB in all")

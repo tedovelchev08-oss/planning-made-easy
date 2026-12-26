@@ -1,9 +1,10 @@
 LIQUID GOLD - the gold
 ======================
 
-cast/        the letters, the figures, the two pools and the spill: modelled
+cast/        the letters, the figures and the two pools: modelled
              and rendered for this design in Blender by Twofold
-             (art/blender/invitations/cast_gold.py). The letters are drawn
+             (art/blender/invitations/cast_gold.py). flow/ is the pour, its pools,
+             rivers, beads and frame, made the same way (gold_flow.py). The letters are drawn
              from Bodoni Moda (SIL Open Font License). The light they
              reflect is "Photo Studio Loft Hall" from Poly Haven (CC0).
              No photographs and no AI-made pictures.

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* public/designs/liquid-gold/cast.js: the couple's initials and their date in cast gold */
 const DIR = resolve(__dirname, "../../public/designs/liquid-gold");
-type Cast = { letter(n: string): string; figures(n: string): string; mark(h: HTMLElement, a: string, b: string): boolean };
+type Cast = { flood(h: HTMLElement): Promise<void>; letter(n: string): string; figures(n: string): string; mark(h: HTMLElement, a: string, b: string): boolean };
 const cast = () => (window as unknown as { LGCast: Cast }).LGCast;
 
 beforeEach(() => {
@@ -37,11 +37,31 @@ describe("Liquid Gold's cast letters", () => {
   });
 
   it("has a file for every letter and figure, none of them heavy", () => {
-    const files = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => `l-${c}`).concat("l-amp", [..."0123456789"].map((c) => `f-${c}`), "merge", "spill");
+    const files = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => `l-${c}`).concat("l-amp", [..."0123456789"].map((c) => `f-${c}`), "merge");
     for (const f of files) {
       const p = resolve(DIR, `assets/cast/${f}.webp`);
       expect(existsSync(p), f).toBe(true);
       expect(statSync(p).size, f).toBeLessThan(260 * 1024);
+    }
+  });
+});
+
+describe("Liquid Gold's pour", () => {
+  it("goes straight to the pools when the phone refuses to play it", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.reject(new Error("refused")));
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const host = document.createElement("div");
+    await cast().flood(host);
+    expect(host.className).toBe("pooled");
+    vi.restoreAllMocks();
+  });
+
+  it("has its films and pictures, none of them heavy", () => {
+    const files = ["tall", "wide"].flatMap((s) => [`flow-${s}.mp4`, `idle-${s}.mp4`, `pools-${s}.jpg`]);
+    for (const f of [...files, "river-0.webp", "river-1.webp", "frame.webp", "bead.webp"]) {
+      const p = resolve(DIR, `assets/flow/${f}`);
+      expect(existsSync(p), f).toBe(true);
+      expect(statSync(p).size, f).toBeLessThan(900 * 1024);
     }
   });
 });

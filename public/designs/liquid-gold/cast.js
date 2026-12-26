@@ -7,6 +7,9 @@
  *   LGCast.pour(host)             the gold wells up: first, &, second. Resolves when it lies still
  *   LGCast.rest(host)             straight to the finished letters
  *   LGCast.figures('12')          a number as gold figures (html)
+ *   LGCast.flood(host)            gold runs down the screen, covers it and tears open: resolves as it
+ *                                 opens, then its pools stay at the edges, slowly moving
+ *   LGCast.pools(host)            straight to the pools
  *   LGCast.merge(canvas)          two pools flow into one, once, when it comes into view
  *
  * A letter has 20 frames: 0-8 it rises out of the dark, 9-19 the light travels over it.
@@ -179,5 +182,63 @@
     new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) play(); }, { threshold: .7 }).observe(canvas);
   }
 
-  window.LGCast = { mark: mark, pour: pour, rest: rest, figures: figures, merge: merge, letter: letter };
+  /* THE POUR (gold_flow.py): one film, then a loop of what it leaves behind. Both on black, 24 a second. */
+  var FLOW = 'assets/flow/', OPENS = 2.5;
+  function flowOf(host) {
+    if (host.lgFlow) return host.lgFlow;
+    var shape = innerWidth > innerHeight ? 'wide' : 'tall';
+    function film(name, loop) {
+      var v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.loop = loop; v.preload = 'none';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.className = name; v.src = FLOW + name + '-' + shape + '.mp4';
+      host.appendChild(v);
+      return v;
+    }
+    var f = host.lgFlow = { idle: film('idle', true), flow: film('flow', false), turn: 0, seen: true };
+    host.style.setProperty('--pools', 'url("' + FLOW + 'pools-' + shape + '.jpg")');
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      f.seen = es[es.length - 1].isIntersecting;
+      if (host.classList.contains('pooled')) { if (f.seen) play(f.idle); else f.idle.pause(); }
+    }).observe(host);
+    return f;
+  }
+  function play(v) {
+    if (STILL) return Promise.reject();
+    var p; try { p = v.play(); } catch (e) { return Promise.reject(); }
+    p = p || Promise.resolve();
+    p.catch(function () {});
+    return p;
+  }
+  function pools(host) {
+    if (!host) return;
+    var f = flowOf(host);
+    f.turn++; f.flow.pause();
+    host.classList.remove('flooding'); host.classList.add('pooled');
+    if (f.seen) play(f.idle);
+  }
+  function flood(host) {
+    if (!host || STILL) { pools(host); return Promise.resolve(); }
+    var f = flowOf(host), turn = ++f.turn;
+    host.classList.remove('pooled'); host.classList.add('flooding');
+    return new Promise(function (done) {
+      var started = false;
+      function give() { if (f.turn === turn) pools(host); done(); }
+      /* a phone that refuses, or a line too slow, gets the pools and the letters without the film */
+      setTimeout(function () { if (!started) give(); }, 2500);
+      setTimeout(done, 6000);
+      f.flow.onplaying = function () { started = true; f.idle.preload = 'auto'; };
+      f.flow.ontimeupdate = function () { if (f.flow.currentTime >= OPENS) done(); };
+      f.flow.onended = function () {
+        if (f.turn !== turn) return;
+        /* the loop starts on the film's last picture: change over only once it is really running */
+        play(f.idle).then(function () { if (f.turn === turn) pools(host); }, function () { if (f.turn === turn) pools(host); });
+      };
+      f.flow.preload = 'auto';
+      try { f.flow.currentTime = 0; } catch (e) { /* not loaded yet: it starts at the start */ }
+      play(f.flow).catch(give);
+    });
+  }
+
+  window.LGCast = { flood: flood, pools: pools, mark: mark, pour: pour, rest: rest, figures: figures, merge: merge, letter: letter };
 })();
