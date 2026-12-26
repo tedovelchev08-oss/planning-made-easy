@@ -56,6 +56,8 @@ function buildWedding(){
 
 function fillPhoto(phEl, src, tag){
   if(!phEl) return;
+  // the initials that stand in for a photo aren't one
+  if(/^data:image\/svg/.test(txt(src,''))) src='';
   var img = phEl.querySelector('img.real');
   if(txt(src,'')){
     if(!img){ img=document.createElement('img'); img.className='real'; img.alt=''; phEl.insertBefore(img, phEl.firstChild); }
@@ -183,7 +185,7 @@ function buildContent(){
 
   setText('dayVenue', txt(d.venueName,''));
   setText('dayAddr',  txt(d.venueAddress,''));
-  var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join(', ');
+  var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join('. ');
   setText('dayDress', dress);
   var vl=document.getElementById('venueLink');
   if(vl) vl.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((txt(d.venueName,'')+' '+txt(d.venueAddress,'')).trim());

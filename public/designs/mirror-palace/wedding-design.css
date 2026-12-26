@@ -2266,3 +2266,29 @@ body.nav-backed nav.site-nav{
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   border-bottom-color:rgba(198,184,156,.22);
 }
+
+/* ============================================================
+   NO PHOTOS YET
+   Every photograph here used to fall back to a drawn plate, which on
+   black reads as a picture that failed to load, a screen at a time.
+   luma.js marks each part that has no photo: the old mirror glass
+   stands behind the names, and the rest is set as words, close together.
+   ============================================================ */
+#hero.no-photo .hero-img,
+#story.no-photo .story-panel,
+.no-photo .editorial img,
+.no-photo .editorial::after{ display:none; }
+#hero.no-photo{
+  background:
+    linear-gradient(180deg, rgba(10,10,10,.35), rgba(10,10,10,.12) 40%, rgba(10,10,10,.8)),
+    #141316 url("assets/glass.jpg") center / cover;
+}
+#story.no-photo .section-label{ padding-bottom:0; }
+#story.no-photo .story-stage,
+#story.no-photo .story-sticky,
+#story.no-photo .story-panels{ position:static; display:block; height:auto; overflow:visible; }
+#story.no-photo .story-center{ position:static; transform:none; width:auto; max-width:620px; margin:0 auto; opacity:1; padding:28px clamp(24px,7vw,64px) clamp(72px,12vw,130px); }
+.no-photo .editorial{ height:auto; min-height:0; background:var(--ink); text-align:center; }
+.no-photo .editorial-info{ position:static; padding:clamp(64px,11vw,120px) clamp(24px,7vw,64px); }
+#celebration.no-photo .editorial{ border-top:1px solid rgba(198,184,156,.18); }
+.no-photo .editorial-info .eyebrow{ text-indent:0.32em; }

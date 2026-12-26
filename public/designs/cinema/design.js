@@ -134,7 +134,7 @@ function buildContent(){
   setText('venueName', txt(d.venueName,''));
   setText('venueAddr', txt(d.venueAddress,''));
   var vlink=document.getElementById('venueLink'); if(vlink) vlink.href=mapsHref((txt(d.venueName,'')+' '+txt(d.venueAddress,'')).trim());
-  var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join(', ');
+  var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join('. ');
   setText('dressLine', dress ? T.t('Dress code — {dress}', { dress: dress }) : '');
 
   /* Act I — story */
@@ -450,7 +450,7 @@ var tcTime = document.getElementById('tcTime'),
     creditsSection = document.getElementById('credits'),
     creditsInner = document.getElementById('creditsInner'),
     RUNTIME = 872, creditsH = 0,
-    smStrip = 0, smCred = 0, smHero = 0;
+    smStrip = 0, smCred = window.innerHeight*0.3, smHero = 0;
 function progressOf(el){
   var r = el.getBoundingClientRect();
   var total = r.height - window.innerHeight;
@@ -489,7 +489,10 @@ function paintScroll(){
   }
   if(creditsSection && creditsInner){
     var pc = progressOf(creditsSection);
-    var tyT = vh - pc*(vh + creditsH);
+    /* the roll starts with the first names already on screen and stops on the
+       last line: starting below the edge and running right off the top left a
+       whole black screen before the credits and another after them */
+    var tyT = lerp(vh*0.3, Math.min(vh*0.3, vh*0.72 - creditsH), pc);
     smCred = lerp(smCred, tyT, 0.12);
     creditsInner.style.transform = 'translate3d(0,'+smCred.toFixed(1)+'px,0)';
   }

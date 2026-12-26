@@ -261,7 +261,7 @@
       facts.textContent = '';
       [['Ceremony', [venue, txt(d.time)].filter(Boolean).join(', ')],
        ['Where', address],
-       ['Dress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join(', ')],
+       ['Dress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. ')],
        ['Reply by', blank(d.rsvpDeadline) ? '' : T.date(txt(d.rsvpDeadline))]].forEach(function (f) {
         if (!f[1]) return;
         var div = el('div');

@@ -32,6 +32,9 @@
   window.renderInvitationFromData = function () {
     render.apply(this, arguments);
     var d = typeof invitationData === 'object' ? invitationData : {};
+    // no reply-by date yet: no "Kindly reply by" with nothing after it
+    var by = document.querySelector('.tk-reply');
+    if (by) by.style.display = String(d.rsvpDeadline || '').trim() ? '' : 'none';
     Object.keys(STILLS).forEach(function (id) { still(id, d[STILLS[id]]); });
     if (typeof window.lumaAfterRender === 'function') window.lumaAfterRender(d);
   };

@@ -314,7 +314,7 @@ function buildContent(){
   setText('dayTime', txt(d.time,''));
   setText('dayVenue', txt(d.venueName,''));
   setText('dayAddr', txt(d.venueAddress,''));
-  setText('dayDress', [txt(d.dressCode,''), txt(d.dressCodeNote,'')].filter(Boolean).join(', '));
+  setText('dayDress', [txt(d.dressCode,''), txt(d.dressCodeNote,'')].filter(Boolean).join('. '));
   var vl = document.getElementById('venueLink');
   if(vl) vl.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((txt(d.venueName,'')+' '+txt(d.venueAddress,'')).trim());
   calendarLinks();

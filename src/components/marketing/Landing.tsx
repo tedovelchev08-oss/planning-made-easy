@@ -264,8 +264,9 @@ export function DesignGallery() {
     typed.current = false;
     const w = window.setTimeout(go, 600);
     return () => clearTimeout(w);
+    // t, not locale: the sample's words are drawn again once their language arrives
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [near, design?.id, names.a, names.b, locale]);
+  }, [near, design?.id, names.a, names.b, t]);
 
   const pick = (id: string) => {
     if (id === cur) return;

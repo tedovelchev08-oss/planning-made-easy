@@ -38,7 +38,20 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-26:
+As of 2026-12-27:
+
+- **2026-12-27 (Windows), `feat/full-sample-wedding`: the gallery's sample couple has a whole wedding**, and the
+  faults it uncovered. `sampleDetails()` in `src/lib/sampleInvitation.ts` (story, five moments, dress code, reply-by,
+  two questions, Good to know, registry), words `sw.*` in all five languages. **No photos on purpose**:
+  `public/images/{couple,hands,venue}.jpg` are AI-made and the owner wants no AI imagery; the owner chooses the source.
+  Fixed for real couples too: The Picture House said "Kindly reply by" with no date, and rolled its credits
+  through a black screen before and after; Mirror Palace without photos is laid out for words (`.no-photo`, set in its
+  `luma.js`); the bridge's `readable()` keeps "Made with Twofold", Good to know and the registry legible
+  (invisible on Art Deco and Palm Shadow, navy on brown on The Crossing); a story without a photo no longer shows a
+  tile of initials (Celestial, Amalfi, Art Deco, Red Thread); **Liquid Gold's reply section is `#s-rsvp`**, so closing
+  replies never hid its form: the bridge now finds it by the form (`replySection()`). Bridge v=29; gallery pictures
+  retaken. Agreed next, not started: replies that belong to each design (Celestial's star first), then rebuild
+  Liquid Gold, Mirror Palace, Inscription and Red Thread around real objects.
 
 - **2026-12-26 (Windows), `feat/gallery-review`: the gallery on a phone, and which designs it leads with.**
   The owner found the phone in the gallery "too zoomed out" and the first seven "the most basic ones".

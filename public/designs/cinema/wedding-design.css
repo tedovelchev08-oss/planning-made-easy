@@ -492,7 +492,7 @@ a{color:inherit}
 }
 
 /* ============ PAGE CREDITS ============ */
-#credits{height:300vh;position:relative}
+#credits{height:200vh;position:relative}
 .credits-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;justify-content:center}
 .credits-inner{position:absolute;top:0;left:0;right:0;text-align:center;padding:40px 24px;will-change:transform}
 .cr-line{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin:38px 0 12px}

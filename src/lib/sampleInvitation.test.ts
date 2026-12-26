@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import en from "./text/en";
+import { loadLocale } from "./i18n";
 import { GALLERY, sampleInvitation } from "./sampleInvitation";
 
 /** the home page's gallery: every design on offer, each with its picture and its one line */
@@ -23,5 +24,19 @@ describe("the home page's designs", () => {
     const d = GALLERY[0];
     expect(sampleInvitation(d)).toMatchObject({ partner1: "Ana", partner2: "Boris", locale: "en-GB" });
     expect(sampleInvitation(d, " Mia ", "Leo", "fr")).toMatchObject({ partner1: "Mia", partner2: "Leo", locale: "fr" });
+  });
+
+  it("shows every design a whole wedding, in the visitor's language", async () => {
+    await loadLocale("fr-FR");
+    for (const d of GALLERY) {
+      const inv = sampleInvitation(d, "", "", "fr-FR") as { schedule: unknown[]; faq: unknown[]; registry: unknown[]; goodToKnow: { stays: unknown[] }; story1: string };
+      expect(inv.schedule).toHaveLength(5);
+      expect(inv.faq).toHaveLength(2);
+      expect(inv.registry).toHaveLength(2);
+      expect(inv.goodToKnow.stays).toHaveLength(1);
+      expect(inv.story1).toMatch(/^Le dîner/);
+      // a key with no line would show as the key itself
+      expect(JSON.stringify(inv), d.id).not.toContain("sw.");
+    }
   });
 });
