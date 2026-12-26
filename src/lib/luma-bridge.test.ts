@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, onTestFinished } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -38,6 +38,51 @@ const invitation = {
   heroPhoto: "data:image/svg+xml;charset=utf-8,x",
 };
 
+/* Each test runs a fresh copy of the bridge, and the old copies never go
+   away by themselves: their timers (the 2.5 s fallback show(), which on a
+   quiet preview skips the opening), page observers and window listeners went
+   on acting on later tests' pages, and after the last test on a document
+   that was gone ("document is not defined"). Each copy is given its own
+   timers and observers, its window listeners are noted, and all of it is
+   stopped when the test ends. The timers are looked up when called, so a
+   test on fake timers still drives them. */
+let stops: (() => void)[] = [];
+function scope() {
+  let over = false;
+  const clears = new Map<unknown, () => void>();
+  const g = globalThis as typeof globalThis;
+  const timers = {
+    setTimeout: (fn: (...a: unknown[]) => void, ms?: number, ...a: unknown[]) => {
+      if (over) return 0;
+      const clear = g.clearTimeout;
+      const id = g.setTimeout(() => { clears.delete(id); fn(...a); }, ms);
+      clears.set(id, () => clear(id));
+      return id;
+    },
+    clearTimeout: (id: unknown) => { const c = clears.get(id); clears.delete(id); if (c) c(); else g.clearTimeout(id as never); },
+    requestAnimationFrame: (fn: FrameRequestCallback) => {
+      if (over) return 0;
+      const id = g.requestAnimationFrame((t) => { clears.delete(id); fn(t); });
+      clears.set(id, () => g.cancelAnimationFrame(id));
+      return id;
+    },
+    MutationObserver: class extends MutationObserver {
+      constructor(cb: MutationCallback) {
+        super(cb);
+        if (over) this.observe = () => {};
+        else stops.push(() => this.disconnect());
+      }
+    },
+  };
+  stops.push(() => { over = true; clears.forEach((c) => c()); clears.clear(); });
+  return timers;
+}
+
+afterEach(() => {
+  stops.forEach((stop) => stop());
+  stops = [];
+});
+
 let rsvpBodies: Record<string, unknown>[];
 let network: ReturnType<typeof vi.fn>;
 
@@ -67,7 +112,17 @@ function boot(search: string, live: Record<string, unknown> = {}, reload?: () =>
     render: (_el: Element, o: { callback: (t: string) => void }) => { issue = o.callback; issue("human-ok"); return "w1"; },
     reset: vi.fn(() => issue("human-ok")),
   } as never;
-  if (!reload) { new Function(BRIDGE)(); return; }
+  const own = scope();
+  const run = (win: Window) =>
+    new Function("window", "setTimeout", "clearTimeout", "requestAnimationFrame", "MutationObserver", BRIDGE)(
+      win, own.setTimeout, own.clearTimeout, own.requestAnimationFrame, own.MutationObserver);
+  // its window listeners, noted as it adds them (some only once its data arrives)
+  const add = vi.spyOn(window, "addEventListener");
+  stops.push(() => {
+    for (const args of add.mock.calls) window.removeEventListener(...(args as Parameters<typeof window.removeEventListener>));
+    add.mockRestore();
+  });
+  if (!reload) { run(window); return; }
   // jsdom's location can't be stubbed: give the script a window whose location.reload is a spy
   const loc = { search: location.search, href: location.href, reload, replace: vi.fn() };
   const win = new Proxy(window, {
@@ -78,7 +133,7 @@ function boot(search: string, live: Record<string, unknown> = {}, reload?: () =>
     },
     set: (t, k, v) => Reflect.set(t, k, v),
   });
-  new Function("window", BRIDGE)(win);
+  run(win);
 }
 
 beforeEach(() => {
@@ -250,8 +305,7 @@ describe("luma-bridge", () => {
     expect(document.getElementById("g1")!.classList.contains("tf-guide")).toBe(true);
     expect(document.getElementById("g2")!.classList.contains("tf-guide")).toBe(true);
     expect(document.getElementById("g3")!.classList.contains("tf-guide")).toBe(false);
-    // (earlier tests' copies of the bridge listen too, so it may scroll more than once here)
-    expect(scroll).toHaveBeenCalled();
+    expect(scroll).toHaveBeenCalledTimes(1);
     guide({ type: "twofold:guide", keys: ["rsvp"] });
     expect(document.getElementById("g1")!.classList.contains("tf-guide")).toBe(false);
     expect(document.getElementById("rsvp")!.classList.contains("tf-guide")).toBe(true);

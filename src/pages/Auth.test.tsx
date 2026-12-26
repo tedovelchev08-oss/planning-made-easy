@@ -31,7 +31,14 @@ const { SignInPage, BeginPage, ForgottenPasswordPage, NewPasswordPage, authMessa
 let solve: ((token: string) => void) | null = null;
 const reset = vi.fn();
 
+/* The calendar walks from today to 18 September 2027. On the real clock that is
+   a different number of months each day (and impossible after that date), and
+   each month costs role queries over the whole page: pinned to one morning. */
+const TODAY = new Date(2026, 11, 26, 9, 0);
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(TODAY);
   Object.assign(app, { mode: "cloud", user: null, booting: false, signupEmail: null });
   Object.values(auth).forEach((f) => f.mockClear());
   toast.mockClear();
@@ -44,7 +51,7 @@ beforeEach(() => {
     reset, remove: vi.fn(),
   };
 });
-afterEach(() => { vi.unstubAllEnvs(); delete window.turnstile; });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); delete window.turnstile; });
 
 const at = (path: string) => render(
   <MemoryRouter initialEntries={[path]}>
@@ -62,10 +69,17 @@ const box = (label: string | RegExp) => screen.getByLabelText(label) as HTMLInpu
 const type = (label: string | RegExp, value: string) => fireEvent.change(box(label), { target: { value } });
 const button = (name: RegExp) => screen.getByRole("button", { name });
 /** opens the ring calendar and walks forward to the day (laptop: matchMedia says not a phone) */
-const pickDay = (label: string) => {
+const pickDay = (label: string, iso = "2027-09-18") => {
   fireEvent.click(button(/your wedding day/i));
-  for (let i = 0; i < 36 && !screen.queryByRole("button", { name: label }); i++) fireEvent.click(button(/next month/i));
+  toMonthOf(iso, /next month/i);
   fireEvent.click(button(new RegExp(`^${label}$`)));
+};
+/** pages forward until the day is on the card. Only where to stop: the day is
+    then found by its spelled-out name, which is what the test checks. Role
+    queries per page cost seconds on a loaded machine. */
+const toMonthOf = (iso: string, next: RegExp) => {
+  const nextButton = () => screen.getByLabelText(next);
+  for (let i = 0; i < 36 && !document.querySelector(`[data-day="${iso}"]`); i++) fireEvent.click(nextButton());
 };
 
 describe("sign in", () => {
@@ -172,8 +186,8 @@ describe("begin your plan", () => {
     expect((button(/previous month/i) as HTMLButtonElement).disabled).toBe(true);
     const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
     const iso = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
-    const past = document.querySelector<HTMLButtonElement>(`[data-day="${iso}"]`);
-    if (past) expect(past.disabled).toBe(true); // (on the 1st, yesterday is last month)
+    // the clock is pinned to the 26th: yesterday is on this month's card
+    expect(document.querySelector<HTMLButtonElement>(`[data-day="${iso}"]`)!.disabled).toBe(true);
   });
 
   it("on a phone the day is set with three dials, which also work from the keyboard", () => {
@@ -288,7 +302,7 @@ describe("in the visitor's language", () => {
     await inLocale("fr", <BeginPage />);
     fireEvent.click(button(/le jour du mariage/i));
     const day = "Samedi 18 septembre 2027";
-    for (let i = 0; i < 36 && !screen.queryByRole("button", { name: day }); i++) fireEvent.click(button(/mois suivant/i));
+    toMonthOf("2027-09-18", /mois suivant/i);
     fireEvent.click(button(new RegExp(`^${day}$`)));
     expect(button(/le jour du mariage/i).textContent).toBe(day);
     expect(document.querySelector(".tf-auth-when")!.textContent).toMatch(/^Samedi 18 septembre 2027, dans \d+ jours\.$/);
