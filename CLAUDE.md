@@ -56,7 +56,7 @@ As of 2026-12-26:
   opening skipped (`&quiet=1`), except Orange Grove.
 
 - **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
-  foil, silk) on the Windows laptop with the RTX 3060 Ti through the `blender-mcp` connector. Not set up
+  foil, silk) on the Windows laptop (MSI GP65, RTX 2070 8 GB) through the `blender-mcp` connector. Not set up
   yet. First test: a wax seal still, then its crack-open clip, judged on a phone next to Orange Grove.
 
 - **2026-12-26 (Windows), `fix/flaky-tests`: three tests that failed only in the full run.**

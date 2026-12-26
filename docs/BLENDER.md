@@ -23,8 +23,9 @@ scans (the Orange Grove method).
 
 ## Which computer
 
-Render on the **Windows laptop with the RTX 3060 Ti**: Cycles with OptiX is several times faster
-than a basic Apple M-chip, and its denoiser gives clean frames with fewer samples. Its 8 GB of video
+Render on the **Windows laptop** (MSI GP65 Leopard: i7-10750H, 16 GB, **NVIDIA RTX 2070, 8 GB**). The
+2070 has ray-tracing cores, so Cycles with OptiX is several times faster than its processor or a
+basic Apple M-chip, and its denoiser gives clean frames with fewer samples. Its 8 GB of video
 memory is plenty for invitation-sized scenes. A Mac with an Apple Silicon chip also works (Cycles on
 Metal), but more slowly.
 
