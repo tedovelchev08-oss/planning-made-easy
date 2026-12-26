@@ -40,6 +40,18 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-26:
 
+- **2026-12-26 (Windows), `fix/flaky-tests`: three tests that failed only in the full run.**
+  `luma-bridge.test.ts`: every `boot()` runs a fresh copy of the bridge and the old copies lived on,
+  so a quiet preview's 2.5 s fallback `show()` skipped a later test's opening, and fired after
+  teardown ("document is not defined"). Each copy now gets its own timers and observers, its window
+  listeners are noted, and all are stopped in `afterEach`. Write new bridge tests through `boot()`.
+  `sync.test.tsx`: the store never clears its save debounce/retries on unmount (in the app it never
+  unmounts), so one test's provider saved into the next test's mocks (9 calls). The file now runs on
+  fake timers and drops what's left after each test. `Auth.test.tsx`: the clock is pinned
+  (2026-12-26), since the walk to 18 Sept 2027 changed daily and would fail after that day; and
+  `calendarNames()` in `WeddingDayPicker.tsx` is cached per language. It built 19
+  `Intl.DateTimeFormat`s per day cell, about 65 ms per month in the tests.
+
 - **2026-12-26 (Windows), `feat/design-gallery`: a new home page opening and design gallery** (owner's
   choices "4C" and "A2"). Opening (`Hero` in `Landing.tsx`): no card, the gold-foil headline straight
   on the silk rings photo; on a phone the rings come first, the words under them. The folded card

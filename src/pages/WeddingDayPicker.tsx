@@ -11,16 +11,31 @@ import { spoken, useT } from "../lib/i18n";
 type Say = (key: string, vars?: Record<string, string | number>) => string;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** month and weekday names, in the language the page speaks */
-function calendarNames(locale: string) {
-  const name = (o: Intl.DateTimeFormatOptions, d: Date) => capital(new Intl.DateTimeFormat(spoken(locale), o).format(d));
+/** month and weekday names, in the language the page speaks. Made once per
+    language: a month card spells all its days, and each of these takes 19
+    Intl formatters, which made every page of the card slow to draw. */
+type Names = { months: string[]; days: string[]; initials: string[] };
+const namesByLang = new Map<string, Names>();
+function calendarNames(locale: string): Names {
+  const lang = spoken(locale);
+  const known = namesByLang.get(lang);
+  if (known) return known;
+  const name = (o: Intl.DateTimeFormatOptions, d: Date) => capital(new Intl.DateTimeFormat(lang, o).format(d));
   const week = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i)); // a Monday first
-  return {
+  const names = {
     months: Array.from({ length: 12 }, (_, m) => name({ month: "long" }, new Date(2024, m, 1))),
     days: week.map((d) => name({ weekday: "long" }, d)),
     initials: week.map((d) => name({ weekday: "narrow" }, d)),
   };
+  namesByLang.set(lang, names);
+  return names;
 }
+const longDates = new Map<string, Intl.DateTimeFormat>();
+const longDate = (lang: string) => {
+  let f = longDates.get(lang);
+  if (!f) longDates.set(lang, (f = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })));
+  return f;
+};
 
 type Ymd = { y: number; m: number; d: number }; // m is 0-11
 
@@ -35,7 +50,7 @@ const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 export function spell(v: Ymd, locale: string): string {
   const day = new Date(v.y, v.m, v.d);
   const lang = spoken(locale);
-  if (lang !== "en-US") return capital(new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(day));
+  if (lang !== "en-US") return capital(longDate(lang).format(day));
   // in English the day comes first, whichever side of the Atlantic
   const { months, days } = calendarNames(lang);
   return `${days[(day.getDay() + 6) % 7]}, ${v.d} ${months[v.m]} ${v.y}`;

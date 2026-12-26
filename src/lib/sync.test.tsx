@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { renderHook, act, waitFor, cleanup } from "@testing-library/react";
 
 /**
  * Block 3: the write-behind queue survives a reload, one rejected row does not
@@ -76,7 +76,14 @@ const rename = (name: string) => (d: Db): Db => ({ ...d, guests: d.guests.map((g
 const sentRows = (key: string) =>
   syncEntity.mock.calls.filter((c) => c[0] === key).flatMap((c) => c[2] as { name?: string; title?: string }[]);
 
+/* The store's save debounce (700 ms) and retries (2 s, 5 s, 15 s...) are not
+   cleared when the provider unmounts: in the app it never does. On real
+   timers a provider from one test went on saving into the next one's mocks
+   (nine calls, one per kind of row). Every test runs on fake timers, moving
+   with the real clock, and whatever is still scheduled when it ends is
+   dropped. */
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   localStorage.clear();
   syncEntity.mockReset();
   syncEntity.mockResolvedValue(undefined);
@@ -84,7 +91,13 @@ beforeEach(() => {
   fetchWorkspace.mockImplementation(async () => workspace());
 });
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(async () => {
+  cleanup();
+  // a save already on the wire settles (and may schedule a retry) first
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+  vi.clearAllTimers();
+  vi.useRealTimers();
+});
 
 describe("unsaved edits survive a reload", () => {
   it("persists an edit before the save debounce fires", async () => {
@@ -130,7 +143,6 @@ describe("unsaved edits survive a reload", () => {
 describe("one rejected row does not block every other save", () => {
   it("saves the task while the guest keeps failing, and names the problem", async () => {
     const { result } = await boot();
-    vi.useFakeTimers({ shouldAdvanceTime: true });
     syncEntity.mockImplementation(async (key) => {
       if (key === "guests") throw new Error("new row violates check constraint");
     });
