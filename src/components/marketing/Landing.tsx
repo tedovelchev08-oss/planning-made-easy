@@ -200,8 +200,13 @@ function whenDrawn(frame: HTMLIFrameElement, done: () => void) {
   look();
 }
 
-/** the first seven, best-looking first (owner's order); "see all" shows the rest */
-const FIRST = ["celestial", "amalfi", "palm-springs", "orange-grove", "palm-shadow", "art-deco", "all-in"];
+/** the width, in CSS pixels, a design is laid out at inside the phone (its picture was taken at it too) */
+const PHONE_W = 390;
+
+/** shown at once, best-looking first: the designs made from real things (a book, photographs,
+    a chart on a table, a card table, a cinema). "See all" adds the plainer ones. Reviewed at a
+    phone's size, top to bottom, on 2026-12-26, after the owner found the first seven too basic. */
+const FIRST = ["orange-grove", "palm-springs", "celestial", "all-in", "cinema", "palm-shadow", "map", "riviera", "tide"];
 
 /**
  * The gallery (A2, owner's choice): one design live in a phone, with the
@@ -222,6 +227,18 @@ export function DesignGallery() {
   const shownSrc = useRef<string | null>(null);
   shownSrc.current = shown?.src ?? null;
   const [back, setBack] = useState<{ ids: [string, string]; on: 0 | 1 }>({ ids: [FIRST[0], FIRST[0]], on: 0 });
+  // the live page is 390px wide, scaled to the screen it sits in
+  const screen = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = screen.current;
+    if (!el) return;
+    const fit = () => { if (el.clientWidth) el.style.setProperty("--s", String(el.clientWidth / PHONE_W)); };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const first = FIRST.map((id) => GALLERY.find((d) => d.id === id)).filter((d): d is StudioDesign => !!d);
   const list = all ? [...first, ...GALLERY.filter((d) => !FIRST.includes(d.id))] : first;
@@ -280,7 +297,7 @@ export function DesignGallery() {
       <div className="tf-show">
         <div className="tf-glow" aria-hidden="true" />
         <div className="tf-device">
-          <div className="tf-screen">
+          <div className="tf-screen" ref={screen}>
             {/* the design's picture shows at once; its live page fades in over it once drawn */}
             <img src={`/landing/inv-${cur}.jpg`} alt="" width={600} height={1298} className={shown?.id === cur ? "" : "on"} />
             {frames.map((f) => (
