@@ -188,6 +188,18 @@ export function Together() {
 
 /* ------------------------------ the invitations ------------------------------ */
 
+/** calls back once a design's page has its details in and has painted (it hides itself while loading) */
+function whenDrawn(frame: HTMLIFrameElement, done: () => void) {
+  const start = Date.now();
+  const look = () => {
+    let busy = false;
+    try { busy = !!frame.contentDocument?.documentElement.classList.contains("luma-loading"); } catch { /* not ours: show it */ }
+    if (busy && Date.now() - start < 6000) { window.setTimeout(look, 80); return; }
+    window.setTimeout(done, 120);
+  };
+  look();
+}
+
 /** the first seven, best-looking first (owner's order); "see all" shows the rest */
 const FIRST = ["celestial", "amalfi", "palm-springs", "riviera", "palm-shadow", "art-deco", "all-in"];
 
@@ -203,7 +215,12 @@ export function DesignGallery() {
   const [all, setAll] = useState(false);
   const [cur, setCur] = useState(FIRST[0]);
   const [names, setNames] = useState({ a: "", b: "" });
-  const [src, setSrc] = useState<string | null>(null);
+  // up to two live pages: the one on show stays until the next has drawn itself
+  const [frames, setFrames] = useState<{ id: string; src: string }[]>([]);
+  const [shown, setShown] = useState<{ id: string; src: string } | null>(null);
+  const typed = useRef(false);
+  const shownSrc = useRef<string | null>(null);
+  shownSrc.current = shown?.src ?? null;
   const [back, setBack] = useState<{ ids: [string, string]; on: 0 | 1 }>({ ids: [FIRST[0], FIRST[0]], on: 0 });
 
   const first = FIRST.map((id) => GALLERY.find((d) => d.id === id)).filter((d): d is StudioDesign => !!d);
@@ -221,8 +238,13 @@ export function DesignGallery() {
   // the design's page reads the sample from this device; typed names wait for a pause
   useEffect(() => {
     if (!near || !design) return;
-    const go = () => setSrc(`${prepareSample(design, names.a, names.b, spoken(locale))}&quiet=1&k=${Date.now()}`);
-    if (!src) { go(); return; }
+    const go = () => {
+      const f = { id: design.id, src: `${prepareSample(design, names.a, names.b, spoken(locale))}&quiet=1&k=${Date.now()}` };
+      setFrames((fs) => [...fs.filter((x) => x.src === shownSrc.current), f]);
+    };
+    // a new design loads at once; typed names wait for a pause
+    if (!typed.current) { go(); return; }
+    typed.current = false;
     const w = window.setTimeout(go, 600);
     return () => clearTimeout(w);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,6 +252,7 @@ export function DesignGallery() {
 
   const pick = (id: string) => {
     if (id === cur) return;
+    typed.current = false;
     setCur(id);
     setBack((b) => { const on = b.on ? 0 : 1; const ids: [string, string] = [...b.ids]; ids[on] = id; return { ids, on }; });
   };
@@ -248,9 +271,9 @@ export function DesignGallery() {
         <div className="tf-try">
           <p>{t("ld.wall.names")}</p>
           <div className="tf-names">
-            <input value={names.a} onChange={(e) => setNames((n) => ({ ...n, a: e.target.value }))} placeholder={SAMPLE_NAMES[0]} maxLength={20} aria-label={t("ld.wall.yours")} autoComplete="off" />
+            <input value={names.a} onChange={(e) => { typed.current = true; setNames((n) => ({ ...n, a: e.target.value })); }} placeholder={SAMPLE_NAMES[0]} maxLength={20} aria-label={t("ld.wall.yours")} autoComplete="off" />
             <em aria-hidden="true">&amp;</em>
-            <input value={names.b} onChange={(e) => setNames((n) => ({ ...n, b: e.target.value }))} placeholder={SAMPLE_NAMES[1]} maxLength={20} aria-label={t("ld.wall.theirs")} autoComplete="off" />
+            <input value={names.b} onChange={(e) => { typed.current = true; setNames((n) => ({ ...n, b: e.target.value })); }} placeholder={SAMPLE_NAMES[1]} maxLength={20} aria-label={t("ld.wall.theirs")} autoComplete="off" />
           </div>
         </div>
       </div>
@@ -258,9 +281,17 @@ export function DesignGallery() {
         <div className="tf-glow" aria-hidden="true" />
         <div className="tf-device">
           <div className="tf-screen">
-            {src
-              ? <iframe key={src} src={src} title={t("ld.wall.frame", { name: design?.name ?? "" })} loading="lazy" />
-              : <img src={`/landing/inv-${cur}.jpg`} alt="" width={600} height={1298} loading="lazy" />}
+            {/* the design's picture shows at once; its live page fades in over it once drawn */}
+            <img src={`/landing/inv-${cur}.jpg`} alt="" width={600} height={1298} className={shown?.id === cur ? "" : "on"} />
+            {frames.map((f) => (
+              <iframe key={f.src} src={f.src} title={t("ld.wall.frame", { name: design?.name ?? "" })}
+                className={shown?.src === f.src && f.id === cur ? "on" : ""}
+                tabIndex={shown?.src === f.src ? 0 : -1}
+                onLoad={(e) => whenDrawn(e.currentTarget, () => {
+                  setShown(f);
+                  setFrames((fs) => fs.filter((x) => x.src === f.src || fs.indexOf(x) > fs.indexOf(f)));
+                })} />
+            ))}
           </div>
         </div>
         <div className="tf-picks" role="group" aria-label={t("ld.wall.pick")}>
