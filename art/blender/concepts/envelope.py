@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 
 mode, out = args()
-sc = reset(800, 1000, 128)
+sc = reset(1080, 1350, 256)
 world((0.03, 0.028, 0.026), 0.2)
 
 EW, EH, NOTCH, FLAP = 0.138, 0.192, 0.07, 0.105
@@ -103,4 +103,4 @@ if mode in ("still", "both"):
     sc.frame_set(STILL)
     render_still(os.path.join(out, "envelope.png"))
 if mode in ("clip", "both"):
-    render_clip(out, "envelope", 1, F_END, 432, 540, 16)
+    render_clip(out, "envelope", 1, F_END, 1080, 1350, 64)

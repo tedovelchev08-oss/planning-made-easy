@@ -63,6 +63,19 @@ As of 2026-12-26:
   opening, The Proof as the paper every invitation lands on, The Envelope as the familiar choice.
   The owner hasn't chosen yet. Remote Control from a cloud session to the laptop didn't work
   (folder "Work" listed but `not_available`, even after updating the app): run a session on the laptop.
+  **Then (cloud session with the laptop attached, same day):** it works once the laptop's Claude app
+  has Settings → Claude Code → Remote Control → "Let cloud sessions use this computer" on. Rendered at
+  1080 × 1350 (stills 256 samples, clips 64) into `Desktop\Work\renders` (not in git): Two Forms 896 s
+  (before the speed fix), The Proof 312 s, The Envelope 419 s, The Gallery Doors 515 s, The Campaign 350 s. Speed fix in `common.py`: persistent data
+  and GPU denoising, 12 s to 5.3 s a frame, same pixels. Seen: no noise or fireflies; **The Envelope's
+  flap passes through the card** around frames 60–80 (it stops at 42° and stays raised); a bronze nub on
+  Two Forms' back block; The Proof's two small lines break up in the paper grain; the Doors room blows out
+  to white haze once open (final card barely readable) and the doors' fluting never shows; in The
+  Campaign the & stands into the A's right foot and the B is cut at the frame's right edge in the clip. Renders started from
+  the Claude app die when the laptop's connection drops: start them with `Win32_Process.Create`, and
+  install the packages with `pip --target` (a `--user` install from the app goes to its private AppData).
+  The laptop dropped the connection often while rendering; reading the full-size PNGs seemed to set it off
+  (small JPEG contact sheets didn't).
 
 - **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
   foil, silk) on the Windows laptop (MSI GP65, RTX 2070 8 GB) through the `blender-mcp` connector. Not set up

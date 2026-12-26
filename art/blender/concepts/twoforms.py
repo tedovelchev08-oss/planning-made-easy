@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 
 mode, out = args()
-sc = reset(800, 1000, 128)
+sc = reset(1080, 1350, 256)
 world((0.55, 0.50, 0.45), 0.10)
 
 R, r = 0.30, 0.020
@@ -78,4 +78,4 @@ if mode in ("still", "both"):
     sc.frame_set(F_END)
     render_still(os.path.join(out, "twoforms.png"))
 if mode in ("clip", "both"):
-    render_clip(out, "twoforms", 1, F_END, 432, 540, 24)
+    render_clip(out, "twoforms", 1, F_END, 1080, 1350, 64)
