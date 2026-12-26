@@ -556,6 +556,7 @@ const text: Record<string, string> = {
   "ld.shelf.riviera": "a postcard from the coast",
   "ld.shelf.tide": "a card the sea washes clean",
   "ld.shelf.orange-grove": "a garden book from 1714, bound in leather",
+  "ld.shelf.in-bloom": "Redouté’s peonies of 1827, loose in a printed wrapper",
   "ld.hero.kicker": "The wedding planner you share",
   "ld.hero.lead": "Guests, budget, seating and invitations, open for both of you and updated live on both your phones.",
   "ld.hero.designs": "studio designs",

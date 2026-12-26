@@ -206,7 +206,7 @@ const PHONE_W = 390;
 /** shown at once, best-looking first: the designs made from real things (a book, photographs,
     a chart on a table, a card table, a cinema). "See all" adds the plainer ones. Reviewed at a
     phone's size, top to bottom, on 2026-12-26, after the owner found the first seven too basic. */
-const FIRST = ["orange-grove", "palm-springs", "celestial", "all-in", "cinema", "palm-shadow", "map", "riviera", "tide"];
+const FIRST = ["orange-grove", "in-bloom", "palm-springs", "celestial", "all-in", "cinema", "palm-shadow", "map", "riviera", "tide"];
 
 /**
  * The gallery (A2, owner's choice): one design live in a phone, with the

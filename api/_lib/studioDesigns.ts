@@ -254,6 +254,20 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
     },
   },
   {
+    id: "in-bloom", name: "In Bloom", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "Redouté's peonies of 1827, sent as he sold them: loose plates in a printed pink wrapper with your names on it, each one colouring itself in as it is reached",
+    placeholder: { from: "#E6C6BC", to: "#F6EEDC", ink: "#A8434F" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 0,
+      texts: [
+        { key: "request", label: "The line under your names", max: 90, placeholder: "who request the pleasure of your company, together with their families,", fallback: "who request the pleasure of your company, together with their families," },
+        { key: "follow", label: "The line under the place", max: 60, placeholder: "dinner and dancing to follow.", fallback: "dinner and dancing to follow." },
+      ],
+    },
+  },
+  {
     id: "plaster", name: "Plaster", plan: "celebration", retired: true, motif: "frame", heroPlaceholder: "design",
     blurb: "A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out",
     placeholder: { from: "#E7B79F", to: "#C4826F", ink: "#B8296B" },

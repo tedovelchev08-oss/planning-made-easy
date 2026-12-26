@@ -533,5 +533,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "The wedding": "Il matrimonio",
   "The end": "La fine",
   "Paper, ornaments and engravings from J. C. Volkamer’s Hesperidum, Nuremberg, 1714.": "Carta, ornamenti e incisioni dalle Hesperidum di J. C. Volkamer, Norimberga, 1714.",
-  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Carta, ornamenti e incisioni dalla Continuation der Nürnbergischen Hesperidum di J. C. Volkamer, Norimberga, 1714, dall'esemplare della Biblioteca di Stato Bavarese."
+  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Carta, ornamenti e incisioni dalla Continuation der Nürnbergischen Hesperidum di J. C. Volkamer, Norimberga, 1714, dall'esemplare della Biblioteca di Stato Bavarese.",
+  // --- In Bloom ---
+  "A pink peony, Pivoine de la Chine, a colour-printed engraving after Redouté, 1827": "Una peonia rosa, Pivoine de la Chine, incisione stampata a colori da Redouté, 1827",
+  "A red peony, Pivoine officinale à fleurs simples, a colour-printed engraving after Redouté, 1827": "Una peonia rossa, Pivoine officinale à fleurs simples, incisione stampata a colori da Redouté, 1827",
+  "A white peony, Pivoine odorante, a colour-printed engraving after Redouté, 1827": "Una peonia bianca, Pivoine odorante, incisione stampata a colori da Redouté, 1827",
+  "Finis": "Fine",
+  "Invite you to their wedding": "ti invitano al loro matrimonio",
+  "Lift the cover": "Solleva la copertina",
+  "Lift the sheet": "Solleva il foglio",
+  "Lift the sheet to answer": "Solleva il foglio per rispondere",
+  "The livraison of three plates, and a reply": "La dispensa di tre tavole, e una risposta",
+  "The wrapper, the plates and their paper from P.-J. Redouté’s Choix des plus belles fleurs, Paris, 1827, from the copy in the Missouri Botanical Garden.": "La copertina, le tavole e la loro carta vengono dal Choix des plus belles fleurs di P.-J. Redouté, Parigi, 1827, dalla copia del Missouri Botanical Garden.",
+  "by {date}": "entro il {date}"
 };

@@ -533,5 +533,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "The wedding": "Le mariage",
   "The end": "La fin",
   "Paper, ornaments and engravings from J. C. Volkamer’s Hesperidum, Nuremberg, 1714.": "Papier, ornements et gravures tirés des Hesperidum de J. C. Volkamer, Nuremberg, 1714.",
-  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Papier, ornements et gravures tirés de la Continuation der Nürnbergischen Hesperidum de J. C. Volkamer, Nuremberg, 1714, d'après l'exemplaire de la Bibliothèque d'État de Bavière."
+  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Papier, ornements et gravures tirés de la Continuation der Nürnbergischen Hesperidum de J. C. Volkamer, Nuremberg, 1714, d'après l'exemplaire de la Bibliothèque d'État de Bavière.",
+  // --- In Bloom ---
+  "A pink peony, Pivoine de la Chine, a colour-printed engraving after Redouté, 1827": "Une pivoine rose, Pivoine de la Chine, gravure imprimée en couleurs d'après Redouté, 1827",
+  "A red peony, Pivoine officinale à fleurs simples, a colour-printed engraving after Redouté, 1827": "Une pivoine rouge, Pivoine officinale à fleurs simples, gravure imprimée en couleurs d'après Redouté, 1827",
+  "A white peony, Pivoine odorante, a colour-printed engraving after Redouté, 1827": "Une pivoine blanche, Pivoine odorante, gravure imprimée en couleurs d'après Redouté, 1827",
+  "Finis": "Fin",
+  "Invite you to their wedding": "vous invitent à leur mariage",
+  "Lift the cover": "Soulevez la couverture",
+  "Lift the sheet": "Soulevez la feuille",
+  "Lift the sheet to answer": "Soulevez la feuille pour répondre",
+  "The livraison of three plates, and a reply": "La livraison de trois planches, et une réponse",
+  "The wrapper, the plates and their paper from P.-J. Redouté’s Choix des plus belles fleurs, Paris, 1827, from the copy in the Missouri Botanical Garden.": "La couverture, les planches et leur papier viennent du Choix des plus belles fleurs de P.-J. Redouté, Paris, 1827, d'après l'exemplaire du Missouri Botanical Garden.",
+  "by {date}": "avant le {date}"
 };

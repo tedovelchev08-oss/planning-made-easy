@@ -539,6 +539,7 @@ const text: Record<string, string> = {
   "sd.Photographs heading": "Photographs heading",
   "sd.The line above your names": "The line above your names",
   "sd.A leather-bound garden book from 1714: it opens, its engraving colours itself in, and your day turns page by page": "A leather-bound garden book from 1714: it opens, its engraving colours itself in, and your day turns page by page",
+  "sd.Redouté's peonies of 1827, sent as he sold them: loose plates in a printed pink wrapper with your names on it, each one colouring itself in as it is reached": "Redouté's peonies of 1827, sent as he sold them: loose plates in a printed pink wrapper with your names on it, each one colouring itself in as it is reached",
   "sd.The line under your names": "The line under your names",
   "sd.who request the pleasure of your company, together with their families,": "who request the pleasure of your company, together with their families,",
   "sd.The line under the place": "The line under the place",

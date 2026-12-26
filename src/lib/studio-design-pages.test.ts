@@ -65,7 +65,7 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
  * opening that runs on its own clock must wait for that, or on a slow phone it
  * plays to nobody: guests of Liquid Gold never saw theirs.
  */
-describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"]])(
+describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"], ["in-bloom"]])(
   "public/designs/%s: its timed opening",
   (id) => {
     const dir = resolve(__dirname, `../../public/designs/${id}`);

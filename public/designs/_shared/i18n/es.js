@@ -533,5 +533,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "The wedding": "La boda",
   "The end": "El final",
   "Paper, ornaments and engravings from J. C. Volkamer’s Hesperidum, Nuremberg, 1714.": "Papel, ornamentos y grabados de las Hesperidum de J. C. Volkamer, Núremberg, 1714.",
-  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Papel, ornamentos y grabados de la Continuation der Nürnbergischen Hesperidum de J. C. Volkamer, Núremberg, 1714, según el ejemplar de la Biblioteca Estatal de Baviera."
+  "Paper, ornaments and engravings from J. C. Volkamer’s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.": "Papel, ornamentos y grabados de la Continuation der Nürnbergischen Hesperidum de J. C. Volkamer, Núremberg, 1714, según el ejemplar de la Biblioteca Estatal de Baviera.",
+  // --- In Bloom ---
+  "A pink peony, Pivoine de la Chine, a colour-printed engraving after Redouté, 1827": "Una peonía rosa, Pivoine de la Chine, grabado impreso en color según Redouté, 1827",
+  "A red peony, Pivoine officinale à fleurs simples, a colour-printed engraving after Redouté, 1827": "Una peonía roja, Pivoine officinale à fleurs simples, grabado impreso en color según Redouté, 1827",
+  "A white peony, Pivoine odorante, a colour-printed engraving after Redouté, 1827": "Una peonía blanca, Pivoine odorante, grabado impreso en color según Redouté, 1827",
+  "Finis": "Fin",
+  "Invite you to their wedding": "te invitan a su boda",
+  "Lift the cover": "Levanta la cubierta",
+  "Lift the sheet": "Levanta la hoja",
+  "Lift the sheet to answer": "Levanta la hoja para responder",
+  "The livraison of three plates, and a reply": "La entrega de tres láminas, y una respuesta",
+  "The wrapper, the plates and their paper from P.-J. Redouté’s Choix des plus belles fleurs, Paris, 1827, from the copy in the Missouri Botanical Garden.": "La cubierta, las láminas y su papel proceden del Choix des plus belles fleurs de P.-J. Redouté, París, 1827, del ejemplar del Missouri Botanical Garden.",
+  "by {date}": "antes del {date}"
 };
