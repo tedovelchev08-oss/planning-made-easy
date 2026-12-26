@@ -16,10 +16,12 @@ instead, only to show how a render made for one couple would look.
 
 ## Run (Windows laptop, RTX 2070)
 
-From the repository folder. It should print `Rendering on OPTIX`.
+From the repository folder, with the packages from `../concepts/README.md` installed. It should
+print `Rendering on OPTIX`. Each full-size still takes about 30 seconds.
 
-```bash
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P art\blender\orange-grove\book.py -- still C:\Users\tedov\Desktop\Work\renders
+```powershell
+$env:PYTHONPATH = "C:\Users\tedov\Desktop\Work\renders\pylib"
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --python-use-system-env -P art\blender\orange-grove\book.py -- still C:\Users\tedov\Desktop\Work\renders\orange-grove
 ```
 
 Modes: `still` (1080 x 1920, 256 samples, blank centre: `book.png`), `names` (the same with sample
@@ -29,9 +31,14 @@ names: `book-names.png`), `test` (540 x 960, 48 samples). To set your own size, 
 To look at the scene in Blender, run it without `-b` and press F12; the camera, the key light
 (`Key`, a pool of light on the book) and the book's parts are named objects.
 
-## Still to judge
+## Judged on the RTX 2070 (2026-12-26)
 
-Only small test frames have been rendered (cloud processor, 360 x 640). At full size, check the
-gold rules for crispness, the leather grain's scale, the spine bands, and that the desk falls
-dark around the book. Then put the still behind the live cover on a phone next to the current
-Orange Grove.
+At full size the gold rules and tooled names are crisp and the leather grain is fine. The pale desk,
+the haze on the cover and the near-white spine are fixed (flat faces were shaded as if curved, the
+lights were too strong, and the spine was too glossy). Those last fixes were judged on 540 x 960
+tests; the full-size renders made with them still need a look.
+
+`black_walnut_veneer_01` was tried for the desk: its fine ridges look like corrugated card at this
+scale, so `smoked_walnut_veneer` stays.
+
+Next: put the still behind the live cover on a phone, next to the current Orange Grove.

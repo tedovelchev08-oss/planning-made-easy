@@ -55,6 +55,22 @@ As of 2026-12-26:
   plain boxed form, the weakest part of nearly all of them. The gallery shows designs with their
   opening skipped (`&quiet=1`), except Orange Grove.
 
+- **2026-12-26 (cloud session with the laptop), Orange Grove's book in Blender; carry on in a local session.**
+  `art/blender/orange-grove/book.py` fixed and rendered at 1080 x 1920 on the RTX 2070, 30 s each:
+  `Desktop\Work\renders\orange-grove\book.png` and `book-names.png`. **Not looked at yet** (the laptop
+  disconnected): check the desk is dark walnut, the spine tan, the gold crisp. Work on branch
+  `claude/optimistic-lamport-jv1zpv`. **The laptop's clone has the same `book.py` edits uncommitted**: fetch,
+  check that `git diff origin/claude/optimistic-lamport-jv1zpv -- art/blender/orange-grove/book.py` is empty,
+  and only then drop the local copy and fast-forward.
+  Free library in `Desktop\Work\blender-library` (not in git, 548 MB, 40 assets, all CC0 from Poly Haven and
+  ambientCG, listed in `SOURCES.txt`; `download.py` fetches more): leather, paper, marble, onyx, travertine,
+  walnut, velvet, satin, linen, gold and foil, six studio/room lights, brass candleholders, vases, a marble
+  bust, a frame, a chandelier, a pomegranate, branches. Tried so far: black walnut and `studio_small_09` on
+  the book, neither better than what it had. Next: use the paper, foil, marble and satin in the five
+  concepts (their faults are listed below) and the new invitation; make liquid gold, champagne, glass and
+  pearl as Blender materials (Mantaflow is built in). Sketchfab, Blend Swap, BlenderKit and FLIP Fluids need a
+  licence check or an account: ask the owner first.
+
 - **2026-12-26 (cloud session), Blender concepts:** five openings built as scripts in
   `art/blender/concepts/` (README: how to render on the laptop's RTX 2070): The Proof (letterpress in
   raking light), Two Forms (two bronze half-rings whose shadows join into one ring), The Gallery Doors,

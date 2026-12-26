@@ -174,8 +174,8 @@ def leather_mat(tool_png):
     rough = img_node(nt, tex("leather_rough"), False, uv)
     # tint the scan to Orange Grove's own 1714 calf: a warm, slightly reddish brown
     hs = nt.nodes.new("ShaderNodeHueSaturation")
-    hs.inputs["Hue"].default_value = 0.505
-    hs.inputs["Saturation"].default_value = 0.95
+    hs.inputs["Hue"].default_value = 0.515
+    hs.inputs["Saturation"].default_value = 1.15      # warmer: it read mauve-grey on the RTX test
     hs.inputs["Value"].default_value = 0.55
     nt.links.new(col.outputs[0], hs.inputs["Color"])
     # the old book's own mottling, from the design's leather.jpg, laid over as a soft-light layer
@@ -204,8 +204,8 @@ def leather_mat(tool_png):
     nt.links.new(m_gold.outputs[0], rmix.inputs[0]); nt.links.new(rmap.outputs[0], rmix.inputs[2])
     rmix.inputs[3].default_value = 0.22
     nt.links.new(rmix.outputs[0], b.inputs["Roughness"])
-    b.inputs["Specular IOR Level"].default_value = 0.45
-    b.inputs["Coat Weight"].default_value = 0.12            # the sheen of old wax on calf
+    b.inputs["Specular IOR Level"].default_value = 0.30
+    b.inputs["Coat Weight"].default_value = 0.05            # the sheen of old wax on calf
     b.inputs["Coat Roughness"].default_value = 0.35
     # surface: the grain from the scan, plus the tooling pressed 0.25 mm in
     nmap = nt.nodes.new("ShaderNodeNormalMap"); nmap.inputs["Strength"].default_value = 0.45
@@ -225,13 +225,16 @@ def plain_leather_mat():
     col.projection = "BOX"; col.projection_blend = 0.3
     nor = img_node(nt, tex("leather_nor"), False, uv); nor.projection = "BOX"; nor.projection_blend = 0.3
     hs = nt.nodes.new("ShaderNodeHueSaturation")
-    hs.inputs["Hue"].default_value = 0.505; hs.inputs["Saturation"].default_value = 0.95
-    hs.inputs["Value"].default_value = 0.45
+    hs.inputs["Hue"].default_value = 0.515; hs.inputs["Saturation"].default_value = 0.95
+    hs.inputs["Value"].default_value = 0.40
     nt.links.new(col.outputs[0], hs.inputs["Color"]); nt.links.new(hs.outputs[0], b.inputs["Base Color"])
     nmap = nt.nodes.new("ShaderNodeNormalMap"); nmap.inputs["Strength"].default_value = 0.8
     nt.links.new(nor.outputs[0], nmap.inputs["Color"]); nt.links.new(nmap.outputs[0], b.inputs["Normal"])
-    b.inputs["Roughness"].default_value = 0.55
-    b.inputs["Coat Weight"].default_value = 0.12; b.inputs["Coat Roughness"].default_value = 0.35
+    # The camera sees the spine's side at a grazing angle, where a glossy surface mirrors the key
+    # and glint: it rendered pale grey-white even with near-black leather. Less shine, no wax coat.
+    b.inputs["Roughness"].default_value = 0.85
+    b.inputs["Specular IOR Level"].default_value = 0.12
+    b.inputs["Coat Weight"].default_value = 0.0
     return m
 
 
@@ -261,27 +264,35 @@ def wood_mat():
     nor = img_node(nt, tex("wood_nor"), False, uv)
     rough = img_node(nt, tex("wood_rough"), False, uv)
     bc = nt.nodes.new("ShaderNodeHueSaturation")          # a dark, aged walnut
-    bc.inputs["Saturation"].default_value = 0.75; bc.inputs["Value"].default_value = 0.30
+    # very little shine: seen under a low light, a glossy desk goes pale and hides the wood
+    bc.inputs["Saturation"].default_value = 1.15; bc.inputs["Value"].default_value = 0.07
     nt.links.new(col.outputs[0], bc.inputs["Color"]); nt.links.new(bc.outputs[0], b.inputs["Base Color"])
-    rm = nt.nodes.new("ShaderNodeMapRange"); rm.inputs[3].default_value = 0.30; rm.inputs[4].default_value = 0.60
+    rm = nt.nodes.new("ShaderNodeMapRange"); rm.inputs[3].default_value = 0.55; rm.inputs[4].default_value = 0.85
     nt.links.new(rough.outputs[0], rm.inputs[0]); nt.links.new(rm.outputs[0], b.inputs["Roughness"])
     nmap = nt.nodes.new("ShaderNodeNormalMap"); nmap.inputs["Strength"].default_value = 0.6
     nt.links.new(nor.outputs[0], nmap.inputs["Color"]); nt.links.new(nmap.outputs[0], b.inputs["Normal"])
+    b.inputs["Specular IOR Level"].default_value = 0.05
     b.inputs["Coat Weight"].default_value = 0.0
     return m
 
 
 # ------------------------------------------------------------------ geometry
+def smooth():
+    """smooth curves, sharp corners. Plain shade_smooth() also blended across hard edges, so the flat
+    desk, cover and spine were lit as if curved: a pale desk, haze on the cover, patches on the spine"""
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
+
+
 def box(name, sx, sy, sz, loc, mat, bevel=0.0, segs=3):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
     o = bpy.context.object; o.name = name
     o.scale = (sx, sy, sz)
     bpy.ops.object.transform_apply(scale=True)
-    if bevel:
+    if bevel:  # hardened normals keep the flat faces flat
         mod = o.modifiers.new("Bevel", "BEVEL"); mod.width = bevel; mod.segments = segs
-        mod.limit_method = "ANGLE"
+        mod.limit_method = "ANGLE"; mod.harden_normals = True
     o.data.materials.append(mat)
-    bpy.ops.object.shade_smooth()
+    smooth()
     return o
 
 
@@ -304,24 +315,26 @@ top = bpy.context.object; top.name = "Cover"
 top.scale = (BW, BH, 1); bpy.ops.object.transform_apply(scale=True)
 top.data.materials.append(LEATHER)
 sol = top.modifiers.new("Board", "SOLIDIFY"); sol.thickness = BOARD; sol.offset = -1
-bev = top.modifiers.new("Bevel", "BEVEL"); bev.width = 0.0013; bev.segments = 4; bev.limit_method = "ANGLE"
+bev = top.modifiers.new("Bevel", "BEVEL"); bev.width = 0.0013; bev.segments = 4; bev.limit_method = "ANGLE"; bev.harden_normals = True
 sol.material_offset_rim = 1
 top.data.materials.append(PLAIN)
-bpy.ops.object.shade_smooth()
+smooth()
 # the spine: a half-round of leather over the left edge, with five raised bands
 R = BT / 2
 bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=R, depth=BH, location=(-BW / 2 + 0.0015, 0, z0 + R),
                                     rotation=(math.pi / 2, 0, 0))
 sp = bpy.context.object; sp.name = "Spine"
 sp.scale = (0.42, 1, 1); bpy.ops.object.transform_apply(scale=True)
-sp.data.materials.append(PLAIN); bpy.ops.object.shade_smooth()
+sp.data.materials.append(PLAIN); smooth()
 for i in range(5):
     y = -BH / 2 + BH * (i + 1) / 6
-    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=R + 0.0005, depth=0.0036,
+    # raised bands: a low, broad ridge that bulges only sideways out of the spine. They used to be a
+    # ring 0.4 mm bigger all round, so their tops poked up through the cover near its left edge.
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=R, depth=0.0055,
                                         location=(-BW / 2 + 0.0015, y, z0 + R), rotation=(math.pi / 2, 0, 0))
-    bd = bpy.context.object; bd.scale = (0.425, 1, 1); bpy.ops.object.transform_apply(scale=True)
-    bv = bd.modifiers.new("Bevel", "BEVEL"); bv.width = 0.0012; bv.segments = 3
-    bd.data.materials.append(PLAIN); bpy.ops.object.shade_smooth()
+    bd = bpy.context.object; bd.scale = (0.42 * (R + 0.0007) / R, (R - 0.0004) / R, 1); bpy.ops.object.transform_apply(scale=True)
+    bv = bd.modifiers.new("Bevel", "BEVEL"); bv.width = 0.0009; bv.segments = 5; bv.limit_method = "ANGLE"; bv.harden_normals = True
+    bd.data.materials.append(PLAIN); smooth()
 
 # ------------------------------------------------------------------ light
 world = bpy.data.worlds.new("World"); sc.world = world; world.use_nodes = True
@@ -341,12 +354,17 @@ def area(name, loc, target, energy, size, color):
     return l
 
 # the key: a low, warm window to the upper left, raking across the tooling
-key = area("Key", (-0.60, 0.50, 0.26), (0.0, 0.0, 0.0), 7, 0.30, (1.0, 0.84, 0.66))
-key.data.spread = math.radians(28)        # a pool of light on the book; the desk falls into shadow
-# a faint cool fill from the right so the shadow side of the cover isn't black
-area("Fill", (0.6, -0.3, 0.5), (0, 0, 0), 3, 0.6, (0.85, 0.88, 1.0))
-# a high soft panel the gold reflects toward the camera
-area("Glint", (0.0, -0.32, 0.55), (0, 0.02, 0), 9, 0.25, (1.0, 0.93, 0.82))
+# Levels chosen side by side on the RTX 2070. Narrowing an area light's spread concentrates its
+# power, so these are far lower than for open panels: at 8 W the key washed the walnut to tan, and
+# at 1 W the glint left a pale haze on the lower cover.
+key = area("Key", (-0.60, 0.50, 0.26), (0.0, 0.0, 0.0), 2.2, 0.30, (1.0, 0.84, 0.66))
+key.data.spread = math.radians(16)        # a pool of light on the book; the desk falls into shadow
+# a faint fill from the right so the shadow side of the cover isn't black
+fill = area("Fill", (0.6, -0.3, 0.5), (0, 0, 0), 0.5, 0.4, (0.95, 0.92, 0.90))
+fill.data.spread = math.radians(30)
+# a small high panel the gold reflects toward the camera
+glint = area("Glint", (0.0, -0.32, 0.55), (0, 0.02, 0), 0.3, 0.08, (1.0, 0.93, 0.82))
+glint.data.spread = math.radians(24)
 
 # ------------------------------------------------------------------ camera
 import mathutils
