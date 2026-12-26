@@ -20,7 +20,7 @@ export const FACES: Record<string, Face[]> = {
   "DM Serif Display": [{ file: "dm-serif-display-400-normal", weight: 400, style: "normal" }],
   Marcellus: [{ file: "marcellus-400-normal", weight: 400, style: "normal" }],
   Karla: [{ file: "karla-500-normal", weight: 500, style: "normal" }],
-  "EB Garamond": [{ file: "eb-garamond-400-italic", weight: 400, style: "italic" }],
+  "EB Garamond": [{ file: "eb-garamond-400-italic", weight: 400, style: "italic" }, { file: "eb-garamond-400-normal", weight: 400, style: "normal" }],
   "Poiret One": [{ file: "poiret-one-400-normal", weight: 400, style: "normal" }],
   "Josefin Sans": [{ file: "josefin-sans-400-normal", weight: 400, style: "normal" }],
   Sora: [{ file: "sora-300-normal", weight: 300, style: "normal" }],
@@ -78,6 +78,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   amalfi: look({ ground: "#e8dcc6", image: "amalfi", card: { paper: "#faf5ea", edge: "#c7a25a" }, ink: "#2c2a27", accent: "#1f5a8a", names: { font: "Marcellus" }, label: { font: "Karla", caps: true, tracking: 0.28 } }),
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
   "palm-springs": look({ ground: "#22344f", image: "palm-springs", card: { paper: "#f7f1e7", edge: "#e8a598" }, ink: "#22344f", accent: "#d9776a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  "orange-grove": look({ ground: "#2a1a10", image: "orange-grove", ink: "#f1e2c4", accent: "#e3c787", names: { font: "EB Garamond", caps: true, tracking: 0.1 }, label: { font: "EB Garamond", caps: true, tracking: 0.3 } }),
   "palm-shadow": look({ ground: "#efe4d2", image: "palm-shadow", ink: "#3b2c20", accent: "#8a6a46", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
 };
 

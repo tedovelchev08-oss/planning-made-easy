@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="twofold-text" content="fr de es it">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0806">
+
+<!-- Fonts served by Twofold (licences beside each file in ../_shared/fonts) -->
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="orange.css?v=1">
+<style>
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { position: relative; z-index: 60; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f1e2c4 url('assets/paper.jpg') center / cover; color: #1d1712; font-family: 'EB Garamond', serif; }
+  .luma-notice h1 { font-size: 28px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #be3a3b; margin: 0; }
+  .luma-notice p { font-size: 17px; font-style: italic; max-width: 30rem; margin: 0; opacity: .85; }
+  .luma-notice a { margin-top: 8px; color: #be3a3b; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
+  .luma-check:empty { display: none; }
+</style>
+</head>
+<body>
+<!--
+  ORANGE GROVE. Everything on these pages comes from one book: J. C. Volkamer,
+  Continuation der Nürnbergischen Hesperidum, Nuremberg 1714 (Bavarian State
+  Library, Public Domain Mark): the paper is a blank leaf, the ornaments, the
+  headpiece, the wreath and the plate are its own pages. The leather is a 1714
+  binding. luma-orange.js writes the couple's words in and binds the pages.
+-->
+<div class="room" aria-hidden="true"></div>
+<div class="stage closed"><div class="block" aria-hidden="true"></div><main class="book" aria-label="The invitation"></main></div>
+<button class="sound" type="button" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path class="w" d="M11 5.5q2 2.5 0 5M12.8 3.8q3.4 4.2 0 8.4" stroke="currentColor" fill="none" stroke-width="1.2"/></svg><span class="sound-on">Sound on</span><span class="sound-off">Sound off</span></button>
+<button type="button" class="skip" data-skip-intro hidden>Skip</button>
+
+<!-- the pages, in reading order; the script binds them into leaves -->
+<div id="pages" hidden>
+  <article class="pg cover" aria-label="The invitation, closed">
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="tool">
+      <div class="gold-stars" aria-hidden="true"></div>
+      <p class="gold caps g1">The Marriage of</p>
+      <p class="gold caps gname" data-follow="partner1"></p>
+      <p class="gold gamp" aria-hidden="true">&amp;</p>
+      <p class="gold caps gname" data-follow="partner2"></p>
+      <div class="grule" aria-hidden="true"></div>
+      <p class="gold caps g2" data-roman></p>
+      <p class="gold gfor" data-for></p>
+    </div>
+    <button class="touch" type="button" data-next>Touch to open</button>
+  </article>
+
+  <article class="pg entry" aria-label="The invitation">
+    <div class="ink">
+      <div class="platebox">
+        <img class="plate" src="assets/layers/line.jpg" alt="An orange branch above an Italian villa, a hand-coloured engraving from 1714">
+        <i class="wash" style="--img:url('assets/layers/wash-fruit.jpg');--x:52%;--y:38%;--s:.5s;--d:1.9s"></i>
+        <i class="wash" style="--img:url('assets/layers/wash-leaves.jpg');--x:30%;--y:18%;--s:1.2s;--d:2.1s"></i>
+        <i class="wash" style="--img:url('assets/layers/wash-ribbon.jpg');--x:12%;--y:50%;--s:2.2s;--d:1.4s"></i>
+        <i class="wash" style="--img:url('assets/layers/wash-sky.jpg');--x:50%;--y:62%;--s:3.4s;--d:2s"></i>
+        <i class="wash" style="--img:url('assets/layers/wash-villa.jpg');--x:70%;--y:72%;--s:3.8s;--d:1.8s"></i>
+        <i class="wash" style="--img:url('assets/layers/wash-land.jpg');--x:30%;--y:92%;--s:4.1s;--d:2s"></i>
+        <svg class="engraved" viewBox="0 0 1000 1653" aria-hidden="true" data-tf-art>
+          <defs><path id="rib" d="M150 812 C 250 822, 420 824, 550 806 S 705 788, 768 782"/></defs>
+          <text class="pen" data-ribbon><textPath href="#rib" startOffset="50%" text-anchor="middle" data-follow-names></textPath></text>
+        </svg>
+      </div>
+      <p class="after caps red dateline" data-dateline></p>
+      <button class="after turnhint" type="button" data-next>Open the invitation</button>
+    </div>
+  </article>
+
+  <article class="pg title" aria-label="The invitation">
+    <div class="ink">
+      <div class="stars" aria-hidden="true"></div>
+      <p class="caps t1">The Marriage</p>
+      <p class="of">of</p>
+      <h1 class="red"><span class="caps name" data-edit="partner1"></span><span class="amp">&amp;</span><span class="caps name" data-edit="partner2"></span></h1>
+      <div class="rule" style="width:46%"></div>
+      <p class="small it" data-edit="request" data-edit-label="The line under your names" data-text="request"></p>
+      <p class="when red" data-when></p>
+      <p class="small" data-at></p>
+      <p class="caps year" data-roman></p>
+      <div class="rule2"></div>
+      <p class="imprint"><span class="red" data-edit="venueName"></span><span data-edit="venueAddress"></span><span class="it" data-edit="follow" data-edit-label="The line under the place" data-text="follow"></span></p>
+      <div class="rule" style="margin-top:10px"></div>
+      <button class="link" type="button" data-to="reply" data-reply-link><span data-reply-by></span></button>
+      <button class="turnhint" type="button" data-next>Turn the page</button>
+    </div>
+  </article>
+
+  <article class="pg day" aria-label="The day">
+    <div class="ink">
+      <div class="head" role="img" aria-label="An engraving of a couple joining hands in an orange garden"></div>
+      <h2 class="caps chap">Of the Day</h2>
+      <p class="sub" data-day></p>
+      <ol class="order" data-order></ol>
+    </div>
+  </article>
+
+  <article class="pg know-pg" aria-label="Good to know">
+    <div class="ink">
+      <div class="stars" aria-hidden="true" style="margin-bottom:14px"></div>
+      <h2 class="caps chap" style="margin-top:0">Good to Know</h2>
+      <div class="rule" style="width:40%;margin-bottom:4px"></div>
+      <div class="know" data-know></div>
+      <p class="dress" data-dress><span class="caps dress-h">Dress</span><br><span class="it dress-l" data-edit="dressCode"></span><span class="it dress-n" data-edit="dressCodeNote"></span></p>
+    </div>
+  </article>
+
+  <article class="pg ask" id="rsvp" aria-label="Your answer">
+    <div class="ink seq">
+      <div class="stars" aria-hidden="true"></div>
+      <h2 class="caps chap">Your Answer</h2>
+      <p class="sub" data-favour></p>
+      <p class="mline"><input type="text" name="guest_names" form="rsvp-form" placeholder="Your name" aria-label="Your name" autocomplete="name" maxlength="120" required></p>
+      <div class="card" role="radiogroup" aria-label="Will you come?">
+        <label class="opt"><input type="radio" name="attending" value="yes" form="rsvp-form"><span>joyfully accepts</span>
+          <svg viewBox="0 0 300 40" aria-hidden="true"><path class="under" d="M30 33 C 90 38, 200 36, 272 30"/><path class="strike" d="M24 22 C 60 15, 80 27, 120 19 S 190 15, 230 22 S 270 20, 282 17"/></svg></label>
+        <label class="opt"><input type="radio" name="attending" value="no" form="rsvp-form"><span>regretfully declines</span>
+          <svg viewBox="0 0 300 40" aria-hidden="true"><path class="under" d="M24 33 C 90 38, 200 36, 278 30"/><path class="strike" d="M18 22 C 60 15, 80 27, 120 19 S 190 15, 230 22 S 270 20, 288 17"/></svg></label>
+      </div>
+      <div class="seats yes-only">
+        <p class="lab">Seats to keep</p>
+        <p class="count"><button type="button" class="step" data-step="-1" aria-label="One fewer">&minus;</button><span class="n" aria-live="polite"></span><button type="button" class="step" data-step="1" aria-label="One more">+</button></p>
+        <div class="party"></div>
+      </div>
+      <p class="mline"><input type="text" name="note_line" form="rsvp-form" data-note-for aria-label="A note for the couple" maxlength="600"></p>
+      <button class="go-table yes-only" type="button" data-to="table">Turn to the table &rarr;</button>
+      <p class="err" data-err role="alert"></p>
+      <button class="send no-only" type="submit" form="rsvp-form">Send my answer</button>
+    </div>
+  </article>
+
+  <article class="pg table" aria-label="At table">
+    <form id="rsvp-form" class="ink seq" novalidate>
+      <div class="stars" aria-hidden="true"></div>
+      <h2 class="caps chap">At Table</h2>
+      <p class="sub">For the kitchen, and the dancing</p>
+      <p class="mline"><input type="text" name="dietary" placeholder="Anything the kitchen should know" aria-label="Allergies or anything the kitchen should know" maxlength="200"></p>
+      <p class="mline"><input type="text" name="song" placeholder="A song to bring you to the floor" aria-label="A song for the dancing" maxlength="120"></p>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button class="send" type="submit">Send my answer</button>
+    </form>
+  </article>
+
+  <article class="pg thanks" aria-label="Your answer is received">
+    <div class="ink">
+      <div class="wreath2" aria-hidden="true" data-tf-art>
+        <i class="wline"></i>
+        <i class="wash" style="--img:url('assets/layers/wreath-leaves.jpg');--x:50%;--y:88%;--s:1.5s;--d:1.9s"></i>
+        <i class="wash" style="--img:url('assets/layers/wreath-fruit.jpg');--x:30%;--y:60%;--s:2.3s;--d:1.5s"></i>
+        <i class="wash" style="--img:url('assets/layers/wreath-ribbon.jpg');--x:50%;--y:86%;--s:2.9s;--d:1.1s"></i>
+        <svg viewBox="0 0 1000 1590"><text class="pen p1" x="490" y="700" data-thanks-word>Thank you,</text><text class="pen p2" x="490" y="880" data-guest></text></svg>
+      </div>
+      <div class="tseq">
+        <p class="caps red tl" data-head></p>
+        <p class="it tx" data-thanks></p>
+        <p class="it tx small2" data-kept></p>
+        <svg class="sig" viewBox="0 0 600 110" data-tf-art aria-hidden="true"><text class="pen p3" x="300" y="78" data-follow-names></text></svg>
+        <p class="links"><a class="link" data-ics><span>Add the day to my calendar</span></a><br><button class="link quiet" type="button" data-change><span>Change my answer</span></button></p>
+      </div>
+      <div class="colophon credit-slot"><p>Paper, ornaments and engravings from J. C. Volkamer&rsquo;s Hesperidum, Nuremberg, 1714.</p></div>
+    </div>
+  </article>
+
+  <article class="pg finis" aria-label="The end">
+    <div class="ink">
+      <div class="stars" aria-hidden="true"></div>
+      <p class="caps finis-w">Finis</p>
+      <p class="it place" data-tf-place></p>
+      <div class="rule" style="width:30%;margin:16px auto"></div>
+      <div class="colophon credit-slot"><p>Paper, ornaments and engravings from J. C. Volkamer&rsquo;s Continuation der Nürnbergischen Hesperidum, Nuremberg, 1714, from the copy in the Bavarian State Library.</p></div>
+    </div>
+  </article>
+
+  <!-- a wide screen only: an empty verso, so the reply and the table face each other -->
+  <article class="pg blank" aria-hidden="true"><div class="ink"><div class="stars" style="opacity:.5"></div></div></article>
+</div>
+
+<script src="../_shared/luma-bridge.js?v=28"></script>
+<script src="luma-orange.js?v=1"></script>
+</body>
+</html>

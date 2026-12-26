@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STUDIO_DESIGNS } from "../../api/_lib/studioDesigns";
 
@@ -65,11 +65,12 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
  * opening that runs on its own clock must wait for that, or on a slow phone it
  * plays to nobody: guests of Liquid Gold never saw theirs.
  */
-describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"]])(
+describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"]])(
   "public/designs/%s: its timed opening",
   (id) => {
     const dir = resolve(__dirname, `../../public/designs/${id}`);
-    const code = ["design.js", "index.html"].map((f) => readFileSync(resolve(dir, f), "utf8")).join("\n");
+    // the page and whatever script draws it (design.js on the shared engine, luma-<name>.js otherwise)
+    const code = readdirSync(dir).filter((f) => f === "index.html" || /\.js$/.test(f)).map((f) => readFileSync(resolve(dir, f), "utf8")).join("\n");
 
     it("starts only once guests can see the page", () => {
       expect(code).toMatch(/classList\.contains\(['"]luma-loading['"]\)|luma-loading [^{}]*\{\s*animation-play-state:\s*paused/);

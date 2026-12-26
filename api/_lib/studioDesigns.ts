@@ -240,6 +240,20 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
     },
   },
   {
+    id: "orange-grove", name: "Orange Grove", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A leather-bound garden book from 1714: it opens, its engraving colours itself in, and your day turns page by page",
+    placeholder: { from: "#3B261B", to: "#1D120C", ink: "#E3C787" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 0,
+      texts: [
+        { key: "request", label: "The line under your names", max: 90, placeholder: "who request the pleasure of your company, together with their families,", fallback: "who request the pleasure of your company, together with their families," },
+        { key: "follow", label: "The line under the place", max: 60, placeholder: "dinner and dancing to follow.", fallback: "dinner and dancing to follow." },
+      ],
+    },
+  },
+  {
     id: "plaster", name: "Plaster", plan: "celebration", retired: true, motif: "frame", heroPlaceholder: "design",
     blurb: "A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out",
     placeholder: { from: "#E7B79F", to: "#C4826F", ink: "#B8296B" },
