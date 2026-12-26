@@ -40,6 +40,19 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-26:
 
+- **2026-12-26 (Windows), `feat/design-gallery`: a new home page opening and design gallery** (owner's
+  choices "4C" and "A2"). Opening (`Hero` in `Landing.tsx`): no card, the gold-foil headline straight
+  on the silk rings photo; on a phone the rings come first, the words under them. The folded card
+  (`FoldHero`) is gone. Gallery (`DesignGallery`, `#invitations`): one design live in a phone frame
+  (iframe, `prepareSample()` in `src/lib/sampleInvitation.ts`), the visitor's typed names reload it
+  after 600 ms, little named cards to pick, a backdrop blurred from the design's picture. Order is
+  best-looking first (`FIRST`: celestial, amalfi, palm-springs, riviera, palm-shadow, art-deco,
+  all-in), "See all" adds the rest of `GALLERY` (no retired designs). A new design needs
+  `public/landing/inv-<id>.jpg` (`node scripts/landing-shots.mjs`, site running on :5180) and
+  `ld.shelf.<id>` in five languages; `sampleInvitation.test.ts` checks. The planner demo moved under
+  the gallery (`Together`). Orange Grove took Riviera's place in `FIRST` (owner, same day); it is shown from
+  its closed leather cover, not skipped past it (`OPENS_ON_TAP` in `sampleInvitation.ts`), so a visitor taps
+  the book open inside the phone.
 - **2026-12-26 (Windows), `feat/orange-grove`: Orange Grove, a new Luxe studio design**, made by the
   "one real object" method (the owner loved the prototype; draft #199 is its preview, not for merging).
   Everything comes from one book, Volkamer's Hesperidum (Nuremberg 1714, Bavarian State Library,

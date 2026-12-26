@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { STUDIO_DESIGNS, designPath, toInvitationData } from "../../../api/_lib/studioDesigns";
+import type { StudioDesign } from "../../../api/_lib/studioDesigns";
+import { GALLERY, OPENS_ON_TAP, SAMPLE_NAMES, prepareSample } from "../../lib/sampleInvitation";
 import { spoken, useT } from "../../lib/i18n";
 import "./landing.css";
 
 /* =====================================================================
-   The landing page (Block 19). Twofold means folded in two, so the page
-   opens as a folded card: scroll and it opens like stationery, and inside
-   is the plan with both of you working in it. Then the invitations, then
-   what your guests see, then the price.
+   The landing page. The words on the silk and the rings, then the
+   invitations (one live, with your names), then the plan with both of you
+   working in it, then what your guests see, then the price.
    ===================================================================== */
 
 const reduceMotion = () =>
@@ -120,128 +119,199 @@ export function Duet({ active = true }: { active?: boolean }) {
   );
 }
 
-/* ------------------------------ the fold ------------------------------ */
+/* ------------------------------ the opening ------------------------------ */
 
 /**
- * The opening: a closed onyx card with the rings on it. Scrolling turns the
- * cover back, the way you open a folded card, and the plan is inside. With
- * reduced motion the card is simply open.
+ * The opening (4C, owner's choice): no card, the words straight on the silk
+ * and the rings. On a phone the rings come first, the words under them.
  */
-export function FoldHero() {
+export function Hero() {
   const { t } = useT();
   const stage = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(reduceMotion());
-
   useEffect(() => {
-    if (reduceMotion()) return;
-    const el = stage.current;
-    if (!el) return;
+    // a slow drift of the silk as the page scrolls, on a wide screen only
+    if (reduceMotion() || !window.matchMedia?.("(min-width: 900px)").matches) return;
     let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const span = Math.max(1, (el.offsetHeight - window.innerHeight) * 0.7);
-      let p = Math.min(1, Math.max(0, -r.top / span));
-      p = 1 - Math.pow(1 - p, 2.2);
-      el.style.setProperty("--fold", p.toFixed(4));
-      setOpen(p > 0.6);
+    const on = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; stage.current?.style.setProperty("--y", `${Math.min(window.scrollY, 1200) * 0.25}px`); });
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    return () => { window.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
   }, []);
-
-  const toInvitations = () => document.getElementById("invitations")?.scrollIntoView({ behavior: "smooth" });
+  const toInvitations = () => document.getElementById("invitations")?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
 
   return (
-    <section ref={stage} className={`tf-stage ${reduceMotion() ? "is-still" : ""}`} aria-label="Twofold">
-      <div className="tf-sticky">
-        <div className="tf-card">
-          <div className="tf-inside">
-            <div className="tf-copy">
-              <h1>{t("ld.hero.a")}<em>{t("ld.hero.b")}</em></h1>
-              <p>{t("ld.hero.body")}</p>
-              <div className="tf-ctas">
-                <Link to="/planner" className="tf-btn gold">{t("ld.hero.start")}</Link>
-                <button type="button" onClick={toInvitations} className="tf-btn line-dark">{t("ld.hero.see")}</button>
-              </div>
-            </div>
-            <Duet active={open} />
-          </div>
-          <div className="tf-cover" aria-hidden="true">
-            <div className="tf-face">
-              <img src="/brand/twofold-wordmark-on-dark.svg" alt="" width={520} height={81} />
-              <p>{t("ld.hero.a")} {t("ld.hero.b")}</p>
-            </div>
-            <div className="tf-back" />
-          </div>
+    <section ref={stage} className="tf-hero" aria-label="Twofold">
+      <div className="tf-silk" aria-hidden="true" />
+      <div className="tf-hero-copy">
+        <p className="tf-kicker">{t("ld.hero.kicker")}</p>
+        <h1>{t("ld.hero.a")} <em className="tf-foil">{t("ld.hero.b")}</em></h1>
+        <div className="tf-rule" aria-hidden="true"><i /></div>
+        <p className="tf-lead">{t("ld.hero.lead")}</p>
+        <div className="tf-ctas">
+          <Link to="/planner" className="tf-btn gold">{t("ld.hero.start")}</Link>
+          <button type="button" onClick={toInvitations} className="tf-btn line">{t("ld.hero.see")}</button>
         </div>
-        <p className="tf-hint" aria-hidden="true">{t("ld.hero.hint")}</p>
+        <div className="tf-proof">
+          <div><b>{GALLERY.length}</b>{t("ld.hero.designs")}</div>
+          <div><b>5</b>{t("ld.hero.languages")}</div>
+          <div><b>2</b>{t("ld.hero.phones")}</div>
+        </div>
       </div>
+    </section>
+  );
+}
+
+/** both of you in the same plan, live: the planner as it is, working */
+export function Together() {
+  const { t } = useT();
+  const box = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section ref={box} className="tf-together" aria-labelledby="tf-together-h">
+      <div className="tf-together-text">
+        <h2 id="tf-together-h">{t("ld.duo.a")} <em>{t("ld.duo.b")}</em></h2>
+        <p>{t("ld.duo.body")}</p>
+      </div>
+      <Duet active={seen} />
     </section>
   );
 }
 
 /* ------------------------------ the invitations ------------------------------ */
 
-/** each with its one line, "ld.shelf.<id>" */
-const SHELF: { id: string }[] = [{ id: "celestial" }, { id: "palm-springs" }, { id: "art-deco" }, { id: "riviera" }, { id: "tide" }];
-
-/** a sample couple, so a visitor can open a design and see it working */
-function openSample(id: string) {
-  const design = STUDIO_DESIGNS.find((d) => d.id === id);
-  if (!design) return;
-  const data = toInvitationData({
-    slug: "sample", names: "Ana & Boris", partnerA: "Ana", partnerB: "Boris",
-    date: "2027-06-12T15:00:00Z", venue: "Villa Lago", location: "Via Regina 40, Lenno, Lake Como",
-    timezone: "Europe/Rome", locale: "en-GB", plan: "luxe",
-    invitation: { template_id: `studio:${id}`, collect_rsvp: true, design_data: {} },
-  } as Parameters<typeof toInvitationData>[0], design);
-  try { localStorage.setItem("luma.designPreview", JSON.stringify({ design: id, invitation: data })); } catch { /* the page shows its own notice */ }
-  window.open(`${designPath(design)}?preview=1`, "twofold-design-preview");
+/** calls back once a design's page has its details in and has painted (it hides itself while loading) */
+function whenDrawn(frame: HTMLIFrameElement, done: () => void) {
+  const start = Date.now();
+  const look = () => {
+    let busy = false;
+    try { busy = !!frame.contentDocument?.documentElement.classList.contains("luma-loading"); } catch { /* not ours: show it */ }
+    if (busy && Date.now() - start < 6000) { window.setTimeout(look, 80); return; }
+    window.setTimeout(done, 120);
+  };
+  look();
 }
 
-export function InvitationShelf() {
-  const { t } = useT();
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const n = SHELF.length;
+/** the first seven, best-looking first (owner's order); "see all" shows the rest */
+const FIRST = ["celestial", "amalfi", "palm-springs", "orange-grove", "palm-shadow", "art-deco", "all-in"];
+
+/**
+ * The gallery (A2, owner's choice): one design live in a phone, with the
+ * visitor's own names once they type them, over a backdrop that takes that
+ * design's colours. Nothing loads until the section is near the screen.
+ */
+export function DesignGallery() {
+  const { t, locale } = useT();
+  const box = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  const [all, setAll] = useState(false);
+  const [cur, setCur] = useState(FIRST[0]);
+  const [names, setNames] = useState({ a: "", b: "" });
+  // up to two live pages: the one on show stays until the next has drawn itself
+  const [frames, setFrames] = useState<{ id: string; src: string }[]>([]);
+  const [shown, setShown] = useState<{ id: string; src: string } | null>(null);
+  const typed = useRef(false);
+  const shownSrc = useRef<string | null>(null);
+  shownSrc.current = shown?.src ?? null;
+  const [back, setBack] = useState<{ ids: [string, string]; on: 0 | 1 }>({ ids: [FIRST[0], FIRST[0]], on: 0 });
+
+  const first = FIRST.map((id) => GALLERY.find((d) => d.id === id)).filter((d): d is StudioDesign => !!d);
+  const list = all ? [...first, ...GALLERY.filter((d) => !FIRST.includes(d.id))] : first;
+  const design = GALLERY.find((d) => d.id === cur) ?? first[0];
+
   useEffect(() => {
-    if (paused || reduceMotion()) return;
-    const t = window.setInterval(() => setI((x) => (x + 1) % n), 3400);
-    return () => clearInterval(t);
-  }, [paused, n]);
-  const cur = STUDIO_DESIGNS.find((d) => d.id === SHELF[i].id);
-  const step = (d: number) => setI((x) => (x + d + n) % n);
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // the design's page reads the sample from this device; typed names wait for a pause
+  useEffect(() => {
+    if (!near || !design) return;
+    const go = () => {
+      const f = { id: design.id, src: `${prepareSample(design, names.a, names.b, spoken(locale))}${OPENS_ON_TAP.has(design.id) ? "" : "&quiet=1"}&k=${Date.now()}` };
+      setFrames((fs) => [...fs.filter((x) => x.src === shownSrc.current), f]);
+    };
+    // a new design loads at once; typed names wait for a pause
+    if (!typed.current) { go(); return; }
+    typed.current = false;
+    const w = window.setTimeout(go, 600);
+    return () => clearTimeout(w);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [near, design?.id, names.a, names.b, locale]);
+
+  const pick = (id: string) => {
+    if (id === cur) return;
+    typed.current = false;
+    setCur(id);
+    setBack((b) => { const on = b.on ? 0 : 1; const ids: [string, string] = [...b.ids]; ids[on] = id; return { ids, on }; });
+  };
+  const openFull = () => { if (design) window.open(prepareSample(design, names.a, names.b, spoken(locale)), "twofold-design-preview"); };
+  const plan = design?.plan === "luxe" ? "Luxe" : "Celebration";
 
   return (
-    <section id="invitations" className="tf-shelf" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)}>
-      <div className="tf-shelf-text">
+    <section ref={box} id="invitations" className="tf-gallery" style={{ "--dot": design?.placeholder.to } as React.CSSProperties}>
+      {back.ids.map((id, k) => (
+        <div key={k} className={`tf-amb ${back.on === k ? "on" : ""}`} aria-hidden="true" style={near ? { backgroundImage: `url(/landing/inv-${id}.jpg)` } : undefined} />
+      ))}
+      <div className="tf-tint" aria-hidden="true" />
+      <div className="tf-gallery-text">
         <h2>{t("ld.shelf.a")} <em>{t("ld.shelf.b")}</em></h2>
-        <p>{t("ld.shelf.body")}</p>
-      </div>
-      <div className="tf-deck-wrap">
-        <div className="tf-deck" aria-roledescription="carousel" aria-label={t("ld.shelf.label")}>
-          {SHELF.map((s, k) => {
-            let d = (k - i + n) % n;
-            if (d > n / 2) d -= n;
-            const name = STUDIO_DESIGNS.find((x) => x.id === s.id)?.name ?? s.id;
-            return (
-              <div key={s.id} className="tf-phone" data-pos={Math.max(-2, Math.min(2, d))} aria-hidden={d !== 0}>
-                <img src={`/landing/inv-${s.id}.jpg`} alt={t("ld.shelf.alt", { name })} width={600} height={1298} loading={k === 0 ? "eager" : "lazy"} />
-              </div>
-            );
-          })}
+        <p>{t("ld.wall.body")}</p>
+        <div className="tf-try">
+          <p>{t("ld.wall.names")}</p>
+          <div className="tf-names">
+            <input value={names.a} onChange={(e) => { typed.current = true; setNames((n) => ({ ...n, a: e.target.value })); }} placeholder={SAMPLE_NAMES[0]} maxLength={20} aria-label={t("ld.wall.yours")} autoComplete="off" />
+            <em aria-hidden="true">&amp;</em>
+            <input value={names.b} onChange={(e) => { typed.current = true; setNames((n) => ({ ...n, b: e.target.value })); }} placeholder={SAMPLE_NAMES[1]} maxLength={20} aria-label={t("ld.wall.theirs")} autoComplete="off" />
+          </div>
         </div>
-        <div className="tf-shelf-ctrl">
-          <button type="button" className="tf-round" onClick={() => step(-1)} aria-label={t("ld.shelf.prev")}><ChevronLeft size={18} /></button>
-          <p className="tf-shelf-name" aria-live="polite"><b>{cur?.name}</b><span>{t(`ld.shelf.${SHELF[i].id}`)}</span></p>
-          <button type="button" className="tf-round" onClick={() => step(1)} aria-label={t("ld.shelf.next")}><ChevronRight size={18} /></button>
-        </div>
-        <button type="button" className="tf-btn line" onClick={() => openSample(SHELF[i].id)}>{t("ld.shelf.open", { name: cur?.name ?? "" })}</button>
       </div>
+      <div className="tf-show">
+        <div className="tf-glow" aria-hidden="true" />
+        <div className="tf-device">
+          <div className="tf-screen">
+            {/* the design's picture shows at once; its live page fades in over it once drawn */}
+            <img src={`/landing/inv-${cur}.jpg`} alt="" width={600} height={1298} className={shown?.id === cur ? "" : "on"} />
+            {frames.map((f) => (
+              <iframe key={f.src} src={f.src} title={t("ld.wall.frame", { name: design?.name ?? "" })}
+                className={shown?.src === f.src && f.id === cur ? "on" : ""}
+                tabIndex={shown?.src === f.src ? 0 : -1}
+                onLoad={(e) => whenDrawn(e.currentTarget, () => {
+                  setShown(f);
+                  setFrames((fs) => fs.filter((x) => x.src === f.src || fs.indexOf(x) > fs.indexOf(f)));
+                })} />
+            ))}
+          </div>
+        </div>
+        <div className="tf-picks" role="group" aria-label={t("ld.wall.pick")}>
+          {list.map((d) => (
+            <button key={d.id} type="button" className="tf-pick" aria-pressed={d.id === cur} onClick={() => pick(d.id)}>
+              <img src={`/landing/inv-${d.id}.jpg`} alt="" width={64} height={92} loading="lazy" />
+              <span>{d.name.replace(/^The /, "")}</span>
+            </button>
+          ))}
+        </div>
+        <p className="tf-cap" aria-live="polite">
+          <b>{design?.name}</b>
+          <span>{design && t(`ld.shelf.${design.id}`)}</span>
+          <small>{t("ld.wall.plan", { plan })}</small>
+        </p>
+        <button type="button" className="tf-full" onClick={openFull}>{t("ld.wall.open")}</button>
+      </div>
+      {!all && GALLERY.length > first.length && (
+        <button type="button" className="tf-more" onClick={() => setAll(true)}>{t("ld.wall.all", { n: GALLERY.length })}</button>
+      )}
     </section>
   );
 }
