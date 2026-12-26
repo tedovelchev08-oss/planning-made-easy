@@ -54,4 +54,16 @@ lines (`render_clip(..., 1080, 1350, 64)`). These sizes are meant for the graphi
 cloud's processors the clips took 15–30 minutes each at the old small size (432 × 540, 16–24
 samples): on a processor, go back to those sizes.
 
+On the laptop's RTX 2070 (2026-12-26) a 1080 × 1350 clip frame at 64 samples takes about 5 s, now that
+the scene is kept between frames and denoised on the card (it was 12 s before). Two Forms, still and
+clip, took 15 minutes at the old speed.
+
+Blender ignores packages pip installs with `--user`. Either install into Blender's own folder (needs an
+administrator terminal), or point Blender at them:
+
+```
+$env:PYTHONPATH = "C:\Users\tedov\AppData\Roaming\Python\Python313\site-packages"
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --python-use-system-env -P art\blender\concepts\twoforms.py -- both C:\Users\tedov\Desktop\Work\renders
+```
+
 `TWOFOLD_CPU=1` forces the processor, for comparing.

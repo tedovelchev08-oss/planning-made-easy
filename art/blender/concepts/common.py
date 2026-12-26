@@ -86,6 +86,13 @@ def reset(W=800, H=1000, spp=128):
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.adaptive_threshold = 0.02
     sc.cycles.use_denoising = True
+    # On the RTX 2070 a clip frame took 12 s with the card idle most of it: the scene was rebuilt
+    # and denoised on the processor every frame. These two cut it to about 5 s, same pixels.
+    sc.render.use_persistent_data = True
+    try:
+        sc.cycles.denoising_use_gpu = True
+    except AttributeError:
+        pass
     sc.cycles.max_bounces = 8
     sc.cycles.caustics_reflective = False
     sc.cycles.caustics_refractive = False
