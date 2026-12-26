@@ -42,6 +42,12 @@ of work, never the same branch on two machines at once.
    OpenJS.NodeJS.22`, user scope, then open a new terminal), clone the repo and run `npm ci`.
    Otherwise render there and commit the results from the PC or Mac.
 
+## The scripts so far
+
+`art/blender/concepts/` holds the scenes built so far (the wax seal and five invitation openings), each
+one Python script, with a README on running them on the laptop's graphics card. They were first
+rendered in a cloud session on its processors, which is 5–10 times slower.
+
 ## How we work
 
 - Claude builds scenes by writing Blender Python through the connector, renders small test frames,

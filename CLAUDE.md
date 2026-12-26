@@ -55,6 +55,15 @@ As of 2026-12-26:
   plain boxed form, the weakest part of nearly all of them. The gallery shows designs with their
   opening skipped (`&quiet=1`), except Orange Grove.
 
+- **2026-12-26 (cloud session), Blender concepts:** five openings built as scripts in
+  `art/blender/concepts/` (README: how to render on the laptop's RTX 2070): The Proof (letterpress in
+  raking light), Two Forms (two bronze half-rings whose shadows join into one ring), The Gallery Doors,
+  The Envelope (on black silk), The Campaign (brass initials, editorial), plus the wax seal and a
+  "seal sets" loader. Compared on a private artifact page; recommendation: Two Forms as the signature
+  opening, The Proof as the paper every invitation lands on, The Envelope as the familiar choice.
+  The owner hasn't chosen yet. Remote Control from a cloud session to the laptop didn't work
+  (folder "Work" listed but `not_available`, even after updating the app): run a session on the laptop.
+
 - **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
   foil, silk) on the Windows laptop (MSI GP65, RTX 2070 8 GB) through the `blender-mcp` connector. Not set up
   yet. First test: a wax seal still, then its crack-open clip, judged on a phone next to Orange Grove.

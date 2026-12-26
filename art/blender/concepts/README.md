@@ -1,0 +1,56 @@
+# Invitation concepts in Blender
+
+Six scenes, each built entirely by a Python script: no textures to download, nothing to open first.
+The scripts start from an empty Blender each time. Plan and rules: `docs/BLENDER.md`.
+
+| Script | What it is |
+|---|---|
+| `seal.py` | the first test: a wax seal with a monogram on cotton paper |
+| `proof.py` | The Proof: a letterpress card on linen; a blade of low sun crosses it, then the shutters open |
+| `twoforms.py` | Two Forms: two bronze half-rings whose shadows join into one ring on a plaster wall |
+| `doors.py` | The Gallery Doors: fluted stone doors open; the camera walks in to the card on a lectern |
+| `envelope.py` | The Envelope: on black silk, the flap lifts, the card slides out and rises |
+| `campaign.py` | The Campaign: brass Bodoni initials on travertine, oxblood plaster, window light |
+| `sealload.py` | a loader: 24 frames of wax pooling and a two-ring stamp pressing in |
+| `common.py` | shared materials (paper, travertine, plaster, brass, silk, linen), lights, camera, output |
+
+The names on the cards are samples (Ana & Boris, as in the planner's demo). On a real invitation
+the page sets the couple's own names live; they are never baked into a render.
+
+## Run them on the Windows laptop (RTX 2070)
+
+The scripts find the graphics card themselves (OptiX on an RTX card) and print
+`Rendering on OPTIX ...`. If they print `No graphics card found`, check Blender → Edit →
+Preferences → System → Cycles Render Devices.
+
+1. Once: add the three Python packages the scripts use to Blender's own Python. In PowerShell
+   (change `5.3` if your Blender is another version):
+
+   ```bash
+   & "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -m pip install scipy pillow imageio-ffmpeg
+   ```
+
+2. Render, from the repository's folder. The last word is where the files go:
+
+   ```bash
+   & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P art\blender\concepts\twoforms.py -- both C:\Users\tedov\Desktop\Work\renders
+   ```
+
+   The word after `--` is the mode:
+   - `test`: one small frame (400 × 500), to check a change quickly. Add a frame number to pick it.
+   - `still`: the full-quality still (800 × 1000), as `<name>.png`
+   - `clip`: the entry clip (432 × 540) as `<name>_frames/` and `<name>.mp4`
+   - `both`: still, then clip
+
+   The seal takes its own arguments: `seal.py <out.png> <width> <height> <samples>`.
+   `sealload.py` takes only the folder for its frames.
+
+3. To see a scene in Blender itself instead, run the script without `-b` and press F12.
+
+## Rendering bigger
+
+Sizes and samples are set at the top of each script (`reset(800, 1000, 128)`) and in its last
+lines (`render_clip(..., 432, 540, 16)`). On the graphics card, 1080 × 1350 clips at 64 samples
+are practical; on the cloud's processors the clips took 15–30 minutes each at the small size.
+
+`TWOFOLD_CPU=1` forces the processor, for comparing.
