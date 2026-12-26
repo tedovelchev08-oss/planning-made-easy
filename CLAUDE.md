@@ -50,7 +50,27 @@ As of 2026-12-26:
   all-in), "See all" adds the rest of `GALLERY` (no retired designs). A new design needs
   `public/landing/inv-<id>.jpg` (`node scripts/landing-shots.mjs`, site running on :5180) and
   `ld.shelf.<id>` in five languages; `sampleInvitation.test.ts` checks. The planner demo moved under
-  the gallery (`Together`). Orange Grove (#200) isn't in the gallery yet: add it after it merges.
+  the gallery (`Together`). Orange Grove took Riviera's place in `FIRST` (owner, same day); it is shown from
+  its closed leather cover, not skipped past it (`OPENS_ON_TAP` in `sampleInvitation.ts`), so a visitor taps
+  the book open inside the phone.
+- **2026-12-26 (Windows), `feat/orange-grove`: Orange Grove, a new Luxe studio design**, made by the
+  "one real object" method (the owner loved the prototype; draft #199 is its preview, not for merging).
+  Everything comes from one book, Volkamer's Hesperidum (Nuremberg 1714, Bavarian State Library,
+  Public Domain Mark): a leather book with the names tooled in gold and "for <guest>" from their link;
+  it opens (creak, thud and page rustle synthesised in the browser), the plate colours itself in wash by
+  wash and the names are written on its ribbon, then the pages turn (paper peels from the corner on a
+  phone; a wide screen shows spreads). Pages: title, Of the Day (schedule), Good to Know (stays,
+  travel, children, gifts + registry, dress code), Your Answer, At Table (dietary, a song, and the
+  bridge's drinks/transfer questions), a wreath that writes "Thank you, <name>", calendar file, Finis.
+  An empty page is left out of the book; with replies closed the book ends on Finis. The song is sent
+  in the note ("Song: …"); extra guests' names as `plusone_name`. Files: `public/designs/orange-grove/`
+  (`luma-orange.js` draws and binds; the bridge's own Good-to-know/registry sections are switched off
+  for it, the credit is moved into the last page's colophon). `book` pages need `touch-action: pan-y`
+  or the browser takes sideways swipes. Two own lines (`request`, `follow`) with English fallbacks.
+  Link preview: `orange-grove` look (leather crop, EB Garamond upright, new TTFs). Dictionaries v=11,
+  bridge v=28. The timed-opening test now reads every script in a design's folder.
+  Not checked: Safari/iOS (no WebKit here) and how the sounds sound on a phone speaker.
+
 
 - **2026-12-20 (Windows), `feat/guest-details`: extra reply questions and "Good to know", on every
   design.** Both live in `invitation_config.design_data` (`questions`, `goodToKnow`; shared code in

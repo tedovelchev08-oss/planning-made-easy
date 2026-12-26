@@ -22,7 +22,7 @@ const dir = join(tmpdir(), `landing-shots-${process.pid}`);
 mkdirSync(dir, { recursive: true });
 const out = join(dir, "designs.mjs");
 await build({ entryPoints: ["src/lib/sampleInvitation.ts"], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error" });
-const { GALLERY, sampleInvitation } = await import(pathToFileURL(out).href);
+const { GALLERY, OPENS_ON_TAP, sampleInvitation } = await import(pathToFileURL(out).href);
 
 const todo = GALLERY.filter((d) => !args.length || args.includes(d.id));
 const browser = await chromium.launch({ channel: "chrome" });
@@ -33,7 +33,7 @@ async function shoot(design) {
   try {
     const page = await context.newPage();
     await page.addInitScript((v) => localStorage.setItem("luma.designPreview", v), JSON.stringify({ design: design.id, invitation: sampleInvitation(design) }));
-    await page.goto(`${base}/designs/${design.id}/index.html?preview=1&quiet=1`, { waitUntil: "load" });
+    await page.goto(`${base}/designs/${design.id}/index.html?preview=1${OPENS_ON_TAP.has(design.id) ? "" : "&quiet=1"}`, { waitUntil: "load" });
     await page.waitForFunction(() => !document.documentElement.classList.contains("luma-loading"));
     await page.evaluate(() => document.fonts.ready);
     // until the first screen has settled: two looks the same, or 12 s for a design that never stops moving

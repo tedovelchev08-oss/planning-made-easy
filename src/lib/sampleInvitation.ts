@@ -6,6 +6,9 @@ const ORDER = [
   "mirror-palace", "art-deco", "liquid-gold", "palm-shadow", "map", "cinema", "inscription",
 ];
 const place = (d: StudioDesign) => { const i = ORDER.indexOf(d.id); return i < 0 ? ORDER.length : i; };
+/** designs whose opening waits on a closed cover for a tap: shown from that cover, not skipped past it */
+export const OPENS_ON_TAP = new Set(["orange-grove"]);
+
 export const GALLERY: StudioDesign[] = STUDIO_DESIGNS.filter((d) => !d.retired).sort((a, b) => place(a) - place(b));
 
 export const SAMPLE_NAMES = ["Ana", "Boris"] as const;

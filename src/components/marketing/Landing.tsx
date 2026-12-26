@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { StudioDesign } from "../../../api/_lib/studioDesigns";
-import { GALLERY, SAMPLE_NAMES, prepareSample } from "../../lib/sampleInvitation";
+import { GALLERY, OPENS_ON_TAP, SAMPLE_NAMES, prepareSample } from "../../lib/sampleInvitation";
 import { spoken, useT } from "../../lib/i18n";
 import "./landing.css";
 
@@ -201,7 +201,7 @@ function whenDrawn(frame: HTMLIFrameElement, done: () => void) {
 }
 
 /** the first seven, best-looking first (owner's order); "see all" shows the rest */
-const FIRST = ["celestial", "amalfi", "palm-springs", "riviera", "palm-shadow", "art-deco", "all-in"];
+const FIRST = ["celestial", "amalfi", "palm-springs", "orange-grove", "palm-shadow", "art-deco", "all-in"];
 
 /**
  * The gallery (A2, owner's choice): one design live in a phone, with the
@@ -239,7 +239,7 @@ export function DesignGallery() {
   useEffect(() => {
     if (!near || !design) return;
     const go = () => {
-      const f = { id: design.id, src: `${prepareSample(design, names.a, names.b, spoken(locale))}&quiet=1&k=${Date.now()}` };
+      const f = { id: design.id, src: `${prepareSample(design, names.a, names.b, spoken(locale))}${OPENS_ON_TAP.has(design.id) ? "" : "&quiet=1"}&k=${Date.now()}` };
       setFrames((fs) => [...fs.filter((x) => x.src === shownSrc.current), f]);
     };
     // a new design loads at once; typed names wait for a pause

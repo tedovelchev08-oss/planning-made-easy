@@ -1,0 +1,24 @@
+ORANGE GROVE
+============
+
+Every picture in this design comes from one book:
+
+  Johann Christoph Volkamer, Continuation der Nürnbergischen Hesperidum,
+  Nuremberg, 1714. Copy in the Bavarian State Library (Bayerische
+  Staatsbibliothek, Munich), digitised by its MDZ and marked
+  Public Domain Mark 1.0 (no known copyright).
+
+paper.jpg        a blank leaf of the book, cleaned
+headpiece.jpg    the headpiece of a chapter (a couple in an orange garden)
+stars.jpg,
+stars-mask.png   a printer's ornament
+wreath.jpg       a wreath of orange branches from a plate
+layers/line.jpg  a plate: an orange branch above a villa, as line only
+layers/wash-*,
+layers/wreath-*  that plate's and the wreath's colours, separated by hand
+                 by Twofold into washes painted in one at a time
+leather.jpg      the book's own leather binding, cropped clear of the
+                 coat of arms on its cover (the arms are not used)
+
+Everything else (the binding of pages, the gold tooling, the sounds,
+which are synthesised in the browser) is Twofold's own.
