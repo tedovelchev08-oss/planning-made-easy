@@ -53,6 +53,18 @@ As of 2026-12-27:
   retaken. Agreed next, not started: replies that belong to each design (Celestial's star first), then rebuild
   Liquid Gold, Mirror Palace, Inscription and Red Thread around real objects.
 
+- **2026-12-27 (Windows, local session), branch `claude/optimistic-lamport-jv1zpv`: Blender stills fixed, clips wait
+  for the owner's yes.** Orange Grove's spine now matches the cover (`renders\orange-grove\book.png`, `book-names.png`).
+  The five concepts have new stills in `Desktop\Work\renders\v2` (before/after pictures: `*-ba.jpg`), using the
+  CC0 library through `scanned()` in `art/blender/concepts/common.py`. Fixed: Two Forms' nub and floor; The Proof's
+  small lines (inked now) and brown foil; The Envelope's flap (opens flat under the card; no collisions on any of
+  the 96 frames); the Doors' white room, unreadable card and flutes (carved now); The Campaign's overlapping & and
+  cut B. **The old clips in `renders\*.mp4` still show the old versions: render new ones only once the owner
+  approves the stills**, started with `Win32_Process.Create`. Four materials in `art/blender/materials/liquids.py`
+  (liquid gold, champagne, glass, pearl), stills in `renders\materials`. Lessons in `art/blender/concepts/README.md`.
+  Known leftovers: the book's short gold rule breaks into dashes; the Doors lost their pool of light on the
+  floor (dark marble reflects it instead).
+
 - **2026-12-26 (Windows), `feat/gallery-review`: the gallery on a phone, and which designs it leads with.**
   The owner found the phone in the gallery "too zoomed out" and the first seven "the most basic ones".
   The phone frame was 270px wide on any phone (live page laid out at 252px, its picture shrunk to 65%).
@@ -68,8 +80,46 @@ As of 2026-12-27:
   plain boxed form, the weakest part of nearly all of them. The gallery shows designs with their
   opening skipped (`&quiet=1`), except Orange Grove.
 
+- **2026-12-26 (cloud session with the laptop), Orange Grove's book in Blender; carry on in a local session.**
+  `art/blender/orange-grove/book.py` fixed and rendered at 1080 x 1920 on the RTX 2070, 30 s each:
+  `Desktop\Work\renders\orange-grove\book.png` and `book-names.png`. **Not looked at yet** (the laptop
+  disconnected): check the desk is dark walnut, the spine tan, the gold crisp. Work on branch
+  `claude/optimistic-lamport-jv1zpv`. **The laptop's clone has the same `book.py` edits uncommitted**: fetch,
+  check that `git diff origin/claude/optimistic-lamport-jv1zpv -- art/blender/orange-grove/book.py` is empty,
+  and only then drop the local copy and fast-forward.
+  Free library in `Desktop\Work\blender-library` (not in git, 548 MB, 40 assets, all CC0 from Poly Haven and
+  ambientCG, listed in `SOURCES.txt`; `download.py` fetches more): leather, paper, marble, onyx, travertine,
+  walnut, velvet, satin, linen, gold and foil, six studio/room lights, brass candleholders, vases, a marble
+  bust, a frame, a chandelier, a pomegranate, branches. Tried so far: black walnut and `studio_small_09` on
+  the book, neither better than what it had. Next: use the paper, foil, marble and satin in the five
+  concepts (their faults are listed below) and the new invitation; make liquid gold, champagne, glass and
+  pearl as Blender materials (Mantaflow is built in). Sketchfab, Blend Swap, BlenderKit and FLIP Fluids need a
+  licence check or an account: ask the owner first.
+
+- **2026-12-26 (cloud session), Blender concepts:** five openings built as scripts in
+  `art/blender/concepts/` (README: how to render on the laptop's RTX 2070): The Proof (letterpress in
+  raking light), Two Forms (two bronze half-rings whose shadows join into one ring), The Gallery Doors,
+  The Envelope (on black silk), The Campaign (brass initials, editorial), plus the wax seal and a
+  "seal sets" loader. Compared on a private artifact page; recommendation: Two Forms as the signature
+  opening, The Proof as the paper every invitation lands on, The Envelope as the familiar choice.
+  The owner hasn't chosen yet. Remote Control from a cloud session to the laptop didn't work
+  (folder "Work" listed but `not_available`, even after updating the app): run a session on the laptop.
+  **Then (cloud session with the laptop attached, same day):** it works once the laptop's Claude app
+  has Settings → Claude Code → Remote Control → "Let cloud sessions use this computer" on. Rendered at
+  1080 × 1350 (stills 256 samples, clips 64) into `Desktop\Work\renders` (not in git): Two Forms 896 s
+  (before the speed fix), The Proof 312 s, The Envelope 419 s, The Gallery Doors 515 s, The Campaign 350 s. Speed fix in `common.py`: persistent data
+  and GPU denoising, 12 s to 5.3 s a frame, same pixels. Seen: no noise or fireflies; **The Envelope's
+  flap passes through the card** around frames 60–80 (it stops at 42° and stays raised); a bronze nub on
+  Two Forms' back block; The Proof's two small lines break up in the paper grain; the Doors room blows out
+  to white haze once open (final card barely readable) and the doors' fluting never shows; in The
+  Campaign the & stands into the A's right foot and the B is cut at the frame's right edge in the clip. Renders started from
+  the Claude app die when the laptop's connection drops: start them with `Win32_Process.Create`, and
+  install the packages with `pip --target` (a `--user` install from the app goes to its private AppData).
+  The laptop dropped the connection often while rendering; reading the full-size PNGs seemed to set it off
+  (small JPEG contact sheets didn't).
+
 - **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
-  foil, silk) on the Windows laptop with the RTX 3060 Ti through the `blender-mcp` connector. Not set up
+  foil, silk) on the Windows laptop (MSI GP65, RTX 2070 8 GB) through the `blender-mcp` connector. Not set up
   yet. First test: a wax seal still, then its crack-open clip, judged on a phone next to Orange Grove.
 
 - **2026-12-26 (Windows), `fix/flaky-tests`: three tests that failed only in the full run.**

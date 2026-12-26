@@ -23,8 +23,9 @@ scans (the Orange Grove method).
 
 ## Which computer
 
-Render on the **Windows laptop with the RTX 3060 Ti**: Cycles with OptiX is several times faster
-than a basic Apple M-chip, and its denoiser gives clean frames with fewer samples. Its 8 GB of video
+Render on the **Windows laptop** (MSI GP65 Leopard: i7-10750H, 16 GB, **NVIDIA RTX 2070, 8 GB**). The
+2070 has ray-tracing cores, so Cycles with OptiX is several times faster than its processor or a
+basic Apple M-chip, and its denoiser gives clean frames with fewer samples. Its 8 GB of video
 memory is plenty for invitation-sized scenes. A Mac with an Apple Silicon chip also works (Cycles on
 Metal), but more slowly.
 
@@ -40,6 +41,12 @@ of work, never the same branch on two machines at once.
 3. To put renders into the designs from that laptop too: install git, Node 22 (`winget install
    OpenJS.NodeJS.22`, user scope, then open a new terminal), clone the repo and run `npm ci`.
    Otherwise render there and commit the results from the PC or Mac.
+
+## The scripts so far
+
+`art/blender/concepts/` holds the scenes built so far (the wax seal and five invitation openings), each
+one Python script, with a README on running them on the laptop's graphics card. They were first
+rendered in a cloud session on its processors, which is 5–10 times slower.
 
 ## How we work
 
