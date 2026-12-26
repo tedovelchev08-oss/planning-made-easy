@@ -6,7 +6,7 @@ Live: https://planning-made-easy.vercel.app (no own domain yet).
 
 Read before designing or writing copy: `PRODUCT.md` (who it's for, plans, brand commitments) and
 `DESIGN.md` (tokens, type, components). Operations: `docs/GO-LIVE.md`, `docs/RUNBOOK.md`,
-`docs/ENVIRONMENTS.md`, `docs/BACKEND.md`.
+`docs/ENVIRONMENTS.md`, `docs/BACKEND.md`. Making invitation pieces in Blender: `docs/BLENDER.md`.
 
 ## Two computers, one project
 
@@ -39,6 +39,10 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 ## Status (update at the end of every session)
 
 As of 2026-12-26:
+
+- **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
+  foil, silk) on the Windows laptop with the RTX 3060 Ti through the `blender-mcp` connector. Not set up
+  yet. First test: a wax seal still, then its crack-open clip, judged on a phone next to Orange Grove.
 
 - **2026-12-26 (Windows), `fix/flaky-tests`: three tests that failed only in the full run.**
   `luma-bridge.test.ts`: every `boot()` runs a fresh copy of the bridge and the old copies lived on,
