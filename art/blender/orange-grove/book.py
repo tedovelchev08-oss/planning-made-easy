@@ -341,7 +341,7 @@ def area(name, loc, target, energy, size, color):
     return l
 
 # the key: a low, warm window to the upper left, raking across the tooling
-key = area("Key", (-0.60, 0.50, 0.26), (0.0, 0.0, 0.0), 60, 0.30, (1.0, 0.84, 0.66))
+key = area("Key", (-0.60, 0.50, 0.26), (0.0, 0.0, 0.0), 7, 0.30, (1.0, 0.84, 0.66))
 key.data.spread = math.radians(28)        # a pool of light on the book; the desk falls into shadow
 # a faint cool fill from the right so the shadow side of the cover isn't black
 area("Fill", (0.6, -0.3, 0.5), (0, 0, 0), 3, 0.6, (0.85, 0.88, 1.0))
