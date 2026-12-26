@@ -38,7 +38,19 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-26:
+As of 2026-12-27:
+
+- **2026-12-27 (Windows, local session), branch `claude/optimistic-lamport-jv1zpv`: Blender stills fixed, clips wait
+  for the owner's yes.** Orange Grove's spine now matches the cover (`renders\orange-grove\book.png`, `book-names.png`).
+  The five concepts have new stills in `Desktop\Work\renders\v2` (before/after pictures: `*-ba.jpg`), using the
+  CC0 library through `scanned()` in `art/blender/concepts/common.py`. Fixed: Two Forms' nub and floor; The Proof's
+  small lines (inked now) and brown foil; The Envelope's flap (opens flat under the card; no collisions on any of
+  the 96 frames); the Doors' white room, unreadable card and flutes (carved now); The Campaign's overlapping & and
+  cut B. **The old clips in `renders\*.mp4` still show the old versions: render new ones only once the owner
+  approves the stills**, started with `Win32_Process.Create`. Four materials in `art/blender/materials/liquids.py`
+  (liquid gold, champagne, glass, pearl), stills in `renders\materials`. Lessons in `art/blender/concepts/README.md`.
+  Known leftovers: the book's short gold rule breaks into dashes; the Doors lost their pool of light on the
+  floor (dark marble reflects it instead).
 
 - **2026-12-26 (Windows), `feat/gallery-review`: the gallery on a phone, and which designs it leads with.**
   The owner found the phone in the gallery "too zoomed out" and the first seven "the most basic ones".

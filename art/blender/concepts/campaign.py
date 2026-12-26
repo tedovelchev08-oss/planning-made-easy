@@ -10,17 +10,17 @@ world((0.60, 0.40, 0.32), 0.12)
 
 WALL_Y = 0.42
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, WALL_Y, 2), rotation=(math.radians(90), 0, 0))
-bpy.context.active_object.data.materials.append(plaster("Oxblood", (0.155, 0.030, 0.028), (0.19, 0.042, 0.036), 0.9))
-ground(travertine("Floor", (0.40, 0.33, 0.25), (0.48, 0.40, 0.31), 0.5, 0.5), 10)
+bpy.context.active_object.data.materials.append(scanned("Oxblood", "Plaster001", 1.1, tint=(0.165, 0.026, 0.025), sat=0.0, contrast=1.3, rough=(0.8, 0.95), bump=0.4, depth=0.002))
+ground(scanned("Floor", "Travertine009", 1.4, tint=(0.62, 0.55, 0.46), sat=0.5, rough=(0.4, 0.65), bump=0.2, depth=0.001), 10)
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0.16, 0.13))
 bench = bpy.context.active_object
 bench.scale = (1.5, 0.42, 0.26)
 bpy.ops.object.transform_apply(scale=True)
 bv = bench.modifiers.new("bv", "BEVEL"); bv.width = 0.003; bv.segments = 3
-bench.data.materials.append(travertine("Bench", (0.66, 0.58, 0.46), (0.76, 0.68, 0.55), 1.5, 0.45))
+bench.data.materials.append(scanned("Bench", "Travertine009", 0.75, tint=(0.88, 0.84, 0.77), sat=0.55, rough=(0.40, 0.65), bump=0.35, depth=0.0015, offset=(0.2, 0.1, 0.3)))
 
 font = bpy.data.fonts.load(BODONI)
-gold = brass("Brass", (0.86, 0.64, 0.36), 0.20)
+gold = brass("Brass", (0.88, 0.60, 0.28), 0.20)       # brushed: a scanned gold was tried and looked flat and pale here
 def letter(ch, x, size, y=0.16):
     cu = bpy.data.curves.new(ch, "FONT")
     cu.body = ch
@@ -36,9 +36,21 @@ def letter(ch, x, size, y=0.16):
     o.location = (x, y, 0.26 + 0.018)
     o.data.materials.append(gold)
     return o
-letter("A", -0.275, 0.46)
-letter("&", 0.0, 0.30, 0.10)
-letter("B", 0.275, 0.46)
+# all three on one line, with equal gaps between their real edges: the & used to stand 6 cm in front,
+# and seen from the left it slid over the A's foot
+GAP = 0.050
+row = [letter("A", 0, 0.46), letter("&", 0, 0.30), letter("B", 0, 0.46)]
+bpy.context.view_layer.update()
+def edges(o):
+    xs = [(o.matrix_world @ mathutils.Vector(c)).x for c in o.bound_box]
+    return min(xs), max(xs)
+total = sum(b - a for a, b in map(edges, row)) + GAP * (len(row) - 1)
+at = -total / 2
+for o in row:
+    lo, hi = edges(o)
+    o.location.x += at - lo
+    at += hi - lo + GAP
+print("letters: %.3f m wide" % total, flush=True)
 
 # the window: an occluding wall with six panes, set between the sun and the bench
 AZ0, AZ1, EL = 222.0, 236.0, 24.0
@@ -57,10 +69,16 @@ def window():
     return root
 win = window()
 s = sun("Sun", AZ0, EL, strength=6.5, angle=0.6, color=(1.0, 0.82, 0.62))
+# two dim panels exactly where the letters' flat faces mirror toward the camera: the brass shows them as a
+# gradient that slides as the camera tracks. With nothing there the faces render black. They stand on
+# the letters' side of the window wall (which would hide them) and the camera doesn't see them.
+for nm, x, w, e in (("Softbox", -0.36, 0.30, 0.22), ("Softbox2", 0.42, 0.34, 0.16)):
+    p = area(nm, (x, -1.2, 0.40), (x, 0.16, 0.45), size=(w, 0.85), energy=e, color=(1.0, 0.89, 0.76))
+    p.visible_camera = False
 TGT = mathutils.Vector((0.0, 0.3, 0.45))
 
 F_END = 84
-cam = camera((-0.35, -2.6, 0.62), (0, 0.2, 0.47), lens=85, fstop=4.0)
+cam = camera((-0.35, -2.6, 0.62), (0, 0.2, 0.47), lens=74, fstop=4.0)          # 74, not 85: the B was cut at the right edge
 for f in range(1, F_END + 1):
     t = ease_io((f - 1) / (F_END - 1))
     az = AZ0 + (AZ1 - AZ0) * t

@@ -1,5 +1,6 @@
 """Shared helpers for the invitation concept scenes. Units are metres, so depth of field and
-light falloff behave as they would on a real table. Everything is procedural: no downloads."""
+light falloff behave as they would on a real table. Procedural materials, plus CC0 scans from the library
+beside the repository (`scanned`)."""
 import math, os, subprocess, sys
 import numpy as np
 import bpy, bmesh, mathutils
@@ -351,6 +352,64 @@ def silk(name="Silk", color=(0.012, 0.011, 0.010)):
     return m
 
 
+# ------------------------------------------------------------------ scanned materials
+# CC0 scans from Poly Haven and ambientCG, kept beside the repository (never in it):
+# Desktop/Work/blender-library, listed in its SOURCES.txt. TWOFOLD_LIBRARY points elsewhere.
+LIBRARY = os.environ.get("TWOFOLD_LIBRARY") or os.path.join(os.path.dirname(REPO), "blender-library")
+
+
+def scan_file(asset, kind):
+    """kind: color | rough | height | metal -> the file, whichever site's naming it uses"""
+    d = os.path.join(LIBRARY, "textures", asset)
+    ends = {"color": ("_Color.jpg", "_diff_2k.jpg"), "rough": ("_Roughness.jpg", "_rough_2k.jpg"),
+            "height": ("_Displacement.jpg", "_disp_2k.jpg"), "metal": ("_Metalness.jpg", "_metal_2k.jpg")}[kind]
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith(ends):
+            return os.path.join(d, f)
+    raise FileNotFoundError("%s map of %s is not in %s: run its download.py" % (kind, asset, LIBRARY))
+
+
+def scan_tex(n, l, asset, kind, vec):
+    t = n.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(scan_file(asset, kind), check_existing=True)
+    if kind != "color":
+        t.image.colorspace_settings.name = "Non-Color"
+    t.projection = "BOX"; t.projection_blend = 0.15
+    l.new(vec, t.inputs["Vector"])
+    return t
+
+
+def scanned(name, asset, tile, tint=(1, 1, 1), sat=1.0, val=1.0, contrast=1.0, rough=(0.4, 0.7), bump=0.3, depth=0.001,
+            metal=0.0, rot=(0, 0, 0), offset=(0, 0, 0)):
+    """a real surface from the library, box-mapped at true size: tile = metres one scan covers.
+    Apply the object's scale first, or the scan is stretched with it. Relief comes from the height map
+    as bump, which needs no UVs."""
+    m, n, l, b = principled(name, tint, rough[0], metal)
+    tc = n.new("ShaderNodeTexCoord")
+    mp = n.new("ShaderNodeMapping"); mp.vector_type = "POINT"
+    mp.inputs["Scale"].default_value = (1 / tile,) * 3
+    mp.inputs["Rotation"].default_value = [math.radians(a) for a in rot]
+    mp.inputs["Location"].default_value = offset
+    l.new(tc.outputs["Object"], mp.inputs["Vector"])
+    v = mp.outputs["Vector"]
+    if not metal:
+        c = scan_tex(n, l, asset, "color", v)
+        bc = n.new("ShaderNodeBrightContrast"); bc.inputs["Contrast"].default_value = contrast - 1
+        hs = n.new("ShaderNodeHueSaturation")
+        hs.inputs["Saturation"].default_value = sat; hs.inputs["Value"].default_value = val
+        mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1
+        l.new(c.outputs["Color"], bc.inputs["Color"]); l.new(bc.outputs["Color"], hs.inputs["Color"])
+        l.new(hs.outputs["Color"], mx.inputs["A"]); mx.inputs["B"].default_value = (*tint, 1)
+        l.new(mx.outputs["Result"], b.inputs["Base Color"])
+    r = scan_tex(n, l, asset, "rough", v)
+    mr = n.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = rough
+    l.new(r.outputs["Color"], mr.inputs["Value"]); l.new(mr.outputs["Result"], b.inputs["Roughness"])
+    if bump:
+        h = scan_tex(n, l, asset, "height", v)
+        bump_from(n, l, b, h.outputs["Color"], bump, depth)
+    return m
+
+
 # ------------------------------------------------------------------ paper
 def text_mask(w_px, h_px, items, blur=0.8):
     """items: (text, font path, size as a fraction of height, cx, cy as fractions); returns float [h, w]"""
@@ -364,14 +423,25 @@ def text_mask(w_px, h_px, items, blur=0.8):
     return gaussian_filter(a, blur) if blur else a
 
 
-def paper_maps(w_px, h_px, seed=0, deckle=False):
-    """cotton paper: cloudy formation + short fibres -> height; tone; optional deckle alpha"""
-    form = smooth_noise((h_px, w_px), 6, 21 + seed) * 0.6 + smooth_noise((h_px, w_px), 22, 22 + seed) * 0.4
-    fib = Image.new("L", (w_px, h_px), 0)
+def scan_height(asset, w_px, h_px, across=1.0):
+    """a scan's height map as an array of our size, zero mean, unit deviation; across = how many scans fit the width"""
+    im = Image.open(scan_file(asset, "height")).convert("L")
+    t = max(8, int(w_px / across))
+    a = np.asarray(im.resize((t, t), Image.LANCZOS), np.float32)
+    a = np.tile(a, (h_px // t + 1, w_px // t + 1))[:h_px, :w_px]
+    a = a - gaussian_filter(a, w_px / 12)          # grain only: no slow waves across the sheet
+    return a / (a.std() + 1e-9)
+
+
+def paper_maps(w_px, h_px, seed=0, deckle=False, sheet="Paper001"):
+    """cotton paper: the relief of a scanned sheet plus short fibres -> height; tone; optional deckle alpha"""
+    k = w_px / 1300                                # fibres and edges keep their size at any resolution
+    fw, fh = int(w_px / k), int(h_px / k)
+    fib = Image.new("L", (fw, fh), 0)
     fd = ImageDraw.Draw(fib)
     fr = np.random.default_rng(23 + seed)
-    for _ in range(int(w_px * h_px / 90)):
-        x0, y0 = fr.uniform(0, w_px), fr.uniform(0, h_px)
+    for _ in range(int(fw * fh / 90)):
+        x0, y0 = fr.uniform(0, fw), fr.uniform(0, fh)
         a = fr.uniform(0, np.pi)
         L = fr.uniform(4, 16)
         pts = [(x0, y0)]
@@ -380,14 +450,15 @@ def paper_maps(w_px, h_px, seed=0, deckle=False):
             x0 += np.cos(a) * L / 3; y0 += np.sin(a) * L / 3
             pts.append((x0, y0))
         fd.line(pts, fill=int(fr.uniform(60, 150)), width=1)
-    fibres = gaussian_filter(np.asarray(fib, np.float32) / 255.0, 0.7)
-    height = 0.6 * (gaussian_filter(form, 2) * 0.5 + 0.5) + 0.4 * fibres
-    tone = 1 + 0.02 * smooth_noise((h_px, w_px), 40, 26 + seed)
+    fib = fib.resize((w_px, h_px), Image.BICUBIC)
+    fibres = gaussian_filter(np.asarray(fib, np.float32) / 255.0, 0.7 * k)
+    height = 0.5 + 0.13 * np.clip(scan_height(sheet, w_px, h_px, 0.85), -3, 3) + 0.25 * fibres
+    tone = 1 + 0.015 * smooth_noise((h_px, w_px), 40 * k, 26 + seed)
     alpha = np.ones_like(height)
     if deckle:
         yy, xx = np.mgrid[0:h_px, 0:w_px].astype(np.float32)
-        dist = np.minimum.reduce([xx, w_px - 1 - xx, yy, h_px - 1 - yy])
-        rough = smooth_noise((h_px, w_px), 7, 24) * 3.5 + smooth_noise((h_px, w_px), 26, 25) * 8 + fibres * 2.5
+        dist = np.minimum.reduce([xx, w_px - 1 - xx, yy, h_px - 1 - yy]) / k
+        rough = smooth_noise((h_px, w_px), 7 * k, 24) * 3.5 + smooth_noise((h_px, w_px), 26 * k, 25) * 8 + fibres * 2.5
         body = smoothstep(16, 24, dist + rough)
         fringe = smoothstep(9, 17, dist + rough) * np.clip(0.35 + 1.2 * fibres, 0, 1)
         alpha = np.maximum(body, fringe * 0.85)
@@ -450,12 +521,13 @@ def card_material(name, maps_img, cream=(0.84, 0.75, 0.58), deboss=0.0, foil=Non
     if foil or ink:
         if foil:
             g = n.new("ShaderNodeBsdfPrincipled")
-            g.inputs["Base Color"].default_value = (0.93, 0.70, 0.36, 1)
+            g.inputs["Base Color"].default_value = (0.90, 0.58, 0.21, 1)
             g.inputs["Metallic"].default_value = 1.0
             g.inputs["Roughness"].default_value = 0.24
-            wr = n.new("ShaderNodeTexNoise"); wr.inputs["Scale"].default_value = 4000; wr.inputs["Detail"].default_value = 2
-            gb = n.new("ShaderNodeBump"); gb.inputs["Strength"].default_value = 0.2; gb.inputs["Distance"].default_value = 0.00002
-            l.new(wr.outputs["Fac"], gb.inputs["Height"]); l.new(gb.outputs["Normal"], g.inputs["Normal"])
+            # hot-stamped foil: the crinkle of a real foil scan, fine enough to break up the reflection
+            wr = scan_tex(n, l, "Foil002", "height", coords(n, l, 1 / 0.06))
+            gb = n.new("ShaderNodeBump"); gb.inputs["Strength"].default_value = 0.25; gb.inputs["Distance"].default_value = 0.00003
+            l.new(wr.outputs["Color"], gb.inputs["Height"]); l.new(gb.outputs["Normal"], g.inputs["Normal"])
         else:
             g = n.new("ShaderNodeBsdfPrincipled")
             g.inputs["Base Color"].default_value = (*ink_color, 1)
@@ -524,25 +596,31 @@ def render_clip(dirpath, name, f0, f1, W, H, spp, fps=24):
     print("WROTE", mp4, flush=True)
 
 
-INVITE_LINES = [
-    ("together with their families", CORM_L, 0.024, 0.5, 0.19),
+INVITE_NAMES = [                                   # blind pressed: no ink, only the bite of the type
     ("Ana", CORM_I, 0.125, 0.5, 0.325),
     ("&", CORM_I, 0.07, 0.5, 0.435),
     ("Boris", CORM_I, 0.125, 0.5, 0.535),
-    ("request the pleasure of your company", CORM_L, 0.024, 0.5, 0.655),
+]
+INVITE_SMALL = [                                   # small type is inked: pressed blind, it sank into the paper's grain
+    ("together with their families", EBG, 0.0245, 0.5, 0.19),
+    ("request the pleasure of your company", EBG, 0.0245, 0.5, 0.655),
 ]
 INVITE_FOIL = [
-    ("the twelfth of June, two thousand twenty-seven", CORM_I, 0.028, 0.5, 0.735),
-    ("Villa Ariana, Sofia", CORM_L, 0.024, 0.5, 0.79),
+    ("the twelfth of June, two thousand twenty-seven", EBG_I, 0.0275, 0.5, 0.735),
+    ("Villa Ariana, Sofia", EBG, 0.0245, 0.5, 0.79),
 ]
 
 
-def invite_card(name="Card", w=0.127, h=0.178, thick=0.0011, px=(1300, 1820), seed=1, deckle=False):
-    """the letterpress card: names debossed, the day in gold foil. Sample names, as in the planner's demo."""
+def invite_card(name="Card", w=0.127, h=0.178, thick=0.0011, px=(2600, 3644), seed=1, deckle=False, ink=0.80, names_tone=0.10):
+    """the letterpress card: names pressed blind, small lines in warm grey ink, the day in gold foil.
+    Sample names, as in the planner's demo. names_tone > 0 darkens the pressed names a little."""
     ht, tone, alpha = paper_maps(*px, seed=seed, deckle=deckle)
-    deb = text_mask(*px, INVITE_LINES, 1.6)
-    fm = text_mask(*px, INVITE_FOIL, 0.6)
-    deb = np.maximum(deb, fm * 0.6)
+    big, small, fm = text_mask(*px, INVITE_NAMES, 2.6), text_mask(*px, INVITE_SMALL, 1.0), text_mask(*px, INVITE_FOIL, 0.9)
+    deb = np.maximum.reduce([big, small * 0.35, fm * 0.5])
+    # the press flattens the sheet under the type, and a little around it
+    press = np.clip(np.maximum.reduce([big, small, fm]) + 0.8 * gaussian_filter(np.maximum(small, fm), 9), 0, 1)
+    ht = ht * (1 - 0.9 * press) + float(ht.mean()) * 0.9 * press
+    tone = tone * (1 - ink * small) * (1 - names_tone * big)
     img = image_from(name + "Maps", [ht, tone, deb, fm])
     mat = card_material(name, img, deboss=1.0, foil=True, bump_strength=1.0, deboss_distance=0.0008, paper_amt=0.4)
     return card(name, w, h, thick, mat)

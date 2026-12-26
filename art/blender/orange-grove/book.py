@@ -217,6 +217,9 @@ def leather_mat(tool_png):
     return m
 
 
+SPINE_VALUE = 0.46      # darker than the cover's 0.55: the spine faces the key light head-on
+
+
 def plain_leather_mat():
     """the spine, edges and back: the same calf without tooling"""
     m, nt, b = node_mat("LeatherPlain")
@@ -225,9 +228,16 @@ def plain_leather_mat():
     col.projection = "BOX"; col.projection_blend = 0.3
     nor = img_node(nt, tex("leather_nor"), False, uv); nor.projection = "BOX"; nor.projection_blend = 0.3
     hs = nt.nodes.new("ShaderNodeHueSaturation")
-    hs.inputs["Hue"].default_value = 0.515; hs.inputs["Saturation"].default_value = 0.95
-    hs.inputs["Value"].default_value = 0.40
-    nt.links.new(col.outputs[0], hs.inputs["Color"]); nt.links.new(hs.outputs[0], b.inputs["Base Color"])
+    hs.inputs["Hue"].default_value = 0.515; hs.inputs["Saturation"].default_value = 0.72
+    hs.inputs["Value"].default_value = SPINE_VALUE
+    nt.links.new(col.outputs[0], hs.inputs["Color"])
+    # the same old-calf layer as the cover: without it the spine stayed orange beside the red-brown cover
+    old = img_node(nt, os.path.join(OG, "leather.jpg"), True, mapping(nt, (7.7, 3.5, 7.7), "Object"))
+    old.projection = "BOX"; old.projection_blend = 0.3
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "SOFT_LIGHT"
+    mix.inputs[0].default_value = 0.85
+    nt.links.new(hs.outputs[0], mix.inputs[6]); nt.links.new(old.outputs[0], mix.inputs[7])
+    nt.links.new(mix.outputs[2], b.inputs["Base Color"])
     nmap = nt.nodes.new("ShaderNodeNormalMap"); nmap.inputs["Strength"].default_value = 0.8
     nt.links.new(nor.outputs[0], nmap.inputs["Color"]); nt.links.new(nmap.outputs[0], b.inputs["Normal"])
     # The camera sees the spine's side at a grazing angle, where a glossy surface mirrors the key

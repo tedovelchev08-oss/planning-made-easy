@@ -35,8 +35,9 @@ To look at the scene in Blender, run it without `-b` and press F12; the camera, 
 
 At full size the gold rules and tooled names are crisp and the leather grain is fine. The pale desk,
 the haze on the cover and the near-white spine are fixed (flat faces were shaded as if curved, the
-lights were too strong, and the spine was too glossy). Those last fixes were judged on 540 x 960
-tests; the full-size renders made with them still need a look.
+lights were too strong, and the spine was too glossy). The spine now has the cover's old-calf layer and
+matches it (2026-12-27; it was orange before). Judged at full size, still and names. Left: the short
+rule under the names breaks into dashes, and the inner hairline is a little rough up close.
 
 `black_walnut_veneer_01` was tried for the desk: its fine ridges look like corrugated card at this
 scale, so `smoked_walnut_veneer` stays.

@@ -7,34 +7,20 @@ mode, out = args()
 sc = reset(1080, 1350, 256)
 world((0.03, 0.028, 0.025), 0.25)
 
-CW, CH = 0.127, 0.178
-PX = 1300, 1820
-ht, tone, _ = paper_maps(*PX, seed=1)
-lines = [
-    ("together with their families", CORM_L, 0.024, 0.5, 0.19),
-    ("Ana", CORM_I, 0.125, 0.5, 0.325),
-    ("&", CORM_I, 0.07, 0.5, 0.435),
-    ("Boris", CORM_I, 0.125, 0.5, 0.535),
-    ("request the pleasure of your company", CORM_L, 0.024, 0.5, 0.655),
-]
-foil = [
-    ("the twelfth of June, two thousand twenty-seven", CORM_I, 0.028, 0.5, 0.735),
-    ("Villa Ariana, Sofia", CORM_L, 0.024, 0.5, 0.79),
-]
-deb = text_mask(*PX, lines, 1.6)
-fm = text_mask(*PX, foil, 0.6)
-deb = np.maximum(deb, fm * 0.6)  # foil is stamped in too
-img = image_from("card", [ht, tone, deb, fm])
-mat = card_material("Card", img, deboss=1.0, foil=True, bump_strength=1.0, deboss_distance=0.0008, paper_amt=0.4)
-c = card("Card", CW, CH, 0.0011, mat)
+c = invite_card()
 c.location.z = 0.0011
 c.rotation_euler.z = math.radians(-3.5)
 
-ground(linen("Linen", (0.013, 0.012, 0.011)), 3)
+cloth = scanned("Linen", "rough_linen", 0.09, tint=(0.042, 0.040, 0.037), sat=0.0, rough=(0.7, 0.95), bump=0.6, depth=0.0003, rot=(0, 0, 8))
+cloth.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = 0.15
+ground(cloth, 3)
 
 s = sun("Sun", 172, 13, strength=7, angle=0.5)
-# a soft ceiling, out of frame, for the foil to catch
+# a soft ceiling, out of frame
 ceil = area("Ceiling", (0.05, -0.35, 0.9), (0, 0, 0), size=(0.8, 0.5), energy=6, color=(1, 0.93, 0.84))
+# a dim panel where a mirror lying on the card would show it to the camera: it turns the foil gold
+# instead of brown. Dim, because foil shows it directly: at 6 W the gold went white.
+glow = area("FoilGlow", (-0.04, 0.34, 0.9), (0, 0, 0), size=(0.20, 0.30), energy=0.36, color=(1, 0.86, 0.66))
 # two shutter boards between the sun and the table; the slit between them is the blade of light
 def board(name):
     bpy.ops.mesh.primitive_cube_add(size=1)

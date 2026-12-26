@@ -1,15 +1,18 @@
 # Invitation concepts in Blender
 
-Six scenes, each built entirely by a Python script: no textures to download, nothing to open first.
-The scripts start from an empty Blender each time. Plan and rules: `docs/BLENDER.md`.
+Six scenes, each built entirely by a Python script: nothing to open first. The scripts start from an
+empty Blender each time. The five openings use CC0 scans (paper, linen, satin, plaster, travertine,
+marble, foil, metal) from `Desktop/Work/blender-library`, a folder beside the repository and never in
+it: run its `download.py` once, or point `TWOFOLD_LIBRARY` at another copy. `scanned()` in `common.py`
+turns any of them into a material at true size. Plan and rules: `docs/BLENDER.md`.
 
 | Script | What it is |
 |---|---|
 | `seal.py` | the first test: a wax seal with a monogram on cotton paper |
-| `proof.py` | The Proof: a letterpress card on linen; a blade of low sun crosses it, then the shutters open |
+| `proof.py` | The Proof: a letterpress card on linen, names pressed blind, small lines inked, the day in foil; a blade of low sun crosses it, then the shutters open |
 | `twoforms.py` | Two Forms: two bronze half-rings whose shadows join into one ring on a plaster wall |
 | `doors.py` | The Gallery Doors: fluted stone doors open; the camera walks in to the card on a lectern |
-| `envelope.py` | The Envelope: on black silk, the flap lifts, the card slides out and rises |
+| `envelope.py` | The Envelope: on black silk, the flap opens right over and lies flat, the card slides out over it and rises |
 | `campaign.py` | The Campaign: brass Bodoni initials on travertine, oxblood plaster, window light |
 | `sealload.py` | a loader: 24 frames of wax pooling and a two-ring stamp pressing in |
 | `common.py` | shared materials (paper, travertine, plaster, brass, silk, linen), lights, camera, output |
@@ -70,3 +73,17 @@ $env:PYTHONPATH = "C:\Users\tedov\Desktop\Work\renders\pylib"
 ```
 
 `TWOFOLD_CPU=1` forces the processor, for comparing.
+
+## Learned while fixing them (2026-12-27)
+
+- **Foil and brass show what they face.** Each needs a dim panel where a mirror lying there would show
+  it to the camera (`FoilGlow`, `Softbox`), and nothing bright beside it. Too bright and gold goes white.
+- **Small type can't be pressed blind**: the paper's grain is as deep as the letters. Ink it.
+- **A real envelope's flap grows out of the front sheet**, so once open it lies under the card.
+- **Flutes and other relief you should see must be geometry**, lit from the side; as a bump map they vanish.
+- Apply an object's scale before giving it a `scanned()` material, or the scan stretches.
+- The Campaign keeps its procedural brushed brass: a scanned gold looked flat and pale on it.
+
+Full stills at 1080 x 1350, 256 samples: 9 to 45 s each on the RTX 2070.
+
+The four materials (liquid gold, champagne, glass, pearl) are in `../materials/liquids.py`.

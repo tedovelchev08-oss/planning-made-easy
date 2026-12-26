@@ -32,31 +32,35 @@ def half_ring(name, keep_left, centre, mat):
     return o
 
 
-bronze = principled("Bronze", (0.30, 0.20, 0.12), 0.42, 1.0)
-m, n, l, b = bronze
-rough_var(n, l, b, 0.36, 0.55, 40)
+# patinated bronze: the wear comes from a real metal scan
+m = scanned("Bronze", "Metal042A", 0.35, tint=(0.30, 0.20, 0.12), rough=(0.30, 0.62), bump=0.15, depth=0.0004, metal=1.0)
 half_ring("FormA", True, c1, m)
 half_ring("FormB", False, c2, m)
 
 
-def plinth(name, x, y, h, w=0.26):
+def plinth(name, x, y, h, w=0.26, d=0.26, offset=(0, 0, 0)):
     bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, h / 2))
     o = bpy.context.active_object
     o.name = name
-    o.scale = (w, w, h)
+    o.scale = (w, d, h)
+    bpy.ops.object.transform_apply(scale=True)      # so the stone keeps its true size
     bv = o.modifiers.new("bv", "BEVEL"); bv.width = 0.002; bv.segments = 3
-    o.data.materials.append(travertine("Plinth" + name, (0.62, 0.55, 0.45), (0.74, 0.67, 0.56), 2.0, 0.6))
+    # travertine cut across the bed, so its bands lie level, as in a quarried block
+    o.data.materials.append(scanned("Plinth" + name, "Travertine009", 0.55, tint=(0.86, 0.84, 0.80), sat=0.55,
+                                    rough=(0.45, 0.7), bump=0.35, depth=0.0015, offset=offset))
     return o
 
 
-plinth("P1", c1.x, c1.y, c1.z - R - r * 0.6)
-plinth("P2", c2.x, c2.y, c2.z - R - r * 0.6)
+plinth("P1", c1.x, c1.y, c1.z - R - r * 0.6, offset=(0.3, 0.1, 0.37))
+# 4 cm wider, to the right: the back half-ring's cut end used to peek out past this block as a nub
+plinth("P2", c2.x + 0.02, c2.y, c2.z - R - r * 0.6, w=0.30)
 
-# floor: honed travertine slabs; wall: lime plaster
-ground(travertine("Floor", (0.48, 0.40, 0.30), (0.60, 0.51, 0.39), 0.6, 0.5), 8)
+# floor: one honed slab of real travertine, its veins running away from us; wall: lime plaster
+ground(scanned("Floor", "Travertine009", 1.7, tint=(0.70, 0.66, 0.60), sat=0.38, contrast=0.75, rough=(0.38, 0.6), bump=0.2, depth=0.001,
+               rot=(0, 0, 68)), 8)
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 1.1, 2), rotation=(math.radians(90), 0, 0))
 wall = bpy.context.active_object
-wall.data.materials.append(plaster("Wall", (0.66, 0.60, 0.51), (0.74, 0.68, 0.58), 0.7))
+wall.data.materials.append(scanned("Wall", "Plaster001", 1.6, tint=(0.90, 0.82, 0.70), rough=(0.8, 0.95), bump=0.35, depth=0.002))
 
 s = sun("Sun", AZ0, EL, strength=5.5, angle=1.4, color=(1.0, 0.86, 0.70))
 F_END = 72
