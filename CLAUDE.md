@@ -38,7 +38,19 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-20:
+As of 2026-12-26:
+
+- **2026-12-26 (Windows), `feat/design-gallery`: a new home page opening and design gallery** (owner's
+  choices "4C" and "A2"). Opening (`Hero` in `Landing.tsx`): no card, the gold-foil headline straight
+  on the silk rings photo; on a phone the rings come first, the words under them. The folded card
+  (`FoldHero`) is gone. Gallery (`DesignGallery`, `#invitations`): one design live in a phone frame
+  (iframe, `prepareSample()` in `src/lib/sampleInvitation.ts`), the visitor's typed names reload it
+  after 600 ms, little named cards to pick, a backdrop blurred from the design's picture. Order is
+  best-looking first (`FIRST`: celestial, amalfi, palm-springs, riviera, palm-shadow, art-deco,
+  all-in), "See all" adds the rest of `GALLERY` (no retired designs). A new design needs
+  `public/landing/inv-<id>.jpg` (`node scripts/landing-shots.mjs`, site running on :5180) and
+  `ld.shelf.<id>` in five languages; `sampleInvitation.test.ts` checks. The planner demo moved under
+  the gallery (`Together`). Orange Grove (#200) isn't in the gallery yet: add it after it merges.
 
 - **2026-12-20 (Windows), `feat/guest-details`: extra reply questions and "Good to know", on every
   design.** Both live in `invitation_config.design_data` (`questions`, `goodToKnow`; shared code in
