@@ -35,3 +35,10 @@ At the sharper settings: letters 816 s, figures 73 s, merge 124 s, pour 622 s ta
 `pack_deco.py <renders/deco> public/designs/art-deco/assets [public/og/bg/art-deco.jpg]`.
 Brass seen from straight above mirrors only what is overhead: give it a studio (HDRI), not a lamp, or it goes black.
 The panel is cut in nine by CSS `border-image`, so one picture fits a form of any height.
+
+## The Picture House (`cinema_house.py`, `cinema_parts.py`, `pack_cinema.py`)
+
+`cinema_house.py <tall|wide> <out> [frame] [cut]`: the curtain and the lit screen, 84 frames (tall 407 s, wide 449 s on the
+RTX 2070); `cut` leaves the screen see-through, so a couple's photo can play behind the velvet.
+`cinema_parts.py <bulbs|bulbsoff|slot|ticket|case|film|board|drape> <out>`: the page's own objects, 6 to 13 s each, drawn at
+1 mm = 1 phone pixel. Then `pack_cinema.py <renders/cinema> public/designs/cinema/assets [public/og/bg/cinema.jpg]`.

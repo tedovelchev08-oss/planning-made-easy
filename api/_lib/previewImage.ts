@@ -70,7 +70,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   "all-in": look({ ground: "#0f3b2a", image: "all-in", ink: "#f3f0e8", accent: "#ecd391", names: { font: "DM Serif Display" }, label: { font: "Work Sans", caps: true, tracking: 0.3 } }),
   glasshouse: look({ ground: "linear-gradient(160deg, #f1f4ee 0%, #dfe8dc 100%)", ink: "#17251b", accent: "#2f5741", names: { font: "Sora", weight: 300 }, label: { font: "Archivo", caps: true, tracking: 0.3 } }),
   "liquid-gold": look({ ground: "#050403", image: "liquid-gold", ink: "#efe6d4", accent: "#d6b36a", names: { font: "Bodoni Moda" }, label: { font: "Manrope", caps: true, tracking: 0.34 } }),
-  cinema: look({ ground: "radial-gradient(circle at 50% 30%, #2a1f12 0%, #0b0908 70%)", ink: "#f2ead9", accent: "#c99b4c", names: { font: "Bodoni Moda" }, label: { font: "Space Mono", caps: true, tracking: 0.3 } }),
+  cinema: look({ ground: "#e9d6ab", image: "cinema", ink: "#24110d", accent: "#a3142a", names: { font: "Bodoni Moda" }, label: { font: "Jost", caps: true, tracking: 0.2 } }),
   map: look({ ground: "#3b2c20", image: "map", card: { paper: "#eef0e7", edge: "#14304f" }, ink: "#14304f", accent: "#a8323a", names: { font: "Playfair Display", caps: true, tracking: 0.04 }, label: { font: "Azeret Mono", caps: true, tracking: 0.24 } }),
   inscription: look({ ground: "#ddded9", image: "inscription", ink: "#3d3831", accent: "#a3301f", names: { font: "Cinzel", caps: true, tracking: 0.08 }, label: { font: "Libre Franklin", caps: true, tracking: 0.3 } }),
   plaster: look({ ground: "#e9dccb", image: "plaster", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),

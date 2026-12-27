@@ -49,17 +49,24 @@ As of 2026-12-27:
   beam with a floor dial whose hand follows the page and drops a directory board. Real fields stay underneath, so
   the bridge, keyboards and screen readers still work. `luma-refine.css` clears field backgrounds with !important:
   start selectors with `.dc #rsvp-form`. Its AI-made pictures are gone.
-  **Proposed for the rest (owner hasn't chosen):** Red Thread: buttons sewn on / a spool unwinding. Inscription: a wax tablet
-  and stylus / Roman milestones. Liquid Gold: a seal poured in gold / a gold bead running along a wire. Mirror Palace:
-  written on a breathed-on mirror, a candle lit per guest / a chandelier lighting candle by candle. Celestial: hang
-  your own star / the moon crossing the bar. Picture House: a box-office window and ticket roll / a film leader. All In:
-  push your chips in / a card shoe. The Crossing: a ship's telegraph / a compass tape. Riviera: stamp and post
-  the card / a striped awning. Amalfi: glazed tiles that turn over / a tile painted per section. Palm Springs: hotel
-  key and register / key tags. The Tide: a message in a bottle, shells to count / the waterline rising. Palm Shadow:
-  a sundial / shutters opening. Orange Grove is already a book.
+  **Red Thread, Inscription, Liquid Gold and Mirror Palace keep today's replies and top rows** (owner, after seeing pictures:
+  "i don't want them to look so identical"). The mistake to avoid: one layout (heading, name, two round buttons, a row of
+  six, a note, send) dressed four ways. Each design must work in its own way. Show a picture before building.
+  **Picture House is done** (whole page; owner: "not only the RSVP form, everything"): from now on rebuild the whole
+  invitation each time. Next: All In (chips pushed over the line), The Crossing (a boat sailed to the harbour), then
+  Celestial, Riviera, Amalfi, Palm Springs, The Tide, Palm Shadow. Orange Grove is a book: leave it.
   **Later, only once all the current invitations are remade, new designs:** Heaven / angels / paradise; flowers / gardens;
   a wedding venue; slots / casino (All In already has the playing cards, so this one is the slot machine itself: reels
   that spin and land on the names and the date); plus other original ideas of ours.
+
+- **2026-12-27 (Windows), `feat/blender-invitations`: The Picture House rebuilt whole** (`public/designs/cinema`;
+  `art/blender/invitations/cinema_house.py`, `cinema_parts.py`). Opening: velvet curtains draw apart (film, tall and wide),
+  a 3-2-1 leader, the names projected; a hero photo plays behind the velvet (`house-*.webp` is a cut-out). Story on 35 mm film
+  over a light table, the day as a poster in a brass case, the schedule on a letter board, photos on a strip pulled sideways,
+  the credits rolling on the same screen (they name the guest after a yes). Top row: a lit marquee whose words follow the
+  page. Reply: tickets pulled from a brass slot, one per guest with a name on each; the real fields stay underneath, and a no
+  is a rain check. The old AI-made `curtains.jpg` is gone. Bridge v=30, dictionaries v=12. `#tf-asks` is `display:contents`:
+  measure `.tf-ask`, not it. Not checked on a real phone or in Safari.
 
 - **2026-12-27 (Windows), `feat/blender-invitations` (on top of `feat/full-sample-wedding` and the Blender branch):
   Liquid Gold and Mirror Palace rebuilt around Blender objects.** Owner: no photos until ElevenLabs is paid for;
