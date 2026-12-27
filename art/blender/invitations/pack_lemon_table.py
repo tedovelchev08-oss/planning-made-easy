@@ -20,5 +20,4 @@ i = warm(cut(op("fruit"), 20)); i = i.crop(i.getchannel("A").point(lambda v: 255
 i = warm(cut(op("tiles"), 60)); save(i.resize((1360, 680), Image.LANCZOS), out, "tiles", 84)
 t = np.asarray(op("linen").convert("RGB").resize((900, 900), Image.LANCZOS), float); m = t.mean((0, 1)); save(Image.fromarray((m * 0 + np.array((240, 235, 224)) * (1 + (t / m - 1) * .8)).clip(0, 255).astype(np.uint8)), out, "linen", 62)
 s = np.asarray(op("shade").convert("L").filter(ImageFilter.GaussianBlur(3)).resize((700, round(700 * 5 / 3)), Image.LANCZOS), float); a = np.clip(1 - s / np.percentile(s, 92), 0, 1); a = a / a.max(); save(Image.fromarray(np.dstack([np.full_like(a, 58), np.full_like(a, 66), np.full_like(a, 88), a * 255]).astype(np.uint8)), out, "shade", 60)
-if len(sys.argv) > 3: i = grade(op("lunch-wide")); k = 1200 / i.width * 1.16; i = i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS); x = (i.width - 1200) // 2; i.crop((x, i.height - 648, x + 1200, i.height - 18)).save(sys.argv[3], quality=88)
 sizes(out)

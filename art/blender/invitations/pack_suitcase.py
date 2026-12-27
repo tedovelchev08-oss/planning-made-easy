@@ -18,5 +18,4 @@ t = np.asarray(op("table").convert("RGB").resize((900, 900), Image.LANCZOS), flo
 a = op("art").convert("RGB"); w, h = a.size; save(a.crop((round(w * .024), round(h * .032), round(w * .976), round(h * .70))).resize((1300, round(1300 * (h * .668) / (w * .952))), Image.LANCZOS), out, "view", 80)
 import glob
 p = np.asarray(Image.open(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../blender-library/textures/Paper003/*Color*"))[0]).convert("L").resize((800, 800), Image.LANCZOS), float); p /= p.mean(); save(Image.fromarray(((1 + (p - 1) * 1.2)[..., None] * (238, 232, 216)).clip(0, 255).astype(np.uint8)), out, "paper", 60)
-if len(sys.argv) > 3: i = grade(op("open-wide", ".jpg")); k = 1200 / i.width * 1.42; i = i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS); x = round(i.width * .508 - 600); i.crop((x, 40, x + 1200, 670)).save(sys.argv[3], quality=88)
 sizes(out)

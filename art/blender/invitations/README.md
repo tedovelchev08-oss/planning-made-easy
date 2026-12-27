@@ -74,3 +74,12 @@ still, so a page can be built before its long renders are done; run the packer a
   nothing modern (a television) is behind the table.
 - A film and the still that follows it only match if the film is converted to bt709 and tagged so; the packers do both.
 - Names go on in the page, by the corners the render script prints: never bake a couple's names in.
+
+`link_pictures.py <renders> public/og/bg [design ...]` frames the ground of the shared link's picture for Palm Shadow,
+Celestial, Palm Springs, The Tide, Riviera and Amalfi. The names and the day are drawn over its middle, so each crop
+keeps something calm there. The tide's bottle is rendered twice (`bottle`, and with `shade`, saved as
+`bottle-shade.png`): clear paper from one, the glass's shadow from the other.
+
+Render times on the RTX 2070 (final quality, seconds): the tide's films 1558 (tall), 1746 (wide), 940 (the reply's wave);
+the suitcase's 1442 and 1404; one picture of the lemon table about 150, its plates 73 to 166; the motel's lit
+signs 1195 (tall) and about 1800 (wide); the sunlit wall 1259 and 1879.

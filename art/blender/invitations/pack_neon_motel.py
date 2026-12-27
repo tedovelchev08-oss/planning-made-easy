@@ -21,5 +21,4 @@ t = Image.open(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__))
 nor = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../blender-library/textures/white_stucco/*nor*"))
 if nor: n = np.asarray(Image.open(nor[0]).convert("RGB").resize((900, 900), Image.LANCZOS), float); a = a * (1 + ((n[..., 1:2] - 127) / 127) * 1.5 - ((n[..., :1] - 127) / 127) * .8)      # the last light rakes across it
 save(Image.fromarray((np.array([78, 50, 74]) * a).clip(0, 255).astype(np.uint8)), out, "wall", 70)
-if len(sys.argv) > 3: w = op("on-wide").convert("RGB"); w = w.resize((1500, 844), Image.LANCZOS); w.crop((150, 100, 1350, 730)).save(sys.argv[3], quality=88)
 sizes(out)

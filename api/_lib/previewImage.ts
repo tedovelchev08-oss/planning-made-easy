@@ -56,6 +56,8 @@ export interface Look {
   accent: string;
   /** "The wedding of" in the ink, when the accent is too pale to read on the ground */
   quietEyebrow?: boolean;
+  /** how far above the middle the words sit, for a picture whose calm part is its upper half */
+  lift?: number;
   names: Type;
   label: Type;
 }
@@ -66,7 +68,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   celestial: look({ ground: "#0B1026", image: "celestial", ink: "#fff6e2", accent: "#ffdc9f", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
   "mirror-palace": look({ ground: "#0a0a0a", image: "mirror-palace", ink: "#f4f0e8", accent: "#d9c08a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Inter", caps: true, tracking: 0.34 } }),
   "red-thread": look({ ground: "#f6efe1", image: "red-thread", ink: "#2f1219", accent: "#a8323a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Outfit", caps: true, tracking: 0.3 } }),
-  riviera: look({ ground: "#5b86a8", image: "riviera", ink: "#fff3da", accent: "#fcce5e", names: { font: "Gloock" }, label: { font: "Josefin Sans" } }),
+  riviera: look({ ground: "#5b86a8", image: "riviera", lift: 84, ink: "#fff3da", accent: "#fcce5e", names: { font: "Gloock" }, label: { font: "Josefin Sans" } }),
   "all-in": look({ ground: "#0f3b2a", image: "all-in", ink: "#f3f0e8", accent: "#ecd391", names: { font: "DM Serif Display" }, label: { font: "Work Sans", caps: true, tracking: 0.3 } }),
   glasshouse: look({ ground: "linear-gradient(160deg, #f1f4ee 0%, #dfe8dc 100%)", ink: "#17251b", accent: "#2f5741", names: { font: "Sora", weight: 300 }, label: { font: "Archivo", caps: true, tracking: 0.3 } }),
   "liquid-gold": look({ ground: "#050403", image: "liquid-gold", ink: "#efe6d4", accent: "#d6b36a", names: { font: "Bodoni Moda" }, label: { font: "Manrope", caps: true, tracking: 0.34 } }),
@@ -182,7 +184,7 @@ export function previewTree(lk: Look, words: Words, image?: string): Node {
 
   const content = el(
     "div",
-    { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: lk.ink, position: "relative" },
+    { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: lk.ink, position: "relative", marginTop: lk.lift ? -2 * lk.lift : undefined },
     [
       el("div", { display: "flex", ...label, fontSize: 24, color: lk.quietEyebrow ? lk.ink : lk.accent, opacity: lk.quietEyebrow ? 0.72 : 1, marginBottom: 22 }, words.eyebrow),
       el("div", { display: "flex", flexDirection: "column", alignItems: "center", ...names, fontSize: sizes.size, lineHeight: 1.04 }, nameLines),
