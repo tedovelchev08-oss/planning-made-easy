@@ -552,7 +552,7 @@ const text: Record<string, string> = {
   "ld.shelf.b": "Each one is its own.",
   "ld.shelf.celestial": "the sky over your venue, that night",
   "ld.shelf.palm-springs": "your initials set in the pool",
-  "ld.shelf.art-deco": "brass gates on a lacquer plaque",
+  "ld.shelf.art-deco": "brass doors onto an ivory hall",
   "ld.shelf.riviera": "a postcard from the coast",
   "ld.shelf.tide": "a card the sea washes clean",
   "ld.shelf.orange-grove": "a garden book from 1714, bound in leather",

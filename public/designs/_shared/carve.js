@@ -159,12 +159,14 @@
     while ((node = walk.nextNode())) {
       var s = getComputedStyle(node.parentElement), up = s.textTransform === 'uppercase';
       c.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+      var bold = parseFloat(s.webkitTextStrokeWidth) || 0; if (bold) { c.lineWidth = bold; c.lineJoin = 'round'; } // a hairline face can be given weight in the CSS
       var m = c.measureText('H'), up1 = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent, i = 0;
       Array.from(node.nodeValue).forEach(function (chr) {
         range.setStart(node, i); range.setEnd(node, i + chr.length); i += chr.length;
         if (!chr.trim()) return;
         var r = range.getBoundingClientRect();
-        c.fillText(up ? chr.toLocaleUpperCase(document.documentElement.lang || undefined) : chr, r.left, r.top + (r.height - up1 - down) / 2 + up1);
+        var glyph = up ? chr.toLocaleUpperCase(document.documentElement.lang || undefined) : chr, base = r.top + (r.height - up1 - down) / 2 + up1;
+        c.fillText(glyph, r.left, base); if (bold) c.strokeText(glyph, r.left, base);
       });
     }
     var made = heights(c, W, H); if (!made) return null;

@@ -37,7 +37,7 @@
     <!-- Builder chrome (drawer tabs, editor layout). Shared by every design. -->
     <link rel="stylesheet" href="../_shared/wedding-ui.css?v=46">
     <!-- The rebuilt layout: lacquer, brass, marble and gold leaf, photographed -->
-    <link rel="stylesheet" href="deco.css?v=4">
+    <link rel="stylesheet" href="deco.css?v=6">
     <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
     <style>
         html.luma-loading { background: #F5F9F6; }
@@ -65,71 +65,40 @@
 
     <!-- Creator / Customizer Top Control Bar -->
     <!-- Glass Header Nav -->
-    <header class="fixed top-0 inset-x-0 z-40 bg-cream/90 backdrop-blur-md border-b border-gold/15 transition-all duration-300">
-        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
-            <a href="#" class="shrink-0 font-serif text-xl tracking-widest text-charcoal font-light flex items-center gap-2">
-                <span id="nav-initial-1" data-field="initial1">E</span> <span class="font-script text-2xl text-gold">&</span> <span id="nav-initial-2" data-field="initial2">D</span>
-            </a>
-
-            <!-- Navigation Links -->
-            <nav class="main-nav-scroll hidden md:flex items-center gap-8 font-sans text-xs uppercase tracking-[0.2em] text-warmgray font-medium flex-1 min-w-0 justify-center">
-                <a href="#details" class="shrink-0 hover:text-gold transition">When and where</a>
-                <a href="#our-story" class="shrink-0 hover:text-gold transition">Our story</a>
-                <a href="#schedule" class="shrink-0 hover:text-gold transition">The evening</a>
-                <a href="#rsvp" class="shrink-0 hover:text-gold transition">Reply</a>
-            </nav>
-
-            <div class="shrink-0 flex items-center gap-2">
-                <a href="#rsvp" class="nowrap nav-reply">
-                    Reply
-                </a>
-            </div>
-        </div>
+    <!-- THE LINTEL: the beam over the lift. The brass dial's hand moves with the page; a tap drops the directory (deco.js) -->
+    <header class="dc-lintel">
+        <span hidden><span id="nav-initial-1" data-field="initial1"></span><span id="nav-initial-2" data-field="initial2"></span></span>
+        <p class="dc-floor" aria-hidden="true"></p>
+        <button type="button" class="dc-lift" aria-expanded="false" aria-controls="dc-board" aria-label="Menu"><i class="dc-hand"></i></button>
+        <a href="#rsvp" class="nav-reply">Reply</a>
+        <nav id="dc-board" class="dc-board" hidden>
+            <a href="#details">When and where</a>
+            <a href="#our-story">Our story</a>
+            <a href="#schedule">The evening</a>
+            <a href="#rsvp">Reply</a>
+        </nav>
     </header>
 
     <!-- REALISTIC 3D UNSEALING ENVELOPE INTRO OVERLAY -->
     <!-- ART DECO REVEAL
-         Two full-height gates sweep apart to uncover the invitation behind
-         them. The timings below are read by wedding-core.js, so this design
+         Two brass lift doors slide apart onto the hall their names are
+         inlaid in (deco.js). The timings below are read by wedding-core.js, so this design
          controls its own pacing without the core knowing anything about
          gates. Element ids (#envelope-overlay, #envelope-box-el) are the
          contract the core binds to. -->
-    <div id="envelope-overlay" data-reveal-ms="2200" data-fade-ms="900"
+    <div id="envelope-overlay" data-reveal-ms="3500" data-fade-ms="600"
          class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-all duration-1000">
 
         <div class="deco-scene envelope-3d-scene cursor-pointer" role="button" tabindex="0"
              aria-label="Open your invitation" onclick="openEnvelope()" onkeydown="handleEnvelopeKeydown(event)">
             <div id="envelope-box-el" class="deco-gates">
 
-                <!-- What sits behind the gates -->
-                <div class="deco-reveal">
-                    <div class="deco-reveal-inner">
-                        <span class="deco-eyebrow">Together with their families</span>
-                        <h2 id="envelope-names" data-field="coupleNames" class="deco-names">Emma &amp; Daniel</h2>
-                        <div class="deco-rule"><span></span><i></i><span></span></div>
-                        <p id="envelope-subtext" data-field="dateAndPlace" class="deco-meta">April 17, 2027 • Sonoma Valley</p>
-                    </div>
-                </div>
-
-                <!-- The gates themselves -->
-                <div class="deco-gate deco-gate-left">
-                    <div class="deco-gate-face">
-                        <div class="deco-rays"></div>
-                        <div class="deco-chevrons"></div>
-                    </div>
-                    <div class="deco-gate-edge"></div>
-                </div>
-                <div class="deco-gate deco-gate-right">
-                    <div class="deco-gate-face">
-                        <div class="deco-rays"></div>
-                        <div class="deco-chevrons"></div>
-                    </div>
-                    <div class="deco-gate-edge"></div>
-                </div>
+                <!-- The doors: a film (deco.js gives it its source, tall for a phone, wide for a laptop) -->
+                <video id="decoFilm" class="deco-film" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+                <span hidden><span id="envelope-names" data-field="coupleNames"></span><span id="envelope-subtext" data-field="dateAndPlace"></span></span>
 
                 <!-- Centre medallion, split by the parting gates -->
                 <div id="wax-seal-el" class="deco-medallion">
-                    <div class="deco-medallion-ring"></div>
                     <span id="wax-seal-initials" data-field="initials" class="deco-monogram">E&amp;D</span>
                 </div>
             </div>
@@ -157,18 +126,18 @@
 
     <!-- ============================================================
          ART DECO, rebuilt in its own materials: ivory card stock, a
-         black lacquer plaque on a brass sunburst, Nero Marquina marble
-         and gold leaf, all photographed. Symmetry and stepped corners
-         carry the period; nothing is drawn to imitate a material.
+         stepped plaster hall with a brass sun, black marble and brass,
+         all modelled and rendered in Blender (art/blender/invitations).
+         Symmetry and stepped corners carry the period.
          The element ids below are the ones wedding-core.js and the
          bridge fill, so the engine still does the work.
          ============================================================ -->
     <main class="dc">
 
-        <!-- THE PLATE: their names on a lacquer plaque, set into brass -->
+        <!-- THE HALL: their names inlaid in the end wall, over a brass sun -->
         <section id="hero" class="dc-hero">
             <figure class="dc-plate reveal">
-                <div class="dc-plaque">
+                <div class="dc-wall">
                     <p class="dc-eyebrow">Together with their families</p>
                     <h1 class="dc-names">
                         <span id="hero-partner1" data-field="partner1"></span>
@@ -279,6 +248,7 @@
                 </form>
 
                 <div id="rsvp-success" class="hidden dc-done">
+                    <div class="dc-sunrise" aria-hidden="true"><i></i></div>
                     <span id="rsvp-success-icon-wrap" hidden><i id="rsvp-success-icon" class="fas fa-check"></i></span>
                     <h3 id="rsvp-success-heading" class="dc-h">Thank you.</h3>
                     <p id="rsvp-success-message"></p>
@@ -318,5 +288,7 @@
          and all designs inherit it. Loaded after the data block above because
          it reads invitationData. -->
     <script src="../_shared/wedding-core.js?v=47"></script>
+    <script src="../_shared/carve.js?v=4"></script>
+    <script src="deco.js?v=2"></script>
 </body>
 </html>

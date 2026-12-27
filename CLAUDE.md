@@ -40,6 +40,27 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-27:
 
+- **Owner's wishes, 2026-12-27.**
+  **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that
+  invitation's own world, never a boxed form and an "A & B / Reply" bar.
+  **Art Deco is done and is the example** (`deco.js`, `deco.css`; `art/blender/invitations/deco_doors.py`, `deco_parts.py`):
+  brass lift doors slide open (film) onto an ivory stepped hall, names inlaid in gold; the reply is the lift's brass
+  panel (call buttons for yes and no, a floor dial for how many, lamps for the extra questions); the top row is a marble
+  beam with a floor dial whose hand follows the page and drops a directory board. Real fields stay underneath, so
+  the bridge, keyboards and screen readers still work. `luma-refine.css` clears field backgrounds with !important:
+  start selectors with `.dc #rsvp-form`. Its AI-made pictures are gone.
+  **Proposed for the rest (owner hasn't chosen):** Red Thread: buttons sewn on / a spool unwinding. Inscription: a wax tablet
+  and stylus / Roman milestones. Liquid Gold: a seal poured in gold / a gold bead running along a wire. Mirror Palace:
+  written on a breathed-on mirror, a candle lit per guest / a chandelier lighting candle by candle. Celestial: hang
+  your own star / the moon crossing the bar. Picture House: a box-office window and ticket roll / a film leader. All In:
+  push your chips in / a card shoe. The Crossing: a ship's telegraph / a compass tape. Riviera: stamp and post
+  the card / a striped awning. Amalfi: glazed tiles that turn over / a tile painted per section. Palm Springs: hotel
+  key and register / key tags. The Tide: a message in a bottle, shells to count / the waterline rising. Palm Shadow:
+  a sundial / shutters opening. Orange Grove is already a book.
+  **Later, only once all the current invitations are remade, new designs:** Heaven / angels / paradise; flowers / gardens;
+  a wedding venue; slots / casino (All In already has the playing cards, so this one is the slot machine itself: reels
+  that spin and land on the names and the date); plus other original ideas of ours.
+
 - **2026-12-27 (Windows), `feat/blender-invitations` (on top of `feat/full-sample-wedding` and the Blender branch):
   Liquid Gold and Mirror Palace rebuilt around Blender objects.** Owner: no photos until ElevenLabs is paid for;
   "use the blender stuff to improve the invitations". Scripts in `art/blender/invitations/` (README there).

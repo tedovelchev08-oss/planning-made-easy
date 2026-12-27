@@ -27,3 +27,11 @@ Learned here:
 - `gold_flow.py ... from=20` renders only that frame and later; `thread.py knot` carries on where it was stopped.
 
 At the sharper settings: letters 816 s, figures 73 s, merge 124 s, pour 622 s tall and 869 s wide, pools 369 s and 367 s.
+
+## Art Deco (`deco_doors.py`, `deco_parts.py`, `pack_deco.py`)
+
+`deco_doors.py <tall|wide> <out> [test]`: the lift doors and the hall, 84 frames (tall 278 s, wide 313 s on the RTX 2070).
+`deco_parts.py <marble|rule|medal|panel|off|lit|dial|hand> <out>`: the page's own objects, 6 to 18 s each. Then
+`pack_deco.py <renders/deco> public/designs/art-deco/assets [public/og/bg/art-deco.jpg]`.
+Brass seen from straight above mirrors only what is overhead: give it a studio (HDRI), not a lamp, or it goes black.
+The panel is cut in nine by CSS `border-image`, so one picture fits a form of any height.

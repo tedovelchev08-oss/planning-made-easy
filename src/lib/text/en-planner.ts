@@ -502,7 +502,7 @@ const text: Record<string, string> = {
   "sd.A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out": "A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out",
   "sd.Your invitation lies half buried on the sand until a wave comes in and washes it clean": "Your invitation lies half buried on the sand until a wave comes in and washes it clean",
   "sd.Green shutters open onto the sea; your names are painted on a glazed plaque in a limewashed wall, framed in majolica": "Green shutters open onto the sea; your names are painted on a glazed plaque in a limewashed wall, framed in majolica",
-  "sd.Brass gates part on a lacquer plaque: ivory card stock, marble and gold leaf, in the spirit of 1925": "Brass gates part on a lacquer plaque: ivory card stock, marble and gold leaf, in the spirit of 1925",
+  "sd.Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925": "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925",
   "sd.A desert hotel at golden hour: your initials in gold-leaf mosaic on the pool floor, light off the water on the walls, and a cabana card that is stamped and sealed": "A desert hotel at golden hour: your initials in gold-leaf mosaic on the pool floor, light off the water on the walls, and a cabana card that is stamped and sealed",
   "sd.Late sun on a limestone wall and the shadow of a palm that drifts across the page as your guests read": "Late sun on a limestone wall and the shadow of a palm that drifts across the page as your guests read",
   "sd.A portrait of one of you": "A portrait of one of you",
