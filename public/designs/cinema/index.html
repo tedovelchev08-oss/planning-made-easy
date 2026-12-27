@@ -31,7 +31,7 @@
      this design; wedding-design.css loads after it so The Picture House always wins,
      and wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=13">
-<link rel="stylesheet" href="wedding-design.css?v=20">
+<link rel="stylesheet" href="wedding-design.css?v=21">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=13">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -51,11 +51,11 @@
      THE PICTURE HOUSE · the invitation itself
      The curtain, the screen, the film, the poster case, the lobby board, the
      ticket slot and the marquee are rendered in Blender
-     (art/blender/invitations/cinema_house.py and cinema_parts.py).
+     (art/blender/invitations/cinema_grand.py and cinema_parts.py).
      design.js pours the couple's details into this markup.
 ============================================================ -->
 
-<!-- the opening: the curtain draws apart (a film), then the leader counts in -->
+<!-- the opening: one unbroken shot, from the projector through the theatre to the screen -->
 <div id="intro" role="presentation">
   <video id="houseFilm" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
   <button id="skipBtn" type="button">Skip Intro</button>
@@ -69,14 +69,15 @@
   <nav class="mq-list" id="menuLinks" aria-label="Sections" hidden></nav>
 </header>
 
+<audio id="bg-music-audio" loop preload="none"></audio>
+<button id="music-toggle-btn" onclick="toggleMusic()" class="tune" style="display:none;" aria-label="Toggle background music"><i class="fas fa-music" id="music-toggle-icon" aria-hidden="true"></i></button>
+
 <main id="main">
 
-  <!-- the screen: its last curtain picture is the ground, the couple's photo plays behind the velvet -->
+  <!-- the screen: the couple are written on it in light, over their photograph if there is one -->
   <section id="hero" class="house">
     <div class="house-photo" id="heroBg" aria-hidden="true"></div>
-    <div class="house-velvet" aria-hidden="true"></div>
     <div class="house-screen">
-      <div class="leader" aria-hidden="true"><span id="leaderNum">3</span></div>
       <div class="title">
         <p class="t-line" id="heroEyebrow" data-edit="heroEyebrow" data-edit-label="The opening slate"></p>
         <h1 class="t-names">
@@ -202,7 +203,6 @@
         <p class="cr-end">The End</p>
         <p class="cr-date" data-sync="date"></p>
       </div></div>
-      <div class="house-velvet" aria-hidden="true"></div>
     </div>
   </section>
 </main>
@@ -267,7 +267,7 @@ let invitationData = {
 <script src="../_shared/wedding-core.js?v=15"></script>
 <!-- This design only: the opening sequence, the reveal engine, the tear, and the
      seam onto the shared core. Loaded after the core so it can override by name. -->
-<script src="design.js?v=21"></script>
+<script src="design.js?v=22"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it
      leaves to its old builder. -->

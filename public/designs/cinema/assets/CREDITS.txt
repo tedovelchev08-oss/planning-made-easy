@@ -2,7 +2,7 @@ THE PICTURE HOUSE
 =================
 
 Every picture and film here was made for Twofold in Blender
-(art/blender/invitations/cinema_house.py, cinema_parts.py, pack_cinema.py).
+(art/blender/invitations/cinema_grand.py, cinema_parts.py, pack_cinema.py).
 The surfaces use CC0 textures from Poly Haven and ambientCG: no credit needed.
 
 No photographs of people ship with this design: they are the couple's own.

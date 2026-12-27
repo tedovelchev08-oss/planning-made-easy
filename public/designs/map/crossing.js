@@ -64,7 +64,7 @@ function pinned(src, alt, i) { var f = make('span', 'pinned'), m = make('img'); 
    Where the chart's open sea lands in each render (desk-<shape>.json), so
    real letters lie on it as if they had been there when it was taken. */
 var SEA = {
-  tall: { ratio: 9 / 16, at: [[.10652, .31672], [.95792, .31915], [1.06396, .44414], [.00375, .44447]] },
+  tall: { ratio: 9 / 16, at: [[.10637, .31672], [.9581, .31915], [1.06418, .44414], [.00356, .44447]] },
   wide: { ratio: 16 / 9, at: [[.31239, .23082], [.66978, .22072], [.72292, .39044], [.27235, .41209]] }
 }, LETTER = [[.1125, .5743], [.8875, .5743], [.9231, .7425], [.0769, .7425]], shape = '';
 function lay(el, to, w, h, ew, eh) {
@@ -84,7 +84,7 @@ function fit() {
   var now = W > H ? 'wide' : 'tall', c = SEA[now], w = Math.max(W, H * c.ratio), h = w / c.ratio, plate = $('plate');
   if (now !== shape) { shape = now; root.setAttribute('data-desk', now); $('deskStill').src = 'assets/desk-' + now + '.webp'; }
   plate.style.width = w + 'px'; plate.style.height = h + 'px'; lay($('ink'), c.at, w, h, 1000, 390);
-  shrink(document.querySelector('.nm'), 780, 178, 54); all('.ink p', function (p) { shrink(p, 780, parseFloat(getComputedStyle(p).fontSize), 26); });
+  shrink(document.querySelector('.nm'), 730, 178, 54); all('.ink p', function (p) { shrink(p, 730, parseFloat(getComputedStyle(p).fontSize), 26); });
   var L = $('letter'); if (L.clientWidth) lay($('hand'), LETTER, L.clientWidth, L.clientHeight, 600, 150);
 }
 

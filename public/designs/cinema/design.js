@@ -1,8 +1,8 @@
 /* ============================================================
    THE PICTURE HOUSE
    ------------------------------------------------------------
-   An evening at a small cinema. The curtain draws apart (a film rendered in
-   Blender) on a lit screen, the leader counts in and the couple's names are
+   A night at a gilded picture house. One unbroken shot (a film rendered in
+   Blender) flies from the projector to the screen, where the couple's names are
    projected; the page then goes from the light table to the lobby, to the
    ticket slot, and back to the screen for the credits.
    The shared core owns `invitationData` and calls the render functions at the
@@ -111,29 +111,23 @@ function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
 function finishIntro() {
   if (over) return; over = true;
   timers.forEach(clearTimeout); timers = [];
-  intro.classList.add('done'); document.body.style.overflow = '';
-  hero.classList.remove('counting'); hero.classList.add('on');
+  intro.classList.add('done'); document.body.style.overflow = ''; hero.classList.add('on');
   setTimeout(function () { try { film.pause(); } catch (e) {} intro.hidden = true; }, 600);
-}
-function countIn() {
-  intro.classList.add('open'); hero.classList.add('counting');
-  ['3', '2', '1'].forEach(function (n, i) { later(i * 620, function () { setText('leaderNum', n); }); });
-  later(1860, finishIntro);
 }
 function runIntro() {
   if (over) return;
   document.body.style.overflow = 'hidden'; scrollTo(0, 0);
   var began = false;
-  function on() { if (began) return; began = true; later(3420, countIn); }
+  function on() { if (began) return; began = true; later(3500, function () { intro.classList.add('near'); }); later(5850, finishIntro); }
   function off() { if (began) return; began = true; finishIntro(); }      // a film that can't play: straight to the screen
-  film.poster = 'assets/shut-' + shape + '.webp'; film.src = 'assets/curtain-' + shape + '.mp4';
+  film.poster = 'assets/first-' + shape + '.webp'; film.src = 'assets/theatre-' + shape + '.mp4';
   var p = film.play(); if (p && p.then) p.then(on, off); else on();
   later(3000, off);
 }
 $('skipBtn').addEventListener('click', finishIntro);
 if (RM || QUIET || EDIT) finishIntro();
 else if (root.classList.contains('luma-loading')) {
-  film.poster = 'assets/shut-' + shape + '.webp';
+  film.poster = 'assets/first-' + shape + '.webp';
   /* start once guests can see the page, not while their details load */
   var seen = new MutationObserver(function () {
     if (root.classList.contains('luma-loading')) return;
@@ -141,7 +135,7 @@ else if (root.classList.contains('luma-loading')) {
   });
   seen.observe(root, { attributes: true, attributeFilter: ['class'] });
 } else runIntro();
-window.resetEnvelopeIntro = function () { over = false; intro.hidden = false; intro.classList.remove('done', 'open'); hero.classList.remove('on', 'counting'); runIntro(); };
+window.resetEnvelopeIntro = function () { over = false; intro.hidden = false; intro.classList.remove('done', 'near'); hero.classList.remove('on'); runIntro(); };
 
 /* ---------- the marquee ---------- */
 var marquee = $('marquee'), menuBtn = $('navMenuBtn'), list = $('menuLinks'), asked = false;
