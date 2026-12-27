@@ -48,6 +48,24 @@ bulbs, poster case. Then `pack_cinema.py <renders/cinema> <assets> [og.jpg]` (it
 frames; writes the corners of the chart's open sea as JSON), `seal` (54), `compass`, `needle`, `lens`, `dividers`, `pin`. `one` is the
 last frame only. `six_scenes.py` holds the props both share, and the four ideas that weren't chosen.
 
+## The last six: Palm Shadow, Celestial, Palm Springs, The Tide, Riviera, Amalfi
+
+Each is one script of scenes and one packer; run `<script>.py -- <scene> <out> [test] [still] [f=a-b]`, then the packer.
+
+| Design | Scenes | Packer | Frames |
+| --- | --- | --- | --- |
+| Palm Shadow | `palm_sun.py` | `pack_palm_sun.py` | wall-tall, wall-wide |
+| Celestial | `night_dome.py` | `pack_night_dome.py` | 30 moons |
+| Palm Springs | `neon_motel.py` | `pack_neon_motel.py` | on-tall, on-wide, water: 60 |
+| The Tide | `tide_sand.py` | `pack_tide_sand.py` | shore-tall, shore-wide, wash: 84 |
+| Riviera | `suitcase.py` | `pack_suitcase.py` | open-tall, open-wide: 66 |
+| Amalfi | `lemon_table.py` | `pack_lemon_table.py` | lunch-tall, lunch-wide: 84 |
+
+`next_six.py` made the idea pictures and holds the props they share (`day()`, `terrace()`, `leaves()`, `printed()`).
+`packing.py` is shared by the packers (`save`, `film`, `sizes`). A missing film is skipped and a `-test` draft stands in for a missing
+still, so a page can be built before its long renders are done; run the packer again afterwards.
+`AT=0..1` with `lemon_table.py -- lunch-tall <out> test` shows one moment of the camera's way down (it overwrites the draft).
+
 ## What cost time here
 
 - Real scanned props, a low camera, one warm light and a dark room read as a photograph. Clean shapes from above read as a cartoon.

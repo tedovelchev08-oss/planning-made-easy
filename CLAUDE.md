@@ -54,11 +54,28 @@ As of 2026-12-27:
   six, a note, send) dressed four ways. Each design must work in its own way. Show a picture before building.
   **Picture House, All In and The Crossing are done** (whole pages; owner: "not only the RSVP form, everything"): from now on
   rebuild the whole invitation each time. The owner found the first pictures "very basic, not realistic, very pixarty": use
-  real scanned props, a low camera and one warm lamp in a dark room, never a flat view from above. Next:
-  Celestial, Riviera, Amalfi, Palm Springs, The Tide, Palm Shadow. Orange Grove is a book: leave it.
+  real scanned props, a low camera and one warm lamp in a dark room, never a flat view from above.
+  **All of them are remade now** (Celestial, Riviera, Amalfi, Palm Springs, The Tide, Palm Shadow: next entry). Orange Grove is a book: leave it.
   **Later, only once all the current invitations are remade, new designs:** Heaven / angels / paradise; flowers / gardens;
   a wedding venue; slots / casino (All In already has the playing cards, so this one is the slot machine itself: reels
   that spin and land on the names and the date); plus other original ideas of ours.
+
+- **2026-12-27 (Windows), `feat/blender-invitations`: the last six rebuilt whole.** All from `public/designs/_shared/kit.js`
+  (`window.Kit`, v=2: details, calendar, openings, films, menu, reply; read it before starting a new design) plus one own script and
+  stylesheet each. Scenes and packers: `art/blender/invitations/README.md`. Dictionaries v=14, bridge v=31.
+  **Palm Shadow** (`luma-shadow.js`): the names fall as shadow in a window of late sun; the hours on a sundial; reply = opening shutters.
+  **Celestial** (`luma-night.js`, `sky.js`): an observatory's shutters part on the real sky of their date (moon phase, constellations,
+  showers computed); hours = star trails, 15 degrees an hour; reply = bringing a star into focus. Top row: the moon.
+  **Palm Springs** (`luma-springs.js`, `_shared/neon.js`): a motel at blue hour, the names bent in neon (any alphabet); doors open for the
+  hours; reply = a key off the rack per guest, then the bell; a no lights the NO of NO VACANCY.
+  **The Tide** (`luma-tide.js`, `_shared/sand.js`): the names written in wet sand, a wave comes and leaves them.
+  **Riviera** (`luma-trip.js`): a suitcase opens above the sea, the names on the poster in its lid; ticket, postcard, passport stamps, slides;
+  reply = a case per guest. Top row: a split-flap departures board. **Amalfi** (`luma-lemons.js`): down through lemon branches to a painted
+  plate with the names; the day on a bottle's label; tiles; a menu; reply = a plate per guest with their name painted on. Top row: a street sign.
+  Where a name goes in a render is a quad in the design's script (`TABLE`, `CASE`, `LABEL`...), printed by the scene as JSON: if a camera moves,
+  copy the new numbers. A kit design with `tracks` runs its own music button. **Fixed on the way:** couples' "Things you might ask" were
+  silently dropped by Red Thread, All In, The Picture House, The Crossing, Orange Grove and Glasshouse; the bridge shows them now.
+  Not checked on a real phone or in Safari.
 
 - **2026-12-27 (Windows), `feat/blender-invitations`: The Picture House, All In and The Crossing rebuilt whole.**
   **The Picture House** (`public/designs/cinema`; `art/blender/invitations/cinema_grand.py`, `cinema_parts.py`): one unbroken
