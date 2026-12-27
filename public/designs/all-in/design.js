@@ -1,539 +1,276 @@
 /* ============================================================
-   ALL IN - the deal, the cards, and the seam onto the core.
-
-   The core owns invitationData (declared inline in index.html) and everything
-   outside the design: drawer, save, share, export, music. This file pours the
-   data into the cards and runs the deal.
-
-   STATES (classes on <body>)
-     deck     five cards stacked face down, "Tap to deal", page scroll locked
-     dealing  the deck has been tapped: cards fly into the hand and turn over,
-              the names follow. Transitions only, so a throttled tab simply
-              arrives at the end state instead of stalling.
-     (none)   the dealt hand, settled
-     instant  added for one frame to jump to the end with no transitions
-              (Skip, reduced motion, leaving guest preview)
+   ALL IN
+   ------------------------------------------------------------
+   A private table at night. The lamp catches, a King and a Queen are dealt
+   out of the dark and chips rain round them (a film rendered in Blender);
+   the couple is printed on the two blank cards. Then the evening is laid out
+   on the felt, and the guest answers by pushing their chips over the line.
+   The shared core owns `invitationData` and calls the render functions at the
+   end of "the couple's details" by name; the bridge sends the reply.
    ============================================================ */
-function txt(v,d){ v=(v==null?'':String(v)).trim(); return v||d||''; }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-function setText(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
-function data(){ return (typeof invitationData==='object'&&invitationData)?invitationData:{}; }
-function pad2(n){ n=+n; return (n<10?'0':'')+n; }
-
-/* The pristine sample, for the drawer's "Start over". */
-var SAMPLE = (function(){ try{ return JSON.stringify(data()); }catch(e){ return null; } })();
-var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var SAMPLE_ACE = 'assets/photos/ace.jpg';
-var SAMPLE_STORY = 'assets/photos/couple-wide.jpg';
-
-/* ------------------------------------------------------------
-   DATE
-   ------------------------------------------------------------ */
-var ORD = ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth',
-  'eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth',
-  'nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth',
-  'twenty-sixth','twenty-seventh','twenty-eighth','twenty-ninth','thirtieth','thirty-first'];
-var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-var ROMAN  = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-var DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-
-function weddingDate(){
-  var p = String(txt(data().date,'')).split('-');
-  if(p.length !== 3) return null;
-  var dt = new Date(+p[0], +p[1]-1, +p[2]);
-  return isNaN(dt) ? null : dt;
-}
+(function () {
+'use strict';
+var root = document.documentElement, body = document.body, q = new URLSearchParams(location.search);
+var RM = matchMedia('(prefers-reduced-motion: reduce)').matches, EDIT = q.get('edit') === '1', QUIET = q.get('quiet') === '1';
+function $(id) { return document.getElementById(id); }
+function pad2(n) { n = +n; return (n < 10 ? '0' : '') + n; }
+function txt(v) { return v == null ? '' : String(v).trim(); }
+function setText(id, v) { var el = $(id); if (el && el.textContent !== v) el.textContent = v; }
+function all(s, fn) { document.querySelectorAll(s).forEach(fn); }
+function sync(key, v) { all('[data-sync="' + key + '"]', function (el) { el.textContent = v; }); }
+function make(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+function data() { return typeof invitationData === 'object' && invitationData ? invitationData : {}; }
 /* Words and dates in the invitation's language (luma-bridge.js); English without it. */
-var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
-function isoOf(dt){ var p = function(n){ return (n<10?'0':'')+n; }; return dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate()); }
-function dateWords(){
-  var own = txt(data().dateWords,'');
-  if(own) return own;
-  var dt = weddingDate(); if(!dt) return '';
-  if(T.lang !== 'en'){ var s = T.date(isoOf(dt), { weekday:'long', day:'numeric', month:'long', year:'numeric' }); return s.charAt(0).toUpperCase()+s.slice(1); }
-  return DAYS[dt.getDay()]+', the '+ORD[dt.getDate()]+' of '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();
-}
-function initials(){
-  var own = txt(data().monogram,'');
-  if(own) return own;
-  var a = txt(data().partner1,'').charAt(0).toUpperCase(), b = txt(data().partner2,'').charAt(0).toUpperCase();
-  return (a && b) ? a+'&'+b : (a || b || 'E&M');
-}
+var T = window.twofoldText || {
+  lang: 'en',
+  t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); },
+  date: function (iso, o) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', o); }
+};
+function up(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+var HEART = '♥\uFE0E', SPADE = '♠\uFE0E', DIAMOND = '♦\uFE0E', CLUB = '♣\uFE0E', SUITS = [HEART, SPADE, DIAMOND, CLUB];
 
-/* ------------------------------------------------------------
-   THE DEAL
-   ------------------------------------------------------------ */
-var body = document.body;
-var dealTimers = [];
-function clearDealTimers(){ dealTimers.forEach(clearTimeout); dealTimers = []; }
-
-function settle(){
-  clearDealTimers();
-  body.classList.add('instant');
-  body.classList.remove('deck','dealing');
-  void body.offsetWidth;                         /* commit the end state with no transitions */
-  dealTimers.push(setTimeout(function(){ body.classList.remove('instant'); }, 50));
-  fitAll();
+/* ---------- cards land when the guest reaches them ---------- */
+var io = null, watching = !(RM || EDIT || !('IntersectionObserver' in window));
+if (watching) {
+  body.classList.add('js');
+  // a card waiting off the table is out of view itself: watch the place it will land
+  io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); [].forEach.call(e.target.children, function (c) { c.classList.add('in'); }); e.target.classList.add('in'); } }); }, { threshold: .12, rootMargin: '0px 0px -8% 0px' });
 }
+function land(box) { if (watching && box) io.observe(box); }
+all('.pair,#the-day,#story', land);
 
-function enterDeck(){
-  clearDealTimers();
-  body.classList.add('instant');
-  body.classList.remove('dealing');
-  body.classList.add('deck');
-  void body.offsetWidth;
-  body.classList.remove('instant');
-  window.scrollTo(0,0);
-  var d = data();
-  setText('introLine', txt(d.introCall,'You have been dealt a hand'));
-  setText('introDeal', txt(d.introButton,'Tap to deal'));
-  var ace = document.querySelector('.c-a'); if(ace){ ace.setAttribute('tabindex','0'); ace.setAttribute('role','button'); ace.setAttribute('aria-label', txt(d.introButton,'Tap to deal')); }
-}
-
-function deal(){
-  if(!body.classList.contains('deck')) return;
-  body.classList.add('dealing');
-  body.classList.remove('deck');
-  var ace = document.querySelector('.c-a'); if(ace){ ace.removeAttribute('tabindex'); ace.removeAttribute('role'); ace.removeAttribute('aria-label'); }
-  /* the last name and the details finish arriving at about 3.7s */
-  dealTimers.push(setTimeout(function(){ body.classList.remove('dealing'); }, 4000));
-}
-
-(function(){
-  document.querySelectorAll('#hero .card').forEach(function(c){
-    c.addEventListener('click', deal);
-    c.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); deal(); } });
+/* ---------- the couple's details ---------- */
+var programme = '', pictures = '';
+function buildSchedule() {
+  var list = $('tlItems'), items = (data().schedule || []).filter(function (it) { return it && (txt(it.title) || txt(it.time)); });
+  $('schedule').style.display = items.length ? '' : 'none';
+  var now = JSON.stringify(items); if (now === programme && list.children.length) return; programme = now;
+  list.textContent = '';
+  items.forEach(function (it, i) {
+    var li = make('li', 'pc dealt' + (i % 2 ? ' black' : '')), t = make('div', 't');
+    li.style.setProperty('--x', [-5, 6, -2, 7, -6][i % 5] + 'px'); li.style.setProperty('--r', [-.8, .7, -.3, 1, -.6][i % 5] + 'deg'); li.style.transitionDelay = i * 130 + 'ms';
+    t.appendChild(make('span', '', txt(it.time))); t.appendChild(make('s', '', SUITS[i % 4])); t.lastChild.setAttribute('aria-hidden', 'true');
+    li.appendChild(t); li.appendChild(make('b', '', txt(it.title))); if (txt(it.venue)) li.appendChild(make('small', '', it.venue));
+    if (i === items.length - 1) { var s = make('span', 'big', SUITS[i % 4]); s.setAttribute('aria-hidden', 'true'); li.appendChild(s); }
+    list.appendChild(li);
   });
-  var b = document.getElementById('introDeal'); if(b) b.addEventListener('click', deal);
-  var s = document.getElementById('introSkip'); if(s) s.addEventListener('click', settle);
-})();
-
-/* ------------------------------------------------------------
-   FITTING
-   The court cards print the names at a fixed share of the card width; a
-   long name is scaled down until it fits inside the court frame. The hero
-   names get the same treatment against the viewport.
-   ------------------------------------------------------------ */
-function textWidth(el){ var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }
-function fitCourts(){
-  document.querySelectorAll('.court').forEach(function(court){
-    court.style.setProperty('--nf', 1);
-    var n = court.querySelector('.n'); if(!n) return;
-    /* measured unrotated: the card's own rotation does not change its layout width */
-    var avail = court.clientWidth * .88, w = n.scrollWidth || textWidth(n);
-    if(w > avail && w > 0) court.style.setProperty('--nf', Math.max(.45, avail/w).toFixed(3));
+  land(list);
+}
+function buildGallery() {
+  var box = $('spread'), items = (data().gallery || []).filter(function (g) { return g && txt(g.photo); });
+  $('gallery').style.display = items.length ? '' : 'none';
+  var now = JSON.stringify(items); if (now === pictures && box.children.length) return; pictures = now;
+  box.textContent = '';
+  items.forEach(function (it, i) {
+    var b = make('button', 'shot'), turn = make('span', 'turn'), face = make('span', 'pc'), img = make('img');
+    b.type = 'button'; b.style.setProperty('--r', [-2, 1.6, 1, -1.4][i % 4] + 'deg'); turn.style.setProperty('--d', i % 4 * .16 + 's');
+    img.src = it.photo; img.alt = txt(it.caption); img.onerror = function () { b.remove(); };
+    face.appendChild(img); turn.appendChild(face); turn.appendChild(make('span', 'bk')); b.appendChild(turn);
+    b.addEventListener('click', function () { openLightbox(it, b); }); box.appendChild(b);
   });
+  land(box);
 }
-function fitNames(){
-  var h = document.querySelector('.hero-names'); if(!h) return;
-  document.documentElement.style.setProperty('--fit', 1);
-  var avail = window.innerWidth - 32, widest = 0;
-  h.querySelectorAll('.hn').forEach(function(el){ widest = Math.max(widest, textWidth(el)); });
-  if(widest > avail && widest > 0) document.documentElement.style.setProperty('--fit', Math.max(.5, avail/widest).toFixed(3));
+function weddingStart() {
+  var p = txt(data().date).split('-'); if (p.length < 3) return null;
+  var m = /^(\d{1,2})[:.h]?(\d{2})?\s*([ap])?/i.exec(txt(data().time)), h = m ? +m[1] : 16, mi = m ? +(m[2] || 0) : 0, ap = m ? (m[3] || '').toLowerCase() : '';
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0;
+  var dt = new Date(+p[0], +p[1] - 1, +p[2], h, mi, 0); return isNaN(dt.getTime()) ? null : dt;
 }
-function fitAll(){ fitCourts(); fitNames(); }
-if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fitAll); }
-window.addEventListener('load', fitAll);
-window.addEventListener('resize', (function(){ var t=null; return function(){ clearTimeout(t); t=setTimeout(fitAll,150); }; })());
-
-/* ------------------------------------------------------------
-   CONTENT
-   ------------------------------------------------------------ */
-var SUITS = [['&hearts;','red'],['&spades;','navy'],['&diams;','red'],['&clubs;','navy']];
-
-function renderTimeline(){
-  var host = document.getElementById('tlItems'); if(!host) return;
-  var items = Array.isArray(data().schedule) ? data().schedule : [];
-  var section = document.getElementById('schedule');
-  if(section) section.style.display = items.length ? '' : 'none';
-  host.innerHTML = items.map(function(it, i){
-    var s = SUITS[i % 4], time = esc(txt(it.time,''));
-    return '<li class="ev-card rv">'+
-             '<div class="face">'+
-               '<div class="idx tl '+s[1]+'">'+time+'<span class="s">'+s[0]+'</span></div>'+
-               '<div class="ev-body"><span class="ev-suit '+s[1]+'">'+s[0]+'</span>'+
-                 '<span class="ev-title">'+esc(txt(it.title,''))+'</span>'+
-                 (txt(it.venue,'') ? '<span class="ev-venue">'+esc(it.venue)+'</span>' : '')+
-               '</div>'+
-               '<div class="idx br '+s[1]+'">'+time+'<span class="s">'+s[0]+'</span></div>'+
-             '</div>'+
-           '</li>';
-  }).join('');
-  observeReveals();
+function first(s) { return Array.from(txt(s))[0] ? Array.from(txt(s))[0].toUpperCase() : ''; }
+function buildContent() {
+  var d = data(), p1 = txt(d.partner1), p2 = txt(d.partner2), iso = /^\d+-\d+-\d+/.test(txt(d.date)) ? txt(d.date) : '';
+  sync('one', p1); sync('two', p2); sync('ini1', first(p1)); sync('ini2', first(p2)); sync('mono', txt(d.monogram) || first(p1) + '&' + first(p2));
+  sync('dateWords', txt(d.dateWords) || (iso ? up(T.date(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : ''));
+  sync('day', iso ? String(+iso.split('-')[2]) : ''); sync('weekday', iso ? up(T.date(iso, { weekday: 'long' })) : ''); sync('month', iso ? up(T.date(iso, { month: 'long' })) : ''); sync('year', iso ? String(+iso.split('-')[0]) : '');
+  document.title = p1 + ' & ' + p2 + ' — All In';
+  setText('heroPlace', txt(d.heroPlace)); setText('introLine', txt(d.introCall) || 'You have been dealt a hand');
+  setText('storyP1', txt(d.story1)); setText('storyP2', txt(d.story2));
+  $('storyP1').parentNode.style.display = txt(d.story1) || EDIT ? '' : 'none'; $('storyP2').parentNode.style.display = txt(d.story2) || EDIT ? '' : 'none';
+  setText('dayTime', txt(d.time)); setText('dayVenue', txt(d.venueName)); setText('dayAddr', txt(d.venueAddress)); setText('dayDress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. '));
+  var place = (txt(d.venueName) + ' ' + txt(d.venueAddress)).trim();
+  $('venueLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place); $('venueLink').style.display = place ? '' : 'none';
+  setText('rsvpDeadline', txt(d.rsvpDeadline) ? T.t(txt(d.rsvpDeadlinePrefix) || 'Kindly reply by') + ' ' + T.date(d.rsvpDeadline, { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  setText('rsvpContact', txt(d.rsvpEmailText)); setText('footNames', p1 + ' & ' + p2); setText('footTag', txt(d.hashtag));
+  buildSchedule(); buildGallery(); fit();
 }
+window.renderInvitationFromData = buildContent;
+window.renderScheduleTimeline = buildSchedule;
+window.renderGalleryPublic = buildGallery;
+window.renderFaqPublic = function () {};
+window.allInReady = function () { fit(); chips(); follow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); };
 
-function renderGallery(){
-  var grid = document.querySelector('.photo-hand'); if(!grid) return;
-  var items = Array.isArray(data().gallery) ? data().gallery.filter(function(g){ return txt(g.photo,''); }) : [];
-  var section = document.getElementById('gallery');
-  if(section) section.style.display = items.length ? '' : 'none';
-  var RANKS = ['A','K','Q','J'];
-  grid.innerHTML = items.map(function(it, i){
-    var s = SUITS[i % 4];
-    return '<figure class="pcard rv'+(i>3?' extra':'')+'">'+
-             '<div class="frame"><span class="pc-idx '+s[1]+'">'+RANKS[i % 4]+s[0]+'</span>'+
-               '<img src="'+esc(it.photo)+'" alt="'+esc(txt(it.caption,''))+'" loading="lazy"></div>'+
-             '<figcaption>'+esc(txt(it.caption,''))+'</figcaption>'+
-           '</figure>';
-  }).join('');
-  observeReveals();
-}
-
-var SHIPPED_TRACKS = { gnossienne:1, clairdelune:1 };
-function guardMusicTrack(){
-  var d = data();
-  // LUMA: "couple" is the couple's own uploaded song, registered by the core
-  if(d.music && typeof d.music === 'object' && d.music.track !== 'couple' && !SHIPPED_TRACKS[d.music.track]) d.music.track = 'gnossienne';
-}
-
-function calendarLinks(){
-  var d = data();
-  var g = document.getElementById('gcal-link'), ics = document.getElementById('ics-link');
-  var p = String(txt(d.date,'')).split('-');
-  if(p.length !== 3) return;
-  function hhmm(t){
-    var m = String(t||'').trim().match(/^(\d{1,2})[:.]?(\d{2})?\s*(am|pm)?$/i);
-    if(!m) return [16,0];
-    var h=+m[1], mi=+(m[2]||0), ap=(m[3]||'').toLowerCase();
-    if(ap==='pm' && h<12) h+=12;
-    if(ap==='am' && h===12) h=0;
-    return [h,mi];
+/* ---------- printing on the cards ----------
+   Where the two cards' corners land in the render (deal-<shape>.json), so that
+   real letters lie on them in the same perspective, whatever the screen. */
+var CARDS = {
+  tall: { ratio: 9 / 16, Q: [[.10781, .49179], [.49543, .48695], [.5194, .79341], [.12022, .80419]], K: [[.443, .50047], [.84279, .50685], [.82208, .83257], [.40743, .81834]] },
+  wide: { ratio: 16 / 9, Q: [[.37615, .4918], [.49856, .48697], [.50613, .79284], [.38007, .8036]], K: [[.482, .50047], [.60825, .50684], [.60171, .83192], [.47077, .81772]] }
+}, shape = '';
+function solve(A) {                                                       // Gauss, eight unknowns
+  for (var i = 0; i < 8; i++) {
+    var m = i; for (var r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+    var s = A[i]; A[i] = A[m]; A[m] = s;
+    for (r = 0; r < 8; r++) if (r !== i) { var k = A[r][i] / A[i][i]; for (var c = i; c < 9; c++) A[r][c] -= k * A[i][c]; }
   }
-  function stamp(dt){ return dt.getUTCFullYear()+pad2(dt.getUTCMonth()+1)+pad2(dt.getUTCDate())+'T'+pad2(dt.getUTCHours())+pad2(dt.getUTCMinutes())+'00Z'; }
-  var t0 = hhmm(d.time), start = new Date(Date.UTC(+p[0],+p[1]-1,+p[2],t0[0],t0[1])),
-      end = new Date(start.getTime()+5*3600*1000);
-  var couple = T.t('{a} and {b}', { a: txt(d.partner1,''), b: txt(d.partner2,'') });
-  var loc = [txt(d.venueName,''),txt(d.venueAddress,'')].filter(Boolean).join(', ');
-  if(g){
-    g.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
-      +'&text='+encodeURIComponent(couple+' - Wedding')
-      +'&dates='+stamp(start)+'/'+stamp(end)
-      +'&details='+encodeURIComponent('Celebrating the wedding of '+couple+'.')
-      +'&location='+encodeURIComponent(loc);
-  }
-  if(ics){
-    /* LUMA: there is no calendar function on Luma; the core makes the file in the browser */
-    if(location.protocol === 'file:' || window.lumaBoot){
-      ics.removeAttribute('href'); ics.style.cursor = 'pointer';
-      ics.onclick = function(e){ e.preventDefault(); if(typeof window.downloadICS === 'function') window.downloadICS(); };
-    } else {
-      ics.href = '/.netlify/functions/calendar?'+new URLSearchParams({
-        p1:txt(d.partner1,''), p2:txt(d.partner2,''), date:txt(d.date,''),
-        time:txt(d.time,''), venue:txt(d.venueName,''), address:txt(d.venueAddress,'')
-      }).toString();
-      ics.onclick = null;
-    }
-  }
+  return A.map(function (r, n) { return r[8] / r[n]; });
 }
-
-var lastReplyYes = true;
-function syncAll(sel, v){ document.querySelectorAll('[data-sync="'+sel+'"]').forEach(function(el){ el.textContent = v; }); }
-
-function buildContent(){
-  guardMusicTrack();
-  var d = data();
-  var one = txt(d.partner1,''), two = txt(d.partner2,''); /* LUMA: never a sample couple */
-  var dt = weddingDate();
-
-  syncAll('one', one);
-  syncAll('two', two);
-  syncAll('mono', initials());
-  syncAll('dateWords', dateWords());
-  syncAll('day', dt ? dt.getDate() : '');
-  var capW = function(s){ return s.charAt(0).toUpperCase()+s.slice(1); };
-  syncAll('weekday', !dt ? '' : T.lang !== 'en' ? capW(T.date(isoOf(dt), { weekday:'long' })) : DAYS[dt.getDay()]);
-  syncAll('month', !dt ? '' : T.lang !== 'en' ? capW(T.date(isoOf(dt), { month:'long' })) : MONTHS[dt.getMonth()]);
-  syncAll('roman', dt ? ROMAN[dt.getMonth()] : '');
-  syncAll('year', dt ? dt.getFullYear() : '');
-  document.title = one+' & '+two+' - All In';
-
-  /* photographs: the Ace always shows the couple's opening photograph; the
-     story shows it wide, falling back to the wide sample while it is still
-     the sample crop. */
-  body.classList.toggle('photos-as-taken', d.photoTone === false);
-  var hero = txt(d.heroPhoto, ''); /* LUMA: the couple's photo or their placeholder; no stock photo ships */
-  var heroImg = document.getElementById('heroImg');
-  if(heroImg && heroImg.getAttribute('src') !== hero) heroImg.setAttribute('src', hero);
-  if(heroImg) heroImg.parentElement.classList.toggle('no-photo', !hero);
-  var storyImg = document.getElementById('storyImg');
-  var story = hero; /* LUMA: luma.js hides the wide story photo while it's only the placeholder */
-  if(storyImg && storyImg.getAttribute('src') !== story) storyImg.setAttribute('src', story);
-
-  /* hero */
-  setText('heroPlace', txt(d.heroPlace,''));
-  setText('heroCta', txt(d.heroCta,'Reply'));
-  if(body.classList.contains('deck')){
-    setText('introLine', txt(d.introCall,'You have been dealt a hand'));
-    setText('introDeal', txt(d.introButton,'Tap to deal'));
-  }
-
-  /* story */
-  setText('storyTitle', txt(d.storyTitle,'How we met'));
-  setText('storyP1', txt(d.story1,''));
-  setText('storyP2', txt(d.story2,''));
-
-  /* the day */
-  setText('dayTime', txt(d.time,''));
-  setText('dayVenue', txt(d.venueName,''));
-  setText('dayAddr', txt(d.venueAddress,''));
-  setText('dayDress', [txt(d.dressCode,''), txt(d.dressCodeNote,'')].filter(Boolean).join('. '));
-  var vl = document.getElementById('venueLink');
-  if(vl) vl.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((txt(d.venueName,'')+' '+txt(d.venueAddress,'')).trim());
-  calendarLinks();
-
-  /* headings */
-  setText('scheduleHeading', txt(d.scheduleHeading,'The order of the day'));
-  setText('galleryHeading', txt(d.galleryHeading,'A few of ours'));
-  setText('faqHeading', txt(d.faqHeading,'Things you might ask'));
-
-  /* rsvp */
-  setText('rsvpLead', txt(d.rsvpKicker,''));
-  setText('rsvpTitle', txt(d.rsvpTag,"We're all in. Are you?"));
-  var dl = txt(d.rsvpDeadline,'');
-  setText('rsvpDeadline', dl ? (T.t(txt(d.rsvpDeadlinePrefix,'Kindly reply by'))+' '+T.date(dl)) : '');
-  setText('rsvpNameLabel', txt(d.rsvpNameLabel,'Your name'));
-  setText('joinLabel', txt(d.rsvpAttendanceLabel,'Will you be there?'));
-  setText('rsvpYesLabel', txt(d.rsvpYesLabel,'All in'));
-  setText('rsvpNoLabel', txt(d.rsvpNoLabel,'With regret'));
-  setText('rsvpGuestsLabel', txt(d.rsvpGuestsLabel,'How many of you'));
-  setText('rsvpPlusOneLabel', txt(d.rsvpPlusOneLabel,"Your guest's name"));
-  setText('rsvpNotesLabel', txt(d.rsvpNotesLabel,'A note for us'));
-  setText('rsvpSubmitLabel', txt(d.rsvpSubmitLabel,'Send reply'));
-  setText('rsvpDoneTitle', txt(d.rsvpDoneTitle,'Thank you.'));
-  var contact = document.getElementById('rsvpContact');
-  if(contact){ contact.textContent = txt(d.rsvpEmailText,''); contact.hidden = !txt(d.rsvpEmailText,''); }
-  var doneEl = document.getElementById('rsvp-confirmed');
-  if(doneEl && !doneEl.hidden) setText('rsvpDoneSub', lastReplyYes ? txt(d.rsvpDoneYes,'') : txt(d.rsvpDoneNo,''));
-
-  /* footer */
-  setText('footNames', one+' & '+two);
-  setText('footTag', txt(d.hashtag,''));
-
-  renderTimeline();
-  renderGallery();
-  if(typeof window.renderFaqPublic === 'function'){ try{ window.renderFaqPublic(); }catch(e){} }
-  if(typeof window.handleRsvpGuestCountChange === 'function'){ try{ window.handleRsvpGuestCountChange(); }catch(e){} }
-  fitAll();
+function lay(el, to, w, h) {
+  var from = [[0, 0], [300, 0], [300, 419], [0, 419]], A = [];
+  from.forEach(function (p, i) { var x = to[i][0] * w, y = to[i][1] * h; A.push([p[0], p[1], 1, 0, 0, 0, -x * p[0], -x * p[1], x], [0, 0, 0, p[0], p[1], 1, -y * p[0], -y * p[1], y]); });
+  var m = solve(A); if (m.every(isFinite)) el.style.transform = 'matrix3d(' + [m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, 1].join(',') + ')';
 }
-
-/* ------------------------------------------------------------
-   REVEALS
-   ------------------------------------------------------------ */
-var revealObserver = null;
-function observeReveals(){
-  var els = document.querySelectorAll('.rv:not(.in)');
-  if(reduced || !window.IntersectionObserver){ els.forEach(function(el){ el.classList.add('in'); }); return; }
-  if(!revealObserver){
-    revealObserver = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(!en.isIntersecting) return;
-        en.target.classList.add('in');
-        revealObserver.unobserve(en.target);
-      });
-    }, { rootMargin:'0px 0px -10% 0px', threshold:0.12 });
-  }
-  els.forEach(function(el, i){ el.style.transitionDelay = (i % 4)*80+'ms'; revealObserver.observe(el); });
-}
-
-/* ------------------------------------------------------------
-   RSVP
-   ------------------------------------------------------------ */
-(function(){
-  var labels = document.querySelectorAll('.choice-cards .choice');
-  function sync(){
-    labels.forEach(function(l){ var i = l.querySelector('input'); l.classList.toggle('selected', !!(i && i.checked)); });
-    var att = document.querySelector('input[name="attending"]:checked');
-    var g = document.getElementById('rsvp-guests-wrap');
-    if(g) g.style.display = (att && att.value === 'no') ? 'none' : '';
-  }
-  labels.forEach(function(l){ var i = l.querySelector('input'); if(i) i.addEventListener('change', sync); });
-  sync();
-})();
-
-(function(){
-  var num = document.getElementById('rsvpGuests'), sel = document.getElementById('rsvp-guest-count');
-  if(!num || !sel) return;
-  function syncCount(){
-    var v = Math.max(1, Math.min(6, parseInt(num.value,10) || 1));
-    sel.value = String(v);
-    if(typeof window.handleRsvpGuestCountChange === 'function'){ try{ window.handleRsvpGuestCountChange(); }catch(e){} }
-  }
-  num.addEventListener('input', syncCount);
-  num.addEventListener('change', syncCount);
-  syncCount();
-})();
-
-/* THE CORE DOES NOT WIRE THE RSVP FORM (submitRSVP is defined but never
-   attached). Without a handler the browser does a native POST and the whole
-   invitation reloads. This design writes its own: a fire-and-forget POST to
-   Netlify Forms, then the chosen card turns face up. */
-(function(){
-  var form = document.getElementById('rsvp-form');
-  var errorEl = document.getElementById('rsvp-error');
-  var doneEl = document.getElementById('rsvp-confirmed');
-  var doneCard = document.getElementById('doneCard');
-  if(!form) return;
-  var sent = false;
-
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    if(sent) return;
-    var nameEl = document.getElementById('rsvpName');
-    var name = nameEl ? nameEl.value.trim() : '';
-    if(!name){
-      if(errorEl){ errorEl.textContent = txt(data().rsvpNameMissing,'Please add your name.'); errorEl.hidden = false; }
-      if(nameEl) nameEl.focus();
-      return;
-    }
-    if(errorEl) errorEl.hidden = true;
-    sent = true;
-    var att = form.querySelector('input[name="attending"]:checked');
-    lastReplyYes = !att || att.value === 'yes';
-
-    /* LUMA: the reply goes to /api/rsvp (luma-bridge.js answers this POST):
-       wait for it, so a guest is never told it was sent when it wasn't. */
-    // read the answers BEFORE disabling the fields: disabled fields aren't sent
-    var body = new URLSearchParams(new FormData(form)).toString();
-    var controls = form.querySelectorAll('input, textarea, button, select');
-    controls.forEach(function(el){ el.disabled = true; });
-    function failed(message){
-      sent = false;
-      controls.forEach(function(el){ el.disabled = false; });
-      if(errorEl){ errorEl.textContent = message || "That didn't send. Please try again."; errorEl.hidden = false; }
-    }
-    fetch('/', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body: body })
-      .then(function(res){
-        if(!res.ok) return res.json().then(function(b){ failed(b && b.error); }, function(){ failed(); });
-        form.hidden = true;
-        var d = data();
-        /* the card that turns over is the one the guest chose */
-        var idx = document.getElementById('doneIdx'), suit = document.getElementById('doneSuit');
-        if(idx){ idx.className = 'dc-idx '+(lastReplyYes?'red':'navy'); idx.innerHTML = lastReplyYes ? 'A<span class="s">&hearts;</span>' : '2<span class="s">&clubs;</span>'; }
-        if(suit){ suit.className = 'dc-suit '+(lastReplyYes?'red':'navy'); suit.innerHTML = lastReplyYes ? '&hearts;' : '&clubs;'; }
-        setText('rsvpDoneTitle', txt(d.rsvpDoneTitle,'Thank you.'));
-        setText('rsvpDoneSub', lastReplyYes ? txt(d.rsvpDoneYes,'Your reply is with us.') : txt(d.rsvpDoneNo,'Your reply is with us.'));
-        if(doneEl){
-          doneEl.hidden = false;
-          if(doneCard){ doneCard.classList.remove('up'); void doneCard.offsetWidth; setTimeout(function(){ doneCard.classList.add('up'); }, 30); }
-          var again = document.getElementById('rsvpAgain'); if(again) again.focus({ preventScroll:true });
-        }
-      })
-      .catch(function(){ failed(); });
+function wide(el) { var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }
+function fit() {
+  var hero = $('hero'), W = hero.clientWidth, H = hero.clientHeight, now = W > H ? 'wide' : 'tall', c = CARDS[now]; if (!W || !H) return;
+  if (now !== shape) { shape = now; root.setAttribute('data-table', now); $('tableStill').src = 'assets/table-' + now + '.webp'; }
+  var w = Math.max(W, H * c.ratio), h = w / c.ratio, plate = $('plate'); plate.style.width = w + 'px'; plate.style.height = h + 'px';
+  [['printQ', c.Q], ['printK', c.K]].forEach(function (x) {
+    var el = $(x[0]), b = el.querySelector('b'); el.style.setProperty('--k', 1);
+    if (b.scrollWidth > 208) el.style.setProperty('--k', Math.max(.42, 208 / b.scrollWidth)); lay(el, x[1], w, h);
   });
-
-  var again = document.getElementById('rsvpAgain');
-  if(again) again.addEventListener('click', function(){
-    sent = false;
-    form.querySelectorAll('input, textarea, button, select').forEach(function(el){ el.disabled = false; });
-    form.hidden = false;
-    if(doneEl) doneEl.hidden = true;
-    if(doneCard) doneCard.classList.remove('up');
-    var n = document.getElementById('rsvpName'); if(n) n.focus();
-  });
-})();
-
-/* ============================================================
-   HOOKS the shared core calls by name.
-   ============================================================ */
-window.renderInvitationFromData = function(){ buildContent(); };
-window.renderScheduleTimeline   = function(){ renderTimeline(); };
-window.renderGalleryPublic      = function(){ renderGallery(); };
-/* renderFaqPublic is the core's own: it writes into #faq-list / #faq-section. */
-
-function syncMpFields(){
-  var d = data();
-  document.querySelectorAll('[data-mp-field]').forEach(function(el){
-    var k = el.getAttribute('data-mp-field');
-    if(d[k] != null) el.value = d[k];
-  });
+  var names = document.querySelector('.names'), most = 0; names.style.fontSize = '';
+  all('.names>span', function (el) { most = Math.max(most, wide(el)); }); var one = now === 'wide' ? wide(names) : most, room = W - 40;
+  if (one > room) names.style.fontSize = Math.max(26, parseFloat(getComputedStyle(names).fontSize) * room / one) + 'px';
 }
-document.addEventListener('input', function(e){
-  var el = e.target.closest && e.target.closest('[data-mp-field]');
-  if(!el || typeof invitationData !== 'object') return;
-  invitationData[el.getAttribute('data-mp-field')] = el.value;
-  buildContent();
+
+/* ---------- the opening: the deal ---------- */
+var film = $('dealFilm'), timers = [], over = false;
+function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+function settle() {
+  if (over) return; over = true; timers.forEach(clearTimeout); timers = [];
+  body.classList.remove('dealing'); body.classList.add('settled'); body.style.overflow = '';
+  setTimeout(function () { try { film.pause(); } catch (e) {} film.hidden = true; }, 700);
+}
+function deal() {
+  if (over) return; fit();
+  body.classList.add('dealing'); body.style.overflow = 'hidden'; scrollTo(0, 0);
+  var began = false;
+  function on() { if (began) return; began = true; later(3420, settle); }
+  function off() { if (began) return; began = true; settle(); }              // a film that can't play: the dealt table
+  film.src = 'assets/deal-' + shape + '.mp4'; $('tableStill').style.visibility = 'hidden';
+  film.addEventListener('playing', function () { $('tableStill').style.visibility = ''; }, { once: true });
+  var p = film.play(); if (p && p.then) p.then(on, off); else on();
+  later(3000, off);
+}
+$('introSkip').addEventListener('click', settle);
+if (RM || QUIET || EDIT) settle();
+else if (root.classList.contains('luma-loading')) {
+  /* start once guests can see the page, not while their details load */
+  var seen = new MutationObserver(function () { if (root.classList.contains('luma-loading')) return; seen.disconnect(); if ($('hero')) deal(); });
+  seen.observe(root, { attributes: true, attributeFilter: ['class'] });
+} else deal();
+window.resetEnvelopeIntro = function () { over = false; film.hidden = false; body.classList.remove('settled'); deal(); };
+window.resetEnvelopeIntroInstant = function () {};
+
+/* ---------- the rail and the dealer's button ---------- */
+var rail = $('rail'), dealer = $('dealer'), list = $('railList'), asked = false;
+function stops() {
+  var out = [].slice.call(document.querySelectorAll('[data-name]')).map(function (el) { return [el, el.getAttribute('data-name')]; });
+  [['tf-know', 'Good to know'], ['luma-registry', 'Our registry']].forEach(function (x) { if ($(x[0])) out.push([$(x[0]), x[1]]); });
+  return out.filter(function (x) { return x[0].offsetHeight > 0; }).sort(function (a, b) { return a[0].compareDocumentPosition(b[0]) & 4 ? -1 : 1; });
+}
+function follow() {
+  asked = false; var vh = innerHeight, on = scrollY > vh * .62, here = null; rail.classList.toggle('up', on); if (!on) drop(false);
+  var p = Math.max(0, Math.min(1, (scrollY - vh * .6) / Math.max(1, root.scrollHeight - vh * 1.6))), x = 8 + p * (rail.clientWidth - 76);
+  dealer.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0) rotate(' + (x * 1.1).toFixed(1) + 'deg)'; dealer.firstElementChild.style.transform = 'rotate(' + (-x * 1.1).toFixed(1) + 'deg)';      // it rolls; its letters stay upright
+  rail.classList.toggle('far', p > .5);
+  stops().forEach(function (s) { if (s[0].getBoundingClientRect().top < vh * .45) here = s; }); setText('railNow', here ? T.t(here[1]) : '');
+}
+function drop(open) {
+  if (list.hidden === !open) return;
+  if (open) {
+    list.textContent = '';
+    stops().forEach(function (x) {
+      var a = make('a', '', T.t(x[1])); a.href = '#' + x[0].id;
+      a.addEventListener('click', function (e) { e.preventDefault(); drop(false); scrollTo({ top: x[0].getBoundingClientRect().top + scrollY - 10, behavior: RM ? 'auto' : 'smooth' }); }); list.appendChild(a);
+    });
+  }
+  list.hidden = !open; dealer.setAttribute('aria-expanded', String(open));
+}
+dealer.addEventListener('click', function () { drop(list.hidden); });
+document.addEventListener('click', function (e) { if (!rail.contains(e.target)) drop(false); });
+addEventListener('scroll', function () { if (!asked) { asked = true; requestAnimationFrame(follow); } }, { passive: true });
+var seenW = innerWidth, wait; addEventListener('resize', function () { if (innerWidth === seenW && innerHeight < innerWidth) return; seenW = innerWidth; clearTimeout(wait); wait = setTimeout(function () { fit(); follow(); }, 120); });
+addEventListener('load', function () { fit(); follow(); });
+
+/* ---------- the photos ---------- */
+var lightbox = $('lightbox'), last = null;
+function openLightbox(it, from) { last = from; $('lbImg').src = it.photo; $('lbImg').alt = txt(it.caption); $('lbCap').textContent = txt(it.caption); lightbox.classList.add('open'); body.style.overflow = 'hidden'; $('lbClose').focus(); }
+function closeLightbox() { lightbox.classList.remove('open'); body.style.overflow = ''; if (last) last.focus(); }
+$('lbClose').addEventListener('click', closeLightbox); lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (lightbox.classList.contains('open')) closeLightbox(); else if (!list.hidden) { drop(false); dealer.focus(); } });
+
+/* ---------- add to calendar ---------- */
+$('ics-link').addEventListener('click', function (e) {
+  e.preventDefault(); var start = weddingStart(), d = data(); if (!start) return;
+  function f(x) { return x.getFullYear() + pad2(x.getMonth() + 1) + pad2(x.getDate()) + 'T' + pad2(x.getHours()) + pad2(x.getMinutes()) + '00'; }
+  var dress = [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join('. ');
+  var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Twofold//All In//EN', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@twofold', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(start), 'DTEND:' + f(new Date(start.getTime() + 288e5)),
+    'SUMMARY:' + d.partner1 + ' & ' + d.partner2 + ', wedding', dress ? 'DESCRIPTION:Dress code: ' + dress : '', 'LOCATION:' + [txt(d.venueName), txt(d.venueAddress)].filter(Boolean).join(', '), 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'wedding.ics'; body.appendChild(a); a.click(); a.remove();
 });
-(function(){
-  var coreSync = window.syncDataToInputs;
-  window.syncDataToInputs = function(){
-    if(typeof coreSync === 'function') coreSync.apply(this, arguments);
-    syncMpFields();
-    var t = document.getElementById('cfg-photo-tone');
-    if(t) t.checked = (data().photoTone !== false);
-  };
-  var coreUpdate = window.updateInvitationFromInputs;
-  window.updateInvitationFromInputs = function(){
-    var t = document.getElementById('cfg-photo-tone');
-    if(t && typeof invitationData === 'object') invitationData.photoTone = !!t.checked;
-    if(typeof coreUpdate === 'function') coreUpdate.apply(this, arguments);
-  };
-})();
 
-if(typeof window.mpTogglePeek !== 'function'){
-  window.mpTogglePeek = function(){
-    var d = document.getElementById('customizer-drawer'), b = document.getElementById('mp-peek-btn');
-    if(!d) return;
-    var peeking = d.style.opacity === '0.12';
-    d.style.opacity = peeking ? '' : '0.12';
-    d.style.pointerEvents = peeking ? '' : 'none';
-    if(b) b.setAttribute('aria-pressed', peeking ? 'false' : 'true');
-  };
+/* ---------- the chips ----------
+   One for each guest. Pushing the pile over the line (by hand, or by pressing
+   it) is the yes, folding is the no; until one of them the form can't be
+   sent. The real fields underneath are set to match. */
+var form = $('rsvp-form'), pile = $('pile'), count = $('rsvp-guest-count'), party = $('rsvp-plusone-name'), others = $('others'), KINDS = ['oxblood', 'black', 'ivory', 'green', 'oxblood', 'black'], said = '', sent = false, written = [];
+function limit() { return Math.max(1, count.options.length); }
+function many() { return Math.max(1, count.selectedIndex + 1); }
+function names() { party.value = said === 'no' ? '' : [].map.call(others.children, function (i, n) { written[n] = i.value; return i.value.trim(); }).filter(Boolean).join(', '); }
+function chips() {
+  var n = many(), have = pile.children.length;
+  while (pile.children.length < n) { var i = make('img', have ? 'drop' : ''), k = pile.children.length; i.src = 'assets/chip-' + KINDS[k % 6] + '.webp'; i.alt = ''; i.draggable = false; i.style.setProperty('--i', k); i.style.setProperty('--dx', [0, 2.2, -1.6, 1.2, -2.4, .8][k % 6] + '%'); i.style.setProperty('--d', (k - have) * .08 + 's'); pile.appendChild(i); }
+  while (pile.children.length > n) pile.lastChild.remove();
+  while (others.children.length < n - 1) { var o = make('input'); o.type = 'text'; o.maxLength = 60; o.autocomplete = 'off'; o.placeholder = T.t('Name of your guest'); o.setAttribute('aria-label', o.placeholder); o.value = written[others.children.length] || ''; o.addEventListener('input', names); others.appendChild(o); }
+  while (others.children.length > n - 1) others.lastChild.remove();
+  others.hidden = said === 'no'; names();
+  $('seats').textContent = n === 1 ? T.t('Just me') : T.t('{n} of us', { n: n }); $('fewer').disabled = n <= 1; $('more').disabled = n >= limit(); $('bet').classList.toggle('only-one', limit() < 2);
+  form.classList.toggle('undecided', !said); form.classList.toggle('in-pot', said === 'yes'); form.classList.toggle('folded', said === 'no');
+  var say = T.t(said === 'yes' ? 'All in' : said === 'no' ? 'With regret' : 'Push your chips over the line'); setText('betSay', say); pile.setAttribute('aria-label', say); pile.setAttribute('aria-pressed', String(said === 'yes'));
+  $('fold').textContent = T.t(said === 'no' ? 'Deal me back in' : 'I’ll have to fold'); $('sendLabel').textContent = T.t(said === 'no' ? 'Send my regrets' : 'Send reply');
 }
-if(typeof window.mpStartOver !== 'function'){
-  window.mpStartOver = function(){
-    if(!SAMPLE) return;
-    if(!window.confirm('Discard your changes and go back to the sample invitation?')) return;
-    try{
-      var fresh = JSON.parse(SAMPLE);
-      Object.keys(invitationData).forEach(function(k){ delete invitationData[k]; });
-      Object.assign(invitationData, fresh);
-    }catch(e){ return; }
-    if(typeof window.syncDataToInputs === 'function') window.syncDataToInputs();
-    ['renderGalleryDrawer','renderScheduleDrawer','renderFaqDrawer'].forEach(function(f){
-      if(typeof window[f] === 'function'){ try{ window[f](); }catch(e){} }
-    });
-    buildContent();
-  };
+function say(what) {
+  said = what; $('rsvpError').textContent = ''; pile.style.removeProperty('--y');
+  if (what) { var r = form.querySelector('[name="attending"][value="' + what + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
+  chips();
 }
+function take(n) { n = Math.max(1, Math.min(limit(), n)); if (n === many()) return; count.selectedIndex = n - 1; count.dispatchEvent(new Event('change', { bubbles: true })); chips(); }
+$('more').addEventListener('click', function () { take(many() + 1); }); $('fewer').addEventListener('click', function () { take(many() - 1); });
+var held = null, moved = false;
+pile.addEventListener('pointerdown', function (e) { held = { y: e.clientY, from: said === 'yes' ? -pile.offsetHeight * 1.72 : 0 }; moved = false; try { pile.setPointerCapture(e.pointerId); } catch (x) {} });
+pile.addEventListener('pointermove', function (e) {
+  if (!held) return; var by = e.clientY - held.y; if (Math.abs(by) > 5) moved = true; if (!moved) return;
+  held.at = Math.max(-pile.offsetHeight * 1.9, Math.min(18, held.from + by)); pile.classList.add('held'); pile.style.setProperty('--y', held.at + 'px'); pile.style.setProperty('--z', 1 - .07 * Math.min(1, -held.at / pile.offsetHeight));
+});
+['pointerup', 'pointercancel'].forEach(function (n) { pile.addEventListener(n, function () { if (held && moved) { var over_ = held.at < -pile.offsetHeight * .7; pile.classList.remove('held'); pile.style.removeProperty('--y'); pile.style.removeProperty('--z'); say(over_ ? 'yes' : ''); } held = null; }); });
+pile.addEventListener('click', function () { if (!moved) say(said === 'yes' ? '' : 'yes'); moved = false; });
+$('fold').addEventListener('click', function () { say(said === 'no' ? '' : 'no'); });
+count.addEventListener('change', chips); new MutationObserver(chips).observe(count, { childList: true });
+if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { chips(); if (es[0].isIntersecting && !said) $('bet').classList.add('nudge'); }, { threshold: .5 }).observe($('bet'));      // the core may choose a number without telling anyone
+$('rsvpName').addEventListener('input', function () { $('seat').classList.remove('bad'); $('rsvpError').textContent = ''; });
+chips();
 
-/* The builder bar's "Replay Opening" button, and the core's instant reset. */
-window.resetEnvelopeIntro = function(){ if(reduced){ settle(); return; } enterDeck(); };
-window.resetEnvelopeIntroInstant = function(){};
-
-/* Guest preview shows the deal exactly as a guest gets it. */
-(function(){
-  var coreToggle = window.toggleGuestPreview;
-  if(typeof coreToggle !== 'function') return;
-  window.toggleGuestPreview = function(){
-    var was = body.classList.contains('guest-mode');
-    coreToggle.apply(this, arguments);
-    var now = body.classList.contains('guest-mode');
-    if(now && !was) window.resetEnvelopeIntro();
-    else if(!now && was) settle();
-  };
+form.addEventListener('submit', function (e) {
+  e.preventDefault(); if (sent) return; var name = $('rsvpName').value.trim(), error = $('rsvpError');
+  if (!name) { $('seat').classList.add('bad'); error.textContent = T.t('Please add your name so we know who is replying.'); $('rsvpName').focus(); return; }
+  if (!said) { error.textContent = T.t('Push your chips over the line first, or fold.'); return; }
+  sent = true; error.textContent = ''; names();
+  /* LUMA: the reply goes to /api/rsvp (luma-bridge.js answers this POST): read
+     the answers before the fields are disabled, and wait for it, so a guest is
+     never told it was sent when it wasn't. */
+  var answers = new URLSearchParams(new FormData(form)).toString(), yes = said === 'yes', fields = form.querySelectorAll('input, textarea, button, select');
+  fields.forEach(function (el) { el.disabled = true; }); form.classList.add('sending');
+  function failed(m) { sent = false; form.classList.remove('sending'); fields.forEach(function (el) { el.disabled = false; }); chips(); error.textContent = m || T.t("That didn't send. Please try again."); }
+  fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: answers })
+    .then(function (res) { if (!res.ok) return res.json().then(function (b) { failed(b && b.error); }, function () { failed(); }); showdown(name, yes); })
+    .catch(function () { failed(); });
+});
+function showdown(name, yes) {
+  ['doneIx', 'doneIx2'].forEach(function (id) { $(id).textContent = yes ? 'A' : '2'; $(id).appendChild(make('s', '', yes ? HEART : CLUB)); });
+  setText('doneName', name); $('doneName').setAttribute('data-tf-own', ''); setText('doneTitle', T.t('Thank you.')); setText('doneSub', T.t(yes ? 'Your reply is with us. See you at the table.' : 'Your reply is with us. You will be missed.'));
+  form.hidden = true; $('done').hidden = false; $('rsvpTitle').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); follow();
+}
+try { buildContent(); } catch (e) {}
+follow();
 })();
-
-/* This design prints times and names, never icons: strip the shared icon picker. */
-(function(){
-  function stripIcons(){
-    document.querySelectorAll('#schedule-drawer-list .schedule-icon-picker').forEach(function(p){
-      var block = p.parentNode;
-      if(block && block.parentNode) block.parentNode.removeChild(block);
-      else if(p.parentNode) p.parentNode.removeChild(p);
-    });
-  }
-  var coreRender = window.renderScheduleDrawer;
-  if(typeof coreRender === 'function'){
-    window.renderScheduleDrawer = function(){ coreRender.apply(this, arguments); stripIcons(); };
-  }
-  document.addEventListener('DOMContentLoaded', stripIcons);
-})();
-
-/* ---------- go ----------
-   An exported guest file is a snapshot of a live page, so it can arrive with
-   state classes on <body>. Start clean either way. */
-body.classList.remove('dealing','instant');
-try{ buildContent(); }catch(e){ if(window.console) console.error(e); }
-try{ syncMpFields(); }catch(e){}
-if(reduced) settle(); else enterDeck();
-observeReveals();

@@ -497,7 +497,7 @@ const text: Record<string, string> = {
   "sd.A morning under glass: palms, ferns and warm light, with your names over the canopy": "A morning under glass: palms, ferns and warm light, with your names over the canopy",
   "sd.Molten gold on black: your names cast like a ring, the story rising line by line": "Molten gold on black: your names cast like a ring, the story rising line by line",
   "sd.Your wedding as a film: velvet curtains, a three-act story and a ticket to tear": "Your wedding as a film: velvet curtains, a three-act story and a ticket to tear",
-  "sd.A folded sea chart, opened: your day plotted as a passage, each moment its own piece of the chart": "A folded sea chart, opened: your day plotted as a passage, each moment its own piece of the chart",
+  "sd.A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax": "A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax",
   "sd.Your names cut in red into white marble, and each guest's name cut beside yours when they reply": "Your names cut in red into white marble, and each guest's name cut beside yours when they reply",
   "sd.A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out": "A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out",
   "sd.Your invitation lies half buried on the sand until a wave comes in and washes it clean": "Your invitation lies half buried on the sand until a wave comes in and washes it clean",

@@ -52,21 +52,30 @@ As of 2026-12-27:
   **Red Thread, Inscription, Liquid Gold and Mirror Palace keep today's replies and top rows** (owner, after seeing pictures:
   "i don't want them to look so identical"). The mistake to avoid: one layout (heading, name, two round buttons, a row of
   six, a note, send) dressed four ways. Each design must work in its own way. Show a picture before building.
-  **Picture House is done** (whole page; owner: "not only the RSVP form, everything"): from now on rebuild the whole
-  invitation each time. Next: All In (chips pushed over the line), The Crossing (a boat sailed to the harbour), then
+  **Picture House, All In and The Crossing are done** (whole pages; owner: "not only the RSVP form, everything"): from now on
+  rebuild the whole invitation each time. The owner found the first pictures "very basic, not realistic, very pixarty": use
+  real scanned props, a low camera and one warm lamp in a dark room, never a flat view from above. Next:
   Celestial, Riviera, Amalfi, Palm Springs, The Tide, Palm Shadow. Orange Grove is a book: leave it.
   **Later, only once all the current invitations are remade, new designs:** Heaven / angels / paradise; flowers / gardens;
   a wedding venue; slots / casino (All In already has the playing cards, so this one is the slot machine itself: reels
   that spin and land on the names and the date); plus other original ideas of ours.
 
-- **2026-12-27 (Windows), `feat/blender-invitations`: The Picture House rebuilt whole** (`public/designs/cinema`;
-  `art/blender/invitations/cinema_house.py`, `cinema_parts.py`). Opening: velvet curtains draw apart (film, tall and wide),
-  a 3-2-1 leader, the names projected; a hero photo plays behind the velvet (`house-*.webp` is a cut-out). Story on 35 mm film
-  over a light table, the day as a poster in a brass case, the schedule on a letter board, photos on a strip pulled sideways,
-  the credits rolling on the same screen (they name the guest after a yes). Top row: a lit marquee whose words follow the
-  page. Reply: tickets pulled from a brass slot, one per guest with a name on each; the real fields stay underneath, and a no
-  is a rain check. The old AI-made `curtains.jpg` is gone. Bridge v=30, dictionaries v=12. `#tf-asks` is `display:contents`:
-  measure `.tf-ask`, not it. Not checked on a real phone or in Safari.
+- **2026-12-27 (Windows), `feat/blender-invitations`: The Picture House, All In and The Crossing rebuilt whole.**
+  **The Picture House** (`public/designs/cinema`; `art/blender/invitations/cinema_grand.py`, `cinema_parts.py`): one unbroken
+  6 s shot through a gilded theatre (projector, beam and dust, chandelier, curtain) into the screen, where the names are real
+  letters in light; a hero photo is thrown on the same screen; the credits roll there too. The rest as built before: 35 mm film
+  over a light table, a poster in a brass case, a letter board, tickets from a slot (one per guest; a no is a rain check), a lit
+  marquee whose words follow the page.
+  **All In** (`all-in`; `all_in.py`): a private table at night, the couple as Queen and King standing against the chips (names
+  placed on the cards by their corners, `CARDS` in `design.js`), the schedule as a hand of cards, the reply = push your chips
+  over the line (one chip per guest). Top row: the table's rail with a dealer's button that travels along it.
+  **The Crossing** (`map`; `crossing.py`, standalone: `crossing.js`, no shared engine): a captain's desk by lantern light, a
+  compass whose lid opens, the names written on the chart (`SEA` in `crossing.js` is where the chart's open sea lands in each
+  render; it changes if the camera does). Top row: a brass compass whose needle swings to each section. Reply: the guest's
+  name on a letter, a yes is the seal pressed in wax, a no is "I must stay ashore".
+  All AI-made pictures of these three are gone, and their old files. Dictionaries v=13. The Picture House had lost its music
+  button in the earlier rebuild: a design whose catalogue entry has `tracks` needs `#bg-music-audio` and `#music-toggle-btn`.
+  `#tf-asks` is `display:contents`: measure `.tf-ask`, not it. Not checked on a real phone or in Safari.
 
 - **2026-12-27 (Windows), `feat/blender-invitations` (on top of `feat/full-sample-wedding` and the Blender branch):
   Liquid Gold and Mirror Palace rebuilt around Blender objects.** Owner: no photos until ElevenLabs is paid for;

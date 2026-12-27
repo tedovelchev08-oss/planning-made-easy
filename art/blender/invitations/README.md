@@ -36,9 +36,23 @@ At the sharper settings: letters 816 s, figures 73 s, merge 124 s, pour 622 s ta
 Brass seen from straight above mirrors only what is overhead: give it a studio (HDRI), not a lamp, or it goes black.
 The panel is cut in nine by CSS `border-image`, so one picture fits a form of any height.
 
-## The Picture House (`cinema_house.py`, `cinema_parts.py`, `pack_cinema.py`)
+## The Picture House (`cinema_grand.py`, `cinema_parts.py`, `pack_cinema.py`)
 
-`cinema_house.py <tall|wide> <out> [frame] [cut]`: the curtain and the lit screen, 84 frames (tall 407 s, wide 449 s on the
-RTX 2070); `cut` leaves the screen see-through, so a couple's photo can play behind the velvet.
-`cinema_parts.py <bulbs|bulbsoff|slot|ticket|case|film|board|drape> <out>`: the page's own objects, 6 to 13 s each, drawn at
-1 mm = 1 phone pixel. Then `pack_cinema.py <renders/cinema> public/designs/cinema/assets [public/og/bg/cinema.jpg]`.
+`cinema_grand.py <tall|wide> <out> [t=0..1] [film] [dark] [names] [test|quick] [f=a-b]`: the theatre. `film dark` renders the 144
+frames with an empty screen (the page writes the names); `t=1 dark` the sharp closing frame. `cinema_parts.py`: the slot, tickets,
+bulbs, poster case. Then `pack_cinema.py <renders/cinema> <assets> [og.jpg]` (it looks for the theatre in `renders/grand`).
+
+## All In (`all_in.py`, `pack_allin.py`) and The Crossing (`crossing.py`, `pack_crossing.py`)
+
+`all_in.py <scene> <out> [one] [wide] [test]`: `deal` (84 frames), `bet`, `back`, `button`, `felt`, `rail`, `chips-*`. `crossing.py`: `desk` (96
+frames; writes the corners of the chart's open sea as JSON), `seal` (54), `compass`, `needle`, `lens`, `dividers`, `pin`. `one` is the
+last frame only. `six_scenes.py` holds the props both share, and the four ideas that weren't chosen.
+
+## What cost time here
+
+- Real scanned props, a low camera, one warm light and a dark room read as a photograph. Clean shapes from above read as a cartoon.
+- Coloured light through dust: `volume_biased` on, no volume bounces; keep the beam's lamp off everything else with light linking.
+- A wide shot shows what a tall one hides: the cloth's fibres must thin outwards (`SPREAD`), and turn the room's picture (`TURN`) until
+  nothing modern (a television) is behind the table.
+- A film and the still that follows it only match if the film is converted to bt709 and tagged so; the packers do both.
+- Names go on in the page, by the corners the render script prints: never bake a couple's names in.

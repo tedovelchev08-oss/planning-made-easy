@@ -1153,7 +1153,7 @@ const text: Record<string, string> = {
   "sd.A morning under glass: palms, ferns and warm light, with your names over the canopy": "Una mattina sotto vetro: palme, felci e luce calda, con i vostri nomi sopra la volta di foglie",
   "sd.Molten gold on black: your names cast like a ring, the story rising line by line": "Oro fuso sul nero: i vostri nomi colati come un anello, la storia che sale riga dopo riga",
   "sd.Your wedding as a film: velvet curtains, a three-act story and a ticket to tear": "Le vostre nozze come un film: sipari di velluto, una storia in tre atti e un biglietto da strappare",
-  "sd.A folded sea chart, opened: your day plotted as a passage, each moment its own piece of the chart": "Una carta nautica piegata, aperta: la vostra giornata tracciata come una traversata, ogni momento su un pezzo di carta",
+  "sd.A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax": "La scrivania di un capitano a lume di lanterna: i vostri nomi sulla carta nautica, la vostra giornata come una traversata e risposte sigillate con la ceralacca",
   "sd.Your names cut in red into white marble, and each guest's name cut beside yours when they reply": "I vostri nomi incisi in rosso nel marmo bianco, e il nome di ogni ospite inciso accanto ai vostri quando risponde",
   "sd.A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out": "Una busta sigillata su un muro di terracotta al sole: la ceralacca si rompe, il lembo si solleva e il vostro biglietto esce",
   "sd.Your invitation lies half buried on the sand until a wave comes in and washes it clean": "Il vostro invito giace mezzo sepolto nella sabbia finché un’onda arriva e lo lava",

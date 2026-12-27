@@ -557,5 +557,24 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Act I": "Acte I",
   "Act II": "Acte II",
   "Act III": "Acte III",
-  "Now showing": "À l’affiche"
+  "Now showing": "À l’affiche",
+  // --- All In, the private table ---
+  "Deal me back in": "Redistribuez-moi",
+  "I’ll have to fold": "Je dois me coucher",
+  "One chip fewer": "Un jeton de moins",
+  "One more chip": "Un jeton de plus",
+  "Push your chips over the line": "Poussez vos jetons au-delà de la ligne",
+  "Push your chips over the line first, or fold.": "Poussez d’abord vos jetons au-delà de la ligne, ou couchez-vous.",
+  "Your reply is with us. You will be missed.": "Votre réponse nous est parvenue. Vous nous manquerez.",
+  // --- The Crossing, the captain's desk ---
+  "A photograph of the two of you": "Une photo de vous deux",
+  "Come aboard": "Montez à bord",
+  "I must stay ashore": "Je dois rester à terre",
+  "Press your seal first, or stay ashore.": "Apposez d’abord votre sceau, ou restez à terre.",
+  "Press your seal to say yes": "Apposez votre sceau pour dire oui",
+  "Sealed. You are coming.": "C’est scellé. Vous venez.",
+  "Send the letter": "Envoyer la lettre",
+  "The passage": "La traversée",
+  "Your letter is on its way. Welcome aboard.": "Votre lettre est en route. Bienvenue à bord.",
+  "Your letter is on its way. You will be missed.": "Votre lettre est en route. Vous nous manquerez."
 };

@@ -361,7 +361,7 @@ LIBRARY = os.environ.get("TWOFOLD_LIBRARY") or os.path.join(os.path.dirname(REPO
 def scan_file(asset, kind):
     """kind: color | rough | height | metal -> the file, whichever site's naming it uses"""
     d = os.path.join(LIBRARY, "textures", asset)
-    ends = {"color": ("_Color.jpg", "_diff_2k.jpg"), "rough": ("_Roughness.jpg", "_rough_2k.jpg"),
+    ends = {"color": ("_Color.jpg", "_diff_2k.jpg", "_albedo_2k.jpg"), "rough": ("_Roughness.jpg", "_rough_2k.jpg"),
             "height": ("_Displacement.jpg", "_disp_2k.jpg"), "metal": ("_Metalness.jpg", "_metal_2k.jpg")}[kind]
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if f.endswith(ends):

@@ -557,5 +557,24 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Act I": "Atto I",
   "Act II": "Atto II",
   "Act III": "Atto III",
-  "Now showing": "Ora in sala"
+  "Now showing": "Ora in sala",
+  // --- All In, the private table ---
+  "Deal me back in": "Ridatemi le carte",
+  "I’ll have to fold": "Devo passare",
+  "One chip fewer": "Una fiche in meno",
+  "One more chip": "Una fiche in più",
+  "Push your chips over the line": "Spingi le tue fiche oltre la linea",
+  "Push your chips over the line first, or fold.": "Prima spingi le tue fiche oltre la linea, oppure passa.",
+  "Your reply is with us. You will be missed.": "La tua risposta è arrivata. Ci mancherai.",
+  // --- The Crossing, the captain's desk ---
+  "A photograph of the two of you": "Una foto di voi due",
+  "Come aboard": "Sali a bordo",
+  "I must stay ashore": "Devo restare a terra",
+  "Press your seal first, or stay ashore.": "Prima imprimi il tuo sigillo, oppure resta a terra.",
+  "Press your seal to say yes": "Imprimi il tuo sigillo per dire sì",
+  "Sealed. You are coming.": "Sigillato. Ci sarai.",
+  "Send the letter": "Invia la lettera",
+  "The passage": "La traversata",
+  "Your letter is on its way. Welcome aboard.": "La tua lettera è in viaggio. Che gioia averti a bordo.",
+  "Your letter is on its way. You will be missed.": "La tua lettera è in viaggio. Ci mancherai."
 };

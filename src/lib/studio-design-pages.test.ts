@@ -20,7 +20,7 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
 
   it("loads the bridge before whatever draws the page", () => {
     const bridge = html.indexOf('src="../_shared/luma-bridge.js');
-    const drawer = engine ? html.indexOf('src="../_shared/wedding-core.js') : html.search(/src="luma-[a-z]+\.js/);
+    const drawer = engine ? html.indexOf('src="../_shared/wedding-core.js') : html.search(/src="(luma-[a-z]+|crossing)\.js/);
     expect(bridge).toBeGreaterThan(0);
     expect(drawer).toBeGreaterThan(bridge);
   });
@@ -65,7 +65,7 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
  * opening that runs on its own clock must wait for that, or on a slow phone it
  * plays to nobody: guests of Liquid Gold never saw theirs.
  */
-describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"]])(
+describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"], ["all-in"], ["map"]])(
   "public/designs/%s: its timed opening",
   (id) => {
     const dir = resolve(__dirname, `../../public/designs/${id}`);

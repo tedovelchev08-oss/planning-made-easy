@@ -205,7 +205,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "map", name: "The Crossing", plan: "celebration", motif: "frame", heroPlaceholder: "design",
-    blurb: "A folded sea chart, opened: your day plotted as a passage, each moment its own piece of the chart",
+    blurb: "A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax",
     placeholder: { from: "#DFE9E6", to: "#C7DCD6", ink: "#14304F" },
     tracks: [],
     extras: {

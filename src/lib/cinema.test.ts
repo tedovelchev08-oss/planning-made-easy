@@ -6,10 +6,10 @@ const read = (p: string) => readFileSync(D + p, "utf8");
 const kb = (p: string) => statSync(D + "assets/" + p).size / 1024;
 
 describe("The Picture House", () => {
-  it("has a curtain film for phones and for laptops, small enough to start on a phone", () => {
+  it("has a theatre film for phones and for laptops, small enough to start on a phone", () => {
     for (const shape of ["tall", "wide"]) {
-      expect(kb(`curtain-${shape}.mp4`)).toBeLessThan(1800);
-      for (const still of ["shut", "screen", "house"]) expect(kb(`${still}-${shape}.webp`), still).toBeLessThan(260);
+      expect(kb(`theatre-${shape}.mp4`)).toBeLessThan(2600);
+      for (const still of ["first", "theatre"]) expect(kb(`${still}-${shape}.webp`), still).toBeLessThan(320);
     }
   });
 

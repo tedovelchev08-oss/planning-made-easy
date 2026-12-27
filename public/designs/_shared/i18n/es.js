@@ -557,5 +557,24 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Act I": "Acto I",
   "Act II": "Acto II",
   "Act III": "Acto III",
-  "Now showing": "En cartel"
+  "Now showing": "En cartel",
+  // --- All In, the private table ---
+  "Deal me back in": "Volved a repartirme",
+  "I’ll have to fold": "Tengo que pasar",
+  "One chip fewer": "Una ficha menos",
+  "One more chip": "Una ficha más",
+  "Push your chips over the line": "Empuja tus fichas más allá de la línea",
+  "Push your chips over the line first, or fold.": "Primero empuja tus fichas más allá de la línea, o pasa.",
+  "Your reply is with us. You will be missed.": "Tenemos tu respuesta. Te echaremos de menos.",
+  // --- The Crossing, the captain's desk ---
+  "A photograph of the two of you": "Una foto de los dos",
+  "Come aboard": "Sube a bordo",
+  "I must stay ashore": "Tengo que quedarme en tierra",
+  "Press your seal first, or stay ashore.": "Pon primero tu sello, o quédate en tierra.",
+  "Press your seal to say yes": "Pon tu sello para decir que sí",
+  "Sealed. You are coming.": "Sellado. Vienes.",
+  "Send the letter": "Enviar la carta",
+  "The passage": "La travesía",
+  "Your letter is on its way. Welcome aboard.": "Tu carta va en camino. Te esperamos a bordo.",
+  "Your letter is on its way. You will be missed.": "Tu carta va en camino. Te echaremos de menos."
 };
