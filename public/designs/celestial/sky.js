@@ -10,12 +10,10 @@
    up to half a time zone, about seven degrees.
      Sky.night(iso)                    -> { lst, age, lit, phase, shower }
      Sky.paint(canvas, w, h, night, o)   the sky overhead (o.zoom, o.lines)
-     Sky.chart(svg, night)               the northern sky as a chart: the pole in the middle, the equator the rim
-     Sky.trails(canvas, w, h, degrees)   what a camera would see round the pole star
    ============================================================ */
 (function () {
 'use strict';
-var SYNODIC = 29.530588853, NEW_MOON = 2451550.1, RAD = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';
+var SYNODIC = 29.530588853, NEW_MOON = 2451550.1, RAD = Math.PI / 180;
 /* bright northern stars, J2000: name, right ascension (hours), declination (degrees), magnitude */
 var STARS = [
     ['Polaris',      2.530, 89.264, 1.98], ['Kochab',     14.845, 74.155, 2.08],
@@ -124,17 +122,5 @@ function paint(c, w, h, N, o) {
   if (o.lines) { g.strokeStyle = 'rgba(196,208,255,.26)'; g.lineWidth = .8; LINES.forEach(function (l) { var a = at(by[l[0]][1], by[l[0]][2]), b = at(by[l[1]][1], by[l[1]][2]); if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }); }
   STARS.forEach(function (s, i) { var p = at(s[1], s[2]); if (p) star(g, p[0], p[1], s[3], i); }); g.globalCompositeOperation = 'source-over';
 }
-function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
-function chart(svg, N) {
-  svg.textContent = ''; svg.setAttribute('viewBox', '-100 -100 200 200'); function at(s) { var r = 96 * (90 - s[2]) / 90, a = (N.lst - s[1]) * 15 * RAD; return [r * Math.sin(a), -r * Math.cos(a)]; }
-  [32, 64, 96].forEach(function (r) { svg.appendChild(el('circle', { r: r, class: 'ring' })); }); for (var h = 0; h < 24; h += 2) { var a = (N.lst - h) * 15 * RAD; svg.appendChild(el('line', { class: 'ring', x1: 8 * Math.sin(a), y1: -8 * Math.cos(a), x2: 96 * Math.sin(a), y2: -96 * Math.cos(a) })); }
-  LINES.forEach(function (l) { var a = at(by[l[0]]), b = at(by[l[1]]); svg.appendChild(el('line', { class: 'join', x1: a[0], y1: a[1], x2: b[0], y2: b[1] })); });
-  STARS.forEach(function (s) { var p = at(s); svg.appendChild(el('circle', { class: 'star', cx: p[0].toFixed(2), cy: p[1].toFixed(2), r: Math.max(.6, 2.3 - .42 * s[3]).toFixed(2) })); });
-}
-var POLE = (function () { var r = dice(31), out = []; for (var i = 0; i < 260; i++) out.push([Math.pow(r(), .62), r() * 360, .25 + .75 * Math.pow(r(), 2.2), i]); return out; })();
-function trails(c, w, h, deg) {
-  var g = size(c, w, h); if (!g) return; var x = w * .5, y = h * .40, far = Math.hypot(w, h) * .72, bg = g.createRadialGradient(x, y, 0, x, y, far); bg.addColorStop(0, '#14224a'); bg.addColorStop(1, '#040817'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.lineCap = 'round';
-  POLE.forEach(function (s) { var a = -s[1] * RAD; g.strokeStyle = 'rgba(' + TINT[s[3] % 4] + ',' + s[2] * .85 + ')'; g.lineWidth = .7 + s[2] * 1.3; g.beginPath(); g.arc(x, y, 7 + s[0] * far, a - Math.max(.004, deg * RAD), a); g.stroke(); }); star(g, x, y, .6, 0);
-}
-window.Sky = { night: night, paint: paint, chart: chart, trails: trails, star: star, size: size };
+window.Sky = { night: night, paint: paint };
 })();

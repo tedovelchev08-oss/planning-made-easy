@@ -10,7 +10,7 @@
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="night.css?v=1">
+<link rel="stylesheet" href="night.css?v=2">
 <style>
   html.luma-loading { background: #060a18; }
   html.luma-loading body { visibility: hidden; }
@@ -43,17 +43,16 @@
 
   <section id="the-day" data-name="The day">
     <h2>The sky that night</h2>
-    <div class="astrolabe rise"><img src="assets/chart.webp" alt=""><svg id="chart" aria-hidden="true"></svg></div>
+    <div class="phase rise"><i class="moon" aria-hidden="true"></i><p><strong id="phaseName"></strong><span id="phaseLit"></span><span id="shower"></span></p></div>
     <p class="date"><span data-fact="week"></span> <b data-fact="day"></b> <span><i data-fact="month"></i> <i data-fact="year"></i></span></p>
     <div class="place">
       <h3 id="dayVenue" data-edit="venueName"></h3>
       <p id="dayAddr" data-edit="venueAddress"></p><p data-fact="time"></p><p class="dress" data-fact="dress"></p>
       <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p>
     </div>
-    <div class="phase rise"><i class="moon" aria-hidden="true"></i><p><strong id="phaseName"></strong><span id="phaseLit"></span><span id="shower"></span></p></div>
   </section>
 
-  <section id="story" class="desk" data-name="Our story">
+  <section id="story" data-name="Our story">
     <figure class="glass rise" id="couple" hidden><img alt="The two of you"></figure>
     <div class="log rise">
       <p class="obs"><span>Observers</span> <b data-fact="both"></b></p>
@@ -62,11 +61,10 @@
   </section>
 
   <section id="schedule" data-name="The evening">
-    <div class="turning"><canvas id="trails" aria-hidden="true"></canvas></div>
-    <div class="hours"><h2>The evening, as the sky turns</h2><ol id="tlItems"></ol></div>
+    <div class="hours"><h2>The evening, under the stars</h2><ol id="tlItems"></ol></div>
   </section>
 
-  <section id="gallery" class="desk" data-name="Photographs">
+  <section id="gallery" data-name="Photographs">
     <h2>A few of ours</h2>
     <div class="plates" id="plates"></div>
   </section>
@@ -84,9 +82,8 @@
         <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
       </div></div>
       <p class="say" id="say" aria-live="polite"></p>
-      <div class="scope" id="scope"><div class="field-of-view"><canvas id="view" aria-hidden="true"></canvas><div class="cloud" aria-hidden="true"></div><div id="labels" aria-hidden="true"></div></div><img id="ring" src="assets/eye.webp" alt="" draggable="false"></div>
-      <div class="pick" role="group" aria-label="Your answer"><button type="button" id="clear" aria-pressed="false">I’ll be there</button><button type="button" id="clouded" aria-pressed="false">I can’t make it</button></div>
-      <div class="many"><button type="button" id="less" aria-label="One fewer">−</button><p id="manySay" aria-live="polite"></p><button type="button" id="more" aria-label="One more">+</button></div>
+      <div class="wish" id="wish" role="group" aria-label="Your answer"><svg id="join" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline></polyline></svg></div>
+      <div class="pick"><button type="button" id="clouded" aria-pressed="false">I can’t make it</button></div>
       <div id="others"></div>
       <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
       <p class="err" id="rsvp-error" role="alert"></p>
@@ -106,7 +103,7 @@
 <!-- Luma first: the rest waits for window.lumaBoot -->
 <script src="../_shared/luma-bridge.js?v=31"></script>
 <script src="../_shared/kit.js?v=2"></script>
-<script src="sky.js?v=1"></script>
-<script src="luma-night.js?v=1"></script>
+<script src="sky.js?v=2"></script>
+<script src="luma-night.js?v=2"></script>
 </body>
 </html>
