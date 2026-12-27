@@ -8,9 +8,9 @@ import six_scenes as S
 F_ = C.FONTS
 
 
-def day(turn, strength=1.0, tint=(1, 1, 1), cap=3.0):
+def day(turn, strength=1.0, tint=(1, 1, 1), cap=3.0, over="spiaggia_di_mondello"):
     """the bay of Mondello behind a terrace: the sky's own sun is capped (the scene has its own), and a real sea lies where the beach was"""
-    sky("spiaggia_di_mondello", strength, turn, True, tint); w = bpy.context.scene.world.node_tree; bg = w.nodes["Background"]; src = bg.inputs["Color"].links[0].from_socket; v = w.nodes.new("ShaderNodeVectorMath"); v.operation = "MINIMUM"; v.inputs[1].default_value = (cap,) * 3; w.links.new(src, v.inputs[0]); w.links.new(v.outputs[0], bg.inputs["Color"])
+    sky(over, strength, turn, True, tint); w = bpy.context.scene.world.node_tree; bg = w.nodes["Background"]; src = bg.inputs["Color"].links[0].from_socket; v = w.nodes.new("ShaderNodeVectorMath"); v.operation = "MINIMUM"; v.inputs[1].default_value = (cap,) * 3; w.links.new(src, v.inputs[0]); w.links.new(v.outputs[0], bg.inputs["Color"])
     m, n, l, b = principled("bay", (.006, .10, .19), .10); b.inputs["IOR"].default_value = 1.33; tc = n.new("ShaderNodeTexCoord"); z = n.new("ShaderNodeTexNoise"); z.inputs["Scale"].default_value = .35; z.inputs["Detail"].default_value = 8; l.new(tc.outputs["Object"], z.inputs["Vector"]); bump_from(n, l, b, z.outputs["Fac"], .5, .5); mesh("bay", [(-4000, 12, -28), (4000, 12, -28), (4000, 9000, -28), (-4000, 9000, -28)], [(0, 1, 2, 3)], m, None, False)
 
 

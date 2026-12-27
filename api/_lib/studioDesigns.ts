@@ -101,8 +101,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "riviera", name: "Riviera", plan: "luxe", motif: "frame",
-    blurb: "A 1960s postcard from the coast: guests turn it over to find your note, stamped and postmarked with your date",
-    placeholder: { from: "#2F5D6A", to: "#9FB7B0", ink: "#F3EEE2" },
+    blurb: "A suitcase opens above the sea, your names on the travel poster inside its lid; then a first-class ticket, a postcard to turn over, a passport stamped at every stop, and a case for each guest who says yes",
+    placeholder: { from: "#5B86A8", to: "#D9CAB4", ink: "#FFF3DA" },
     tracks: [
       { id: "gnossienne", name: "Gnossienne No. 1", composer: "Satie" },
       { id: "clairdelune", name: "Clair de lune", composer: "Debussy" },
@@ -286,7 +286,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
-  { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Green shutters open onto the sea; your names are painted on a glazed plaque in a limewashed wall, framed in majolica", motif: "frame", placeholder: { from: "#F7F2EA", to: "#CFE5EC", ink: "#2A6491" } },
+  { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a hand-painted plate laid for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {
     id: "palm-springs", name: "Palm Springs", plan: "luxe", motif: "frame", heroPlaceholder: "design",

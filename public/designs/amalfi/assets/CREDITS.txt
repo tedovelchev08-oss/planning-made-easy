@@ -1,13 +1,13 @@
-AMALFI — the photographs
-========================
+AMALFI: what the pictures are made of
+=====================================
 
-coast.jpg              the coast seen through the arch at the top of the page
-view.jpg               the sea behind the shutters
-shutter-l.jpg / -r.jpg one painted louvred shutter (the right is the left mirrored)
-wall.jpg               the limewashed wall the window is set in
-tile-a/b/c.jpg         hand-painted majolica tiles: the borders, the section marks, the row at the foot
-glaze.jpg              the white glaze the names and the evening are painted on
+lunch-*, night-*      the table under the lemon trees, at noon and by candlelight
+dish-*, tiles         the plates and the tiles, painted for this design
+bottle, fruit         the bottle with its empty label, and a lemon
+linen, paper, shade   the cloth, the menu's paper, and what the branches throw on them
 
-All were generated for this design (Seedream 5 Lite on ElevenLabs, under a
-paid plan's commercial licence, from Twofold's own art direction) and graded
-at file level: no third-party photograph, no people, owned by Twofold.
+All drawn, modelled and rendered for Twofold (art/blender/invitations/
+lemon_table.py). Scans used in them, all CC0: Poly Haven (lemon, rough_linen,
+wood_table_001, the spiaggia_di_mondello and qwantani_dusk_2 skies) and
+ambientCG (Paper003).
+No photograph of anyone, and nothing made by an image generator.
