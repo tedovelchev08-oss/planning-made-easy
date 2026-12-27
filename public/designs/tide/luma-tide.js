@@ -12,9 +12,9 @@
 var K = window.Kit, N = window.Neon, S = window.Sand, $ = K.$, T = K.T, txt = K.txt, body = document.body, FPS = 20, LAST = 83;
 /* where the sand for the names lands in each render, and how far down the picture the water's edge is in every frame (<shape>.json) */
 var SHORE = {
-  tall: { ratio: 9 / 16, at: [[.14418, .45042], [.85582, .45042], [1.12411, .67712], [-.12411, .67712]], line: /*tall*/[.4388]/**/ },
-  wide: { ratio: 16 / 9, at: [[.14418, .45042], [.85582, .45042], [1.12411, .67712], [-.12411, .67712]], line: /*wide*/[.4388]/**/ }
-}, WASH = /*wash*/[-.197]/**/, HAND = "italic 400 $ 'Cormorant Garamond', Georgia, serif", here = '';
+  tall: { ratio: 9 / 16, at: [[0.14418, 0.45042], [0.85582, 0.45042], [1.12411, 0.67712], [-0.12411, 0.67712]], line: /*tall*/[0.4388,0.4547,0.4717,0.4898,0.5092,0.5299,0.552,0.5755,0.6005,0.627,0.6551,0.6847,0.7159,0.7485,0.7824,0.8174,0.8534,0.89,0.9268,0.9634,0.9992,1.0337,1.0661,1.096,1.1225,1.1454,1.1639,1.178,1.1875,1.1925,1.1936,1.1936,1.1936,1.1936,1.1936,1.1936,1.1891,1.1782,1.1614,1.1396,1.1137,1.0846,1.0533,1.0205,0.9871,0.9535,0.9202,0.8877,0.8562,0.826,0.7971,0.7697,0.7437,0.7192,0.6962,0.6746,0.6544,0.6355,0.6178,0.6013,0.586,0.5717,0.5584,0.5461,0.5346,0.524,0.5141,0.505,0.4967,0.4889,0.4819,0.4754,0.4695,0.4641,0.4593,0.455,0.4513,0.448,0.4452,0.4429,0.4411,0.4398,0.439,0.4388]/**/ },
+  wide: { ratio: 16 / 9, at: [[0.2977, 0.46795], [0.7023, 0.46795], [0.83953, 0.82253], [0.16047, 0.82253]], line: /*wide*/[0.4489,0.4749,0.5026,0.5319,0.563,0.5959,0.6307,0.6675,0.7062,0.7468,0.7894,0.8339,0.8801,0.9279,0.977,1.0271,1.0778,1.1288,1.1793,1.2289,1.2768,1.3223,1.3646,1.4031,1.4371,1.466,1.4894,1.5069,1.5187,1.5249,1.5264,1.5264,1.5264,1.5264,1.5264,1.5263,1.5208,1.5072,1.4861,1.4587,1.4258,1.3885,1.3479,1.305,1.2606,1.2155,1.1703,1.1256,1.0818,1.0392,0.9981,0.9587,0.9209,0.885,0.851,0.8188,0.7883,0.7597,0.7327,0.7075,0.6837,0.6615,0.6408,0.6214,0.6033,0.5865,0.5708,0.5563,0.5428,0.5304,0.519,0.5085,0.499,0.4903,0.4825,0.4755,0.4693,0.464,0.4594,0.4557,0.4527,0.4506,0.4493,0.4489]/**/ }
+}, WASH = /*wash*/[-0.197,-0.092,0.0087,0.1051,0.1973,0.2854,0.3693,0.4491,0.5248,0.5964,0.6641,0.7278,0.7876,0.8435,0.8955,0.9438,0.9883,1.0292,1.0664,1.1,1.1301,1.1568,1.1801,1.2001,1.2169,1.2306,1.2413,1.2491,1.2543,1.257,1.2576,1.2576,1.2576,1.2576,1.2576,1.2575,1.2552,1.2492,1.2398,1.2272,1.2114,1.1926,1.1711,1.1469,1.1202,1.0912,1.06,1.0267,0.9916,0.9548,0.9165,0.8767,0.8357,0.7936,0.7506,0.7068,0.6624,0.6176,0.5724,0.5271,0.4818,0.4367,0.3919,0.3476,0.3039,0.261,0.2191,0.1783,0.1387,0.1005,0.064,0.0291,-0.0038,-0.0348,-0.0635,-0.0898,-0.1136,-0.1348,-0.1532,-0.1685,-0.1807,-0.1896,-0.1951,-0.197]/**/, HAND = "italic 400 $ 'Cormorant Garamond', Georgia, serif", FIGURES = "italic 400 $ 'EB Garamond', Georgia, serif", here = '';
 if (K.EDIT) body.classList.add('typing');
 
 /* ---------- writing ---------- */
@@ -22,16 +22,20 @@ function press(el, w, x, y, scale, finger) { var c = K.make('canvas'); c.setAttr
 function wipe(el) { [].forEach.call(el.querySelectorAll('canvas'), function (c) { c.remove(); }); }
 /* the names one above the other in a box 1000 wide, the date below when there is one */
 function names(el, finger) {
-  wipe(el); if (K.EDIT) return; var one = el.querySelector('.one'), two = el.querySelector('.two'), on = el.querySelector('.on'), a = N.word(txt(one.textContent), HAND, 300), b = N.word(txt(two.textContent), HAND, 300), and = N.word('&', HAND, 300); if (!a || !b || !and) { body.classList.add('typing'); return; }
-  var s = Math.min(1.12, 860 / a.w, 860 / b.w), mid = 500, y = 215; press(el, a, mid - a.w * s / 2, y - a.base * s, s, finger); y += Math.max(120, 150 * s); press(el, and, mid - and.w * .22, y - and.base * .44, .44, finger * .85); y += Math.max(150, 225 * s); press(el, b, mid - b.w * s / 2, y - b.base * s, s, finger);
-  if (on && txt(on.textContent)) { var d = N.word(txt(on.textContent), HAND, 200), q = Math.min(.46, 620 / d.w); press(el, d, mid - d.w * q / 2, y + 165 - d.base * q, q, finger * .52); }
+  var one = el.querySelector('.one'), two = el.querySelector('.two'), on = el.querySelector('.on'); wipe(el); if (K.EDIT || !txt(one.textContent) || !txt(two.textContent)) return;      /* the names may still be on their way */
+  var a = N.word(txt(one.textContent), HAND, 300), b = N.word(txt(two.textContent), HAND, 300), and = N.word('&', HAND, 300); if (!a || !b || !and) { body.classList.add('typing'); return; }
+  var row = 1240 / (a.w + b.w + 280), s = Math.min(1.12, 860 / a.w, 860 / b.w), mid = 500, y = 215;
+  if (on && shape === 'wide' && row > .66) {                                          /* a wide shore has room for one line */
+    row = Math.min(1.2, row); y = 330; var x = mid - (a.w + b.w + 280) * row / 2; press(el, a, x, y - a.base * row, row, finger); press(el, and, x + (a.w + 140) * row - and.w * .3, y - 10 - and.base * .6, .6, finger * .85); press(el, b, x + (a.w + 280) * row, y - b.base * row, row, finger); y += 45;
+  } else { press(el, a, mid - a.w * s / 2, y - a.base * s, s, finger); y += Math.max(120, 150 * s); press(el, and, mid - and.w * .22, y - and.base * .44, .44, finger * .85); y += Math.max(150, 225 * s); press(el, b, mid - b.w * s / 2, y - b.base * s, s, finger); }
+  if (on && txt(on.textContent)) { var d = N.word(txt(on.textContent), FIGURES, 200), q = Math.min(.50, 520 / d.w); press(el, d, mid - d.w * q / 2, y + 175 - d.base * q, q, finger * .40); }
 }
 function line(el, px, finger, room) {                                              /* one line in the page, or plain letters when it is too long to write */
   wipe(el); el.classList.remove('plain'); el.style.width = el.style.height = ''; if (K.EDIT || !el.offsetParent || !txt(el.textContent)) return;
-  var say = txt(el.textContent), rows = [say], w = [N.word(say, HAND, 200)], s = w[0] ? Math.min(px / 200, room / w[0].w) : 0, words = say.split(' ');
+  var say = txt(el.textContent), hand = /\d/.test(say) ? FIGURES : HAND, rows = [say], w = [N.word(say, hand, 200)], s = w[0] ? Math.min(px / 200, room / w[0].w) : 0, words = say.split(' ');
   if (s && s * 200 < px * .8 && words.length > 1) {                                  /* two rows, as even as they come */
     var cut = 1, best = 1e9; words.forEach(function (_, i) { if (!i) return; var d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length); if (d < best) { best = d; cut = i; } });
-    rows = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')]; w = rows.map(function (r) { return N.word(r, HAND, 200); }); s = Math.min(px / 200, room / Math.max(w[0].w, w[1].w));
+    rows = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')]; w = rows.map(function (r) { return N.word(r, hand, 200); }); s = Math.min(px / 200, room / Math.max(w[0].w, w[1].w));
   }
   if (s * 200 < px * .55) { el.classList.add('plain'); return; }
   var wide = Math.max.apply(0, w.map(function (x) { return x.w; })) * s, step = 200 * s; el.style.width = wide + 'px'; el.style.height = step * w.length + step * .3 + 'px';
@@ -110,5 +114,6 @@ function pen() {
 }
 function measure() { fit(); pen(); follow(); }
 K.onScroll(follow); K.onResize(measure); K.after = measure;
+if (document.fonts && document.fonts.load) document.fonts.load("italic 40px 'EB Garamond'", "0123456789").then(function () { if (K.after) K.after(); }, function () {});
 K.start(function (d) { render(d); R.draw(); fit(); K.opening(open, settle); measure(); K.reveal('.rise'); });
 })();

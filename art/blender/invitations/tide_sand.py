@@ -115,7 +115,7 @@ def find(what):
         outer = [(0, 0), (.036, 0), (.040, .006), (.040, .150), (.036, .172), (.018, .196), (.0142, .210), (.0142, .240), (.0165, .242), (.0165, .250), (.0130, .251)]; ins = [(.0100, .248), (.0100, .212), (.0135, .195), (.030, .170), (.0355, .150), (.0355, .010), (0, .008)]; gl = principled("bg", (.80, .95, .90), .03)[0]; b = gl.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 1; b.inputs["IOR"].default_value = 1.47; P = [lathe("bottle", rounded(outer, .003) + rounded(ins, .003), gl, 160), lathe("cork", rounded([(0, .226), (.0098, .226), (.0108, .262), (0, .263)], .0015), principled("cork", (.42, .24, .12), .85)[0], 60), lathe("roll", [(0, .02), (.017, .02), (.0172, .165), (.0165, .165), (.0163, .022)], scanned("paper", "Paper003", .2, (1, .90, .72), .8, 1, 1, (.8, .95), .3, .0004), 90), lathe("tie", rounded([(.0176, .088), (.0186, .089), (.0186, .095), (.0176, .096)], .0004), principled("tie", (.55, .06, .05), .6)[0], 60)]
         from mathutils import Matrix as Mx; M = Mx.Translation((-.10, -.045, .040)) @ Mx.Rotation(math.radians(24), 4, "Z") @ Mx.Rotation(math.radians(90), 4, "Y")
         for o in P: o.matrix_world = M @ o.matrix_world
-        P[0].visible_shadow = False
+        P[0].visible_shadow = "shade" in ARGS                                                             # render it both ways (the second saved as bottle-shade.png): clear paper from one, the glass's own shadow from the other
         H = .34
     else:
         for i in range(5 if what == "glass" else 4):
