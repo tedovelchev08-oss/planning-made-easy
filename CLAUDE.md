@@ -38,7 +38,18 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-27:
+As of 2026-12-28:
+
+- **Owner's rule, 2026-12-28: "always give me atleast 3 options before starting to do something".** Show at least three
+  options with pictures and wait for the choice before building any design. The owner wants honest disagreement.
+  Feedback on the last six: openings are great, then the pages go flat (one colour, only text); no plus/minus buttons in
+  replies (Celestial, Riviera, Amalfi, All In, The Picture House have them: tap the object itself instead); Celestial's
+  hours on plain stars only and no compass-like dials; Palm Springs too cluttered on a phone, wants a hot pink "GTA 6"
+  mood (our own look, never their artwork); Riviera's black split-flap menu and beige page go.
+  **Waiting for the owner's choice** (`art/blender/invitations/options.py`, sheets in `Desktop\Work\renders\previews\*-options.jpg`):
+  The Tide (one beach one day / under the surface / dinner on the shore), Celestial (jetty / sky lanterns / jar of lights),
+  Palm Springs (motel re-lit / ocean strip / sundown), Riviera (suitcase at sea / coast train / balcony). A start on "one
+  beach, one day" is in `git stash` on the Windows laptop only; scenes in `tide_sand.py` (`hour()`).
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that

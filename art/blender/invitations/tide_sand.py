@@ -1,7 +1,8 @@
 """The Tide: a wave runs up the beach and draws back, and there are their names. The sand is rendered smooth: the page writes in it
 itself (public/designs/_shared/sand.js), behind the water's edge as it goes out, so <scene>.json says where that edge is in every frame.
   blender -b --python-use-system-env -P tide_sand.py -- <scene> <out dir> [test] [f=a-b]
-scenes: shore-tall | shore-wide   the film, looking out to sea; its last frame is the still       wash   the same wave from straight above
+scenes: shore-tall | shore-wide   the film, looking out to sea; its last frame is the still
+        gold- | blue- | night- | dawn- (tall | wide)   the same beach at another hour, the tide a little higher each time      lamp   a lantern on the sand, with only its own shadow       wash   the same wave from straight above
         tile   the dry sand, one repeat      edge   the sea's edge alone, with nothing under it      end   the page runs into the sea      shell | bottle | glass | stones | pebble   finds, with their shadows"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -88,6 +89,42 @@ def shore(kind):
     cam.data.clip_end = 2000; bpy.context.view_layer.update(); f = lambda x, y: (lambda v: [round(v.x, 5), round(1 - v.y, 5)])(wcv(bpy.context.scene, cam, Vector((x, y, 0)))); EXTRA.update(names=[f(-.72, 1.50), f(.72, 1.50), f(.72, .22), f(-.72, .22)]); film(at, wet, 1.62, -.62, cam)
 
 
+def lantern(at, turn, size=1.0, watts=2.2):
+    load("wooden_lantern_01", (*at, .002), (0, 0, turn), size); point((at[0], at[1], .10 * size), watts, (1, .46, .15), .02); point((at[0], at[1] - .03, .22 * size), watts * 1.4, (1, .50, .19), .03)
+
+
+HOURS = {                                     # sky, its strength, turn, tint;   the sun or moon: azimuth, height, strength, softness, colour;   fill;   where the water stops;   lanterns
+    "gold": (("spiaggia_di_mondello", .80, 40, (1.25, .96, .70)), (68, 15, 9.0, .8, (1, .60, .28)), 14, 1.95, 0),
+    "blue": (("qwantani_dusk_2_puresky", .55, 90, (.72, .78, 1.15)), (95, 9, .7, 6, (1, .52, .50)), 5, 1.36, 1.6),
+    "night": (("qwantani_moonrise_puresky", .16, 90, (.40, .58, 1.2)), (84, 26, 1.1, 5, (.55, .70, 1)), 2, 1.10, 1.5),
+    "dawn": (("qwantani_dusk_2_puresky", 1.3, 90, (1.15, .92, .90)), (90, 7, 3.2, 1.5, (1, .60, .44)), 12, 1.62, 0)}
+
+
+def hour(which, kind):
+    """time passes on the same beach: only the light, the tide and the lanterns change"""
+    (h, st, turn, tint), (az, el, pw, soft, col), fill, line, lit = HOURS[which]; sky(h, st, turn, True, tint); m, wet = damp(); ground(-1.9, 1.9, -.6, 3.1, 900 if TEST else 1500, 800 if TEST else 1350, m); mesh("far", [(-30, -2, -.012), (-1.85, -2, -.012), (-1.85, 3.4, -.13), (-30, 3.4, -.13), (1.85, -2, -.012), (30, -2, -.012), (30, 3.4, -.13), (1.85, 3.4, -.13)], [(0, 1, 2, 3), (4, 5, 6, 7)], m, None, False); at = sea(700 if TEST else 1300, 560 if TEST else 950)
+    sun("sun", az, el, pw, soft, col).visible_glossy = which == "night"; area("fill", (0, -1.5, 2.2), (0, 1, 0), (2, 2), fill, (.72, .80, 1)); r = bpy.context.scene.render
+    if lit:
+        for x, y, t, q in (((-.50, .86, 20, .62), (.56, .70, -35, .74), (.36, 1.02, 60, .5)) if kind == "tall" else ((-1.15, .80, 20, .7), (1.10, .62, -35, .8), (.86, 1.0, 60, .55), (-.86, 1.06, 5, .5))): lantern((x, y), t, q, 2.2 * lit)
+    if kind == "wide": r.resolution_x, r.resolution_y = (960, 540) if TEST else (1760, 990); cam = camera((0, -1.30, .98), (0, 1.05, .10), 30, 8, 2.0)
+    else: cam = camera((0, -1.02, .98), (0, .95, .06), 27, 8, 1.7)
+    cam.data.clip_end = 2000; wet(line - .42, .9); at(line, {"gold": 1.1, "blue": 2.3, "night": 3.1, "dawn": 4.0}[which], .12); F = os.path.join(OUT, NAME + ("-test" if TEST else "") + ".png"); render_still(F)
+    if which == "night": stars(F)
+    soften(F, .7)
+
+
+def stars(F):
+    """the sky over the sea, once it is dark enough"""
+    im = Image.open(F).convert("RGB"); W, H = im.size; a = np.asarray(im, np.float32); q = np.random.default_rng(8); hz = H * (.155 if H > W else .15); s = np.zeros((H, W), np.float32)
+    for _ in range(420 if H > W else 700): x, y = q.uniform(0, W), hz * q.uniform(0, 1) ** 1.25; s[int(y), int(x)] += (1 - y / hz) ** .6 * q.uniform(.1, 1) ** 4 * 2600 * (W / 1080) ** 2
+    Image.fromarray(np.clip(a + (gaussian_filter(s, 1.1) + gaussian_filter(s, 3) * .5)[..., None] * (.9, .95, 1), 0, 255).astype(np.uint8)).save(F)
+
+
+def lamp():
+    """a lantern to stand on the page's own sand; the page lights the sand round it"""
+    world((.10, .14, .26), .5); r = bpy.context.scene.render; r.film_transparent = True; r.resolution_x, r.resolution_y = (400, 500) if TEST else (800, 1000); lantern((0, 0), 28, 1.0, 3.0); area("moon", (-2, -1, 3), (0, 0, .2), (1, 1), 40, (.55, .68, 1)); camera((0, -1.6, 1.25), (0, 0, .19), 95, None); render_still(os.path.join(OUT, "lamp" + ("-test" if TEST else "") + ".png"))
+
+
 def above(w, h, H): r = bpy.context.scene.render; r.resolution_x, r.resolution_y = (w // 2, h // 2) if TEST else (w, h); c = camera((0, 0, 6), (0, .0001, 0), 50, None); c.data.type = "ORTHO"; c.data.ortho_scale = H * max(w, h) / h; c.rotation_euler = (0, 0, 0); c.constraints.clear(); return c
 def light(up=17): sky("ivy_beach_dusk", .55, 57.6, False, (1.10, .86, .72)); sun("sun", 90.5, up, 4.2 if up < 20 else 3.0, 1.2 if up < 20 else 3, (1, .62, .38)); area("fill", (0, -1.5, 3), (0, 0, 0), (3, 3), 60, (.80, .84, 1))
 
@@ -127,4 +164,4 @@ def find(what):
 
 if __name__ == "__main__":
     EXTRA = {}; reset(540, 960, 48) if TEST else reset(1080, 1920, 320); sc = bpy.context.scene; sc.cycles.adaptive_threshold = .04 if TEST else .01; k, _, v = NAME.partition("-")
-    {"shore": lambda: shore(v), "wash": wash, "tile": tile, "edge": edge, "end": end}.get(k, lambda: find(NAME))()
+    {"shore": lambda: shore(v), "wash": wash, "tile": tile, "edge": edge, "end": end, "lamp": lamp, **{q: (lambda q=q: hour(q, v)) for q in HOURS}}.get(k, lambda: find(NAME))()
