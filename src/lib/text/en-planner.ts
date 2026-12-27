@@ -489,7 +489,7 @@ const text: Record<string, string> = {
 
   // ---------------- studio designs: the planner's fields, music and gallery lines ----------------
   // Keyed by the English in api/_lib/studioDesigns.ts (studioText in StudioDesigns.tsx).
-  "sd.An observatory opens its dome on the real sky above your wedding night, with your names in it; the evening turns with the stars, and every guest brings a star of their own into focus": "An observatory opens its dome on the real sky above your wedding night, with your names in it; the evening turns with the stars, and every guest brings a star of their own into focus",
+  "sd.The real sky above your venue on your wedding night: the stars, the moon, and the evening marked as the sky turns": "The real sky above your venue on your wedding night: the stars, the moon, and the evening marked as the sky turns",
   "sd.Gilt, candlelight and mirrors, opening like palace doors": "Gilt, candlelight and mirrors, opening like palace doors",
   "sd.A red thread draws itself down the page and ties the two of you together": "A red thread draws itself down the page and ties the two of you together",
   "sd.A suitcase opens above the sea, your names on the travel poster inside its lid; then a first-class ticket, a postcard to turn over, a passport stamped at every stop, and a case for each guest who says yes": "A suitcase opens above the sea, your names on the travel poster inside its lid; then a first-class ticket, a postcard to turn over, a passport stamped at every stop, and a case for each guest who says yes",

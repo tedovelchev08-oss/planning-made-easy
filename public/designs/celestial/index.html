@@ -1,109 +1,371 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="twofold-text" content="fr de es it">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>You&rsquo;re Invited</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#060a18">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Invitation</title>
 
-<!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
-<link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="night.css?v=2">
-<style>
-  html.luma-loading { background: #060a18; }
-  html.luma-loading body { visibility: hidden; }
-  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #060a18; color: #f1e6cf; font-family: 'Cormorant Garamond', Georgia, serif; }
-  .luma-notice h1 { font-size: 38px; font-weight: 400; font-style: italic; margin: 0; }
-  .luma-notice p { font-size: 20px; max-width: 30rem; margin: 0; }
-  .luma-notice a { margin-top: 8px; color: #f1e6cf; font-size: 19px; }
-  .luma-check:empty { display: none; }
-</style>
+    <!-- Link previews (WhatsApp, iMessage...) read the raw HTML, so these are
+         generic on purpose: no stock photo, no couple's names in the markup. -->
+    <meta name="description" content="You're invited to celebrate with us. Open your invitation for the details and to RSVP.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="You're Invited">
+    <meta property="og:description" content="You're invited to celebrate with us. Open your invitation for the details and to RSVP.">
+    <meta name="twitter:card" content="summary">
+    <meta name="robots" content="noindex">
+
+    <meta name="theme-color" content="#0B1026">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1026'/%3E%3Cpath d='M16 5l1.9 5.9h6.2l-5 3.7 1.9 5.9-5-3.7-5 3.7 1.9-5.9-5-3.7h6.2z' fill='%23E8C87E'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%23E8C87E'/%3E%3Ccircle cx='8' cy='22' r='1.1' fill='%23E8C87E' opacity='.7'/%3E%3C/svg%3E">
+
+    <!-- Fonts, icons and effects are served by Luma itself (licences beside
+         each file in ../_shared): no third-party requests from a guest's phone. -->
+    <link rel="stylesheet" href="../_shared/fonts/fonts.css">
+    <link rel="stylesheet" href="../_shared/vendor/fontawesome/css/all.min.css">
+    <script src="../_shared/vendor/confetti.browser.min.js"></script>
+    <script src="../_shared/vendor/lz-string.min.js"></script>
+
+    <!-- Precompiled Tailwind utilities — no CDN dependency. Shared by every design. -->
+    <link rel="stylesheet" href="../_shared/tailwind.css?v=66">
+
+    <!-- This design's own look. To build a new design, copy this file and
+         wedding-design.css and restyle freely - wedding-core.js is untouched. -->
+    <link rel="stylesheet" href="wedding-design.css?v=68">
+    <!-- Luma: the shared refinements for the base layout (copy, countdown, reply card) -->
+    <link rel="stylesheet" href="../_shared/luma-refine.css?v=2">
+
+    <!-- Builder chrome (drawer tabs, editor layout). Shared by every design. -->
+    <link rel="stylesheet" href="../_shared/wedding-ui.css?v=67">
+    <!-- The rebuilt layout: the chart first, the night recorded after it -->
+    <link rel="stylesheet" href="celestial-sky.css?v=12">
+    <link rel="stylesheet" href="dome.css?v=1">
+    <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
+    <style>
+        html.luma-loading { background: #0B1026; }
+        html.luma-loading body { visibility: hidden; }
+        /* the opening waits until guests can see it, instead of playing to a hidden page */
+        html.luma-loading .c-star, html.luma-loading .c-line, html.luma-loading .constellation-mark,
+        html.luma-loading .sky-caption, html.luma-loading .sky-hint { animation-play-state: paused; }
+        .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #0B1026; color: #F4EBD8; font-family: 'Cormorant Garamond', Georgia, serif; }
+        .luma-notice h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 300; color: #E8C87E; margin: 0; }
+        .luma-notice p { font-size: 19px; max-width: 30rem; margin: 0; opacity: .85; }
+        .luma-notice a { margin-top: 8px; color: #E8C87E; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+        .luma-check:empty { display: none; }
+    </style>
 </head>
-<body>
-<!-- ============================================================
-     CELESTIAL · their night, through the open dome
-     An observatory (Blender: art/blender/invitations/night_dome.py). The slit in
-     the dome is a hole in the picture; behind it sky.js paints the stars as they
-     stood on the night of the wedding.
-============================================================ -->
-<canvas id="sky" aria-hidden="true"></canvas>
-<div class="top" id="top">
-  <button type="button" id="moonBtn" aria-expanded="false" aria-controls="stars"><i class="moon" aria-hidden="true"></i><span id="moonWord"></span></button>
-  <nav id="stars" aria-label="Sections" hidden></nav>
-</div>
+<body class="luma-refine min-h-screen relative night-sky selection:bg-gold/25 selection:text-charcoal pb-12">
 
-<main id="main">
-  <section id="hero"><div class="stage" id="stage">
-    <div class="plate" id="plate"><img class="shut" id="shutL" alt=""><img class="shut" id="shutR" alt=""><img class="dome" id="dome" alt=""></div>
-    <div class="light" id="light"><h1><span class="nm one" data-edit="partner1"></span><i>&amp;</i><span class="nm two" data-edit="partner2"></span></h1><p data-fact="date"></p></div>
-    <button type="button" class="skip" id="introSkip">Skip</button>
-  </div></section>
+    <!-- The page's own sky, behind everything, running the whole scroll.
+         Order is back to front: the Milky Way wash, then the two star layers,
+         then the warm lift behind the content, then the atmosphere on top.
+         design.js rotates and parallaxes the two star layers on scroll. -->
+    <div class="page-band" aria-hidden="true"></div>
+    <div class="page-sky page-sky-far" aria-hidden="true"></div>
+    <div class="page-sky page-sky-near" aria-hidden="true"></div>
+    <div class="page-glow" aria-hidden="true"></div>
+    <div class="page-atmosphere" aria-hidden="true"></div>
+    <div class="page-meteors" aria-hidden="true"></div>
 
-  <section id="the-day" data-name="The day">
-    <h2>The sky that night</h2>
-    <div class="phase rise"><i class="moon" aria-hidden="true"></i><p><strong id="phaseName"></strong><span id="phaseLit"></span><span id="shower"></span></p></div>
-    <p class="date"><span data-fact="week"></span> <b data-fact="day"></b> <span><i data-fact="month"></i> <i data-fact="year"></i></span></p>
-    <div class="place">
-      <h3 id="dayVenue" data-edit="venueName"></h3>
-      <p id="dayAddr" data-edit="venueAddress"></p><p data-fact="time"></p><p class="dress" data-fact="dress"></p>
-      <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p>
+    <noscript>
+        <div style="position:fixed;inset:0;z-index:9999;background:#FAF8F5;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;font-family:Georgia,serif;">
+            <div style="max-width:26rem;">
+                <p style="font-size:1.25rem;color:#1A1918;margin-bottom:0.75rem;">This invitation needs JavaScript to open.</p>
+                <p style="font-size:0.95rem;color:#8C857B;">If you're viewing this inside a file preview (like a Files app "Quick Look" or a messaging app's built-in viewer), please open it directly in a full browser — Safari, Chrome, or similar — instead.</p>
+            </div>
+        </div>
+    </noscript>
+
+    <!-- Creator / Customizer Top Control Bar -->
+    <!-- Glass Header Nav -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-cream/90 backdrop-blur-md border-b border-gold/15 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
+            <a href="#" class="shrink-0 font-serif text-xl tracking-widest text-charcoal font-light flex items-center gap-2">
+                <span id="nav-initial-1" data-field="initial1">E</span> <span class="font-script text-2xl text-gold">&</span> <span id="nav-initial-2" data-field="initial2">D</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="main-nav-scroll hidden md:flex items-center gap-8 font-sans text-xs uppercase tracking-[0.2em] text-warmgray font-medium flex-1 min-w-0 justify-center">
+                <a href="#sky" class="shrink-0 hover:text-gold transition">The sky</a>
+                <a href="#details" class="shrink-0 hover:text-gold transition">Where and when</a>
+                <a href="#schedule" class="shrink-0 hover:text-gold transition">The evening</a>
+                <a href="#rsvp" class="shrink-0 hover:text-gold transition">Reply</a>
+            </nav>
+
+            <div class="shrink-0 flex items-center gap-2">
+                <a href="#rsvp" class="nowrap nav-reply">
+                    Reply
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CELESTIAL REVEAL
+         A constellation draws itself, then resolves into the couple's monogram.
+         The stars fade in, the lines join them, and the mark settles at the
+         centre - all on load, before anyone touches anything, so the animation
+         plays even if the guest just sits and watches.
+
+         The timings below are read by wedding-core.js, so this design paces its
+         own reveal without the core knowing anything about constellations. The
+         element ids (#envelope-overlay, #envelope-box-el, #envelope-hint-text,
+         #wax-seal-initials) are the contract the core binds to - keep them. -->
+    <div id="envelope-overlay" data-reveal-ms="1300" data-fade-ms="900"
+         class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 transition-all duration-1000">
+
+        <!-- Two drifting star layers at different speeds give parallax depth -->
+        <div class="sky-field sky-field-far" aria-hidden="true"></div>
+        <div class="sky-field sky-field-near" aria-hidden="true"></div>
+        <div class="sky-haze" aria-hidden="true"></div>
+        <div class="sky-shooting" aria-hidden="true"></div>
+
+        <div class="sky-scene envelope-3d-scene cursor-pointer" role="button" tabindex="0"
+             aria-label="Open your invitation" onclick="openEnvelope()" onkeydown="handleEnvelopeKeydown(event)">
+            <div id="envelope-box-el" class="constellation">
+
+                <!-- Filled by design.js. Every star position, every join and
+                     the rotation of the whole chart are computed from the date
+                     and time in the builder, so each couple's chart really is
+                     their own sky rather than the same drawing recoloured. -->
+                <svg id="sky-chart" class="constellation-svg" viewBox="0 0 340 340"
+                     fill="none" role="img"
+                     aria-label="Star chart of the northern sky on the evening of the wedding"></svg>
+
+                <!-- The monogram sits dead on the north celestial pole: the one
+                     point the whole sky turns around. -->
+                <div id="wax-seal-el" class="constellation-mark">
+                    <span id="wax-seal-initials" data-field="initials" class="c-monogram">E&amp;D</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- No label above the names. The chart explains itself in the sky
+             record further down the page; captioning it here would spend the
+             reveal's one quiet moment on an explanation nobody asked for. -->
+        <div class="sky-caption">
+            <h2 id="envelope-names" data-field="coupleNames" class="sky-names">Emma &amp; Daniel</h2>
+            <p id="envelope-subtext" data-field="dateAndPlace" class="sky-meta">April 17, 2027 • Sonoma Valley</p>
+        </div>
+
+        <p id="envelope-hint-text" data-hint="Tap or press Enter to open"
+           data-hint-opening="Opening…"
+           class="sky-hint animate-pulse">Tap or press Enter to open</p>
     </div>
-  </section>
 
-  <section id="story" data-name="Our story">
-    <figure class="glass rise" id="couple" hidden><img alt="The two of you"></figure>
-    <div class="log rise">
-      <p class="obs"><span>Observers</span> <b data-fact="both"></b></p>
-      <p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p>
+    <!-- The observatory in front of it all: it opens on the sky above, once (dome.js) -->
+    <div id="dome">
+        <div id="domePlate"><img class="shut" id="shutL" alt=""><img class="shut" id="shutR" alt=""><img class="room" id="domeRoom" alt=""></div>
+        <button type="button" id="domeSkip">Skip</button>
     </div>
-  </section>
 
-  <section id="schedule" data-name="The evening">
-    <div class="hours"><h2>The evening, under the stars</h2><ol id="tlItems"></ol></div>
-  </section>
+    <!-- Floating Background Music Toggle -->
+    <audio id="bg-music-audio" loop preload="none"></audio>
+    <button id="music-toggle-btn" onclick="toggleMusic()" class="music-toggle-btn" style="display:none;" aria-label="Toggle background music">
+        <i class="fas fa-music" id="music-toggle-icon"></i>
+    </button>
+    <p id="music-error-toast" class="music-error-toast hidden">Music couldn't load — check your internet connection.</p>
 
-  <section id="gallery" data-name="Photographs">
-    <h2>A few of ours</h2>
-    <div class="plates" id="plates"></div>
-  </section>
+    <!-- Gallery Lightbox -->
+    <div id="gallery-lightbox" class="gallery-lightbox" onclick="closeGalleryLightbox()">
+        <button type="button" class="gallery-lightbox-close" onclick="closeGalleryLightbox()" aria-label="Close">
+            <i class="fas fa-times"></i>
+        </button>
+        <img id="gallery-lightbox-img" src="" alt="">
+    </div>
 
-  <section id="rsvp" data-name="Your reply">
-    <h2 id="replyHead">Your reply</h2>
-    <p class="by" data-fact="by"></p>
-    <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
-      <input type="hidden" name="form-name" value="rsvp">
-      <p class="away" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <div class="field who"><label for="rsvpName">Your name</label><input type="text" id="rsvpName" name="guest_names" autocomplete="name" required></div>
-      <div class="field" id="rowAtt"><div class="away" aria-hidden="true">
-        <label><input type="radio" name="attending" value="yes" checked tabindex="-1">Gladly</label><label><input type="radio" name="attending" value="no" tabindex="-1">Sadly not</label>
-        <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
-        <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
-      </div></div>
-      <p class="say" id="say" aria-live="polite"></p>
-      <div class="wish" id="wish" role="group" aria-label="Your answer"><svg id="join" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline></polyline></svg></div>
-      <div class="pick"><button type="button" id="clouded" aria-pressed="false">I can’t make it</button></div>
-      <div id="others"></div>
-      <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
-      <p class="err" id="rsvp-error" role="alert"></p>
-      <button type="submit" class="brass" id="rsvpSubmit"><span id="sendSay"></span></button>
-    </form>
-    <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
-  </section>
+    <!-- ============================================================
+         CELESTIAL, rebuilt around its one idea: the sky as it actually
+         stood above the couple on their wedding evening. The chart is the
+         invitation; everything after it is the record of that night.
+         The element ids below are the ones wedding-core.js and the bridge
+         fill (names, details, story, photos, schedule, questions, reply),
+         so the engine still does the work; the layout is this design's.
+         ============================================================ -->
+    <main class="cel">
 
-  <section id="closing">
-    <i class="meteor" aria-hidden="true"></i>
-    <p class="last"><span data-fact="one"></span> <i>&amp;</i> <span data-fact="two"></span></p>
-    <p id="hashtag" data-edit="hashtag"></p>
-    <footer><p data-tf-place></p></footer>
-  </section>
-</main>
+        <!-- THE SKY. The chart, with the night it shows written round its
+             rim, and the names under it. -->
+        <section id="sky" class="cel-sky">
+            <figure class="cel-chart reveal">
+                <svg id="sky-chart-keepsake" class="sky-keepsake-svg" viewBox="-40 -40 420 420"
+                     fill="none" role="img"
+                     aria-label="Star chart of the northern sky above the venue on the wedding evening"></svg>
+                <svg id="sky-ring" class="cel-ring" viewBox="-40 -40 420 420" aria-hidden="true"></svg>
+            </figure>
 
-<!-- Luma first: the rest waits for window.lumaBoot -->
-<script src="../_shared/luma-bridge.js?v=31"></script>
-<script src="../_shared/kit.js?v=2"></script>
-<script src="sky.js?v=2"></script>
-<script src="luma-night.js?v=2"></script>
+            <h1 class="cel-names reveal reveal-d1">
+                <span id="hero-partner1" data-field="partner1"></span>
+                <span class="cel-amp">&amp;</span>
+                <span id="hero-partner2" data-field="partner2"></span>
+            </h1>
+            <p class="cel-invite reveal reveal-d2">invite you to their wedding, under this sky</p>
+
+            <dl class="cel-readings reveal reveal-d2">
+                <div>
+                    <dt>Moon</dt>
+                    <dd class="cel-moon">
+                        <svg id="moon-disc" viewBox="0 0 80 80" width="30" height="30" role="img" aria-labelledby="moon-phase-name"></svg>
+                        <span><span id="moon-phase-name"></span> <span id="moon-phase-lit" class="cel-quiet"></span></span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Sidereal time</dt>
+                    <dd id="sky-lst"></dd>
+                </div>
+            </dl>
+            <p id="shower-note" class="cel-shower reveal" hidden></p>
+
+            <!-- the engine keeps a countdown running; this design shows the
+                 date instead, so its numbers have somewhere to go unseen -->
+            <span hidden><span id="cd-days"></span><span id="cd-hours"></span><span id="cd-minutes"></span><span id="cd-seconds"></span></span>
+        </section>
+
+        <!-- WHERE AND WHEN, set as an observing log: what, where, when. -->
+        <section id="details" class="cel-sec">
+            <h2 class="cel-h reveal">Where and when</h2>
+            <dl class="cel-log reveal">
+                <div><dt>Date</dt><dd id="banner-date" data-field="dateFormatted"></dd></div>
+                <div><dt>Time</dt><dd id="banner-time" data-field="time"></dd></div>
+                <div><dt>Place</dt><dd id="banner-venue" data-field="venueName"></dd></div>
+                <div><dt>Address</dt><dd id="banner-address" data-field="venueAddress"></dd></div>
+                <div><dt>Dress</dt><dd id="banner-dresscode" data-field="dressCode"></dd><dd id="banner-dresscode-note" data-field="dressCodeNote" class="cel-quiet"></dd></div>
+            </dl>
+            <p class="cel-links reveal">
+                <a id="gcal-link" target="_blank" rel="noopener">Google Calendar</a>
+                <a id="ics-link" href="#">Apple Calendar</a>
+            </p>
+        </section>
+
+        <!-- THE EVENING. The sky turns fifteen degrees an hour; each moment
+             of the day is marked where the sky stood at that hour, on the
+             same rim as the chart, and listed underneath. -->
+        <section id="schedule" class="cel-sec">
+            <h2 class="cel-h reveal">The evening, as the sky turns</h2>
+            <figure class="cel-dial reveal" aria-hidden="true">
+                <svg id="evening-dial" viewBox="0 0 600 300"></svg>
+                <figcaption id="evening-turn" class="cel-quiet"></figcaption>
+            </figure>
+            <div id="schedule-timeline" class="cel-moments reveal"></div>
+        </section>
+
+        <!-- HOW IT BEGAN -->
+        <section id="our-story" class="cel-sec">
+            <div class="grid cel-story">
+                <figure class="cel-print reveal">
+                    <img id="story-hero-img" data-field="heroPhoto" alt="The two of you"
+                         onload="var f = this.closest('figure'); f.hidden = false; f.setAttribute('data-shape', this.naturalWidth > this.naturalHeight ? 'wide' : 'tall');"
+                         onerror="if (this.getAttribute('src')) this.closest('figure').hidden = true;">
+                </figure>
+                <div class="cel-words reveal reveal-d1">
+                    <h2 class="cel-h">How it began</h2>
+                    <p id="story-text-1" data-field="story1"></p>
+                    <p id="story-text-2" data-field="story2"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHOTOGRAPHS: prints, not a carousel. The engine still builds its
+             carousel into the track; this design lays the items out flat. -->
+        <section id="gallery-section" class="cel-sec" style="display:none;">
+            <h2 class="cel-h reveal">A few of ours</h2>
+            <div class="gallery-carousel-outer cel-prints reveal">
+                <button type="button" class="gallery-nav-btn gallery-nav-prev" hidden aria-hidden="true" tabindex="-1"></button>
+                <div class="gallery-carousel-wrap">
+                    <div id="gallery-carousel-track" class="gallery-carousel-track"></div>
+                </div>
+                <button type="button" class="gallery-nav-btn gallery-nav-next" hidden aria-hidden="true" tabindex="-1"></button>
+            </div>
+        </section>
+
+        <section id="faq-section" class="cel-sec" style="display:none;">
+            <h2 class="cel-h reveal">Before you ask</h2>
+            <div id="faq-list" class="cel-asks reveal"></div>
+        </section>
+
+        <section id="rsvp" class="cel-sec">
+            <div class="cel-reply reveal">
+                <h2 class="cel-h">Will you be there?</h2>
+                <p id="rsvp-deadline-text" data-field="rsvpDeadlineText" class="cel-quiet"></p>
+
+                <form id="rsvp-form" name="rsvp" method="POST" onsubmit="submitRSVP(event)" class="cel-form">
+                    <input type="hidden" name="form-name" value="rsvp">
+                    <div class="cel-field">
+                        <label for="rsvp-name">Your name, or both of yours</label>
+                        <input id="rsvp-name" type="text" name="guest_names" required placeholder="As it is on your invitation" autocomplete="name">
+                    </div>
+                    <div class="cel-field">
+                        <span class="cel-label" id="rsvp-attend-label">Will you be there?</span>
+                        <div class="cel-choice" role="radiogroup" aria-labelledby="rsvp-attend-label">
+                            <label><input type="radio" name="attending" value="yes" checked onchange="handleRsvpAttendingChange()"><span>With pleasure</span></label>
+                            <label><input type="radio" name="attending" value="no" onchange="handleRsvpAttendingChange()"><span>Sadly, no</span></label>
+                        </div>
+                    </div>
+                    <div id="rsvp-attending-extra-fields">
+                        <div class="cel-field">
+                            <label for="rsvp-guest-count">How many of you</label>
+                            <select name="guest_count" id="rsvp-guest-count" onchange="handleRsvpGuestCountChange()">
+                                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                            </select>
+                        </div>
+                        <div class="cel-field" id="rsvp-plusone-wrap" style="display:none;">
+                            <label for="rsvp-plusone-name" id="rsvpPlusOneLabel">Name of your guest</label>
+                            <input type="text" name="plusone_name" id="rsvp-plusone-name" placeholder="Their full name">
+                        </div>
+                        <div class="cel-field">
+                            <label for="rsvp-notes">Anything we should know?</label>
+                            <textarea id="rsvp-notes" name="notes" rows="2" placeholder="Allergies, dietary needs, or a note for us"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="cel-send">Send our reply</button>
+                    <p id="rsvp-error" class="hidden cel-error" role="alert">That didn't send. Please try again.</p>
+                </form>
+
+                <div id="rsvp-success" class="hidden cel-done">
+                    <span id="rsvp-success-icon-wrap" hidden><i id="rsvp-success-icon" class="fas fa-check"></i></span>
+                    <h3 id="rsvp-success-heading" class="cel-h">Thank you.</h3>
+                    <p id="rsvp-success-message"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- THE CLOSE: their initials as the one bright pair on a dark field -->
+    <footer class="cel-close">
+        <p class="cel-close-mark" aria-hidden="true"><span data-field="initial1"></span><i></i><span data-field="initial2"></span></p>
+        <p data-field="coupleNames" class="cel-close-names couple-names-inline"></p>
+        <p id="footer-subtext" data-field="dateAndPlace" class="cel-quiet"></p>
+        <p id="footer-hashtag" data-field="hashtag" class="cel-quiet"></p>
+    </footer>
+
+    <!-- Filled from Luma by luma-bridge.js (window.lumaBoot) before the first
+         render; these are only the shapes wedding-core.js expects. -->
+    <script id="invitation-data-script">
+        let invitationData = {
+            partner1: "", partner2: "", hashtag: "", date: "", time: "",
+            venueName: "", venueAddress: "", dressCode: "", dressCodeNote: "", rsvpDeadline: "",
+            rsvpPlusOneLabel: "Plus-One Name",
+            rsvpPlusOneLabelPlural: "Plus-One Names",
+            music: { enabled: false, track: "clairdelune" },
+            gallery: [], faq: [], schedule: [],
+            heroPhoto: "", story1: "", story2: "",
+            isGuestView: true
+        };
+    </script>
+
+    <!-- Luma first: the core awaits window.lumaBoot -->
+    <script src="../_shared/luma-bridge.js?v=31"></script>
+
+    <!-- Shared behaviour for every design: builder, save and share, envelope,
+         countdown, calendar, gallery, FAQ, RSVP, export. Fix something here
+         and all designs inherit it. Loaded after the data block above because
+         it reads invitationData. -->
+    <script src="../_shared/wedding-core.js?v=68"></script>
+
+    <!-- This design only. Computes the star chart and the moon phase from the
+         wedding date and time. Loaded after the core so it can reuse the
+         core's time parser instead of keeping a second one. No other design
+         loads this, and the core does not know it exists. -->
+    <script src="design.js?v=69"></script>
+    <script src="dome.js?v=1"></script>
 </body>
 </html>

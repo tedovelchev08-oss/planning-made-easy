@@ -1145,7 +1145,7 @@ const text: Record<string, string> = {
 
   // ---------------- studio designs: the planner's fields, music and gallery lines ----------------
   // Keyed by the English in api/_lib/studioDesigns.ts (studioText in StudioDesigns.tsx).
-  "sd.An observatory opens its dome on the real sky above your wedding night, with your names in it; the evening turns with the stars, and every guest brings a star of their own into focus": "Un observatoire ouvre sa coupole sur le vrai ciel de votre nuit de noces, vos noms parmi les étoiles ; la soirée tourne avec elles, et chaque invité fait la mise au point sur la sienne",
+  "sd.The real sky above your venue on your wedding night: the stars, the moon, and the evening marked as the sky turns": "Le vrai ciel au-dessus de votre lieu le soir de votre mariage : les étoiles, la lune, et la soirée qui s’écoule au rythme du ciel",
   "sd.Gilt, candlelight and mirrors, opening like palace doors": "Dorures, chandelles et miroirs, qui s’ouvrent comme les portes d’un palais",
   "sd.A red thread draws itself down the page and ties the two of you together": "Un fil rouge se dessine le long de la page et vous relie tous les deux",
   "sd.A suitcase opens above the sea, your names on the travel poster inside its lid; then a first-class ticket, a postcard to turn over, a passport stamped at every stop, and a case for each guest who says yes": "Une valise s’ouvre au-dessus de la mer, vos noms sur l’affiche de voyage collée dans son couvercle ; puis un billet de première classe, une carte postale à retourner, un passeport tamponné à chaque étape, et une valise pour chaque invité qui dit oui",

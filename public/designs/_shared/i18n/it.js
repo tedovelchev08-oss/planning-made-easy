@@ -668,12 +668,5 @@ window.TWOFOLD_DESIGN_TEXT = {
   "There’s a place for you here": "Qui c’è un posto per te",
   "What’s on the menu": "Che cosa c’è nel menù",
   "Your place": "Il tuo posto",
-  "Your place is laid": "Il tuo posto è pronto",
-  // --- Celestial, plain stars ---
-  "The evening, under the stars": "La serata, sotto le stelle",
-  "Star {n}": "Stella {n}",
-  "Tap a star to say you’re coming": "Tocca una stella per dire che ci sarai",
-  "Bringing someone? Tap a star for them too": "Vieni con qualcuno? Tocca una stella anche per quella persona",
-  "We will miss you": "Ci mancherai",
-  "Tap a star first, or tell us you can’t make it.": "Tocca prima una stella, oppure dicci che non puoi venire."
+  "Your place is laid": "Il tuo posto è pronto"
 };

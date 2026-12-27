@@ -1,12 +1,10 @@
-CELESTIAL: what the pictures are made of
-========================================
+night-sky.jpg  the sky behind the page
+plate.jpg      the midnight-blue paper the star chart is printed on
 
-dome-*, shut-*        the observatory, its telescope and the two shutters
-plate                 the brass nameplate
-moon                  thirty nights of a moon modelled for this design
+Both generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
+plan's commercial licence, from Twofold's own art direction), cropped and
+graded at file level. No third-party photograph; owned by Twofold.
 
-All modelled and rendered for Twofold in Blender
-(art/blender/invitations/night_dome.py). Scans used in them, all CC0:
-Poly Haven (dark_planks, wooden_lantern_01).
-The stars are not a picture: sky.js computes them from the wedding date.
-No photograph of anyone, and nothing made by an image generator.
+dome-*, shut-*   the observatory and its shutters, modelled and rendered for Twofold in
+                 Blender (art/blender/invitations/night_dome.py) with CC0 scans from
+                 Poly Haven (dark_planks, wooden_lantern_01)

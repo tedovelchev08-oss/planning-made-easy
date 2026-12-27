@@ -65,7 +65,7 @@ export interface Look {
 const look = (l: Look) => l;
 /** each studio design, from its own first screen */
 export const STUDIO_LOOKS: Record<string, Look> = {
-  celestial: look({ ground: "#0B1026", image: "celestial", ink: "#fff6e2", accent: "#ffdc9f", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
+  celestial: look({ ground: "#0B1026", image: "celestial", ink: "#F3EAD3", accent: "#E8C87E", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.32 } }),
   "mirror-palace": look({ ground: "#0a0a0a", image: "mirror-palace", ink: "#f4f0e8", accent: "#d9c08a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Inter", caps: true, tracking: 0.34 } }),
   "red-thread": look({ ground: "#f6efe1", image: "red-thread", ink: "#2f1219", accent: "#a8323a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Outfit", caps: true, tracking: 0.3 } }),
   riviera: look({ ground: "#5b86a8", image: "riviera", lift: 84, ink: "#fff3da", accent: "#fcce5e", names: { font: "Gloock" }, label: { font: "Josefin Sans" } }),
