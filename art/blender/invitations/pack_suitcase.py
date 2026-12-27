@@ -10,7 +10,7 @@ def cut(i, floor=30): i.putalpha(i.getchannel("A").point(lambda v: max(0, (v - f
 def grade(i):                                                                                            # what ffmpeg's eq does to the film, so film and still match
     a = np.asarray(i.convert("YCbCr"), float); y = np.clip((a[..., 0] / 255 - .5) * 1.10 + .5, 0, 1) ** (1 / 1.03) * 255; c = (a[..., 1:] - 128) * 1.12 + 128; return Image.fromarray(np.dstack([y, c]).clip(0, 255).astype(np.uint8), "YCbCr").convert("RGB")
 for n in ("open-tall", "open-wide", "end-tall", "end-wide"):
-    i = grade(op(n, ".jpg")); save(i, out, n, 80)
+    i = grade(op(n).convert("RGB")); save(i, out, n, 80)
 for n in ("open-tall", "open-wide"): film(os.path.join(src, n), 66, os.path.join(out, n + ".mp4"), 24, GRADE)
 for n in ("olive", "oxblood", "tan", "navy"): i = cut(op("case-" + n).convert("RGBA")); save(i.resize((760, round(760 * i.height / i.width)), Image.LANCZOS), out, "case-" + n, 82); print(n, i.width / i.height)
 i = op("tag").convert("RGBA"); a = np.asarray(i).copy(); k = a[..., :3].max(2) < 46; a[k, 3] = (a[k, 3] * .30).astype(np.uint8); i = cut(Image.fromarray(a), 20); print("tag", i.width / i.height); save(i.resize((1000, round(1000 * i.height / i.width)), Image.LANCZOS), out, "tag", 82)

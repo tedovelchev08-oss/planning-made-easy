@@ -74,7 +74,8 @@ As of 2026-12-27:
   plate with the names; the day on a bottle's label; tiles; a menu; reply = a plate per guest with their name painted on. Top row: a street sign.
   Where a name goes in a render is a quad in the design's script (`TABLE`, `CASE`, `LABEL`...), printed by the scene as JSON: if a camera moves,
   copy the new numbers. Their link pictures come from `link_pictures.py` (a calm place kept for the names; `lift` in
-  `previewImage.ts` moves the words up). A script that writes letters must do nothing while the names are still empty (fonts can be ready first). A kit design with `tracks` runs its own music button. **Fixed on the way:** couples' "Things you might ask" were
+  `previewImage.ts` moves the words up).
+  A film's still is packed from the PNG, never the JPG beside it (darker: the picture dims as the film ends). A script that writes letters must do nothing while the names are still empty (fonts can be ready first). A kit design with `tracks` runs its own music button. **Fixed on the way:** couples' "Things you might ask" were
   silently dropped by Red Thread, All In, The Picture House, The Crossing, Orange Grove and Glasshouse; the bridge shows them now.
   Not checked on a real phone or in Safari.
 
