@@ -52,7 +52,7 @@ export interface StudioDesign {
 export interface StudioTrack { id: string; name: string; composer: string }
 
 export const STUDIO_DESIGNS: StudioDesign[] = [
-  { id: "celestial", name: "Celestial", plan: "luxe", blurb: "The real sky above your venue on your wedding night: the stars, the moon, and the evening marked as the sky turns", motif: "stars", placeholder: { from: "#0B1026", to: "#1E2650", ink: "#E8C87E" } },
+  { id: "celestial", name: "Celestial", plan: "luxe", blurb: "An observatory opens its dome on the real sky above your wedding night, with your names in it; the evening turns with the stars, and every guest brings a star of their own into focus", motif: "stars", placeholder: { from: "#0B1026", to: "#1E2650", ink: "#E8C87E" } },
   {
     id: "mirror-palace", name: "Mirror Palace", plan: "luxe", motif: "frame", heroPlaceholder: "design",
     blurb: "Gilt, candlelight and mirrors, opening like palace doors",
@@ -270,8 +270,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "tide", name: "The Tide", plan: "celebration", motif: "frame", heroPlaceholder: "design",
-    blurb: "Your invitation lies half buried on the sand until a wave comes in and washes it clean",
-    placeholder: { from: "#EFE4CF", to: "#BFE6E2", ink: "#0B3A55" },
+    blurb: "A wave runs up the beach at sunset and draws back, and there are your names, written in the sand; your guests write theirs at the water’s edge",
+    placeholder: { from: "#D9B8AE", to: "#8A5F49", ink: "#2A120A" },
     tracks: [],
     extras: {
       photos: [],
@@ -290,8 +290,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {
     id: "palm-springs", name: "Palm Springs", plan: "luxe", motif: "frame", heroPlaceholder: "design",
-    blurb: "A desert hotel at golden hour: your initials in gold-leaf mosaic on the pool floor, light off the water on the walls, and a cabana card that is stamped and sealed",
-    placeholder: { from: "#F3ECE0", to: "#CFE3DC", ink: "#22344F" },
+    blurb: "A motel at blue hour: the sign buzzes, flickers and lights up with your names in neon, a door opens for every moment of the day, and guests reply by taking a key off the rack",
+    placeholder: { from: "#8A7BA6", to: "#3C2B41", ink: "#FFE3C4" },
     tracks: [],
     extras: {
       photos: [],
@@ -308,8 +308,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "palm-shadow", name: "Palm Shadow", plan: "celebration", motif: "frame", heroPlaceholder: "design",
-    blurb: "Late sun on a limestone wall and the shadow of a palm that drifts across the page as your guests read",
-    placeholder: { from: "#EFE4D2", to: "#E1B979", ink: "#3B2C20" },
+    blurb: "Your names fall as shadow in a window of late sun, the hours are read off a sundial, and guests reply by opening the shutters",
+    placeholder: { from: "#D9B083", to: "#705C49", ink: "#38230F" },
     tracks: [],
     extras: {
       photos: [],

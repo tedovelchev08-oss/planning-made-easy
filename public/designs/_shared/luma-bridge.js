@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=13', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=14', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -450,7 +450,7 @@
     if (blank(d.rsvpDeadline)) hide(document.getElementById('rsvp-deadline-text'));
 
     renderRegistry(d.registry);
-    renderGoodToKnow(d.goodToKnow);
+    renderGoodToKnow(d.goodToKnow, d.faq);
     renderQuestions(d.questions);
     renderPlace(d);
     renderCredit();
@@ -774,11 +774,14 @@
   }
 
   /* Where to stay, getting there, children, gifts: only what the couple wrote
-     (toInvitationData has already dropped empty lines and unsafe links). */
-  function renderGoodToKnow(info) {
+     (toInvitationData has already dropped empty lines and unsafe links). Their own
+     questions and answers go here too, unless the design has a place for them (#faq). */
+  function renderGoodToKnow(info, faq) {
     var old = document.getElementById('tf-know');
     if (old) old.parentNode.removeChild(old);
-    if (!info) return;
+    faq = document.querySelector('#faq, #faq-section') ? [] : (faq || []).filter(function (f) { return f && !blank(f.question) && !blank(f.answer); });
+    if (!info && !faq.length) return;
+    info = info || {};
     var sec = afterReply('tf-know', 'Good to know',
       '#tf-know .tk-list{margin:2.2rem auto 0;max-width:34rem;text-align:left}' +
       '#tf-know .tk-part{padding:1.1rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
@@ -826,6 +829,14 @@
       p.setAttribute('data-tf-own', '');
       p.textContent = info[x[0]];
       part(x[1]).appendChild(p);
+    });
+    faq.forEach(function (f) {
+      var p = document.createElement('p'), box = part('');
+      p.setAttribute('data-tf-own', '');
+      p.textContent = f.answer;
+      box.firstChild.setAttribute('data-tf-own', '');
+      box.firstChild.textContent = f.question;
+      box.appendChild(p);
     });
     sec.appendChild(list);
   }

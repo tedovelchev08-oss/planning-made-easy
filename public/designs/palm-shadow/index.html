@@ -6,162 +6,118 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>You&rsquo;re Invited</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#e9d3ad">
+<meta name="theme-color" content="#4a3a29">
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="shadow.css?v=2">
+<link rel="stylesheet" href="shadow.css?v=3">
 <style>
-  html.luma-loading { background: #efe4d2; }
+  html.luma-loading { background: #3a2c1f; }
   html.luma-loading body { visibility: hidden; }
-  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #efe4d2; color: #3b2c20; font-family: 'Jost', sans-serif; }
-  .luma-notice h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 400; font-style: italic; margin: 0; }
-  .luma-notice p { font-size: 16px; max-width: 30rem; margin: 0; opacity: .8; }
-  .luma-notice a { margin-top: 8px; color: #8a6a48; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #e2bd8f; color: #38230f; font-family: 'Cormorant Garamond', Georgia, serif; }
+  .luma-notice h1 { font-size: 38px; font-weight: 400; font-style: italic; margin: 0; }
+  .luma-notice p { font-size: 20px; max-width: 30rem; margin: 0; }
+  .luma-notice a { margin-top: 8px; color: #38230f; font-size: 19px; }
   .luma-check:empty { display: none; }
 </style>
 </head>
 <body>
-
 <!-- ============================================================
-     PALM SHADOW
-     Late afternoon. The sun comes through a window and lays the
-     shadow of a palm across a limestone wall; the names are written
-     in the light beside it. As the guest reads down, that shadow
-     drifts across the page the way it moves across a room.
-     ============================================================ -->
-<!-- the shadow that drifts over everything, cut from a photograph -->
-<img class="drift" id="drift" src="assets/frond.png" alt="" aria-hidden="true">
+     PALM SHADOW · written by the sun
+     One wall, one afternoon. The light on it is a real sun through real holes
+     (Blender: art/blender/invitations/palm_sun.py); the names are letters lying
+     in it as shadow. luma-shadow.js moves the hours along.
+============================================================ -->
+<div class="path" id="path">
+  <svg aria-hidden="true" focusable="false"><path id="arc"/></svg>
+  <button class="sun" id="sun" type="button" aria-expanded="false" aria-controls="louvres" aria-label="Sections"><i></i></button>
+  <span class="now" id="now" aria-hidden="true"></span>
+  <nav class="louvres" id="louvres" aria-label="Sections" hidden></nav>
+</div>
 
 <main id="main">
-
-<section class="wall" id="hero" aria-label="The invitation">
-  <div class="light" aria-hidden="true"></div>
-  <div class="names rv">
-    <p class="above" id="cardAbove" data-edit="cardAbove" data-edit-label="Above your names"></p>
-    <span class="rule" aria-hidden="true"></span>
-    <h1 id="cardNames"></h1>
-    <span class="rule" aria-hidden="true"></span>
-    <p class="when" id="cardDate"></p>
-    <p class="where" id="cardPlace"></p>
-  </div>
-</section>
-
-<!-- the day, printed on a cotton card lying in the sun -->
-<section class="sec linen" id="the-day">
-  <div class="card-photo rv">
-    <div class="on-card">
-      <p class="eyebrow">The day</p>
-      <p class="hour" id="dayTime"></p>
-      <p class="venue" id="dayVenue" data-edit="venueName"></p>
-      <p class="addr" id="dayAddr" data-edit="venueAddress"></p>
-      <span class="rule" aria-hidden="true"></span>
-      <p class="dress" id="dayDress"></p>
+  <section id="hero">
+    <div class="plate" id="plate">
+      <img id="still" alt=""><video id="film" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <div class="cast" id="cast">
+        <p class="above" id="cardAbove" data-edit="cardAbove" data-edit-label="Above your names"></p>
+        <h1><span class="nm" data-edit="partner1"></span><i>&amp;</i><span class="nm" data-edit="partner2"></span></h1>
+        <p class="when" data-fact="date"></p>
+      </div>
     </div>
-  </div>
-  <p class="links rv">
-    <a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a>
-    <a id="gcal-link" href="#" target="_blank" rel="noopener">Google Calendar</a>
-    <a id="ics-link" href="#">Apple Calendar</a>
-  </p>
-</section>
+    <button type="button" class="skip" id="introSkip">Skip</button>
+  </section>
 
-<section class="sec stone" id="story">
-  <div class="wrap lean">
-    <figure class="frame rv"><img class="couple" alt="The two of you" hidden></figure>
-    <div class="words rv">
-      <p class="eyebrow">How it started</p>
+  <section id="story" data-name="Our story">
+    <div class="pool tall rise">
+      <span class="light"><i class="leaf a"></i></span>
       <h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline"></h2>
-      <p class="body" id="storyP1" data-edit="story1"></p>
-      <p class="body" id="storyP2" data-edit="story2"></p>
+      <p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p>
     </div>
-  </div>
-</section>
+    <figure class="print lean" id="couple" hidden><img alt="The two of you"><i class="leaf b"></i></figure>
+  </section>
 
-<section class="sec stone" id="schedule">
-  <div class="wrap narrow">
-    <p class="eyebrow center" id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Schedule heading"></p>
-    <ol class="rows rv" id="tlItems"></ol>
-  </div>
-</section>
+  <section id="the-day" data-name="The day">
+    <h2 class="away">The day</h2>
+    <div class="pool round rise"><span class="light"><i class="leaf b"></i></span><p data-fact="week"></p><p class="num" data-fact="day"></p><p><span data-fact="month"></span> <span data-fact="year"></span></p></div>
+    <div class="shade">
+      <p data-fact="time"></p>
+      <h3 id="dayVenue" data-edit="venueName"></h3>
+      <p id="dayAddr" data-edit="venueAddress"></p>
+      <p class="dress" data-fact="dress"></p>
+      <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p>
+    </div>
+  </section>
 
-<section class="sec stone" id="gallery">
-  <div class="wrap">
-    <h2 class="center" id="galleryHeading" data-edit="galleryHeading" data-edit-label="Photographs heading"></h2>
-    <div class="prints"></div>
-  </div>
-</section>
+  <section id="schedule" data-name="The hours">
+    <h2 id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Schedule heading"></h2>
+    <div class="dial" id="dial"><img src="assets/dial.webp" alt="" loading="lazy"><i class="gnomon" id="gnomon"></i><div id="marks" aria-hidden="true"></div></div>
+    <ol id="tlItems"></ol>
+  </section>
 
-<section class="sec stone" id="faq">
-  <div class="wrap narrow">
-    <h2 class="center">Good to know</h2>
-    <div class="asks" id="faq-drawer-list"></div>
-  </div>
-</section>
+  <section id="gallery" data-name="Photographs">
+    <h2 id="galleryHeading" data-edit="galleryHeading" data-edit-label="Photographs heading"></h2>
+    <div class="prints" id="prints"></div>
+  </section>
 
-<section class="sec linen" id="rsvp">
-  <figure class="reply-photo rv" aria-hidden="true"></figure>
-  <div class="reply" id="reply">
-    <form class="cotton" id="rsvp-form" name="rsvp" method="POST" novalidate>
+  <section id="rsvp" data-name="Your reply">
+    <h2>Let the light in</h2>
+    <p class="by" data-fact="by"></p>
+    <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
       <input type="hidden" name="form-name" value="rsvp">
-      <p class="hp" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <h2 id="replyTitle">Will you join us?</h2>
-      <p class="by" id="replyBy"></p>
-      <div class="field">
-        <label for="rsvpName">Your name</label>
-        <input type="text" id="rsvpName" name="guest_names" placeholder="As it is on your invitation" autocomplete="name" required>
+      <p class="away" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field who"><label for="rsvpName">Your name</label><input type="text" id="rsvpName" name="guest_names" autocomplete="name" required></div>
+      <div class="field" id="rowAtt"><div class="away" aria-hidden="true">
+        <label><input type="radio" name="attending" value="yes" checked tabindex="-1">Gladly</label><label><input type="radio" name="attending" value="no" tabindex="-1">Sadly not</label>
+        <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
+      </div></div>
+      <div class="window" id="window">
+        <img class="shut" src="assets/blinds-shut.webp" alt="" loading="lazy"><video id="blinds" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video><img class="lit" src="assets/blinds-lit.webp" alt="" loading="lazy">
+        <div class="panes" id="panes" role="radiogroup" aria-label="How many of you"></div>
+        <button type="button" class="cord" id="cord"></button>
       </div>
-      <div class="choice" role="radiogroup" aria-label="Will you be there?">
-        <label class="opt selected"><input type="radio" name="attending" value="yes" checked><span>With joy</span></label>
-        <label class="opt"><input type="radio" name="attending" value="no"><span>With regret</span></label>
-      </div>
-      <div class="field two" id="comingFields">
-        <span>
-          <label for="rsvp-guest-count">How many of you</label>
-          <select id="rsvp-guest-count" name="guest_count">
-            <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
-            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-          </select>
-        </span>
-        <span>
-          <label for="rsvpDietary">Dietary notes</label>
-          <input type="text" id="rsvpDietary" name="dietary" placeholder="Optional">
-        </span>
-      </div>
-      <div class="field" id="rsvp-plusone-wrap">
-        <label for="rsvp-plusone-name">Name of your guest</label>
-        <input type="text" id="rsvp-plusone-name" name="plusone_name" placeholder="Optional">
-      </div>
-      <div class="field">
-        <label for="rsvpMessage">A note, if you like</label>
-        <textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea>
-      </div>
-      <button type="submit" class="send" id="rsvpSubmit">Send our reply</button>
-      <p class="err" id="rsvp-error" role="alert" hidden></p>
+      <p class="say" id="say" aria-live="polite"></p>
+      <button type="button" class="stay" id="stay"></button>
+      <div id="others"></div>
+      <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button type="submit" class="send" id="rsvpSubmit"></button>
     </form>
-    <div class="cotton taken" id="rsvp-confirmed" hidden>
-      <h2>Thank you.</h2>
-      <p class="by" id="sentTo"></p>
-      <button type="button" class="again" id="rsvpAgain">Send a different reply</button>
+    <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
+  </section>
+
+  <section id="closing">
+    <div class="plate" id="nightPlate"><img id="night" alt="" loading="lazy">
+      <div class="cast moon" id="castNight"><p class="nm" data-fact="one"></p><i>&amp;</i><p class="nm" data-fact="two"></p><p class="when" id="closingLine" data-edit="closingLine" data-edit-label="Closing line"></p></div>
     </div>
-  </div>
-</section>
-
-<section class="wall end" id="closing">
-  <div class="light" aria-hidden="true"></div>
-  <div class="names rv">
-    <p class="written" id="writtenNames" data-follow-names></p>
-    <p class="closing" id="closingLine" data-edit="closingLine" data-edit-label="Closing line"></p>
-  </div>
-</section>
-
-<footer>
-  <span id="footNames"></span>
-  <span data-tf-place></span>
-</footer>
+    <footer><p data-tf-place></p></footer>
+  </section>
 </main>
 
-<script src="../_shared/luma-bridge.js?v=30"></script>
-<script src="luma-shadow.js?v=4"></script>
+<!-- Luma first: the rest waits for window.lumaBoot -->
+<script src="../_shared/luma-bridge.js?v=31"></script>
+<script src="../_shared/kit.js?v=2"></script>
+<script src="luma-shadow.js?v=5"></script>
 </body>
 </html>

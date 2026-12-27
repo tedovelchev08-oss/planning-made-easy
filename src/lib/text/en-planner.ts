@@ -489,7 +489,7 @@ const text: Record<string, string> = {
 
   // ---------------- studio designs: the planner's fields, music and gallery lines ----------------
   // Keyed by the English in api/_lib/studioDesigns.ts (studioText in StudioDesigns.tsx).
-  "sd.The real sky above your venue on your wedding night: the stars, the moon, and the evening marked as the sky turns": "The real sky above your venue on your wedding night: the stars, the moon, and the evening marked as the sky turns",
+  "sd.An observatory opens its dome on the real sky above your wedding night, with your names in it; the evening turns with the stars, and every guest brings a star of their own into focus": "An observatory opens its dome on the real sky above your wedding night, with your names in it; the evening turns with the stars, and every guest brings a star of their own into focus",
   "sd.Gilt, candlelight and mirrors, opening like palace doors": "Gilt, candlelight and mirrors, opening like palace doors",
   "sd.A red thread draws itself down the page and ties the two of you together": "A red thread draws itself down the page and ties the two of you together",
   "sd.A 1960s postcard from the coast: guests turn it over to find your note, stamped and postmarked with your date": "A 1960s postcard from the coast: guests turn it over to find your note, stamped and postmarked with your date",
@@ -500,11 +500,11 @@ const text: Record<string, string> = {
   "sd.A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax": "A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax",
   "sd.Your names cut in red into white marble, and each guest's name cut beside yours when they reply": "Your names cut in red into white marble, and each guest's name cut beside yours when they reply",
   "sd.A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out": "A sealed envelope on a sunlit terracotta wall: the wax breaks, the flap lifts and your card rises out",
-  "sd.Your invitation lies half buried on the sand until a wave comes in and washes it clean": "Your invitation lies half buried on the sand until a wave comes in and washes it clean",
+  "sd.A wave runs up the beach at sunset and draws back, and there are your names, written in the sand; your guests write theirs at the water’s edge": "A wave runs up the beach at sunset and draws back, and there are your names, written in the sand; your guests write theirs at the water’s edge",
   "sd.Green shutters open onto the sea; your names are painted on a glazed plaque in a limewashed wall, framed in majolica": "Green shutters open onto the sea; your names are painted on a glazed plaque in a limewashed wall, framed in majolica",
   "sd.Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925": "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925",
-  "sd.A desert hotel at golden hour: your initials in gold-leaf mosaic on the pool floor, light off the water on the walls, and a cabana card that is stamped and sealed": "A desert hotel at golden hour: your initials in gold-leaf mosaic on the pool floor, light off the water on the walls, and a cabana card that is stamped and sealed",
-  "sd.Late sun on a limestone wall and the shadow of a palm that drifts across the page as your guests read": "Late sun on a limestone wall and the shadow of a palm that drifts across the page as your guests read",
+  "sd.A motel at blue hour: the sign buzzes, flickers and lights up with your names in neon, a door opens for every moment of the day, and guests reply by taking a key off the rack": "A motel at blue hour: the sign buzzes, flickers and lights up with your names in neon, a door opens for every moment of the day, and guests reply by taking a key off the rack",
+  "sd.Your names fall as shadow in a window of late sun, the hours are read off a sundial, and guests reply by opening the shutters": "Your names fall as shadow in a window of late sun, the hours are read off a sundial, and guests reply by opening the shutters",
   "sd.A portrait of one of you": "A portrait of one of you",
   "sd.A portrait of the other": "A portrait of the other",
   "sd.The two of you": "The two of you",

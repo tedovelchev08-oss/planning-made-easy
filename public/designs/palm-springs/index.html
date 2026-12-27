@@ -6,192 +6,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>You&rsquo;re Invited</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#d9c3a3">
+<meta name="theme-color" content="#2a2440">
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="springs.css?v=2">
+<link rel="stylesheet" href="springs.css?v=3">
 <style>
-  html.luma-loading { background: #f3ece0; }
+  html.luma-loading { background: #1c1830; }
   html.luma-loading body { visibility: hidden; }
-  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f3ece0; color: #22344f; font-family: 'Josefin Sans', sans-serif; }
-  .luma-notice h1 { font-family: 'Bodoni Moda', Georgia, serif; font-size: 34px; font-weight: 400; font-style: italic; margin: 0; }
-  .luma-notice p { font-size: 16px; max-width: 30rem; margin: 0; opacity: .8; }
-  .luma-notice a { margin-top: 8px; color: #8a6a36; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #231d3a; color: #ffe3c4; font-family: 'Cormorant Garamond', Georgia, serif; }
+  .luma-notice h1 { font-size: 38px; font-weight: 400; font-style: italic; margin: 0; }
+  .luma-notice p { font-size: 20px; max-width: 30rem; margin: 0; }
+  .luma-notice a { margin-top: 8px; color: #ffe3c4; font-size: 19px; }
   .luma-check:empty { display: none; }
 </style>
 </head>
 <body>
-
 <!-- ============================================================
-     PALM SPRINGS
-     A desert hotel at the golden hour, in the manner of a Slim Aarons
-     photograph. You look down into the pool: their initials are set
-     in its floor in a medallion of blue and gold-leaf glass mosaic,
-     and their names are cut into the travertine at its edge. The rest
-     is the hotel: the invitation, a letterhead on a wall the pool
-     throws its light across, prints in frames, the itinerary, and a
-     cabana reservation card that is stamped and sealed when sent.
-     ============================================================ -->
+     PALM SPRINGS · the sign comes on
+     A motel at blue hour (Blender: art/blender/invitations/neon_motel.py).
+     Its sign is rendered empty; the names are bent out of neon tube by the page
+     (_shared/neon.js), so any name can hang there.
+============================================================ -->
+<div class="tab" id="tab">
+  <button type="button" id="tabBtn" aria-expanded="false" aria-controls="rooms"><span id="tabWord"></span></button>
+  <nav id="rooms" aria-label="Sections" hidden></nav>
+</div>
+
 <main id="main">
+  <section id="hero">
+    <div class="plate" id="plate">
+      <img class="off" id="offImg" alt=""><img class="on" id="onImg" alt=""><video id="loop" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+      <h1 class="sign" id="sign"><span class="nm one" data-edit="partner1"></span><i class="and">&amp;</i><span class="nm two" data-edit="partner2"></span></h1>
+      <p class="board" id="board" data-fact="date"></p>
+    </div>
+    <div class="pooltext"><p id="inviteAbove" data-edit="inviteAbove" data-edit-label="Above your names"></p><p id="inviteLine" data-edit="inviteLine" data-edit-label="Under your names"></p></div>
+    <button type="button" class="skip" id="introSkip">Skip</button>
+  </section>
 
-<section class="pool" id="hero" aria-label="The invitation">
-  <svg class="water" id="water" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
-  <img class="frond sway" src="assets/frond.png" alt="" aria-hidden="true">
-  <div class="engraved" id="engraved">
-    <h1 id="poolNames"></h1>
-    <p id="poolDate"></p>
-  </div>
-</section>
+  <section id="the-day" data-name="The day">
+    <h2 class="away">The day</h2>
+    <div class="arrow rise"><img src="assets/arrow.webp" alt=""><div class="letters"><p data-fact="week"></p><p class="num" data-fact="day"></p><p><span data-fact="month"></span> <span data-fact="year"></span></p></div></div>
+    <div class="place">
+      <h3 id="dayVenue" data-edit="venueName"></h3>
+      <p id="dayAddr" data-edit="venueAddress"></p><p data-fact="time"></p><p class="dress" data-fact="dress"></p>
+      <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p>
+    </div>
+  </section>
 
-<section class="invite" id="invitation">
-  <div class="still" role="img" aria-label="The pool at the hotel, in the evening light"></div>
-  <div class="words rv">
-    <p class="caps" id="inviteAbove" data-edit="inviteAbove" data-edit-label="Above your names"></p>
-    <p class="script" id="inviteNames"></p>
-    <p class="line" id="inviteLine" data-edit="inviteLine" data-edit-label="Under your names"></p>
-    <span class="rule" aria-hidden="true"></span>
-    <p class="formal" id="inviteDate"></p>
-    <p class="formal small" id="inviteTime"></p>
-    <p class="caps where" id="invitePlace"></p>
-  </div>
-</section>
-
-<!-- the day, on the hotel's letterhead, on a wall the pool lights -->
-<section class="sec lit" id="the-day">
-  <svg class="glow" aria-hidden="true"></svg>
-  <img class="frond sway slow" src="assets/frond.png" alt="" aria-hidden="true" loading="lazy">
-  <div class="letterhead rv">
-    <span class="mono" data-mono aria-hidden="true"></span>
-    <p class="house" id="dayVenue" data-edit="venueName"></p>
-    <span class="rule" aria-hidden="true"></span>
-    <p class="formal" id="dayDate"></p>
-    <p class="formal small" id="dayTime"></p>
-    <p class="addr" id="dayAddr" data-edit="venueAddress"></p>
-    <p class="dress" id="dayDress"></p>
-    <p class="links">
-      <a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a>
-      <a id="gcal-link" href="#" target="_blank" rel="noopener">Google Calendar</a>
-      <a id="ics-link" href="#">Apple Calendar</a>
-    </p>
-  </div>
-</section>
-
-<section class="sec lit" id="story">
-  <svg class="glow" aria-hidden="true"></svg>
-  <div class="wrap lean">
-    <figure class="framed rv"><img class="couple" alt="The two of you" hidden></figure>
-    <div class="story-words rv">
-      <p class="caps">How it started</p>
+  <section id="story" data-name="Our story">
+    <video class="water" id="water" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" poster="assets/water.webp"></video>
+    <div class="deep rise">
       <h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline"></h2>
-      <p class="body" id="storyP1" data-edit="story1"></p>
-      <p class="body" id="storyP2" data-edit="story2"></p>
+      <p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p>
+      <figure id="couple" hidden><img alt="The two of you"></figure>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="sec cream" id="schedule">
-  <div class="still lounger rv" role="img" aria-label="An itinerary in a leather holder on a lounger"></div>
-  <div class="itinerary rv">
-    <span class="mono" data-mono aria-hidden="true"></span>
-    <p class="caps" id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Above the order of the day"></p>
-    <p class="formal" id="sheetDay"></p>
-    <ol class="rows" id="tlItems"></ol>
-  </div>
-</section>
+  <section id="schedule" data-name="The doors">
+    <h2 class="tube" id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Schedule heading"></h2>
+    <ol id="tlItems" tabindex="0" aria-label="The order of the day"></ol>
+  </section>
 
-<section class="sec lit" id="gallery">
-  <svg class="glow" aria-hidden="true"></svg>
-  <h2 class="center" id="galleryHeading" data-edit="galleryHeading" data-edit-label="Photographs heading"></h2>
-  <div class="prints"></div>
-</section>
+  <section id="gallery" data-name="Photographs">
+    <h2 class="tube" id="galleryHeading" data-edit="galleryHeading" data-edit-label="Photographs heading"></h2>
+    <div class="windows" id="windows"></div>
+  </section>
 
-<section class="sec cream" id="faq">
-  <div class="wrap narrow">
-    <h2 class="center">Good to know</h2>
-    <div class="asks" id="faq-drawer-list"></div>
-  </div>
-</section>
-
-<!-- The reply: a cabana reservation card. When it is saved it is
-     stamped, then folded into its envelope, which seals. -->
-<section class="sec terrace" id="rsvp">
-  <img class="frond sway slow" src="assets/frond.png" alt="" aria-hidden="true" loading="lazy">
-  <div class="reply" id="reply">
-    <form class="card" id="rsvp-form" name="rsvp" method="POST" novalidate>
+  <section id="rsvp" data-name="Your reply">
+    <h2 class="tube" id="replyHead">Take your key</h2>
+    <p class="by" data-fact="by"></p>
+    <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
       <input type="hidden" name="form-name" value="rsvp">
-      <p class="hp" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <span class="mono" data-mono aria-hidden="true"></span>
-      <p class="caps">Cabana reservation</p>
-      <p class="formal small" id="replyBy"></p>
-      <div class="line-field">
-        <label for="rsvpName">Name</label>
-        <input type="text" id="rsvpName" name="guest_names" placeholder="" autocomplete="name" required>
-      </div>
-      <div class="ticks" role="radiogroup" aria-label="Will you be there?">
-        <label class="tick selected"><input type="radio" name="attending" value="yes" checked><span class="box" aria-hidden="true"></span><span>Accepts with pleasure</span></label>
-        <label class="tick"><input type="radio" name="attending" value="no"><span class="box" aria-hidden="true"></span><span>Declines with regret</span></label>
-      </div>
-      <div id="comingFields">
-        <div class="party">
-          <span class="label" id="partyLabel">Number in party</span>
-          <div class="numerals" role="radiogroup" aria-labelledby="partyLabel">
-            <label><input type="radio" name="guest_count" value="1"><span>1</span></label>
-            <label class="on"><input type="radio" name="guest_count" value="2" checked><span>2</span></label>
-            <label><input type="radio" name="guest_count" value="3"><span>3</span></label>
-            <label><input type="radio" name="guest_count" value="4"><span>4</span></label>
-            <label><input type="radio" name="guest_count" value="5"><span>5</span></label>
-            <label><input type="radio" name="guest_count" value="6"><span>6</span></label>
-          </div>
-        </div>
-        <div class="line-field" id="rsvp-plusone-wrap">
-          <label for="rsvp-plusone-name">With</label>
-          <input type="text" id="rsvp-plusone-name" name="plusone_name" placeholder="">
-        </div>
-        <div class="line-field">
-          <label for="rsvpDietary">Dietary notes</label>
-          <input type="text" id="rsvpDietary" name="dietary" placeholder="">
-        </div>
-      </div>
-      <div class="line-field">
-        <label for="rsvpMessage">A note</label>
-        <textarea id="rsvpMessage" name="notes" rows="1" placeholder=""></textarea>
-      </div>
-      <button type="submit" class="send" id="rsvpSubmit">Reserve</button>
-      <p class="err" id="rsvp-error" role="alert" hidden></p>
-      <span class="stamp" aria-hidden="true"><span class="stamp-in"><b>Reserved</b><i id="stampDate"></i></span></span>
+      <p class="away" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field who"><label for="rsvpName">Your name</label><input type="text" id="rsvpName" name="guest_names" autocomplete="name" required></div>
+      <div class="field" id="rowAtt"><div class="away" aria-hidden="true">
+        <label><input type="radio" name="attending" value="yes" checked tabindex="-1">Gladly</label><label><input type="radio" name="attending" value="no" tabindex="-1">Sadly not</label>
+        <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
+      </div></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="rack"><img src="assets/rack.webp" alt="" loading="lazy"><div id="keys" role="group" aria-label="How many of you"></div></div>
+      <div class="hand" id="hand" aria-hidden="true"></div>
+      <div id="others"></div>
+      <button type="button" class="vacancy" id="vacancy" aria-pressed="false"><span class="lamp" data-tf-art aria-hidden="true"><b class="no">NO</b> <b>VACANCY</b></span><em id="vacancySay"></em></button>
+      <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button type="submit" class="bell" id="rsvpSubmit"><img src="assets/bell.webp" alt="" loading="lazy"><span id="bellSay"></span></button>
     </form>
+    <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
+  </section>
 
-    <div class="envelope" aria-hidden="true">
-      <span class="env-back"></span>
-      <span class="env-card"><span class="mono" data-mono></span><span class="stamp mini"><span class="stamp-in"><b>Reserved</b></span></span></span>
-      <span class="env-pocket"></span>
-      <span class="env-flap"><span class="seal" data-mono></span></span>
+  <section id="closing">
+    <div class="plate" id="nightPlate"><img id="night" alt="" loading="lazy">
+      <div class="sign" id="signNight" aria-hidden="true"><span class="nm one" data-fact="one"></span><i class="and">&amp;</i><span class="nm two" data-fact="two"></span></div>
+      <p class="board warm" id="closingLine" data-edit="closingLine" data-edit-label="Closing line"></p>
     </div>
-
-    <div class="done" id="rsvp-confirmed" hidden>
-      <p class="formal">Your reply is sealed and on its way.</p>
-      <p class="caps" id="sentTo"></p>
-      <button type="button" class="again" id="rsvpAgain">Send a different reply</button>
-    </div>
-  </div>
-</section>
-
-<section class="closing" id="closing">
-  <div class="still dusk" role="img" aria-label="The pool at dusk"></div>
-  <div class="words rv">
-    <p class="script" id="closingNames" data-follow-names></p>
-    <p class="caps" id="closingLine" data-edit="closingLine" data-edit-label="Under your names at the end"></p>
-  </div>
-</section>
-
-<footer>
-  <span id="footNames"></span>
-  <span data-tf-place></span>
-</footer>
+    <footer><p data-tf-place></p></footer>
+  </section>
 </main>
 
-<script src="../_shared/luma-bridge.js?v=30"></script>
+<!-- Luma first: the rest waits for window.lumaBoot -->
+<script src="../_shared/luma-bridge.js?v=31"></script>
+<script src="../_shared/kit.js?v=2"></script>
+<script src="../_shared/neon.js?v=1"></script>
 <script src="luma-springs.js?v=5"></script>
 </body>
 </html>

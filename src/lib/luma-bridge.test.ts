@@ -475,6 +475,15 @@ describe("luma-bridge", () => {
       expect(know.querySelectorAll("a")).toHaveLength(1);
       expect(Array.from(know.querySelectorAll("h3")).map((h) => h.textContent)).toEqual(["Where to stay", "Getting there"]);
     });
+
+    it("shows the couple's own questions there, unless the design has a place for them", async () => {
+      const faq = [{ question: "Is there parking?", answer: "Yes, by the gate." }, { question: "Unanswered?", answer: "" }];
+      await open({ faq });
+      expect(Array.from(document.querySelectorAll("#tf-know h3, #tf-know p")).map((e) => e.textContent)).toEqual(["Is there parking?", "Yes, by the gate."]);
+      document.body.insertAdjacentHTML("beforeend", '<section id="faq"></section>');
+      w.lumaAfterRender({ ...(await w.lumaBoot), faq });
+      expect(document.getElementById("tf-know")).toBeNull();
+    });
   });
 
   it("a decline sends no plus-one or party size", async () => {

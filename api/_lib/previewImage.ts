@@ -63,7 +63,7 @@ export interface Look {
 const look = (l: Look) => l;
 /** each studio design, from its own first screen */
 export const STUDIO_LOOKS: Record<string, Look> = {
-  celestial: look({ ground: "#0B1026", image: "celestial", ink: "#F3EAD3", accent: "#E8C87E", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.32 } }),
+  celestial: look({ ground: "#0B1026", image: "celestial", ink: "#fff6e2", accent: "#ffdc9f", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
   "mirror-palace": look({ ground: "#0a0a0a", image: "mirror-palace", ink: "#f4f0e8", accent: "#d9c08a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Inter", caps: true, tracking: 0.34 } }),
   "red-thread": look({ ground: "#f6efe1", image: "red-thread", ink: "#2f1219", accent: "#a8323a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Outfit", caps: true, tracking: 0.3 } }),
   riviera: look({ ground: "#22332c", image: "riviera", card: { paper: "#f2eee3", edge: "#c39a45" }, ink: "#22332c", accent: "#8a6a26", names: { font: "Gloock" }, label: { font: "Albert Sans", caps: true, tracking: 0.28 } }),
@@ -74,12 +74,12 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   map: look({ ground: "#dcc296", image: "map", ink: "#2b190d", accent: "#8e1a1c", names: { font: "EB Garamond", italic: true }, label: { font: "EB Garamond", caps: true, tracking: 0.2 } }),
   inscription: look({ ground: "#ddded9", image: "inscription", ink: "#3d3831", accent: "#a3301f", names: { font: "Cinzel", caps: true, tracking: 0.08 }, label: { font: "Libre Franklin", caps: true, tracking: 0.3 } }),
   plaster: look({ ground: "#e9dccb", image: "plaster", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),
-  tide: look({ ground: "#d9c7a8", image: "tide", card: { paper: "#fbf7ef" }, ink: "#0b3a55", accent: "#4f6f80", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  tide: look({ ground: "#8a5f49", image: "tide", ink: "#fff1e2", accent: "#ffd9b8", names: { font: "Cormorant Garamond", italic: true, weight: 400 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
   amalfi: look({ ground: "#e8dcc6", image: "amalfi", card: { paper: "#faf5ea", edge: "#c7a25a" }, ink: "#2c2a27", accent: "#1f5a8a", names: { font: "Marcellus" }, label: { font: "Karla", caps: true, tracking: 0.28 } }),
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
-  "palm-springs": look({ ground: "#22344f", image: "palm-springs", card: { paper: "#f7f1e7", edge: "#e8a598" }, ink: "#22344f", accent: "#d9776a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  "palm-springs": look({ ground: "#2a2440", image: "palm-springs", ink: "#ffe9ee", accent: "#ffb45c", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
   "orange-grove": look({ ground: "#2a1a10", image: "orange-grove", ink: "#f1e2c4", accent: "#e3c787", names: { font: "EB Garamond", caps: true, tracking: 0.1 }, label: { font: "EB Garamond", caps: true, tracking: 0.3 } }),
-  "palm-shadow": look({ ground: "#efe4d2", image: "palm-shadow", ink: "#3b2c20", accent: "#8a6a46", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  "palm-shadow": look({ ground: "#d9b083", image: "palm-shadow", ink: "#4a3322", accent: "#5f4630", names: { font: "Cormorant Garamond", italic: true }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
 };
 
 /** the built-in designs' colours, as in src/lib/data.ts (a test keeps them in step): bg, ink, accent, serif, luxe */
