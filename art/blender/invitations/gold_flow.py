@@ -1,7 +1,7 @@
 """LIQUID GOLD, the pour: gold runs down the screen in streams until it covers everything, then tears open
 from the middle and draws back to the edges, where it stays, slowly moving.
 
-  flow    the opening, 100 frames at 24 a second (tall 720 x 1280, wide 1280 x 720)
+  flow    the opening, 100 frames at 24 a second (tall 1080 x 1920, wide 1920 x 1080)
   idle    the pools that are left, 72 frames that loop
   river   two bands of gold to lie between sections, on nothing
   frame   a melted frame, cut into nine by the page (border-image)
@@ -47,10 +47,13 @@ class Sheet:
         if m.all():
             q = np.full(d.shape, 9.0, np.float32)
         else:
-            q = gaussian_filter((edt(m) - edt(~m)).astype(np.float32), 0.9) / self.px
-        c = np.clip(q, 0, radius); h = np.sqrt(np.maximum(radius ** 2 - (radius - c) ** 2, 0)) * 0.62
-        h = gaussian_filter(h + ripple * smoothstep(0.0, radius * 0.9, q), soft * self.px)
-        z = np.where(q > 0, h, np.maximum(q * 2.2, -radius))
+            e = (edt(m) - edt(~m)).astype(np.float32)
+            # counted in whole cells the edge has stairs in it: close to it, take the true distance from the slope of d
+            gy, gx = np.gradient(d); near = np.clip(-d / np.maximum(np.hypot(gx, gy), 1e-5), -6, 6)
+            t = smoothstep(2.0, 5.0, np.abs(e))
+            q = gaussian_filter(near * (1 - t) + e * t, 1.6) / self.px
+        h = drop(q, self.px, radius * 0.7) + gaussian_filter(ripple * smoothstep(0.0, radius * 0.9, q), soft * self.px)
+        z = np.minimum(h, np.maximum(q * 4, -radius))   # one wall through the ground, no step at the edge
         for cx, cy, r in drops:                                  # beads left behind: low round caps, found when the sheet has gone by
             z = np.maximum(z, 0.75 * (np.sqrt(np.maximum((r * 1.12) ** 2 - (self.x - cx) ** 2 - (self.y - cy) ** 2, 0)) - r * 0.5))
         self.co[..., 2] = z
@@ -78,11 +81,14 @@ def left_over(s, shape):
 
 
 def scene(shape, spp, cells):
-    W, H = (720, 1280) if shape == "tall" else (1280, 720)
+    W, H = (1080, 1920) if shape == "tall" else (1920, 1080)
     w, h = 2 * W / H, 2.0
-    sc = reset(W, H, spp); sc.cycles.glossy_bounces = 6; sc.cycles.max_bounces = 8
-    studio("photo_studio_loft_hall", 0.95, 60); black(); lights(); overhead(w, h, 14)
+    sc = reset(W, H, spp); sc.cycles.glossy_bounces = 3; sc.cycles.max_bounces = 6   # more, and gold facing gold goes red
+    studio("photo_studio_loft_hall", 0.95, 60); soft_studio(); black(); lights(); overhead(w, h, 14)
     return Sheet(w, h, cells, liquid_gold()), w, h
+
+
+SHEET = 0.018
 
 
 def flow_frame(s, shape, f, tex):
@@ -109,7 +115,11 @@ def flow_frame(s, shape, f, tex):
     run = float(1 - smoothstep(OPEN - 4, END - 8, f))
     sh = f * 0.021 * px; a, b = int(sh), sh - int(sh)             # what runs on the surface runs down it
     r1 = np.roll(n_run, a, 0) * (1 - b) + np.roll(n_run, a + 1, 0) * b
-    s.set(d, 0.17, (0.038 * run) * np.clip(r1[:s.H, :s.W], -1.7, 2.4) + 0.010 * (1 - run) * n_a, drops=DROPS[shape] if f >= FILL else ())
+    # on one closed sheet the streams' deep ripples turn into dark eyes (and their clipped tops into flat orange ones):
+    # there they are shallower, and rounded off instead of clipped
+    r1 = r1[:s.H, :s.W]; shut = float(smoothstep(FILL - 24, FILL - 11, f))
+    lines = 0.038 * (1 - shut) * np.clip(r1, -1.7, 2.4) + SHEET * shut * np.tanh(r1 / 1.6) * 1.6
+    s.set(d, 0.17, run * lines + 0.010 * (1 - run) * n_a, drops=DROPS[shape] if f >= FILL else ())
 
 
 def textures(s):
@@ -123,12 +133,12 @@ def shoot(path):
 
 
 if __name__ == "__main__":
-    av = sys.argv[sys.argv.index("--") + 1:]; which, out, shape = av[0], av[1], av[2]; quick = av[-1] == "test"
+    av = sys.argv[sys.argv.index("--") + 1:]; which, out, shape = av[0], av[1], av[2]; quick = av[-1].startswith("test"); since = int(av[-1][5:]) if av[-1].startswith("from=") else 0      # from=30: only that frame and later
     if which in ("flow", "idle"):
-        s, w, h = scene(shape, 40 if quick else 48, 700 if shape == "tall" else 560); tex = textures(s)
+        s, w, h = scene(shape, 64, 1250 if shape == "tall" else 1000); tex = textures(s)
         fold = os.path.join(out, "%s-%s_frames" % (which, shape)); os.makedirs(fold, exist_ok=True)
         rest = left_over(s, shape)
-        for f in ((10, 20, 28, 36, 48, 61, 70, 99) if quick else range(END)) if which == "flow" else ((0, 30) if quick else range(LOOP)):
+        for f in ((28, 36, 46, 56, 66, 80) if quick else range(since, END)) if which == "flow" else ((0, 30) if quick else range(LOOP)):
             if which == "flow":
                 flow_frame(s, shape, f, tex)
             else:
@@ -137,9 +147,9 @@ if __name__ == "__main__":
             shoot(os.path.join(fold, "f%04d.png" % (f + 1)))
     if which in ("river", "frame"):
         for k in ((0, 1) if which == "river" else (0,)):
-            W, H = (1280, 460) if which == "river" else (900, 1200)
-            setup(W, H, 96); lights(); h = 0.86 if which == "river" else 2.0; w = h * W / H; overhead(max(w, h), max(w, h), 14)
-            s = Sheet(w, h, 640 if which == "river" else 1000, liquid_gold()); t = textures(s)
+            W, H = (2200, 790) if which == "river" else (1080, 1440)
+            setup(W, H, 128); lights(); h = 0.86 if which == "river" else 2.0; w = h * W / H; overhead(max(w, h), max(w, h), 14)
+            s = Sheet(w, h, 1000 if which == "river" else 1400, liquid_gold()); t = textures(s)
             if which == "river":
                 x = s.x if k == 0 else -s.x
                 mid = 0.10 * np.sin(x * 2.6 + 0.5) + 0.05 * np.sin(x * 6.1 + 1.0 + k) - 0.05 * x

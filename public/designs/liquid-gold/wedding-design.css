@@ -1928,7 +1928,7 @@ body.has-cast .hero-state{margin-top:1.4rem}
 #s-day .date-num img{height:1em;width:auto;display:block}
 /* two pools into one */
 #s-transform{height:auto;padding:4vh 0 9vh;text-align:center}
-#mergeGold{display:block;width:min(100%,46rem);height:auto;aspect-ratio:640/404;margin:0 auto}
+#mergeGold{display:block;width:min(100%,46rem);height:auto;aspect-ratio:900/568;margin:0 auto}
 .merge-line{font-family:var(--serif);font-style:italic;font-size:clamp(1.35rem,5vw,2.1rem);color:var(--ivory);letter-spacing:.02em}
 
 
@@ -1966,6 +1966,6 @@ body.casting:not(.poured) #heroCast,body.casting:not(.poured) #introCast{visibil
 @media (max-width:760px) and (max-height:700px){#s-hero .cast-mark,#intro .cast-mark{--l:min(54vw,26svh)}body.has-cast .hero-eyebrow{margin-bottom:.8rem}body.has-cast .hero-date,body.has-cast .hero-state{margin-top:.9rem}}
 #world{overflow-x:clip}
 /* the reply lies in a frame of it */
-.rsvp-frame{background:none;box-shadow:none;padding:0;border:solid transparent;border-width:26px;border-image:url(assets/flow/frame.webp) 130 / 34px / 0 stretch}
+.rsvp-frame{background:none;box-shadow:none;padding:0;border:solid transparent;border-width:26px;border-image:url(assets/flow/frame.webp) 156 / 34px / 0 stretch}
 .rsvp-frame::before,.rsvp-frame::after{display:none}
 .rsvp-inner{background:none}

@@ -84,18 +84,13 @@ a{ color:inherit }
 img{ max-width:100%; display:block }
 ::selection{ background:rgba(126,34,48,.16) }
 
-/* The paper's own tone, and its grain. Both are fixed and
-   pointer-events:none so neither costs a repaint while scrolling. */
+/* The cloth: linen rendered in Blender, under everything. */
 body::before{
   content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
   background:
-    radial-gradient(140% 80% at 50% -10%, var(--paper-lit) 0%, transparent 55%),
-    radial-gradient(120% 90% at 50% 108%, var(--paper-deep) 0%, transparent 52%);
-}
-body::after{
-  content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
-  opacity:.30; mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    radial-gradient(120% 70% at 12% 0%, rgba(255,252,244,.55) 0%, transparent 60%),
+    radial-gradient(120% 90% at 90% 108%, rgba(120,92,60,.16) 0%, transparent 60%),
+    url("assets/linen.webp") 0 0 / 450px 450px;
 }
 
 /* ============================================================
@@ -148,20 +143,17 @@ body::after{
    draws itself once, and only after a reply has actually been accepted.
    ============================================================ */
 #closing{
-  position:fixed; inset:0; z-index:9500; background:var(--paper);
+  position:fixed; inset:0; z-index:9500; background:var(--paper) url("assets/linen.webp") 0 0 / 450px 450px;
   display:none; flex-direction:column; align-items:center; justify-content:center;
   gap:clamp(24px,5vh,52px); padding:32px;
 }
 #closing.on{ display:flex }
-.cl-svg{ width:min(360px,72vw); height:auto; overflow:visible }
-.cl-line{ fill:none; stroke:var(--thread); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
-/* Which figure is drawn depends on the answer: a tie for yes, an unbroken pass
-   for no. The other one is never rendered, so it cannot flash before the class
-   is applied. */
-#clKnot, #clOpenA, #clOpenB, #clRing{ display:none }
-#closing.is-yes #clKnot, #closing.is-yes #clRing{ display:block }
-#closing.is-no  #clOpenA, #closing.is-no #clOpenB{ display:block }
-.cl-copy{ text-align:center; opacity:0 }
+#clFilm, #clOpen{ display:none }
+#closing.is-yes #clFilm{ display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+#closing.is-no #clOpen{ display:block }
+#closing.is-yes .cl-copy{ position:absolute; left:50%; bottom:max(96px,13dvh); transform:translateX(-50%); width:min(86vw,420px); padding:26px 22px; background:rgba(250,245,234,.93); box-shadow:0 14px 30px -14px rgba(74,44,28,.5), inset 0 0 0 6px rgba(250,245,234,1), inset 0 0 0 7px rgba(138,108,51,.5) }
+.cl-close{ z-index:2 }
+.cl-copy{ text-align:center; opacity:0; transition:opacity .8s var(--ease-soft) }
 .cl-close{
   position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
   background:none; border:0; cursor:pointer; font-family:var(--support);
@@ -481,40 +473,17 @@ footer{
 .index-item .label{ font-size:clamp(26px,4vw,44px); line-height:1.12 }
 
 /* ============================================================
-   LOADER AND ENTRY
-   The entry is the page's thesis performed once at full size: two
-   threads come down, meet at the ring, and the names appear on the line
-   they make. It ends in exactly the hero's composition so the overlay
-   can dissolve without anything appearing to move.
+   ENTRY
+   Two red cords find each other and pull tight into a knot (a film made
+   in Blender); then the page, and the names are sewn on.
    ============================================================ */
-#loader{
-  position:fixed; inset:0; z-index:9999; background:var(--paper);
-  display:flex; align-items:center; justify-content:center;
-}
-#loader .loader-track{ width:1px; height:120px; background:var(--line) }
-#loader .loader-fill{ width:1px; height:0; background:var(--thread) }
-#loader .loader-num{ display:none }
-
 #intro{
   position:fixed; inset:0; z-index:9998; background:var(--paper);
   display:flex; align-items:center; justify-content:center; overflow:hidden;
 }
-#intro .ov-svg{ position:absolute; inset:0; width:100%; height:100% }
-#intro .ov-line{ stroke:var(--thread); stroke-width:2.2; fill:none; stroke-linecap:round }
-#intro .ov-ring{ fill:none; stroke:var(--brass); stroke-width:3.2 }
-#intro .ov-glint{ fill:none; stroke:var(--brass-lit); stroke-width:1 }
-.ov-copy{ position:relative; z-index:2; text-align:center; transform:translateY(-11vh) }
-.ov-eyeb{ font-size:11px; letter-spacing:.4em; text-transform:uppercase; color:var(--ink-soft); opacity:0 }
-.ov-names{
-  margin-top:20px; font-family:var(--display); font-weight:200; color:var(--thread);
-  line-height:1; letter-spacing:-.02em;
-}
-.ov-names span[data-sync]{ display:block; font-size:clamp(44px,8vw,104px); opacity:0 }
-.ov-amp{
-  display:block; font-family:var(--display); font-style:italic; font-weight:300;
-  font-size:clamp(15px,1.7vw,22px); color:var(--brass-dp); margin:12px 0 8px;
-  line-height:1.3; opacity:0;
-}
+#intro{ background:var(--paper) url("assets/linen.webp") 0 0 / 450px 450px; transition:opacity .9s var(--ease-soft) }
+#intro.gone{ opacity:0; pointer-events:none }
+#introFilm{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
 .intro-skip{
   position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
   background:none; border:0; cursor:pointer; font-family:var(--support);
@@ -589,6 +558,7 @@ body.guest-mode.show-exit-btn .audio-toggle{ bottom:76px }
    step without either hardcoding the other.
    ============================================================ */
 @media (max-width:900px){
+  .hero-foot .hero-legend{ max-width:28ch }
   :root{ --gut:42px }
   body{ font-size:16px }
   .sec{ padding-top:clamp(74px,10vh,120px); padding-bottom:clamp(74px,10vh,120px) }
@@ -624,7 +594,7 @@ body.guest-mode.show-exit-btn .audio-toggle{ bottom:76px }
     transition-duration:.001ms !important; scroll-behavior:auto !important;
   }
   .tl-item, .g-item{ opacity:1 !important; transform:none !important }
-  #intro, #loader{ display:none !important }
+  #intro{ display:none !important }
 }
 
 /* ============================================================
@@ -646,20 +616,82 @@ body.guest-mode.show-exit-btn .audio-toggle{ bottom:76px }
 .rsvp-lead, footer span{ position:relative; z-index:3; background:var(--paper); padding:4px 12px; box-decoration-break:clone; -webkit-box-decoration-break:clone }
 
 /* ============================================================
-   THE THREAD ITSELF
-   The page ends on a photograph of the real thing (assets/thread.jpg,
-   shot for this design): a red cotton thread lying across raw linen.
-   The drawn thread runs down into it and the photograph carries it off
-   the edge, so the last thing a guest sees is the thread in the hand,
-   not a diagram of one. The two labels keep their paper chips.
+   THE THREAD ITSELF (thread.js)
    ============================================================ */
+#thread-cords{ position:absolute; top:0; left:0; z-index:1; pointer-events:none }
+#thread-cords .cords{ position:absolute; inset:0 }
+.needle{ position:absolute; left:0; top:0; width:11px; height:82px; max-width:none; margin-left:-5.5px; transform-origin:50% 5px; transition:opacity .4s; will-change:transform; filter:drop-shadow(2px 4px 2px rgba(74,44,28,.34)) }
+.needle.sewing{ position:fixed; z-index:30; opacity:0; transform-origin:50% 100%; margin-top:-82px; pointer-events:none; transition:opacity .3s }
+
+/* the names, sewn on (../_shared/carve.js) */
+:root{ --paint:178 22 34 }
+.hero-names{ font-weight:500; line-height:1.02; width:100% }
+.hero-name{ position:relative; font-size:clamp(66px,20.5vw,150px); overflow-wrap:normal }
+@media (max-height:760px){ .hero-name{ font-size:clamp(52px,min(20vw,15vh),150px) } }
+.carved{ position:absolute; pointer-events:none; max-width:none; filter:drop-shadow(1px 2px 1.2px rgba(74,30,20,.42)) }
+.is-carved{ color:transparent !important }
+.hero-names .hero-name{ transition:opacity .4s }
+body:not(.entered) .hero-name{ opacity:0 }
+.hero-amp{ font-size:clamp(21px,2vw,28px) }
+.hero-ring{ width:80px; height:80px; margin-top:clamp(58px,9dvh,90px) }
+.hero-foot{ margin-top:clamp(56px,8dvh,84px) }
+#us .u-w, #us .u-us, .rsvp-title{ position:relative; display:inline-block; font-weight:500; color:var(--thread) }
+#us .u-w{ font-size:clamp(52px,8vw,104px) }
+#us .u-w.u-amp{ font-size:clamp(20px,2vw,28px); font-weight:300; color:var(--brass-dp) }
+#us .u-us{ font-size:clamp(84px,12vw,164px) }
+.rsvp-title{ font-size:clamp(56px,8vw,96px) }
+.sec-title, .day-date, .tl-time{ font-weight:400 }
+.sec-text, #us .u-text, .day-addr, .hero-meta, .hero-legend, .eyebrow, .day-dress{ color:#4c2a30; font-weight:400 }
+
+/* the last picture: the knot, tied */
 footer{
-  min-height:clamp(240px, 52vw, 520px); align-items:flex-end; border-top:0;
-  background:#e9e3d8 url("assets/thread.jpg") center 60% / cover;
-  box-shadow:inset 0 40px 40px -30px var(--paper);
+  min-height:clamp(300px, 56vw, 560px); align-items:flex-end; border-top:0; isolation:isolate; color:var(--ink);
 }
+footer::before{
+  content:''; position:absolute; inset:0; z-index:-1; background:url("assets/knot.webp") center / cover;
+  -webkit-mask-image:linear-gradient(transparent,#000 34%); mask-image:linear-gradient(transparent,#000 34%);
+}
+footer span{ background:rgba(250,245,234,.9) }
+.rsvp-lead{ background:none !important }
+
+/* ============================================================
+   SEWN DETAILS
+   Fields are underlined with a running stitch, the hours are gold rings,
+   and the button is a piece of the same red cloth with a stitched edge.
+   ============================================================ */
+.tl-dot{ width:24px; height:24px; border-radius:0; background:url("assets/ring.webp") center / contain no-repeat; filter:drop-shadow(1px 2px 1px rgba(74,44,28,.35)) }
+.field input[type=text], .field input[type=number], .field textarea{
+  border-bottom:0; padding:11px 2px 13px; font-size:18px; font-weight:400;
+  background:repeating-linear-gradient(90deg, var(--thread) 0 9px, transparent 9px 14px) 0 100% / 100% 2px no-repeat;
+}
+.field input::placeholder, .field textarea::placeholder{ color:#8a7168 }
+.field input:focus, .field textarea:focus{ background-size:100% 3px }
+.field label{ color:var(--ink); font-size:12px; letter-spacing:.18em }
+.choice-btn{ border:0; padding:16px 10px; font-size:20px; color:var(--ink); outline:2px dashed rgba(126,34,48,.34); outline-offset:-3px; background:rgba(255,252,245,.5) }
+.choice-btn.selected{ background:var(--thread); outline-color:rgba(255,240,225,.75); outline-offset:-6px; box-shadow:0 5px 10px -5px rgba(74,20,24,.6) }
+.rsvp-submit{ border:0; padding:23px 20px; font-size:14px; outline:2px dashed rgba(255,240,225,.75); outline-offset:-8px; box-shadow:0 8px 16px -8px rgba(74,20,24,.7) }
+#tf-know, #luma-registry{ background:none !important; z-index:2 !important; padding-left:calc(var(--gut) + 6px) !important; padding-right:calc(var(--gut) + 6px) !important }
 
 /* no story photo: the frame steps aside and the words stand alone, centred (design audit, empty-photo states) */
 .frame.no-photo{ display:none }
 #beginning .wrap:has(.frame.no-photo){ grid-template-columns:1fr; justify-items:center; text-align:center }
 #beginning .wrap:has(.frame.no-photo) .b-copy{ max-width:46ch }
+
+/* ---------- embroidered pictures (../_shared/motifs.js) ---------- */
+.sewn{ width:min(300px,74vw); aspect-ratio:200/120; margin:0 auto clamp(14px,3vh,30px); filter:drop-shadow(1px 2px 1px rgba(74,30,20,.36)) }
+.sewn[data-sew=crown]{ width:min(330px,80vw); aspect-ratio:1 }
+.sewn[data-sew=garland]{ margin:clamp(20px,4vh,40px) auto 0 }
+.cf-guest{ position:relative; font-family:var(--display); font-weight:500; font-size:44px; line-height:1.15; white-space:nowrap; color:var(--thread); margin:6px 0 10px }
+.cf-guest[hidden]{ display:none }
+
+/* a laptop keeps the phone's order: ring, then the opening lines in the middle, clear of the cord on its way out */
+html, body{ overflow-x:clip }
+.hero-top{ margin-bottom:14px }
+@media (min-width:901px){
+  #hero{ min-height:0; padding-top:112px; padding-bottom:60px }
+  .hero-foot{ display:flex; flex-direction:column; align-items:center; gap:26px; text-align:center; margin-top:104px }
+  .hero-foot .hero-legend{ max-width:44ch; margin:0 auto; text-align:center }
+  .hero-foot .hero-meta{ align-items:center; text-align:center; margin:0 auto }
+}
+@media (min-width:901px) and (max-height:860px){ .hero-name{ font-size:min(9vw,15.5vh) } }
+#clOpen{ -webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent); mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent) }

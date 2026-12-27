@@ -65,7 +65,7 @@
      loads after it so the Liquid Gold styling always wins the tie, and
      wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=70">
-<link rel="stylesheet" href="wedding-design.css?v=78">
+<link rel="stylesheet" href="wedding-design.css?v=79">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=71">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -178,7 +178,7 @@
   </section>
 
   <!-- ================= TWO BECOME ONE ================= -->
-  <div class="river rv" aria-hidden="true"><img src="assets/flow/river-0.webp" alt="" width="1280" height="460" loading="lazy" decoding="async"></div>
+  <div class="river rv" aria-hidden="true"><img src="assets/flow/river-0.webp" alt="" width="2200" height="790" loading="lazy" decoding="async"></div>
   <!-- TWO BECOME ONE: two pools of gold run together, once, as a guest gets here. -->
   <section id="s-transform" aria-label="Two become one">
     <canvas id="mergeGold" aria-hidden="true"></canvas>
@@ -261,7 +261,7 @@
        Netlify in the same shape no matter which invitation a couple bought.
        The core owns the submit, the decline handling, the plus-one reveal
        and the guest-count chips. Only the appearance below is this design's. -->
-  <div class="river river-b rv" aria-hidden="true"><img src="assets/flow/river-1.webp" alt="" width="1280" height="460" loading="lazy" decoding="async"></div>
+  <div class="river river-b rv" aria-hidden="true"><img src="assets/flow/river-1.webp" alt="" width="2200" height="790" loading="lazy" decoding="async"></div>
   <section id="s-rsvp" aria-label="RSVP">
     <div class="wrap rsvp-wrap">
       <p class="tag rv" id="rsvpTag">RSVP</p>
@@ -365,7 +365,7 @@
   <!-- ================= QUESTIONS =================
        Starts hidden. renderFaqPublic() shows it only when there is at least
        one question, so an emptied list never leaves a heading over nothing. -->
-  <div class="river river-c rv" aria-hidden="true"><img src="assets/flow/river-0.webp" alt="" width="1280" height="460" loading="lazy" decoding="async"></div>
+  <div class="river river-c rv" aria-hidden="true"><img src="assets/flow/river-0.webp" alt="" width="2200" height="790" loading="lazy" decoding="async"></div>
   <section id="faq-section" aria-label="Questions" style="display:none;">
     <div class="wrap">
       <p class="tag rv" id="faqTag">Questions</p>
@@ -467,7 +467,7 @@ let invitationData = {
 <!-- This design only: the opening sequence, the reveal engine, the gallery
      viewer and the seam onto the shared core.
      Loaded after the core so it can override the core's gallery renderer. -->
-<script src="cast.js?v=2"></script>
+<script src="cast.js?v=3"></script>
 <script src="design.js?v=79"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it

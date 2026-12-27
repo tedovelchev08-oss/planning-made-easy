@@ -41,7 +41,7 @@ describe("Liquid Gold's cast letters", () => {
     for (const f of files) {
       const p = resolve(DIR, `assets/cast/${f}.webp`);
       expect(existsSync(p), f).toBe(true);
-      expect(statSync(p).size, f).toBeLessThan(260 * 1024);
+      expect(statSync(p).size, f).toBeLessThan(480 * 1024);
     }
   });
 });
@@ -61,7 +61,7 @@ describe("Liquid Gold's pour", () => {
     for (const f of [...files, "river-0.webp", "river-1.webp", "frame.webp", "bead.webp"]) {
       const p = resolve(DIR, `assets/flow/${f}`);
       expect(existsSync(p), f).toBe(true);
-      expect(statSync(p).size, f).toBeLessThan(900 * 1024);
+      expect(statSync(p).size, f).toBeLessThan(2000 * 1024);
     }
   });
 });

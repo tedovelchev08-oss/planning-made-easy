@@ -11,16 +11,16 @@ def sheet(name, frames, cols, w, h, q):
     s = Image.new("RGBA", (cols * w, -(-len(frames) // cols) * h))
     for i, f in enumerate(frames):
         s.paste(frame(f).resize((w, h), Image.LANCZOS), (i % cols * w, i // cols * h))
-    s.save(os.path.join(out, name + ".webp"), quality=q, method=6, alpha_quality=60)
+    s.save(os.path.join(out, name + ".webp"), quality=q, method=6, alpha_quality=85)
 
 
 for c in [*"ABCDEFGHIJKLMNOPQRSTUVWXYZ", "amp"]:
-    sheet("l-" + c, ["%s-%02d" % (c, i) for i in range(20)], 5, 440, 500, 56)
-sheet("merge", ["merge-%02d" % i for i in range(24)], 6, 640, 404, 74)
+    sheet("l-" + c, ["%s-%02d" % (c, i) for i in range(20)], 5, 616, 700, 62)
+sheet("merge", ["merge-%02d" % i for i in range(24)], 6, 900, 568, 74)
 for c in "0123456789":                       # each figure cut to its own width, all to one height
     im = frame(c + "-12"); x0, _, x1, _ = im.getchannel("A").point(lambda a: 255 * (a > 20)).getbbox()
     im.crop((max(0, x0 - 8), 26, min(im.width, x1 + 8), im.height - 26)).save(os.path.join(out, "f-%s.webp" % c), quality=82, method=6)
-g = Image.new("RGBA", (1200, 630), (5, 4, 3, 255)); g.alpha_composite(frame("spill").resize((1200, 630)))
 if len(sys.argv) > 3:
+    g = Image.new("RGBA", (1200, 630), (5, 4, 3, 255)); g.alpha_composite(frame("spill").resize((1200, 630)))
     ImageEnhance.Brightness(g.convert("RGB")).enhance(0.9).save(sys.argv[3], quality=84)
 print(sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, "KB in all")

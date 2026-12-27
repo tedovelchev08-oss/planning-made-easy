@@ -16,7 +16,7 @@
  */
 (function () {
   'use strict';
-  var DIR = 'assets/cast/', COLS = 5, W = 440, H = 500, RISE = 8, LAST = 19;
+  var DIR = 'assets/cast/', COLS = 5, W = 616, H = 700, RISE = 8, LAST = 19;
   var STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var SAME = { 'Ø': 'O', 'Ł': 'L', 'Đ': 'D', 'Æ': 'A', 'Œ': 'O', 'Þ': 'T', 'ß': 'S', 'ẞ': 'S' };
   var sheets = {}, marks = [];
@@ -160,9 +160,9 @@
   function merge(canvas) {
     if (!canvas || canvas.dataset.cast) return;
     canvas.dataset.cast = 'merge';
-    canvas.width = 640; canvas.height = 404;
+    canvas.width = 900; canvas.height = 568;
     var ctx = canvas.getContext('2d'), s, played = false;
-    var show = function (f) { draw(ctx, s, f, 6, 640, 404); };
+    var show = function (f) { draw(ctx, s, f, 6, 900, 568); };
     function near() { if (s) return; s = sheet('merge'); s.ready.then(function () { if (!played) show(STILL ? 23 : 0); }); }
     function play() {
       if (played) return;

@@ -91,6 +91,36 @@
     });
   }
 
+  /* ---------- THE DAY IN ROMAN NUMERALS, AND THE RELIEFS ----------
+     Decoration: the day is written out in words beside it. Cut as the guest comes to them. */
+  function roman(n) { return [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce(function (out, r) { while (n >= r[0]) { out += r[1]; n -= r[0]; } return out; }, ''); }
+  var rom = document.getElementById('roman'), T = window.twofoldText;
+  if (rom && L.when && L.when.y) {
+    var iso = WHEN.y + '-' + pad(WHEN.m) + '-' + pad(WHEN.d), order = T && T.numeric ? T.numeric(iso, '|') : '';
+    order = order.split('|').length === 3 ? order.split('|') : [WHEN.d, WHEN.m, WHEN.y];
+    rom.textContent = order.map(function (n) { return roman(parseInt(n, 10)); }).join(' · '); rom.hidden = false;
+  }
+  var cutLater = [].slice.call(document.querySelectorAll('[data-relief]')).concat(rom && !rom.hidden ? [rom] : []), made = [];
+  function carveOne(el, still) {
+    var name = el.getAttribute('data-relief');
+    if (el === rom) { rom.style.fontSize = ''; for (var i = 0; i < 24 && rom.scrollWidth > rom.clientWidth + 1; i++) rom.style.fontSize = (parseFloat(getComputedStyle(rom).fontSize) * .94).toFixed(1) + 'px'; }
+    var l = name ? window.Carve.picture(el, 'relief', window.Motifs.get(name), {}) : window.Carve(el);
+    if (!l) return; made.push(l);
+    if (still) { l.whole(); if (l.gild) l.gild(0); return; }
+    var dust = window.__stone && window.__stone.chips && window.__stone.chips();
+    l.cut(name ? 2200 : 1500, dust && dust.fly).then(function () { if (dust) dust.end(); if (l.gild) l.gild(1300); });
+  }
+  function carveLater(still) {
+    made.forEach(function (l) { l.remove(); }); made = [];
+    if (!window.Carve || !window.Motifs) return;
+    if (still || reduce || !('IntersectionObserver' in window)) { cutLater.forEach(function (el) { carveOne(el, true); }); return; }
+    var see = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { see.unobserve(e.target); carveOne(e.target); } }); }, { rootMargin: '0px 0px -14% 0px', threshold: .35 });
+    cutLater.forEach(function (el) { see.observe(el); });
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { carveLater(new URLSearchParams(location.search).get('edit') === '1'); });
+  var wasWide = innerWidth, again_;
+  addEventListener('resize', function () { if (innerWidth === wasWide) return; wasWide = innerWidth; clearTimeout(again_); again_ = setTimeout(function () { carveLater(true); }, 260); });
+
   /* ---------- THE REPLY ---------- */
   var reply = document.getElementById('reply');
   var form  = document.getElementById('rsvp-form');
@@ -127,6 +157,7 @@
      incision and the same ochre as the two in the hero. That is the
      whole design applied to the person reading it, which is the
      only reason there is an animation here rather than a message. */
+  var carved = null;
   function cut() {
     if (!reply) return;
     var typed = document.getElementById('rsvpName');
@@ -135,7 +166,21 @@
     }
     reply.classList.add('sent');
     if (done) done.hidden = false;
+    if (carved) { carved.remove(); carved = null; }
     fitCut();
+    // the same chisel as the couple's own names (carve.js)
+    if (window.Carve && cutName) {
+      carved = window.Carve(cutName);
+      if (carved) { 
+        if (reduce) { carved.whole(); carved.gild(0); }
+        else setTimeout(function () {
+          if (!carved) return;
+          // the big moment: slower than the couple's own, chips all the way, then the leaf
+          var mine = carved, dust = window.__stone && window.__stone.chips && window.__stone.chips();
+          mine.cut(2600, dust && function (x, y) { dust.fly(x, y); dust.fly(x, y); }).then(function () { if (dust) dust.end(); mine.gild(1700); });
+        }, 700);
+      }
+    }
   }
 
   function uncut() {
@@ -154,7 +199,7 @@
     cutName.style.fontSize = '';
     var avail = cutName.clientWidth;
     if (!avail) return;
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 20; i++) {
       if (cutName.scrollWidth <= avail) break;
       var now = parseFloat(getComputedStyle(cutName).fontSize);
       cutName.style.fontSize = (now * 0.92).toFixed(2) + 'px';

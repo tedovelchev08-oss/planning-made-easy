@@ -57,7 +57,18 @@ As of 2026-12-27:
   a melted frame round the reply, the pools again at the end. Everyone gets the pour, names without cast letters too;
   with a photo it plays first and then gives way. A phone that refuses the film gets the still pools and the letters.
   A clipped or fully masked element never counts as in view: observe its wrapper (`.river`).
-  Not checked on a real phone. Next: Inscription and Red Thread the same way; cast Cyrillic letters.
+  **Sharper gold** (owner: "a bit pixelised"): every gold piece rendered again at twice the detail; drips end round
+  (`drop()` in `cast_gold.py` solves the liquid's own shape), and the closed sheet's ripples are shallow (`SHEET` in
+  `gold_flow.py`; deep ones turn into dark eyes).
+  **Inscription:** marble slab, laurel shade, wreath and garland from Blender; `_shared/carve.js` cuts the couple's real
+  letters in the browser (any alphabet, WebGL; without it the CSS lettering stays), chips fly, then gold leaf. Reliefs beside
+  the sections, the day in Roman numerals, and the guest's name cut and gilded after replying.
+  **Red Thread:** a silk cord rendered in Blender laid along the page's own path (`thread.js`), pulled by two gold needles as
+  the guest scrolls, through a gold ring; opening = a film of two cords tying a knot, again after a yes; names, "You and
+  Me", RSVP and the guest's name embroidered (`carve.js`, style 'stitch'); sewn pictures from `_shared/motifs.js`, which
+  Inscription carves as reliefs. A new picture goes in `motifs.js` (`carved-and-sewn.test.ts` checks it fits its frame).
+  The AI-made `stone.jpg` and `thread.jpg` are gone. In the editor the names stay plain letters so they can be typed in.
+  Not checked on a real phone or in Safari. Still possible: cast Cyrillic letters for Liquid Gold.
 
 - **2026-12-27 (Windows), `feat/full-sample-wedding`: the gallery's sample couple has a whole wedding**, and the
   faults it uncovered. `sampleDetails()` in `src/lib/sampleInvitation.ts` (story, five moments, dress code, reply-by,

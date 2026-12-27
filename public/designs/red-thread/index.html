@@ -38,7 +38,7 @@
      this design; wedding-design.css loads after it so The Red Thread always wins,
      and wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=40">
-<link rel="stylesheet" href="wedding-design.css?v=43">
+<link rel="stylesheet" href="wedding-design.css?v=45">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=40">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -59,39 +59,12 @@
   <i class="fas fa-music" id="music-toggle-icon"></i>
 </button>
 <!-- ============================================================
-     LOADER
-     A single thread beginning to draw. Nothing else.
-     ============================================================ -->
-<div id="loader" aria-hidden="true">
-  <div class="loader-num">01</div>
-  <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
-</div>
-
-<!-- ============================================================
      ENTRY
-     The page's thesis, performed once at full size: two threads come
-     down from opposite corners, meet at a brass ring, and the names
-     appear on the line they make. It ends in exactly the hero's
-     composition, so the overlay can dissolve without anything
-     appearing to move.
+     A film made in Blender: two red cords find each other and pull tight
+     into a knot. The page follows, and the names are sewn on.
      ============================================================ -->
 <div id="intro" aria-hidden="true">
-  <svg class="ov-svg" id="ovSvg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path class="ov-line" id="ovA" d="M336,-30 C336,150 236,236 292,372 C344,498 512,528 700,566"/>
-    <path class="ov-line" id="ovB" d="M1104,-30 C1104,160 1204,242 1148,378 C1096,502 928,530 740,566"/>
-    <g id="ovRing" transform="translate(720,566)" opacity="0">
-      <circle class="ov-ring" r="26"/>
-      <circle class="ov-glint" id="ovGlint" r="26" stroke-dasharray="30 130" stroke-dashoffset="-14"/>
-    </g>
-  </svg>
-  <div class="ov-copy">
-    <div class="ov-eyeb" id="ovEyeb">The Wedding Of</div>
-    <div class="ov-names serif">
-      <span data-sync="one" data-follow="partner1"></span>
-      <span class="ov-amp">is tied to</span>
-      <span data-sync="two" data-follow="partner2"></span>
-    </div>
-  </div>
+  <video id="introFilm" muted playsinline preload="auto"></video>
   <button class="intro-skip" id="introSkip">Skip</button>
 </div>
 
@@ -128,6 +101,7 @@
        that is actually on the page. Scroll draws them.
        ============================================================ -->
   <svg id="thread-rail" aria-hidden="true" focusable="false"></svg>
+  <div id="thread-cords" aria-hidden="true"></div>
 
   <!-- Watched by design.js so the fixed index can pick up a backdrop once the
        page scrolls under it. A sentinel rather than a scroll listener. -->
@@ -173,6 +147,7 @@
   <section class="sec" id="beginning" data-luma-story>
     <div class="wrap">
       <div class="b-copy" data-luma-story-text>
+        <div class="sewn" data-sew="sprig" aria-hidden="true"></div>
         <h2 class="sec-title serif">Something quiet, becoming certain.</h2>
         <p class="sec-text" id="storyP1" data-edit="story1"></p>
       </div>
@@ -187,6 +162,7 @@
        ============================================================ -->
   <section class="sec" id="us">
     <div class="wrap">
+      <div class="sewn" data-sew="crown" aria-hidden="true"></div>
       <div class="u-words">
         <span class="u-w" id="word-you">You</span>
         <span class="u-w u-amp" id="story-amp">and</span>
@@ -202,6 +178,7 @@
        ============================================================ -->
   <section class="sec" id="the-day">
     <div class="wrap">
+      <div class="sewn" data-sew="birds" aria-hidden="true"></div>
       <div class="day-date serif" data-sync="date"></div>
       <div class="day-venue serif" id="dayVenue" data-edit="venueName"></div>
       <div class="day-addr" id="dayAddr" data-edit="venueAddress"></div>
@@ -223,6 +200,7 @@
     <div class="wrap">
       <h2 class="sec-title serif">The order of the day.</h2>
       <div class="sched" id="tlItems"></div>
+      <div class="sewn" data-sew="garland" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -242,6 +220,7 @@
        ============================================================ -->
   <section class="sec" id="rsvp">
     <div class="wrap">
+      <div class="sewn" data-sew="heart" aria-hidden="true"></div>
       <div class="eyebrow rsvp-lead" id="rsvpLead">Now, we would love to have you with us</div>
       <h2 class="rsvp-title serif">RSVP</h2>
 
@@ -311,20 +290,11 @@
      tie. Shown once, after a reply is accepted.
      ============================================================ -->
 <div id="closing" role="dialog" aria-modal="true" aria-labelledby="closeText" aria-hidden="true">
-  <svg class="cl-svg" id="clSvg" viewBox="0 0 400 260" aria-hidden="true">
-    <!-- Accepting: the two threads finish the gesture and tie. -->
-    <path id="clKnot" class="cl-line"
-          d="M40,10 C40,90 120,96 150,130 C176,160 150,196 120,186 C92,177 96,140 140,132 C186,124 224,124 260,132 C304,140 308,177 280,186 C250,196 224,160 250,130 C280,96 360,90 360,10"/>
-    <!-- Declining: they still meet, and still go on. Nothing is cut. -->
-    <path id="clOpenA" class="cl-line" d="M40,6 C62,80 138,122 200,142 C262,162 340,196 362,254"/>
-    <path id="clOpenB" class="cl-line" d="M360,6 C338,80 262,122 200,142 C138,162 60,196 38,254"/>
-    <g id="clRing" transform="translate(200,143)">
-      <circle r="19" fill="none" stroke="#7b5e2d" stroke-width="3.4" opacity=".32" transform="translate(1,2)"/>
-      <circle r="19" fill="none" stroke="#b9954f" stroke-width="2.8"/>
-    </g>
-  </svg>
+  <video id="clFilm" muted playsinline preload="none" aria-hidden="true"></video>
+  <canvas id="clOpen" aria-hidden="true"></canvas>
   <div class="cl-copy">
     <div class="cf-title serif" id="closeText">See you there</div>
+    <div class="cf-guest" id="closeGuest"></div>
     <div class="cf-sub" id="closeSub">With love,</div>
     <div class="cf-names" id="closeNames" data-follow-names></div>
   </div>
@@ -375,7 +345,10 @@ let invitationData = {
 <script src="../_shared/wedding-core.js?v=42"></script>
 <!-- This design only: the opening sequence, the GSAP scroll timelines, and the
      seam onto the shared core. Loaded after the core so it can override by name. -->
-<script src="design.js?v=48"></script>
+<script src="../_shared/carve.js?v=3"></script>
+<script src="../_shared/motifs.js?v=2"></script>
+<script src="thread.js?v=1"></script>
+<script src="design.js?v=50"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it
      leaves to its old builder. -->

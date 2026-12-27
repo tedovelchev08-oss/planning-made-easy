@@ -5,11 +5,14 @@ the `pack` scripts turn them into the small files the page loads. Times are on t
 
 | Script | Makes | Then | Time |
 |---|---|---|---|
-| `cast_gold.py letters` | Liquid Gold: A-Z and &, 20 frames each | `pack.py` | about 5 min |
+| `cast_gold.py letters` | Liquid Gold: A-Z and &, 20 frames each | `pack.py` | 14 min |
 | `cast_gold.py figures` / `merge` / `spill` | 0-9, two pools into one, the shared link's ground | `pack.py` | under a minute each |
-| `gold_flow.py flow` / `idle` (tall, wide) | Liquid Gold: the pour (100 frames) and the moving pools (72, a loop) | `pack_flow.py` | see below |
+| `gold_flow.py flow` / `idle` (tall, wide) | Liquid Gold: the pour (100 frames) and the moving pools (72, a loop) | `pack_flow.py` | 6 to 15 min each |
 | `gold_flow.py river` / `frame` | gold between the sections, the reply's frame | `pack_flow.py` | half a minute |
 | `mirror_hall.py tall` / `wide` | Mirror Palace: the doors and the hall, 84 frames | `pack_hall.py` | 5 to 10 min each |
+| `marble.py slab` / `shade` / `wreath` / `garland` | Inscription: the stone and its reliefs | `pack_marble.py` | 16 to 38 s each |
+| `thread.py cord` / `ring` / `needle` / `linen` | Red Thread: its things | `pack_thread.py` | under half a minute each |
+| `thread.py knot` (tall, wide) | Red Thread: the opening, 84 frames | `pack_thread.py` | 5 to 10 min each |
 
 Add `test` as the last word for a few quick frames. Run with `--python-use-system-env` and `PYTHONPATH` set to
 `Desktop\Work\renders\pylib` (scipy, Pillow, imageio-ffmpeg).
@@ -19,4 +22,8 @@ Learned here:
 - Gold lying flat mirrors one patch of ceiling and goes brown: give it a slow ripple and two soft panels overhead.
 - Measure a letter's edge on a mask three times too big, or the highlights get a sawtooth.
 
-The pour and the pools took, in order (flow tall, idle tall, flow wide, idle wide): 107 s 64 s 141 s 72 s 
+- A drip's end must come from the liquid's own shape (`drop()`); heights read off the distance end it in a cone.
+- One closed sheet of gold wants shallow ripples (`SHEET`): deep ones show as dark eyes with orange middles.
+- `gold_flow.py ... from=20` renders only that frame and later; `thread.py knot` carries on where it was stopped.
+
+At the sharper settings: letters 816 s, figures 73 s, merge 124 s, pour 622 s tall and 869 s wide, pools 369 s and 367 s.
