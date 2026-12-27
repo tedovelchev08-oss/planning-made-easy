@@ -5,9 +5,11 @@ shore-*, wash, end    the beach and the waves that run up it
 sand, edge            the sand from above and the foam the sea leaves
 shell, bottle, glass, stones, pebble    what the tide left behind
 paper                 the letter in the bottle
+boat, camp, star, star2, frond    what you meet on the way down
 
 All modelled and rendered for Twofold in Blender
-(art/blender/invitations/tide_sand.py). Scans used in them, all CC0:
-Poly Haven (coast_sand_01, lambis_shell, the ivy_beach_dusk sky) and
+(art/blender/invitations/tide_sand.py, beach_life.py). Scans used in them,
+all CC0: Poly Haven (coast_sand_01, lambis_shell, the ivy_beach_dusk sky,
+wood_table_worn, walnut_veneer_02, rough_linen) and
 ambientCG (Paper003). What is written in the sand is pressed into it by the
-page. No photograph of anyone, and nothing made by an image generator.
+page, which also draws the water, the fish and the gull's shadow. No photograph of anyone, and nothing made by an image generator.

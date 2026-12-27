@@ -51,6 +51,7 @@ function render(d) {
   f.schedule.forEach(function (s, i) {
     var li = K.make('li', 'rise'); li.style.setProperty('--x', (i * 37 % 100) + '%'); if (txt(s.time)) li.appendChild(K.make('b', 'when', txt(s.time))); li.appendChild(K.make('strong', '', txt(s.title))); if (txt(s.venue)) li.appendChild(K.make('small', '', txt(s.venue)));
     if (K.real(s.photo)) { var i2 = K.make('img'); i2.src = s.photo; i2.alt = txt(s.title); i2.loading = 'lazy'; li.appendChild(i2); } list.appendChild(li);
+    if (i === Math.min(1, f.schedule.length - 1)) { var pass = K.make('li', 'pass'), boat = K.make('img'); pass.setAttribute('aria-hidden', 'true'); boat.id = 'boat'; boat.src = 'assets/boat.webp'; boat.alt = ''; pass.appendChild(boat); list.appendChild(pass); }      /* somebody rows by */
   });
   set('galleryHeading', txt(d.galleryHeading) || T.t('A few of ours')); K.off('gallery', !f.gallery.length); var box = $('prints'); box.textContent = '';
   f.gallery.forEach(function (g) { var b = K.make('button', 'print'), i = K.make('img'); b.type = 'button'; i.src = g.photo; i.alt = txt(g.caption) || T.t('A photograph of the two of you'); i.loading = 'lazy'; b.appendChild(i); if (txt(g.caption)) b.appendChild(K.make('span', '', txt(g.caption))); b.addEventListener('click', function () { K.look(g, b); }); box.appendChild(b); });
@@ -82,8 +83,51 @@ var top_ = $('top'), stone = $('stone'), show = K.menu(stone, $('shore'), functi
 function follow() {
   var vh = innerHeight, now = ''; K.sections().forEach(function (x) { if (x[0].getBoundingClientRect().top < vh * .5) now = x[1]; }); if ($('closing').getBoundingClientRect().top < vh * .4) now = '';
   var up = scrollY > vh * .6 && !!now, far = K.clamp((scrollY - vh * .6) / Math.max(1, document.documentElement.scrollHeight - vh * 2.1), 0, 1); top_.classList.toggle('up', up); if (!up) show(false);
-  stone.style.setProperty('--p', far.toFixed(4)); if (now && now !== here) { here = now; $('stoneWord').textContent = T.t(now); K.shrink($('stoneWord'), 142, 13); }
+  alive(vh); stone.style.setProperty('--p', far.toFixed(4)); if (now && now !== here) { here = now; $('stoneWord').textContent = T.t(now); K.shrink($('stoneWord'), 142, 13); }
 }
+
+/* ---------- what happens on the way down ----------
+   Two people have walked here; the tide really comes in for the hours, with starfish on
+   the bottom, little fish that scatter when the water is touched, and somebody rowing by;
+   a gull's shadow crosses the sand. */
+var tideIn = null, tideEnd = null, passed = {}, fish = [], swimming = false, wake = 0;
+function flood() {
+  if (!window.Shallows) return; var o = { sand: 'assets/sand.webp', tile: 660, deep: [.045, .47, .50], reach: 300 };
+  tideIn = Shallows($('shallows'), o); body.classList.toggle('wet', !!tideIn); if (tideIn) tideEnd = Shallows($('deep'), { sand: 'assets/sand.webp', tile: 660, deep: [.03, .30, .36], reach: 520, light: .8 }); body.classList.toggle('sealive', !!tideEnd);
+}
+function walkers() {                                                              /* two rows of steps that draw together */
+  var box = $('steps'), W = box.clientWidth, n = 7; if (!W || box.children.length) return;
+  for (var i = 0; i < n; i++) for (var s = 0; s < 2; s++) { var c = K.make('canvas'), k = i / (n - 1), side = s ? 1 : -1, size = s ? 88 : 76; S.feet(c, size, true); c.style.width = size * .92 + 'px'; c.style.height = size + 'px'; c.style.left = W / 2 + side * (Math.min(W * .30, 220) * Math.pow(1 - k, 1.5) + 50) - size * .46 + 'px'; c.style.top = 3 + i * 13.2 + (s ? 3 : 0) + '%'; c.style.transform = 'rotate(' + side * (1 - k) * 15 + 'deg)'; box.appendChild(c); }
+}
+function hatch(w, h) { fish = []; for (var i = 0; i < 13; i++) fish.push({ x: w * (.2 + .6 * (i * .618 % 1)), y: h * (.25 + .5 * (i * .382 % 1)), a: i * .3, v: .5, f: i * 1.7, size: 13 + i * 7 % 9 }); }
+function swim(now) {
+  if (!swimming) return; var c = $('fish'), w = c.clientWidth, h = c.clientHeight, r = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); hatch(w, h); } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  var t = now / 1000, lead = [w * (.5 + .42 * Math.sin(t * .23)), h * (.5 + .36 * Math.sin(t * .31 + 1))], cx = 0, cy = 0; fish.forEach(function (f) { cx += f.x / fish.length; cy += f.y / fish.length; });
+  fish.forEach(function (f, i) {
+    var tx = lead[0] + Math.sin(i * 2.4) * 60 - f.x, ty = lead[1] + Math.cos(i * 2.4) * 46 - f.y, want = Math.atan2(ty, tx), d = Math.atan2(Math.sin(want - f.a), Math.cos(want - f.a)); f.a += d * .025 + Math.sin(t * 2 + i) * .006; f.v += ((.55 + Math.min(1.1, Math.hypot(tx, ty) / 260)) - f.v) * .03; f.x += Math.cos(f.a) * f.v; f.y += Math.sin(f.a) * f.v; f.f += .12 + f.v * .13;
+    if (f.y < sea0 + 60 || f.y > sea1 - 60) return;
+    [[7, 12, 'rgba(8,58,62,.24)'], [0, 0, 'rgba(18,64,72,.80)']].forEach(function (k) {      /* its shadow on the bottom, then the fish */
+      g.save(); g.translate(f.x + k[0], f.y + k[1]); g.rotate(f.a); g.fillStyle = k[2]; var L = f.size, s = Math.sin(f.f) * L * .20; g.beginPath(); g.moveTo(L, 0); g.bezierCurveTo(L * .6, -L * .26, -L * .3, -L * .20, -L * .8, s * .6); g.lineTo(-L * 1.25, s - L * .22); g.lineTo(-L * 1.12, s); g.lineTo(-L * 1.25, s + L * .22); g.lineTo(-L * .8, s * .6); g.bezierCurveTo(-L * .3, L * .20, L * .6, L * .26, L, 0); g.fill(); g.restore();
+    });
+  }); requestAnimationFrame(swim);
+}
+var sea0 = 0, sea1 = 0;
+$('schedule').addEventListener('pointerdown', function (e) {
+  if (!tideIn) return; var b = $('shallows').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (y < sea0 || y > sea1) return; tideIn.touch(x, y); fish.forEach(function (f) { var dx = f.x - x, dy = f.y - y, l = Math.hypot(dx, dy); if (l < 220) { f.a = Math.atan2(dy, dx); f.v = 5.5 - l / 60; } });
+});
+function glide(name, from) { if (passed[name] || K.RM || K.EDIT) return; passed[name] = 1; var g = $('gull').cloneNode(true); g.id = ''; g.className = 'gull ' + from; body.appendChild(g); setTimeout(function () { g.remove(); }, 6500); }
+function alive(vh) {
+  K.all('#steps canvas', function (c) { c.classList.toggle('in', K.RM || c.getBoundingClientRect().top < vh * .80); });
+  if ($('story').getBoundingClientRect().top < vh * .55) glide('story', 'east'); if ($('rsvp').getBoundingClientRect().top < vh * .3) glide('reply', 'west');
+  $('camp').style.setProperty('--m', K.clamp(($('camp').getBoundingClientRect().top + $('camp').offsetHeight / 2) / vh - .5, -1, 1).toFixed(3));
+  if (tideIn) {
+    var box = $('schedule').getBoundingClientRect(), c = $('shallows').getBoundingClientRect(), head = $('scheduleHeading').getBoundingClientRect(), on = box.height && box.top < vh && box.bottom > 0; sea0 = head.bottom + 90 - c.top; sea1 = box.bottom - 110 - c.top; tideIn.edges(sea0, sea1, scrollY + c.top);
+    if (K.RM) { if (on) tideIn.draw(); } else { tideIn.run(!!on); if (on && !swimming) { swimming = true; requestAnimationFrame(swim); } if (!on) swimming = false; }
+    var pass = $('boat') && $('boat').parentNode.getBoundingClientRect(); if (pass && on) { var k = K.clamp((vh - pass.top) / (vh + pass.height), 0, 1), w = $('boat').offsetWidth, x = -w * .8 + (innerWidth + w * .7) * k * 1.02; $('boat').style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + ((.5 - k) * 70).toFixed(1) + 'px,0) rotate(' + (Math.sin(k * 9) * 2.4).toFixed(2) + 'deg)'; if (Math.abs(k - wake) > .07) { wake = k; tideIn.touch(x + w * .16, pass.top + pass.height / 2 - c.top + 14); } }
+  }
+  if (tideEnd) { var s = $('sea').getBoundingClientRect(), near = s.top < vh && s.bottom > 0; tideEnd.edges(70, 99999, scrollY + s.top); if (K.RM) { if (near) tideEnd.draw(); } else tideEnd.run(near); }
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) { swimming = false; if (tideIn) tideIn.run(false); if (tideEnd) tideEnd.run(false); } else follow(); });
 
 /* ---------- the reply: a name in the sand ---------- */
 var feet = $('feet'), written = $('written'), last = '';
@@ -109,11 +153,11 @@ $('stay').addEventListener('click', function () { R.answer(R.said === 'yes' ? ''
 /* ---------- start ---------- */
 function fit() { var c = K.cover($('hero'), $('plate'), SHORE, function (s) { shape = s; $('beach').src = 'assets/shore-' + s + '.webp'; }); if (c) K.lay($('names'), c.scene.at, c.w, c.h, 1000, 640); K.all('#namesEnd', function (e) { e.style.transform = 'scale(' + Math.min(.72, innerWidth / 1000 * .98) + ')'; }); }
 function pen() {
-  names($('names'), 15); var room = Math.min(innerWidth - 40, 900), big = Math.min(1, innerWidth / 640); K.all('h2.line', function (h) { line(h, 62 + 26 * big, 4.6, room); }); line($('num'), Math.min(330, innerWidth * .66), Math.min(17, innerWidth * .034), innerWidth); K.all('.when', function (b) { line(b, 58, 3.6, 260); });
+  names($('names'), 15); var room = Math.min(innerWidth - 40, 900), big = Math.min(1, innerWidth / 640); K.all('h2.line', function (h) { line(h, 62 + 26 * big, 4.6, room); }); line($('num'), Math.min(330, innerWidth * .66), Math.min(17, innerWidth * .034), innerWidth); K.all('.when', function (b) { if (tideIn) wipe(b); else line(b, 58, 3.6, 260); });
   names($('namesEnd'), 15); K.all('#feet canvas', function (c) { if (!c.width || c.width === 300) S.feet(c, 92); }); last = ''; sign(R);
 }
-function measure() { fit(); pen(); follow(); }
+function measure() { fit(); pen(); walkers(); follow(); }
 K.onScroll(follow); K.onResize(measure); K.after = measure;
 if (document.fonts && document.fonts.load) document.fonts.load("italic 40px 'EB Garamond'", "0123456789").then(function () { if (K.after) K.after(); }, function () {});
-K.start(function (d) { render(d); R.draw(); fit(); K.opening(open, settle); measure(); K.reveal('.rise'); });
+K.start(function (d) { flood(); render(d); R.draw(); fit(); K.opening(open, settle); measure(); K.reveal('.rise'); });
 })();

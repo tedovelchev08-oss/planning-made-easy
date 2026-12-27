@@ -8,7 +8,7 @@
    light and shadow are drawn, on nothing: it lies on whatever sand is below.
      Sand.write(canvas, word, scale, pad, finger)   word from Neon.word
      Sand.reveal(canvas, ms)                        written from left to right
-     Sand.feet(canvas, size)                        a pair of bare feet, walking up the page
+     Sand.feet(canvas, size, down)                  a pair of bare feet, walking up the page (or down it)
    ============================================================ */
 (function () {
 'use strict';
@@ -39,13 +39,14 @@ function shade(g, H, D, w, h, R) {
 }
 /* heel, outer edge, ball and five toes, twice */
 var SOLE = [[.50, .86, .155, .125], [.53, .72, .135, .14], [.54, .58, .15, .14], [.50, .42, .215, .125], [.42, .385, .17, .10]], TOES = [[.27, .215, .088, .098], [.43, .165, .058, .066], [.55, .185, .052, .060], [.655, .225, .047, .054], [.745, .285, .043, .048]];
-function feet(c, size) {
+function feet(c, size, down) {
   var r = Math.min(2, window.devicePixelRatio || 1), w = Math.round(size * .92 * r), h = Math.round(size * r), g = c.getContext('2d'); if (!g) return; c.width = w; c.height = h; var D = new Float32Array(w * h), H = new Float32Array(w * h), F = h * .72;
   for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
     var best = 9, p = j * w + i;
     for (var k = 0; k < 2; k++) { var x = (i - w * (k ? .74 : .26)) / F, y = (j - h * (k ? .02 : .24)) / F, a = k ? .10 : -.10, x2 = (x * Math.cos(a) + (y - .5) * Math.sin(a)) * (k ? 1 : -1) + .5, y2 = (y - .5) * Math.cos(a) - x * Math.sin(a) + .5, sum = 0; SOLE.forEach(function (e) { var q = Math.pow((x2 - e[0]) / e[2], 2) + Math.pow((y2 - e[1]) / e[3], 2); sum += Math.exp(-q * 1.5); }); var d = sum > 1e-4 ? Math.sqrt(Math.max(0, -Math.log(Math.min(1, sum)) / 1.5)) : 9; TOES.forEach(function (e) { d = Math.min(d, Math.sqrt(Math.pow((x2 - e[0]) / e[2], 2) + Math.pow((y2 - e[1]) / e[3], 2))); }); best = Math.min(best, d); }
     var u = i / w * 26, v = j / w * 26, n = best + (soft(u, v) - .5) * .22; D[p] = Math.max(0, best * 1.55); if (best > 2) { D[p] = 9; continue; } H[p] = -.85 * Math.pow(Math.max(0, 1 - Math.pow(n, 4)), .6) + .20 * Math.exp(-Math.pow((n - 1.16) / .16, 2)) * (.4 + soft(u * .7 + 5, v * .7)) + (noise(i, j) - .5) * .05 + (soft(u * 2, v * 2) - .5) * .10 * (best < 1 ? 1 : 0);
   }
+  if (down) { H.reverse(); D.reverse(); }                                              /* walking down the page: turned before the sun falls on it */
   shade(g, H, D, w, h, h * .035);
 }
 function reveal(c, ms) { c.style.transition = 'none'; c.style.webkitMask = c.style.mask = 'linear-gradient(97deg,#000 45%,transparent 55%) 100% 0/230% 100% no-repeat'; void c.offsetWidth; c.style.transition = '-webkit-mask-position ' + ms + 'ms linear,mask-position ' + ms + 'ms linear'; c.style.webkitMaskPosition = c.style.maskPosition = '0 0'; }
