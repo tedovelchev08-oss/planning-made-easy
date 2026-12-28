@@ -318,6 +318,54 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
+  {
+    id: "starlight", name: "Starlight", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "Marble steps climb through the night to a golden gate; it opens, the light runs down the steps and your names shine above it, every hour is a step whose lantern catches as you reach it, and guests reply by lighting a star",
+    placeholder: { from: "#0C1536", to: "#C98A3C", ink: "#FFE3A6" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It began under a sky like this one." },
+        { key: "closingLine", label: "The last line, at the open gate", max: 60, placeholder: "The gate is open. Come in.", fallback: "The gate is open. Come in." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "sunrise", name: "Sunrise", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "The sun comes up behind a golden gate and white doves fly out over your names; the sky goes through your whole day, from first light to the stars, and guests reply by letting a dove fly",
+    placeholder: { from: "#A32140", to: "#F08A2A", ink: "#FFF6E8" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It dawned on both of us at once." },
+        { key: "closingLine", label: "The last line, at the open gate", max: 60, placeholder: "Come and stand in the light with us.", fallback: "Come and stand in the light with us." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "paradise", name: "Paradise", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "Roses grow up the steps and over a golden gate as it opens under your names; there is a rose for every hour that opens as you come to it, and guests reply by touching a bud into bloom",
+    placeholder: { from: "#8D4A9C", to: "#E0686C", ink: "#FFF4F2" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started with one rose." },
+        { key: "closingLine", label: "The last line, at the open gate", max: 60, placeholder: "Come in. Everything is in bloom.", fallback: "Come in. Everything is in bloom." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
   { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a painted tile in your wall for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {

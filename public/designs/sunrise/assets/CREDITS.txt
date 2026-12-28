@@ -1,0 +1,13 @@
+SUNRISE: what the pictures are made of
+======================================
+
+gate-*, start-*, end-*   the flight up the steps, and the stills it begins and ends on
+near-*                  the open gate, from the top step
+medal                   a sun of beaten gold
+rail                    a marble balustrade
+sit, fly                the doves, at rest and ten beats of the wing
+dawn-*, noon-*          clouds, in the morning and at midday
+
+All modelled and rendered for Twofold in Blender (art/blender/invitations/gates.py and
+gate_parts.py). The marble is a CC0 scan from ambientCG. The colours of the sky are drawn
+live by the page. No photograph of anyone, and nothing made by an image generator.

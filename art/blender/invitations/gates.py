@@ -162,7 +162,7 @@ def dawn(wide):
 
 # ---------------------------------------------------------------- roses
 def bloom(wide):
-    grade([(0, (1.0, .50, .34)), (.30, (1.0, .50, .32)), (.44, (1.0, .32, .36)), (.60, (.72, .24, .52)), (.90, (.10, .10, .48))], .62); L = stand(); bank(wide); q = np.random.default_rng(12); me = [rose_mesh(a, o, 80 + a, .03) for a, o in ((24, .8), (32, 1.0), (28, .9))]
+    grade([(0, (1.0, .36, .32)), (.30, (1.0, .37, .30)), (.44, (1.0, .28, .36)), (.60, (.72, .24, .52)), (.90, (.10, .10, .48))], .62); L = stand(); bank(wide); q = np.random.default_rng(12); me = [rose_mesh(a, o, 80 + a, .03) for a, o in ((24, .8), (32, 1.0), (28, .9))]
     cs = [veined("r%d" % i, *c) for i, c in enumerate((((.90, .40, .20), (.86, .12, .22), (.96, .42, .44)), ((.93, .60, .30), (.94, .36, .36), (.98, .66, .58)), CREAM, ((.55, .02, .06), (.62, .015, .08), (.85, .08, .18))))]; S = []; GP, GD, GT = [], [], []
     #   each flower: where, which way, and when along the climb (0 at the lowest step, 1 at the crown)
     for s in (-1, 1):
@@ -197,12 +197,15 @@ def film(kind, shape):
     wide = shape == "wide"; sc = bpy.context.scene; W, H = (1440, 810) if wide else (810, 1440)
     if TEST: W, H = W // 2, H // 2
     sc.render.resolution_x, sc.render.resolution_y = W, H; cam = camera((0, -4.9, 1.35), (0, 7, 4.35), 22 if wide else 32); cam.data.clip_end = 9000; at, after = globals()[kind](wide); d = os.path.join(OUT, "%s-%s" % (kind, shape)); os.makedirs(d, exist_ok=True); sc.cycles.adaptive_threshold = .05; sc.cycles.transparent_max_bounces = 96; mid = Vector((0, Y, Z + 2.25))
-    for f in ([ONE] if ONE is not None else [FRAMES - 1] if "end" in ARGS else range(FRAMES)):
-        if "end" in ARGS: sc.render.resolution_x, sc.render.resolution_y = (1920, 1080) if wide else (1080, 1920); sc.cycles.samples = 160; sc.cycles.adaptive_threshold = .02
-        p = os.path.join(d, "%03d%s.png" % (f, "-test" if TEST else "-end" if "end" in ARGS else "")); j = p[:-4] + ".jpg"
+    for f in ([ONE] if ONE is not None else [FRAMES - 1] if "end" in ARGS or "near" in ARGS else range(FRAMES)):
+        if "end" in ARGS or "near" in ARGS: sc.render.resolution_x, sc.render.resolution_y = (1920, 1080) if wide else (1080, 1920); sc.cycles.samples = 160; sc.cycles.adaptive_threshold = .02
+        p = os.path.join(d, "%03d%s.png" % (f, "-test" if TEST else "-end" if "end" in ARGS else "-near" if "near" in ARGS else "")); j = p[:-4] + ".jpg"
         if os.path.exists(j) and not TEST: continue
-        t = f / 24; u = min(1, t / 4.75); u = 1 - (1 - u) ** 2.4; back = 4.4 * (1 - u); cam.location = (0, -4.9 - back, 1.35 - back * .40); aim(cam, (0, 7, 4.35 - .5 * (1 - u))); bpy.context.view_layer.update(); at.k = at(t); bpy.context.view_layer.update(); render_still(p); im = after(Image.open(p), t, place(mid)).convert("RGB"); im.save(j, quality=95)
+        t = f / 24; u = min(1, t / 4.75); u = 1 - (1 - u) ** 2.4; back = 4.4 * (1 - u); cam.location = (0, -4.9 - back, 1.35 - back * .40); aim(cam, (0, 7, 4.35 - .5 * (1 - u))); 
+        if "near" in ARGS: cam.location = (0, Y - 3.5, Z + .55); cam.data.lens = 20 if wide else 26; aim(cam, (0, Y, Z + (2.6 if wide else 3.0)))        # from the top step, looking up through it
+        bpy.context.view_layer.update(); at.k = at(t); bpy.context.view_layer.update(); render_still(p); im = after(Image.open(p), t, place(mid)).convert("RGB"); im.save(j, quality=95)
         os.remove(p); print("FRAME", f, flush=True)
+    if "near" in ARGS: return
     c = place(Vector((0, Y, Z + 4.92))); json.dump({"crown": c, "door": place(mid)}, open(os.path.join(OUT, "%s-%s.json" % (kind, shape)), "w"))
 
 

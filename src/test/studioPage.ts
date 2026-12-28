@@ -35,6 +35,7 @@ export async function renderDesign(id: string, script: string, data: Record<stri
   w.lumaBoot = Promise.resolve(data);
   w.lumaAfterRender = after;
   new Function(KIT)();
+  if (html.includes("_shared/gate.js")) new Function(readFileSync(resolve(ROOT, "_shared/gate.js"), "utf8"))();
   new Function(readFileSync(resolve(ROOT, id, script), "utf8"))();
   await tick();
   return after;

@@ -60,10 +60,15 @@ As of 2026-12-28:
   `Desktop\Work\renders\ideas`: 1 gate, 2 wings, 3 nave (heaven); 4 bloom, 5 door, 6 bouquet (flowers); 7 villa, 8 aisle, 9 model (venue);
   10 bandit, 11 reels, 12 jackpot (slots). `rose_mesh` + `veined` make a real garden rose (no petal cuts another). Official free Blender add-ons are in
   `Desktop\Work\blender-library\addons` (set `BLENDER_USER_EXTENSIONS` to it): sapling_tree_gen, easy_clouds, ivygen, dynamic_sky; Bagapie doesn't load.
-  **Owner on the twelve: likes the gate, but "a bit pale and souless ... missing the wow effect".** So: one strong light from behind, deep skies, big
-  scale, no soft light from everywhere. Three bolder gates to choose from (`gate_sun`, `gate_night`, `gate_bloom`; `rays()`, `rich()`, `cumulus()`).
-  **Still open:** Palm Springs' opening film (`strip` drive-tall, drive-wide: 100 frames each, `Desktop\Work\renders\strip`), then
-  `pack_ocean_strip.py`; until then it starts at the page itself. Nothing here checked on a real phone or in Safari.
+  **Owner on the twelve: likes the gate, but "a bit pale and souless ... missing the wow effect".** So: one strong light from behind, deep
+  skies, big scale, no soft light from everywhere. Three bolder gates were shown, the owner said "build the three" and **all three are built**:
+  **Starlight** (`starlight`: the hours are marble steps whose lanterns catch as you reach them; reply = light a star), **Sunrise** (`sunrise`: the
+  sky has the colours of the hour you have reached, read from the couple's own times; reply = let a dove fly) and **Paradise** (`paradise`: roses climb
+  the page's edges and one opens at every hour; reply = touch a bud). All open on a film up the steps to a gate. Shared: `_shared/gate.js` + `gate.css`
+  (film, names above the arch, corner object, `G.along` for light that changes down the page); renders `gates.py`, `gate_parts.py`, `pack_gates.py`.
+  Clouds are rendered once in white under three lights and coloured afterwards, so one set serves any sky. Dictionaries v=16, bridge v=32.
+  **Next:** flowers, a wedding venue and slots as new, bolder pictures to choose from (three or more each). Palm Springs' opening film (a drive down the
+  strip) is in. Nothing here has been checked on a real phone or in Safari.
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that

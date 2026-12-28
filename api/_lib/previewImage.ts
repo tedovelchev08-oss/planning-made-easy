@@ -31,6 +31,7 @@ export const FACES: Record<string, Face[]> = {
   "Playfair Display": [{ file: "playfair-display-500-normal", weight: 500, style: "normal" }, { file: "playfair-display-400-italic", weight: 400, style: "italic" }],
   "Azeret Mono": [{ file: "azeret-mono-400-normal", weight: 400, style: "normal" }],
   Inter: [{ file: "inter-400-normal", weight: 400, style: "normal" }],
+  "Pinyon Script": [{ file: "pinyon-script-400-normal", weight: 400, style: "normal" }],
   Prata: [{ file: "prata-400-normal", weight: 400, style: "normal" }],
   "Schibsted Grotesk": [{ file: "schibsted-grotesk-500-normal", weight: 500, style: "normal" }],
   Newsreader: [{ file: "newsreader-italic", weight: 300, style: "italic" }],
@@ -42,7 +43,7 @@ export const FACES: Record<string, Face[]> = {
   "Libre Caslon Text": [{ file: "libre-caslon-text-400-italic", weight: 400, style: "italic" }],
 };
 /** faces with no latin-ext file among the designs' fonts (Inter, always loaded, covers those letters) */
-export const NO_EXT = new Set(["cormorant-garamond-300-normal", "cormorant-garamond-400-italic", "jost-400-normal", "prata-400-normal"]);
+export const NO_EXT = new Set(["cormorant-garamond-300-normal", "cormorant-garamond-400-italic", "jost-400-normal", "pinyon-script-400-normal", "prata-400-normal"]);
 
 interface Type { font: keyof typeof FACES; weight?: number; italic?: boolean; caps?: boolean; tracking?: number }
 export interface Look {
@@ -77,6 +78,9 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   inscription: look({ ground: "#ddded9", image: "inscription", ink: "#3d3831", accent: "#a3301f", names: { font: "Cinzel", caps: true, tracking: 0.08 }, label: { font: "Libre Franklin", caps: true, tracking: 0.3 } }),
   plaster: look({ ground: "#e9dccb", image: "plaster", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),
   tide: look({ ground: "#8a5f49", image: "tide", lift: -110, ink: "#fff1e2", accent: "#ffd9b8", names: { font: "Cormorant Garamond", italic: true, weight: 400 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
+  starlight: look({ ground: "#0c1536", image: "starlight", lift: 146, ink: "#ffe3a6", accent: "#fff3d8", names: { font: "Cinzel", caps: true, tracking: 0.05 }, label: { font: "EB Garamond" } }),
+  sunrise: look({ ground: "#b32a45", image: "sunrise", lift: 146, ink: "#fff7ea", accent: "#fff1dd", names: { font: "Playfair Display", italic: true, weight: 400 }, label: { font: "Jost" } }),
+  paradise: look({ ground: "#8d4a9c", image: "paradise", lift: 146, ink: "#ffffff", accent: "#fff1ea", names: { font: "Pinyon Script" }, label: { font: "EB Garamond" } }),
   undersea: look({ ground: "#1b7f92", image: "undersea", ink: "#fbffff", accent: "#e2fffb", names: { font: "Marcellus" }, label: { font: "Marcellus" } }),
   "shore-dinner": look({ ground: "#6b3f63", image: "shore-dinner", lift: 96, ink: "#fff4e4", accent: "#ffdba4", names: { font: "Libre Caslon Text", italic: true }, label: { font: "Karla", weight: 500 } }),
   amalfi: look({ ground: "#efe9dc", image: "amalfi", ink: "#143a78", accent: "#1f55a6", names: { font: "DM Serif Display" }, label: { font: "EB Garamond", italic: true } }),

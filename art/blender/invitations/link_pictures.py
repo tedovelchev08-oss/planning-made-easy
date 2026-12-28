@@ -32,6 +32,12 @@ def riviera(): i = op("yacht/open-wide/000.jpg").convert("RGB"); return times(cr
 def amalfi():
     p = op("lemons/dish-0.png").convert("RGBA"); a = np.asarray(p, float).copy(); a[..., :3] *= (1.09, 1.07, 1.02); p = Image.fromarray(a.clip(0, 255).astype(np.uint8)).resize((1920, 1920), Image.LANCZOS)
     l = times(op("lemons/linen.png").convert("RGB").resize((1200, 1200), Image.LANCZOS), (1.16, 1.11, 1.05)).crop((0, 0, 1200, 630)); l.paste(p, (600 - round(.502 * 1920), 315 - round(.498 * 1920)), p); return l
-for f in (palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
+def gate(id):
+    """the gate stands lower than on the page, and the sky above it goes on (its own top, turned over), so the names have room"""
+    i = Image.open(os.path.join(OUT, "../../designs/%s/assets/end-wide.webp" % id)).convert("RGB").resize((1200, 675), Image.LANCZOS); up = 198; o = Image.new("RGB", (1200, 630)); t = i.crop((0, 0, 1200, 100)); o.paste(t.transpose(Image.FLIP_TOP_BOTTOM), (0, up - 100)); o.paste(t, (0, up - 200)); o.paste(i, (0, up)); return o
+def starlight(): return gate("starlight")
+def sunrise(): return gate("sunrise")
+def paradise(): return gate("paradise")
+for f in (starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
     n = f.__name__.replace("_", "-")
     if not ONLY or n in ONLY: f().save(os.path.join(OUT, n + ".jpg"), quality=88); print(n)
