@@ -56,7 +56,7 @@ function render(d) {
 /* ---------- the arch, laid in the picture ---------- */
 function fit() {
   [['hero', 'plate', 'sign', 'board'], ['closing', 'nightPlate', 'signNight', 'closingLine']].forEach(function (x, n) {
-    var c = K.cover($(x[0]), $(x[1]), SIGN, function (s) { if (n) $('night').src = 'assets/late-' + s + '.webp'; else { $('offImg').src = 'assets/drive-' + s + '.webp'; $('onImg').src = 'assets/lit-' + s + '.webp'; $('bayImg').src = 'assets/bay-' + s + '.webp'; } }); if (!c) return;
+    var c = K.cover($(x[0]), $(x[1]), SIGN, function (s) { if (n) $('night').src = 'assets/late-' + s + '.webp'; else { $('offImg').src = 'assets/drive-' + s + '.webp'; $('onImg').src = 'assets/lit-' + s + '.webp'; $('bayImg').src = 'assets/bay-' + s + '.webp'; $('film').poster = 'assets/start-' + s + '.webp'; } }); if (!c) return;
     K.lay($(x[2]), c.scene.at, c.w, c.h, 1000, 392); var b = $(x[3]); K.lay(b, c.scene.board, c.w, c.h, 1000, 140); if (document.activeElement !== b) K.shrink(b, 940, 30);
   });
 }

@@ -15,14 +15,14 @@ img,video{display:block;max-width:100%} button,input,textarea{font:inherit;color
 
 /* ---------- the arch ---------- */
 #hero,#closing{height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--ink)}
-.plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:50% 47%} .plate>img,.plate>video{position:absolute;inset:0;width:100%;height:100%;max-width:none} #film{opacity:0} .driving #film{opacity:1}
+.plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:50% 47%} .plate>img,.plate>video{position:absolute;inset:0;width:100%;height:100%;max-width:none} #film{opacity:0} .opening:not(.power) #film{opacity:1}
 #hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(transparent,rgba(29,11,51,.62) 62%,var(--ink));pointer-events:none}
 .sign{position:absolute;left:0;top:0;width:1000px;height:392px;transform-origin:0 0} .sign .nm,.sign .and{position:absolute;display:block;white-space:nowrap;font:italic 300 220px/1 var(--s);color:transparent} .sign canvas{position:absolute;pointer-events:none;left:0;top:0}
 .typing .sign .nm,.typing .sign .and,.typing .tube,.typing .num{color:#fff!important;text-shadow:0 0 6px var(--pink),0 0 22px var(--pink),0 0 60px var(--pink)} .typing .sign .one{left:40px;top:0;font-size:170px} .typing .sign .and{left:440px;top:120px;font-size:130px} .typing .sign .two{right:40px;top:200px;font-size:170px}
 .board{position:absolute;left:0;top:0;width:1000px;height:140px;transform-origin:0 0;display:flex;align-items:center;justify-content:center;font:400 96px/1 var(--j);letter-spacing:.04em;white-space:nowrap;color:#fff6e4;text-shadow:0 0 5px var(--warm),0 0 18px var(--warm),0 0 44px #ff8a1e}
 .under{position:absolute;left:0;right:0;bottom:calc(5.5% + env(safe-area-inset-bottom));z-index:2;padding:0 30px;text-align:center;font:italic 300 25px/1.25 var(--s);text-wrap:balance;text-shadow:0 1px 12px #1a0628} .under p:empty{display:none}
 .skip{position:absolute;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;min-height:46px;padding:0 14px;display:none;text-shadow:0 1px 8px #000} .opening .skip{display:block}
-.opening .on,.opening .board,.opening .sign .lit,.driving .sign .glass{opacity:0} .sign .glass{transition:opacity .5s} .opening .under{opacity:0} .under{transition:opacity 1.2s}
+.opening .on,.opening .board,.opening .sign .lit,.opening:not(.power) .sign .glass{opacity:0} .sign .glass{transition:opacity .5s} .opening .under{opacity:0} .under{transition:opacity 1.2s}
 .power .on{animation:catch 1.1s .5s linear both} .power .sign .lit.k1{animation:catch 1s .7s linear both} .power .sign .lit.k3{animation:catch 1.25s 1.5s linear both} .power .sign .lit.k2{animation:catch 1.5s 2.1s linear both} .power .board{animation:catch .8s 2.9s linear both}
 @keyframes catch{0%,6%{opacity:0}7%,11%{opacity:.75}12%,24%{opacity:0}25%,29%{opacity:1}30%,33%{opacity:.15}34%,46%{opacity:.8}47%,58%{opacity:.05}59%,64%{opacity:1}65%,68%{opacity:.4}69%,100%{opacity:1}}
 .settled .sign .lit.k2{animation:tired 11s 4s infinite} @keyframes tired{0%,91%,93%,95.5%,97%,100%{opacity:1}92%{opacity:.25}96%{opacity:.5}}
