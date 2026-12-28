@@ -53,11 +53,11 @@ As of 2026-12-28:
   **Dinner on the Shore** (`shore-dinner`: `luma-dinner.js`, `lamps.js`; reply = take a seat, its candle lights). `lamps.js` adds up
   pictures taken one light at a time (`shore_dinner.py` passes), so any candle can be lit, dimmed or flicker; use it for other night scenes.
   Palm Springs is a neon ocean strip (`ocean_strip.py`), Riviera a luxury suitcase that goes to sea (`yacht.py`).
-  **Still open:** the opening films of Riviera (`yacht` open-tall, open-wide: 72 frames) and Palm Springs (`strip` drive-tall, drive-wide: 100), then
-  `pack_yacht.py`, `pack_ocean_strip.py`, their link pictures (`link_pictures.py` still uses the old renders for these two) and landing pictures.
-  Until then both start at the page itself.
-  **Waiting for the owner's choice:** replies without plus/minus for Amalfi, All In and The Picture House, three each, sheets in
-  `Desktop\Work\renders\previews\options-*.jpg`. `git stash` on the Windows laptop ("one beach, one day") was rejected: don't use it.
+  **Replies without plus/minus (owner: "your choices are good go with them"):** Amalfi turns a tile in the wall for each guest, All In turns a
+  card (an ace with the guest's name; its corner turns it back), The Picture House pulls a ticket (each extra one can be handed back).
+  `tap-replies.test.ts` keeps plus and minus buttons out. `git stash` on the Windows laptop ("one beach, one day") was rejected: don't use it.
+  **Still open:** Palm Springs' opening film (`strip` drive-tall, drive-wide: 100 frames each, `Desktop\Work\renders\strip`), then
+  `pack_ocean_strip.py`; until then it starts at the page itself. Nothing here checked on a real phone or in Safari.
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that

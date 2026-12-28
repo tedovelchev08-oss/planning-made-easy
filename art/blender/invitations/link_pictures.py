@@ -24,7 +24,7 @@ def celestial():
     for x, y in plough: g.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(190, 200, 255)); d.ellipse((x - 2.6, y - 2.6, x + 2.6, y + 2.6), fill=(255, 250, 235))
     sky = Image.fromarray(np.maximum(np.asarray(sky), np.asarray(glow.filter(ImageFilter.GaussianBlur(5)))))
     dome = crop(op("night/dome-wide.png").convert("RGBA"), 435, 0, 990); sky.paste(dome, (0, 0), dome); return sky
-def palm_springs(): return times(crop(op("motel/on-wide.jpg").convert("RGB"), 608, 222, 652), .80)
+def palm_springs(): i = op("strip/late-wide.jpg").convert("RGB"); return times(crop(i, 0, i.height - i.width * 630 / 1200, i.width), .62)
 def tide(): i = op("tide/shore-wide.jpg").convert("RGB"); w = i.width * .74; return times(crop(i, i.width * .10, i.height - w * 630 / 1200, w), .94)
 def shore_dinner():
     i = Image.open(os.path.join(OUT, "../../designs/shore-dinner/assets/end-tall-lit.webp")).convert("RGB"); return times(crop(i, 0, i.height * .168, i.width), .92)
