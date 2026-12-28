@@ -76,7 +76,10 @@ As of 2026-12-28:
   Blender sometimes crashes on quitting or mid-run: scripts skip finished frames, so run again; start long queues as a background job of the chat (`Win32_Process.Create` queues were closed from outside twice).
   **Waiting for the owner's choice instead of the cliff** (`venue_ideas.py`, `choose-venue-2.jpg`): A balloons over rose fields, B a chateau with
   fountains, C a glass house on an alpine lake. **All the chosen ones are built; the owner picked the venue: B, the château.** **Being built: `chateau`**, a walk through a castle
-  (script: `docs/CHATEAU-SCRIPT.md`; `chateau.py`, `chateau_parts.py` = mouldings, gilding, columns, silk, doors). Only the great hall stands so far, no page yet.
+  (script: `docs/CHATEAU-SCRIPT.md`; `chateau.py`, `chateau_parts.py` = mouldings, gilding, columns, silk, doors). All eight rooms stand (hall, gallery, chapel, orangery, banquet,
+  ballroom, library, garden; one still each: `chateau.py -- look-<room>-<tall|wide> <out> 10`, 25 to 40 s, the garden 2 min), pictures in `Desktop\Work\renders\previews\chateau-*.jpg`.
+  Next: the walk through them, the gates film, then the page. The gallery's paintings are crops of our own renders. A scan of patterned silk can have a nearly black colour map: dye it by its
+  roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
   scrolling turns its reels from stop to stop (`stops`, every fourth cell; `rows()` puts words in the three windows, `WINDOWS`/`PRINT` are where `jackpot.py` prints them, one set for phones, one for wide screens: the phone's picture is wider so the lever shows whole); each stop has its own
   colour of room, which comes down as a gauze (a plain fade from red to green is brown halfway). Day, story and Good to know are tickets. Reply = turn a coin per guest, pull the lever; a yes

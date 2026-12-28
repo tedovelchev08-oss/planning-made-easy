@@ -199,9 +199,137 @@ def hang(ch, at, s, M, k=0):
     """a chandelier at its height, every flame lit; k: the watts of its glow"""
     me, F = ch; again(me, at, (0, 0, .2), s); fl = _P.get("flame") or kept(lathe("flame", [(0, -.012), (.006, 0), (.0075, .010), (.004, .030), (0, .045)], M.flame, 12)); _P["flame"] = fl; [again(fl, V3(at) + mathutils.Matrix.Rotation(.2, 3, "Z") @ V3(p) * s, (0, 0, 0), s * 1.25) for p in F]
     if k: R = max(math.hypot(p[0], p[1]) for p in F) * s * .7; [unseen(point((at[0] + R * math.cos(a), at[1] + R * math.sin(a), at[2] + .35 * s), k / 4, (1, .70, .40), .16 * s)) for a in (.8, 2.37, 3.94, 5.5)]
+SILK = (.60, .80)                                                         # the scan: how rough its flowers are, and its ground
 class Mats:
     def __init__(s):
         s.white = scanned("white", "white_plaster_02", 1.6, (.93, .89, .81), .25, 1.10, .35, (.30, .46), .12, .0006); s.gold = brass("gild", (1.0, .69, .29), .20, False); n, l = s.gold.node_tree.nodes, s.gold.node_tree.links; b = n["Principled BSDF"]; tc = n.new("ShaderNodeTexCoord"); l.new(noise(n, l, 38, 4, tc.outputs["Object"], .12, .34), b.inputs["Roughness"])
         s.marble = scanned("marble", "Marble012", 2.4, (1, .98, .94), .3, 1.05, 1, (.06, .14), .05, .0004); s.black = scanned("black", "Marble016", 2.0, (.30, .31, .34), .5, .55, 1.2, (.05, .12), .05, .0004); s.cut = glass("cut", (1, 1, 1), 1.55, 0); s.wax = principled("wax", (.95, .90, .78), .5)[0]; s.flame = glow("flame", (1, .56, .18), 26); s.iron = principled("iron", (.03, .03, .035), .4, .8)[0]
-    def silk(s, name, c, tile=.62, pattern="floral_jacquard", k=1.0): return scanned(name, pattern, tile, c, 1.0, 1.0 * k, 1.5, (.30, .50), .5, .0015)
+        s.satin = principled("satin", (.93, .90, .84), .38)[0]; s.crystal = glass("crystal", (1, 1, 1), 1.45, 0); s.wine, n, l, b = principled("wine", (1.0, .62, .16), .05); b.inputs["Transmission Weight"].default_value = .5; b.inputs["Emission Color"].default_value = (1, .60, .16, 1); b.inputs["Emission Strength"].default_value = .22; s.bark = principled("bark", (.16, .10, .06), .9)[0]; s.citrus = leaf_mat("citrus", (.02, .12, .025), (.14, .32, .05)); s.shade = principled("shade", (.008, .03, .008), 1)[0]; s.orange = principled("orange", (1.0, .26, .01), .42)[0]; s.paint = principled("tub", (.86, .88, .84), .4)[0]; s.panel = principled("tubin", (.42, .55, .47), .4)[0]
+        s.hides = [s.lacquer("hide%d" % i, c, .45) for i, c in enumerate(((.085, .018, .012), (.028, .042, .022), (.016, .024, .052), (.17, .080, .032), (.040, .022, .015)))]; s.walnut = scanned("walnut", "black_walnut_veneer_01", 1.3, (.185, .118, .080), .85, .95, 1.1, (.22, .38), .25, .0006); s.mirror = principled("mirror", (.93, .94, .95), .015, 1.0)[0]; s.pool = principled("pool", (.004, .05, .10), .02)[0]
+    def night_ceiling(s):
+        """deep blue, dusted with gold"""
+        m, n, l, b = principled("vaultnight", (.02, .05, .20), .7); tc = n.new("ShaderNodeTexCoord"); r = n.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color = (.010, .028, .15, 1); r.color_ramp.elements[1].color = (.10, .16, .42, 1); l.new(noise(n, l, .8, 8, tc.outputs["Object"], 0, 1), r.inputs[0]); l.new(r.outputs[0], b.inputs["Base Color"]); return m
+    def silk(s, name, c, tile=1.15, pattern="floral_jacquard", k=1.0):
+        """woven silk: the scan's own colour is nearly black, its pattern lies in how it shines, so ground and flower are dyed apart"""
+        m, n, l, b = principled(name, c, .5); tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / tile,) * 3; l.new(tc.outputs["Object"], mp.inputs["Vector"]); t = C.scan_tex(n, l, pattern, "rough", mp.outputs["Vector"]); r = n.new("ShaderNodeMapRange"); r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = SILK; l.new(t.outputs["Color"], r.inputs["Value"])
+        x = n.new("ShaderNodeValToRGB"); e = x.color_ramp.elements; e[0].color = (*[min(1, v * 1.25 * k + .012) for v in c], 1); e[1].color = (*[v * .42 * k for v in c], 1); l.new(r.outputs["Result"], x.inputs[0]); l.new(x.outputs[0], b.inputs["Base Color"]); q = n.new("ShaderNodeMapRange"); q.inputs["To Min"].default_value, q.inputs["To Max"].default_value = .30, .62; l.new(r.outputs["Result"], q.inputs["Value"]); l.new(q.outputs["Result"], b.inputs["Roughness"]); b.inputs["Sheen Weight"].default_value = .10; b.inputs["Sheen Roughness"].default_value = .4; return m
     def lacquer(s, name, c, r=.22): m, n, l, b = principled(name, c, r); b.inputs["Coat Weight"].default_value = .5; b.inputs["Coat Roughness"].default_value = .12; return m
+
+
+# ---------------------------------------------------------------- what the rooms are furnished with
+def vault(y0, y1, w, z0, rise, m, n=48):
+    """a round ceiling over the room, springing from the top of its walls; returns the way over it, for ribs"""
+    A = [(w * math.cos(t), z0 + rise * math.sin(t)) for t in np.linspace(0, math.pi, n)]; mesh("vault", [(x, y, z) for y in (y0, y1) for x, z in A], [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], m, None, True, 180)
+    for y, f in ((y0, back(y0)), (y1, far(y1))): mesh("lunette", [tuple(f(x, z, 0)) for x, z in A], [tuple(range(n))], m, None, False)
+    return A
+def ribs(A, Y, M, k=1.0):
+    """gilded bands across a vault"""
+    for y in Y:
+        for d0, d1, wd, m in ((0, .06, .20, M.white), (.05, .085, .055, M.gold)):
+            V = []; c = np.array((0, A[0][1])); [V.extend([(c[0] + (x - c[0]) * (1 - q), y + s * wd * k, c[1] + (z - c[1]) * (1 - q)) for s, q in ((-1, 0), (-1, d1 / 3), (1, d1 / 3), (1, 0))]) for x, z in A]; mesh("rib", V, [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(len(A) - 1) for j in range(3)], m, None, True, 30)
+def painting(f, a, b, w, h, src, M, S, box_=(0, 0, 1, 1)):
+    """one of our own pictures, turned to oil, in a carved and gilded frame"""
+    im = Image.open(src).convert("RGB"); W, H = im.size; im = im.crop((int(W * box_[0]), int(H * box_[1]), int(W * box_[2]), int(H * box_[3]))); W, H = im.size; r = w / h; c = (W, W / r) if W / H < r else (H * r, H); im = im.crop((int((W - c[0]) / 2), int((H - c[1]) / 2), int((W + c[0]) / 2), int((H + c[1]) / 2))).resize((700, int(700 / r)), Image.LANCZOS).filter(ImageFilter.ModeFilter(9)); g = np.asarray(im, np.float32) / 255; g = np.clip(g ** 1.25 * np.array((1.0, .90, .70)) * .95, 0, 1); nm = "oil%d" % len(_P); _P[nm] = 1
+    m, n, l, bs = principled(nm, (1, 1, 1), .32); t = n.new("ShaderNodeTexImage"); t.image = picture(nm, Image.fromarray((g * 255).astype(np.uint8))); l.new(t.outputs["Color"], bs.inputs["Base Color"]); tc = n.new("ShaderNodeTexCoord"); bump_from(n, l, bs, noise(n, l, 90, 6, tc.outputs["Object"]), .25, .002); bs.inputs["Coat Weight"].default_value = .4
+    P = [(a - w / 2, b - h / 2), (a + w / 2, b - h / 2), (a + w / 2, b + h / 2), (a - w / 2, b + h / 2)]; flip = (f(1, 0, 0) - f(0, 0, 0)).cross(f(0, 1, 0) - f(0, 0, 0)).dot(f(0, 0, 1) - f(0, 0, 0)) < 0; U = [(0, 0), (1, 0), (1, 1), (0, 1)]; U = [(1 - u, v) for u, v in U] if flip else U; mesh("canvas", [tuple(f(x, y, .035)) for x, y in P], [(0, 1, 2, 3)], m, U, False)
+    o = .16; q = rect(a - w / 2 - o, a + w / 2 + o, b - h / 2 - o, b + h / 2 + o); sweep(f, q, [(0, 0), (0, .05), (.02, .085), (.05, .10), (.08, .085), (.095, .055), (.115, .05), (.13, .07), (.15, .065), (.165, .035), (.175, .03)], M.gold); sweep(f, q, [(0, .06), (-.02, .03), (-.02, 0)], M.gold)
+    for sx, sy, tn in ((0, 0, 0), (1, 0, 1), (1, 1, 2), (0, 1, 3)): fix(S["corner"], f, q[0][0] + sx * (w + 2 * o) + (.03 if not sx else -.03), q[0][1] + sy * (h + 2 * o) + (.03 if not sy else -.03), .46, .085, 1, -tn * math.pi / 2)
+    fix(S["crest"], f, a, b + h / 2 + o + .03, .52, .08); fix(S["crest"], f, a, b - h / 2 - o - .02, .36, .08, 1, math.pi)
+def candle(x, y, z, h, M, r=.014, flame=True):
+    if "wax" not in _P: _P["wax"] = kept(lathe("wax", rounded([(0, 0), (1, 0), (1, 1), (.5, .985), (0, .97)], .04), M.wax, 24)); _P["flame"] = _P.get("flame") or kept(lathe("flame", [(0, -.012), (.006, 0), (.0075, .010), (.004, .030), (0, .045)], M.flame, 12))
+    again(_P["wax"], (x, y, z), (0, 0, 0), (r, r, h)); flame and again(_P["flame"], (x, y, z + h + .008), (0, 0, 0), 1.0 + .3 * math.sin(x * 9 + y * 5))
+def glow_at(p, k, c=(1, .74, .46), r=.05): return unseen(point(p, k, c, r))
+def sconce(f, a, b, M, S, k=14, lamps=True):
+    """a gilded bracket with three candles"""
+    fix(S["drop"], f, a, b, .75, .01); fix(S["crest"], f, a, b + .02, .26, .02)
+    for i, x in enumerate((-.17, 0, .17)):
+        z = b + .10 + (.10 if not i - 1 else 0); d = .20 + (.05 if not i - 1 else 0); tube("arm", [tuple(f(a, b - .10, .03)), tuple(f(a + x * .5, b - .16, .12)), tuple(f(a + x, b - .06, d)), tuple(f(a + x, z, d))], .011, M.gold); o = lathe("pan", [(0, 0), (.045, .012), (.05, .025), (0, .02)], M.gold, 24); p = f(a + x, z, d); o.location = p; candle(p.x, p.y, p.z + .015, .16, M, .012, lamps)
+    if lamps: glow_at(f(a, b + .42, .30), k)
+def chair(M):
+    """a small gilded chair with a white cushion, its back to -y"""
+    if "chair" in _P: return _P["chair"]
+    g, L = M.gold, []; t = lambda *P, r=.0125: L.append(tube("t", [tuple(p) for p in P], r, g))
+    for s in (-1, 1): t((s * .19, .18, 0), (s * .185, .175, .45)); t((s * .185, -.21, 0), (s * .18, -.18, .45), (s * .175, -.21, .92)); t((s * .188, .175, .16), (s * .182, -.19, .16), r=.008); L.append(ball((s * .175, -.211, .935), .018, g, 14))
+    for z, r in ((.90, .013), (.80, .009), (.56, .010)): t((-.178, -.207 + (.92 - z) * .06, z), (.178, -.207 + (.92 - z) * .06, z), r=r)
+    for x in np.linspace(-.13, .13, 6): t((x, -.186, .56), (x, -.20, .80), r=.0065)
+    for y in (.176, -.18): t((-.185, y, .16), (.185, y, .16), r=.008)
+    L.append(box("seat", (.40, .39, .03), (0, 0, .455), g, .01)); L.append(box("cushion", (.375, .365, .055), (0, 0, .497), M.satin, .026)); _P["chair"] = joined(L); return _P["chair"]
+def coupe(M, h=.13, r=.047, full=True):
+    """a champagne saucer, with what is in it"""
+    L = [lathe("c", rounded([(0, 0), (r * .72, 0), (r * .70, .003), (.005, .008), (.0035, .02), (.0035, h * .60), (.008, h * .64), (r * .8, h * .76), (r, h), (r * .965, h), (r * .77, h * .785), (.006, h * .665), (0, h * .66)], .0008), M.crystal, 40)]
+    if full: L.append(lathe("w", [(0, h * .672), (.006, h * .675), (r * .755, h * .79), (r * .90, h * .905), (0, h * .905)], M.wine, 40))
+    return joined(L)
+def orange_tree(M, q, r=.58, stem=1.05):
+    L = [tube("trunk", [(0, 0, .5), (.02, 0, .9), (-.01, .01, .6 + stem)], .035, M.bark)]; P, D = [], []
+    for _ in range(1500): d = q.normal(0, 1, 3); d /= np.linalg.norm(d); k = r * q.uniform(.72, 1.0) * (1 + .06 * math.sin(d[0] * 7 + d[2] * 5)); P.append((d[0] * k, d[1] * k, .62 + stem + r * .8 + d[2] * k)); D.append(tuple(d + q.normal(0, .5, 3)))
+    L.append(leaves("lv", P, D, .115, M.citrus)); L.append(ball((0, 0, .62 + stem + r * .8), r * .72, M.shade, 24))
+    for _ in range(26): d = q.normal(0, 1, 3); d /= np.linalg.norm(d); L.append(ball(tuple(d * r * .97 + np.array((0, 0, .62 + stem + r * .8))), .043, M.orange, 18))
+    s = .29; L.append(box("tub", (2 * s, 2 * s, .50), (0, 0, .33), M.paint, .012)); [L.append(box("post", (.07, .07, .62), (x * s, y * s, .35), M.paint, .012)) or L.append(ball((x * s, y * s, .70), .045, M.gold, 20)) or L.append(ball((x * s, y * s, .035), .04, M.gold, 16)) for x in (-1, 1) for y in (-1, 1)]; [L.append(box("in", (.40, .012, .32) if not a else (.012, .40, .32), (0, sg * (s + .004), .34) if not a else (sg * (s + .004), 0, .34), M.panel, .006)) for a in (0, 1) for sg in (-1, 1)]; return joined(L)
+def book_row(f, a0, a1, b, q, M, hmax=.30):
+    """leather backs with gilded bands, some leaning"""
+    a = a0; V, F, ix, B, BF = [], [], [], [], []
+    while a < a1 - .05:
+        w, h, d = q.uniform(.022, .060), hmax * q.uniform(.72, .97), q.uniform(.17, .23)
+        if q.random() < .05: a += q.uniform(.03, .10); continue
+        n = len(V); V += [tuple(f(x, z, y)) for y in (.02, d) for x, z in ((a, b), (a + w - .002, b), (a + w - .002, b + h), (a, b + h))]; c = int(q.choice(5, p=[.32, .24, .20, .14, .10])); F += [(n + 4, n + 5, n + 6, n + 7), (n, n + 1, n + 5, n + 4), (n + 1, n + 2, n + 6, n + 5), (n + 2, n + 3, n + 7, n + 6), (n + 3, n, n + 4, n + 7)]; ix += [c] * 5
+        for t in (.14, .24, .70, .80): m = len(B); B += [tuple(f(x, z, d + .0015)) for x, z in ((a + .001, b + h * t), (a + w - .003, b + h * t), (a + w - .003, b + h * t + .005), (a + .001, b + h * t + .005))]; BF.append((m, m + 1, m + 2, m + 3))
+        a += w
+    o = mesh("books", V, F, M.hides[0], None, False); [o.data.materials.append(m) for m in M.hides[1:]]; o.data.polygons.foreach_set("material_index", ix); mesh("bands", B, BF, M.gold, None, False)
+def carpet(x, y0, y1, m, M, z=.004): box("carpet", (2 * x, y1 - y0, .012), (0, (y0 + y1) / 2, z), m, .004); [box("hem", (.045, y1 - y0 - .1, .004), (s * (x - .10), (y0 + y1) / 2, z + .0075), M.gold, .001) for s in (-1, 1)]
+
+
+# ---------------------------------------------------------------- outside: the castle's front, and water that leaps
+def facade(Y, M, pane, warm=None):
+    """the whole front, facing -y; pane: what its windows are made of"""
+    wl = scanned("ashlar", "Travertine009", 4, (1.0, .92, .78), .4, 1.12, .6, (.6, .85), .4, .008); sl = scanned("slate", "Marble016", 3, (.20, .24, .34), .6, .7, .7, (.35, .55), .4, .006); wh = M.white; gd = M.gold; Qs, Fr, Bars = [], [], []
+    def hole(x, y, z, w, h): Qs.append((x, y - .02, z, w, h)); Fr.append((x, y - .005, z - .12, w + .36, h + .32)); Bars.append((x, y - .035, z, .06, h)); Bars.extend([(x, y - .035, z + h * t, w, .05) for t in (.25, .5, .75)])
+    def wing(x, w, h, roof, proud, bays, ends=True):
+        y = Y - proud; f = far(y); box("wing", (w, 9 + proud, h), (x, y + (9 + proud) / 2, h / 2), wl, .05); [sweep(f, [(x + w / 2 + .02, z), (x - w / 2 - .02, z)], [(o * k, d * k) for o, d in CORNICE], wh, False) for z, k in ((h, 1.3), (h * .37, .6), (h * .69, .5))]; box("plinth", (w + .3, .3, .9), (x, y - .05, .45), wl, .04)
+        a, b = w / 2 + .3, w / 2 - roof * .42; mesh("roof", [(x - a, y - .3, h), (x + a, y - .3, h), (x + a, y + 9 + proud, h), (x - a, y + 9 + proud, h), (x - b, y + roof * .42, h + roof), (x + b, y + roof * .42, h + roof), (x + b, y + 8 + proud - roof * .42, h + roof), (x - b, y + 8 + proud - roof * .42, h + roof)], [(0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 7), (4, 5, 6, 7)], sl, None, False); box("crest", (2 * b, .16, .3), (x, y + roof * .42, h + roof), gd, .03)
+        for s in (-1, 1): [box("quoin", (.62 if i % 2 else .42, .12, h / 24 - .05), (x + s * (w / 2 - (.31 if i % 2 else .21)), y - .03, (i + .5) * h / 24), wh, .02) for i in range(22)]
+        for i in range(bays):
+            xx = x + (i - (bays - 1) / 2) * w / bays; ww = min(1.25, w / bays * .50)
+            for k, (z, hh) in enumerate(((h * .08, h * .25), (h * .43, h * .21), (h * .74, h * .15))):
+                if k == 0 and abs(xx) < .5 and proud > 2.5: continue
+                hole(xx, y, z, ww, hh)
+                if k == 1: box("hood", (ww + .7, .34, .14), (xx, y - .12, z + hh + .34), wh, .03); box("sill", (ww + .8, .55, .12), (xx, y - .22, z - .10), wh, .03)
+            box("dorm", (ww + .5, 1.4, roof * .36), (xx, y + .45, h + roof * .20), wh, .05); hole(xx, y - .26, h + roof * .07, ww * .8, roof * .24); o = lathe("dc", [(0, .55), (.35, .44), (.62, .16), (.80, 0)], sl, 24); o.location = (xx, y + .3, h + roof * .38); o.scale = (ww, .9, 1.2)
+        for i in range(bays + 1): xx = x + (i - bays / 2) * w / bays; box("pil", (.30, .20, h), (xx, y - .05, h / 2), wh, .03)
+    wing(0, 11, 13.5, 6.0, 3.0, 5); [wing(s * 12.6, 14.4, 10.6, 4.2, 0, 7) for s in (-1, 1)]; [wing(s * 23, 7, 12.4, 6.0, 2.4, 3) for s in (-1, 1)]
+    for s in (-1, 1):
+        for x in (6.1, 19.2, 26.8):
+            lathe("tower", rounded([(0, 0), (1.7, 0), (1.7, .9), (1.55, 1.0), (1.55, 5.0), (1.66, 5.1), (1.66, 5.3), (1.55, 5.4), (1.55, 9.6), (1.66, 9.7), (1.66, 9.9), (1.55, 10), (1.55, 14.2), (1.72, 14.4), (1.92, 14.7), (1.92, 15.1), (0, 15.1)], .05), wl, 64).location = (s * x, Y - 2.8, 0); lathe("cone", [(2.02, 0), (1.40, 2.0), (.64, 4.8), (.10, 7.6), (0, 7.8)], sl, 64).location = (s * x, Y - 2.8, 15.1); ball((s * x, Y - 2.8, 23.0), .2, gd, 20); tube("vane", [(s * x, Y - 2.8, 23), (s * x, Y - 2.8, 24.3)], .035, gd); [hole(s * x, Y - 2.8 - 1.57, z, .60, 1.8) for z in (2.0, 6.4, 11)]
+    for x, y in ((-3.4, 4), (3.4, 4), (-9, 3.5), (9, 3.5), (-16, 3.5), (16, 3.5)): box("stack", (1.3, .9, 5.4 if abs(x) < 5 else 4.6), (x, Y + y, (18 if abs(x) < 5 else 14.2)), wl, .05); box("cap", (1.5, 1.1, .3), (x, Y + y, (20.7 if abs(x) < 5 else 16.5)), wh, .04)
+    quads("frames", Fr, wh); quads("panes", Qs, pane); quads("bars", Bars, wh); yf = Y - 3.0; f = far(yf)
+    # the great door, its columns, a balcony, a pediment with the sun in it; steps down
+    col_ = column(4.9, .27, M); [again(col_, (s * x, yf - 1.0, .9)) for s in (-1, 1) for x in (1.75, 2.6)]; box("balcony", (6.4, 1.9, .34), (0, yf - .75, 5.95), wh, .05); bal = baluster(.8, wh); [again(bal, (x, yf - 1.55, 6.12)) for x in np.arange(-3.0, 3.01, .25)]; box("rail", (6.3, .22, .10), (0, yf - 1.55, 6.98), wh, .02)
+    mesh("ped", [(-4.6, yf - .5, 13.6), (4.6, yf - .5, 13.6), (0, yf - .5, 16.7), (-4.6, yf + .4, 13.6), (4.6, yf + .4, 13.6), (0, yf + .4, 16.7)], [(0, 1, 2), (0, 2, 5, 3), (1, 4, 5, 2)], wh, None, False); sweep(far(yf - .5), [(-4.6, 13.6), (4.6, 13.6), (0, 16.7)], [(o * 1.4, d * 1.4) for o, d in OGEE], wh); fix(_P["S"]["rose"], far(yf - .55), 0, 14.65, 1.7, .02); [box("stp", (7.4 + i * .8, .42 + 0, .15), (0, yf - 1.95 - i * .40, .9 - .075 - i * .15), wh, .015) for i in range(6)]; box("land", (7.4, 1.9, .9), (0, yf - .85, .45), wh, .02)
+def jet(x, y, z, vx, vy, h, n, q, X, r=1.0, wide=.10):
+    """drops along a leaping arc: a clean rope as it leaves, breaking up as it falls"""
+    for _ in range(n): t = q.uniform(0, 1) ** .9; s = (.012 + wide * t * t) * r; X.append(((x + vx * t + q.normal(0, s), y + vy * t + q.normal(0, s), z + h * 4 * t * (1 - t) + q.normal(0, s)), q.uniform(.007, .020) * r))
+def plume(x, y, z, h, n, q, X, r=1.0):
+    """a jet straight up: a white rope that opens at its crown and rains back"""
+    for _ in range(n):
+        t = q.uniform(0, 1); s = (.02 + .05 * t) * r; X.append(((x + q.normal(0, s), y + q.normal(0, s), z + h * t), q.uniform(.012, .030) * r))
+    for _ in range(int(n * 1.1)): t = q.uniform(0, 1) ** .7; a = q.uniform(0, 6.283); w = .42 * r * t * q.uniform(.4, 1.0); X.append(((x + w * math.cos(a), y + w * math.sin(a), z + h * (1.02 - t * t * .98)), q.uniform(.006, .020) * r))
+def drops(X, m):
+    """every drop of the fountains, as one mesh"""
+    P = np.array([p for p, _ in X]); R = np.array([r for _, r in X]); o = np.array(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1.35), (0, 0, -1.35))); V = (P[:, None] + o[None] * R[:, None, None]).reshape(-1, 3); f = np.array(((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5))); F = (np.arange(len(P))[:, None, None] * 6 + f[None]).reshape(-1, 3); me = bpy.data.meshes.new("spray"); me.from_pydata(V.tolist(), [], F.tolist()); me.materials.append(m); me.polygons.foreach_set("use_smooth", np.ones(len(F), bool)); e = bpy.data.objects.new("spray", me); col().objects.link(e); return e
+def burst(c, r, colour, n, seed, k=5, fall=.20):
+    """a firework at its fullest: every spark a string of embers, close and bright at its tip, thinning to nothing inwards"""
+    q = np.random.default_rng(seed); X = []; Y = []
+    for i in range(n):
+        z = 1 - 2 * (i + .5) / n; a = i * 2.39996; e = math.sqrt(1 - z * z); d = np.array((e * math.cos(a), e * math.sin(a), z)) + q.normal(0, .03, 3); L = r * q.uniform(.80, 1.05)
+        for t in 1 - q.uniform(0, 1, 34) ** 1.9 * .72: p = np.array(c) + d * L * t + q.normal(0, .05, 3) - np.array((0, 0, r * fall * t * t)); X.append((p, .035 + .10 * max(0, t - .35)))
+        Y.append((np.array(c) + d * L - np.array((0, 0, r * fall)), .19))
+    drops(X, glow("ember", colour, k)); drops(Y, glow("tip", tuple(.45 + .55 * x for x in colour), k * 2.2))
+def bloom(k=.55, r=.012, lo=.72):
+    """what is bright spills a little light round itself"""
+    def g(im):
+        a = np.asarray(im.convert("RGB"), np.float32) / 255; b = np.clip((a - lo) / (1 - lo), 0, 1) * a; W = im.size[0]; s = np.zeros_like(a)
+        for m, w in ((1, .5), (3, .3), (9, .2)): s += w * np.asarray(Image.fromarray((b * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(W * r * m)), np.float32) / 255 * (1 + m * .35)
+        return Image.fromarray((np.clip(1 - (1 - a) * (1 - np.clip(s * k, 0, 1)), 0, 1) * 255).astype(np.uint8))
+    return g
+def basin(M, r=1.0):
+    """a marble tazza on a turned foot, water to its brim"""
+    L = [lathe("bowl", rounded([(0, 0), (.48, 0), (.48, .10), (.34, .16), (.20, .30), (.17, .46), (.30, .58), (.70, .68), (.98, .84), (1.04, .92), (1.0, .96), (.94, .92), (.60, .80), (0, .78)], .02), M.marble, 96), lathe("ring", [(.985, .855), (1.03, .885), (1.06, .92), (1.03, .955), (1.0, .965)], M.gold, 96), lathe("wt", [(0, .905), (.93, .905)], M.pool, 64)]; return joined(L)
