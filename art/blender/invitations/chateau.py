@@ -6,6 +6,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chateau_parts import *
 from chateau_parts import I, _P
+from chateau_attire import *
 ARGS = sys.argv[sys.argv.index("--") + 1:]; WHAT, OUT = ARGS[:2]; TEST = "test" in ARGS; NUMS = [int(a) for a in ARGS[2:] if a.isdigit()]
 LATE = [(0, (1.0, .90, .72)), (.15, (.62, .80, .98)), (.4, (.22, .50, .92)), (.8, (.07, .22, .62))]
 AMBER = [(0, (1.0, .55, .15)), (.20, (1.0, .62, .28)), (.40, (.96, .64, .46)), (.62, (.40, .62, .90)), (.90, (.12, .36, .80))]
@@ -13,7 +14,7 @@ DUSK = [(0, (1.0, .42, .26)), (.12, (.86, .30, .42)), (.35, (.26, .16, .52)), (.
 NIGHT = [(0, (.10, .12, .34)), (.15, (.05, .07, .26)), (.4, (.018, .030, .15)), (.8, (.006, .010, .06))]
 NOON = [(0, (.80, .92, 1.0)), (.15, (.42, .72, 1.0)), (.4, (.14, .42, .92)), (.8, (.04, .18, .66))]
 #        from, to, half its width, height
-ROOMS = {"hall": (0, 15, 5.6, 9.6), "gallery": (15, 30, 2.7, 4.5), "chapel": (30, 47, 4.3, 6.2), "orangery": (47, 62, 4.3, 5.2), "banquet": (62, 80, 3.9, 6.2), "ballroom": (80, 98, 5.0, 8.4), "library": (98, 109, 2.9, 5.4)}; ORDER = list(ROOMS)
+ROOMS = {"hall": (0, 15, 5.6, 9.6), "gallery": (15, 30, 2.7, 4.5), "chapel": (30, 47, 4.3, 6.2), "orangery": (47, 62, 4.3, 5.2), "banquet": (62, 80, 3.9, 6.2), "ballroom": (80, 98, 5.0, 8.4), "library": (98, 109, 2.9, 5.4), "suite": (0, 12.5, 3.9, 5.5)}; ORDER = list(ROOMS)
 
 
 def shell(n, M, wall, holes={}, door=True, ceil=None):
@@ -188,6 +189,28 @@ def library(M, S):
     [sconce(fw, s * 1.62, 2.3, M, S, 12) for s in (-1, 1)]; panes((0, y0 + .4, 3.0), (0, Yf, 1.6), (2.4, 2.4), 330, (1, .84, .64)); panes((0, y0 + 4.5, h - .3), (0, y0 + 4.5, 0), (2, 7), 330, (1, .84, .66)); [panes((0, y, 2.6), (s * w, y, 2.6), (.8, 2.4), 150, (1, .82, .60)) for y in (y0 + 3.2, y0 + 8.4) for s in (-1, 1)]; panes((0, Yf - 2.6, 4.6), (0, Yf, 2.2), (2, .4), 34, (1, .78, .52))
 
 
+def suite(M, S):
+    """the morning of it: her gown on its stand, the train across the carpet, his suit beside it, sun through long curtains"""
+    n = "suite"; y0, y1, w, h = ROOMS[n]; Yf = y1 - .3; q = np.random.default_rng(31); blush = M.silk("blush", (.72, .46, .40), 1.2, k=1.0); ivs = M.silk("ivorysilk", (.80, .72, .60), .9); W = [(y - .80, y + .80, .12, 4.4, .80) for y in (y0 + 2.6, y0 + 6.2, y0 + 9.8)]; shell(n, M, M.white, {"left": W, "right": W}, ceil=M.white); ground(n, scanned("parquet", "herringbone_parquet", 1.7, (.72, .58, .44), .55, 1.05, 1.0, (.14, .28), .3, .001)); fw = far(Yf); K = Cloths(M)
+    for f in (left(w), right(w)):
+        cornice(f, y0, Yf, h, M, .85); skirting(f, y0, Yf, M)
+        for z in W: window(f, z[0], z[1], z[2], z[3], M, z[4], .32, 2, 6); drape(f, z[0] - .50, z[0] + .40, .03, 4.85, ivs, 1, .32, 7, .15, M); drape(f, z[1] - .40, z[1] + .50, .03, 4.85, ivs, -1, .32, 7, .15, M); swag(f, z[0] - .48, z[1] + .48, 4.95, .55, ivs, 2); block(f, z[0] - .58, z[1] + .58, 4.88, 5.04, 0, .24, M.gold, .03)
+        for y in (y0 + 4.4, y0 + 8.0): panel(f, y - .62, y + .62, .95, 4.6, M, .5, .9, blush); fix(S["crest"], f, y, 4.72, .6, .02); sconce(f, y, 2.4, M, S, 6)
+        for y in (y0 + .85, Yf - .75): panel(f, y - .45, y + .45, .95, 4.6, M, .4, .8, blush)
+    cornice(fw, -w, w, h, M, .85); [(panel(fw, *sorted((s * 1.72, s * 3.5)), .45, 4.6, M, .7, 1.0, blush), skirting(fw, *sorted((s * (DW + .3), s * w)), M)) for s in (-1, 1)]
+    m, nd, l, b = principled("morning", (.4, .6, .9), .8); tc = nd.new("ShaderNodeTexCoord"); rr = nd.new("ShaderNodeValToRGB"); e = rr.color_ramp.elements; e[0].color, e[1].color = (.36, .60, .86, 1), (1, .86, .78, 1); e[0].position, e[1].position = .25, .85; l.new(noise(nd, l, .5, 6, tc.outputs["Object"], 0, 1), rr.inputs[0]); l.new(rr.outputs[0], b.inputs["Base Color"]); b.inputs["Emission Strength"].default_value = .25; l.new(rr.outputs[0], b.inputs["Emission Color"])
+    c = above(h); ring = [(2.6 * math.cos(a), y0 + 6.2 + 4.6 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 80)[:-1]]; [sweep(c, ring, [(o * 2, d * 2) for o, d in k], m) for k, m in ((OGEE, M.white), (BEAD, M.gold))]; slab(c, ring, .006, m); carpet(1.55, y0 + 1.0, Yf - .8, scanned("cream", "velour_velvet", .9, (.62, .50, .48), .35, 1.15, .9, (.85, .95), .6, .003), M)
+    gown(M, K, CLOTH, (-.98, y0 + 7.3, .012), 158, "train", form=True); suit(M, K, (1.12, y0 + 7.4, .012), -14, form=True)
+    # her table with its glass; his chair, shoes, and the rings
+    f = left(w); prop("ClassicConsole_01", (-w + .34, y0 + 4.4, 0), 90, 1.0); prop("ornate_mirror_01", (-w + .10, y0 + 4.4, .98), 90, 1.9) if False else None; p = rect(y0 + 3.98, y0 + 4.82, 1.12, 2.45, .42, 28); slab(f, p, .05, M.mirror); sweep(f, p, [(-o * 1.5, d * 1.5 + .02) for o, d in OGEE], M.gold); fix(S["crest"], f, y0 + 4.4, 2.56, .55, .08)
+    amber = [glass("scent%d" % i, t, 1.45, 0) for i, t in enumerate(((1, .80, .52), (1, .72, .76), (.86, .92, 1)))]
+    for i, (x, y, k) in enumerate(((.42, 4.02, 1), (.30, 4.16, .8), (.46, 4.28, 1.2), (.36, 4.62, .9))): lathe("scent", rounded([(0, 0), (.030, 0), (.034, .02), (.034, .06), (.012, .075), (.012, .085), (0, .085)], .004), amber[i % 3], 32).location = (-w + x, y0 + y, .955); ball((-w + x, y0 + y, .955 + .100), .016, M.gold, 20)
+    prop("ArmChair_01", (2.75, y0 + 5.3, 0), -68, 1.02); [prop("ClassicConsole_01", (w - .34, y0 + 8.0, 0), -90, 1.0)]
+    flowers(M, q, [(-w + .36, y0 + 4.84, 1.22, .20), (w - .36, y0 + 8.0, 1.36, .30), (-2.9, y0 + 10.9, 1.45, .46), (2.9, y0 + 10.9, 1.45, .46)]); [lathe("vs", rounded([(0, 0), (.09, 0), (.06, .04), (.13, .15), (.10, .26), (.13, .30), (0, .28)], .006), M.gold, 48).__setattr__("location", p) for p in ((w - .36, y0 + 8.0, .95), (-w + .36, y0 + 4.84, .85))]; [(lathe("ped", rounded([(0, 0), (.24, 0), (.24, .09), (.17, .15), (.16, .94), (.23, 1.0), (.23, 1.06), (0, 1.06)], .012), M.marble, 64).__setattr__("location", (s * 2.9, y0 + 10.9, 0))) for s in (-1, 1)]
+    ch = crystal(M, ((.62, 0, 12), (.42, .36, 8))); hang(ch, (0, y0 + 6.2, 4.15), 1.05, M, 40); tube("chain", [(0, y0 + 6.2, 5.0), (0, y0 + 6.2, h)], .015, M.gold); fix(S["rose"], c, 0, y0 + 6.2, .9, .01)
+    C.sun("sun", 200, 33, 5.5, .6, (1, .85, .66)); [panes((s * (w + .5), (z[0] + z[1]) / 2, 2.6), (0, (z[0] + z[1]) / 2, 1.0), (1.5, 3.8), 80, (1, .93, .84) if s < 0 else (.90, .95, 1)) for z in W for s in (-1, 1)]; panes((0, y0 + .4, 3.2), (0, Yf, 1.6), (3, 2.6), 60, (1, .92, .82)); panes((0, Yf - 3.4, 4.6), (0, Yf, 2.5), (5, .5), 170, (1, .92, .82)); [panes((s * 1.2, y, 2.6), (s * w, y, 2.6), (1, 2.4), 26, (1, .90, .80)) for s in (-1, 1) for y in (y0 + 4.4, y0 + 8.0)]; panes((0, y0 + 5.4, h - .3), (0, y0 + 6.5, 0), (3.5, 8), 40, (1, .94, .86)); [panes((s * 2.4, y0 + 6, h - 1.0), (s * .6, y0 + 6, h + 2), (.6, 9), 60, (1, .86, .66)) for s in (-1, 1)]
+
+
 def garden(M, S):
     """turned round to look back: every window lit, six fountains up, the sky full"""
     q = np.random.default_rng(28); _P["S"] = S; Y = 46; facade(Y, M, glow("lamplit", (1, .50, .14), 3.2)); lw = scanned("lawn", "coast_sand_01", 2, (.035, .13, .04), .9, 1, 1.0, (.9, 1), 1.0, .03); gv = scanned("gravel", "gravel_floor_02", 2.5, (.85, .74, .62), .4, 1, 1.0, (.9, 1), .8, .01); mesh("ground", [(-200, -12, 0), (200, -12, 0), (200, 400, 0), (-200, 400, 0)], [(0, 1, 2, 3)], gv, None, False); hw = 4.2; py0, py1 = 1.0, 33
@@ -217,18 +240,21 @@ def joined_o(L): me = joined(L); return again(me, (0, 0, 0))
 def _globe(M): m, n, l, b = principled("globe", (.05, .16, .22), .3); tc = n.new("ShaderNodeTexCoord"); r = n.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "CONSTANT"; r.color_ramp.elements[0].color = (.03, .13, .20, 1); r.color_ramp.elements[1].color = (.48, .30, .12, 1); r.color_ramp.elements[1].position = .52; l.new(noise(n, l, 1.4, 9, tc.outputs["Normal"], 0, 1), r.inputs[0]); l.new(r.outputs[0], b.inputs["Base Color"]); b.inputs["Coat Weight"].default_value = .8; return m
 
 
-SKY_ = {"hall": (NOON, 1.3), "gallery": (NOON, 1.3), "chapel": (LATE, 1.2), "orangery": (AMBER, 1.0), "banquet": (DUSK, .55), "ballroom": (NIGHT, .9), "library": (NIGHT, .8), "garden": (NIGHT, 1.0)}
-FACE = {"hall": (.012, .050, .24), "gallery": (.24, .006, .016), "chapel": (.80, .74, .64), "orangery": (.030, .15, .085), "banquet": (.006, .055, .080), "ballroom": (.018, .030, .15), "library": (.010, .070, .038)}
-BUILD = {f.__name__: f for f in (hall, gallery, chapel, orangery, banquet, ballroom, library, garden)}
+CLOTH = os.path.join(OUT, "cloth"); os.makedirs(CLOTH, exist_ok=True)
+SKY_ = {"hall": (NOON, 1.3), "gallery": (NOON, 1.3), "chapel": (LATE, 1.2), "orangery": (AMBER, 1.0), "banquet": (DUSK, .55), "ballroom": (NIGHT, .9), "library": (NIGHT, .8), "suite": (NOON, 1.3), "garden": (NIGHT, 1.0)}
+FACE = {"hall": (.012, .050, .24), "gallery": (.24, .006, .016), "chapel": (.80, .74, .64), "orangery": (.030, .15, .085), "banquet": (.006, .055, .080), "ballroom": (.018, .030, .15), "library": (.010, .070, .038), "suite": (.62, .27, .25)}
+BUILD = {f.__name__: f for f in (hall, gallery, chapel, orangery, banquet, ballroom, library, suite, garden)}
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); kind, room, shape = WHAT.split("-"); wide = shape == "wide"; size = (1216, 684) if wide else (684, 1216); reset(*((size[0] // 2, size[1] // 2, 40) if TEST else (*size, 96))); sc = bpy.context.scene; c_ = sc.cycles; c_.max_bounces = 7; c_.diffuse_bounces = 4; c_.glossy_bounces = 4; c_.transmission_bounces = 5; c_.transparent_max_bounces = 12; c_.adaptive_threshold = .05; c_.use_light_tree = True; c_.sample_clamp_indirect = 6; c_.caustics_reflective = c_.caustics_refractive = False
-    grade(*SKY_[room]); M = Mats(); c_.transmission_bounces = c_.max_bounces = 16 if room == "orangery" else 7; S = scrolls(M); BUILD[room](M, S)
-    if room == "garden": cam = camera((0, -3.7, 2.05), (0, 40, 9.4 if not wide else 7.0), 25 if not wide else 21)
+    grade(*SKY_[room]); M = Mats(); c_.transmission_bounces = c_.max_bounces = 16 if room == "orangery" else 7; S = scrolls(M); BUILD[room](M, S); PAIR = "pair" in ARGS
+    if PAIR: K = Cloths(M); pair(M, K, CLOTH, *{"chapel": ((0, 44.3, .012), 180, "altar"), "ballroom": ((0, 87.2, 0), 25, "dance"), "garden": ((0, -.75, 0), 180, "altar")}[room])
+    if PAIR and room == "garden": panes((-3.2, -5.6, 3.4), (.2, -.6, 1.0), (1.2, 1.2), 150, (1, .80, .60)); panes((3.4, -4.2, 2.6), (.2, -.8, .9), (1, 1.4), 70, (.62, .72, 1)); [glow_at((x, .15, .9), 30, (1, .72, .44), .1) for x in (-1.3, 1.5)]
+    if room == "garden": cam = camera((0, -3.7 - 2.6 * PAIR, 2.05 - .25 * PAIR), (0, 40, 9.4 if not wide else 7.0), 25 if not wide else 21)
     else:
         y0, y1, w, h = ROOMS[room]; D = doors(y1 - .3, M, M.lacquer("face", FACE[room]), S, M.walnut if room == "library" else None); swing(D, 0); box("beyond", (4, .1, 5), (0, y1 + .2, 2.4), M.shade, .01)
         y = y0 + (NUMS[0] / 10 if NUMS else 1.0); cam = camera((0, y, 1.72), (0, y + 10, 1.72 + (1.55 if not wide else .9)), 20 if wide else 25); 
-    cam.data.clip_end = 9000; shown(); f = os.path.join(OUT, WHAT + ("-%d" % NUMS[0] if NUMS else "") + ("-test" if TEST else "")); render_still(f + ".png"); I.AFTER.clear(); rich(1.12, 1.10); im = Image.open(f + ".png")
+    cam.data.clip_end = 9000; shown(); f = os.path.join(OUT, WHAT + ("-%d" % NUMS[0] if NUMS else "") + ("-pair" if PAIR else "") + ("-test" if TEST else "")); render_still(f + ".png"); I.AFTER.clear(); rich(1.12, 1.10); im = Image.open(f + ".png")
     for g in I.AFTER + ([bloom()] if room in ("garden", "ballroom", "banquet", "library") else []): im = g(im)
     im.convert("RGB").save(f + ".jpg", quality=93)
