@@ -707,5 +707,18 @@ window.TWOFOLD_DESIGN_TEXT = {
   "What we carry with us": "Quello che portiamo con noi",
   "Open a shell for each of you who is coming": "Aprite una conchiglia per ognuno di voi che viene",
   "It’s on its way up to us. See you there.": "Sta salendo verso di noi. Ci vediamo lì.",
-  "Come up for air. We’ll be there.": "Risalite a prendere aria. Noi saremo lì."
+  "Come up for air. We’ll be there.": "Risalite a prendere aria. Noi saremo lì.",
+  // --- Dinner on the Shore ---
+  "There’s a place for you": "C’è un posto per voi",
+  "Until the candles burn down": "Finché le candele bruciano",
+  "Passed round the table": "Di mano in mano a tavola",
+  "Take a seat for each of you who is coming": "Prendete un posto per ognuno di voi che viene",
+  "Take your seat to say yes": "Prendete posto per dire di sì",
+  "I can’t come to dinner": "Non potrò venire a cena",
+  "We’ll raise a glass to you": "Alzeremo un calice per voi",
+  "Keep my seat": "Tenetemi il posto",
+  "Keep our seats": "Teneteci i posti",
+  "Take a seat first, or tell us you can’t come.": "Prendete prima un posto, oppure diteci che non potrete venire.",
+  "Your candle is lit. See you at the table.": "La vostra candela è accesa. Ci vediamo a tavola.",
+  "Come hungry. Stay late.": "Venite affamati. Restate fino a tardi."
 };

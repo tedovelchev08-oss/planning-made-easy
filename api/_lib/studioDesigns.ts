@@ -302,6 +302,22 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
+  {
+    id: "shore-dinner", name: "Dinner on the Shore", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A long table by the sea at dusk: the candles catch one after another and there are your names, sewn into the linen; the day is a menu on a plate, a candle burns down through the hours, and every guest who takes a seat lights a candle",
+    placeholder: { from: "#C46E7C", to: "#1B1C36", ink: "#FFF2E0" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started on a beach in the wrong season." },
+        { key: "closingLine", label: "The last line, over the late table", max: 60, placeholder: "Come hungry. Stay late.", fallback: "Come hungry. Stay late." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
   { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a hand-painted plate laid for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {

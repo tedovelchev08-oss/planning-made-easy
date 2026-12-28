@@ -3,7 +3,7 @@ import { translate } from "./i18n";
 
 /** the designs on the home page's wall, in the order they hang: every one on offer */
 const ORDER = [
-  "celestial", "undersea", "red-thread", "palm-springs", "amalfi", "tide", "all-in", "riviera",
+  "celestial", "shore-dinner", "undersea", "red-thread", "palm-springs", "amalfi", "tide", "all-in", "riviera",
   "mirror-palace", "art-deco", "liquid-gold", "palm-shadow", "map", "cinema", "inscription",
 ];
 const place = (d: StudioDesign) => { const i = ORDER.indexOf(d.id); return i < 0 ? ORDER.length : i; };

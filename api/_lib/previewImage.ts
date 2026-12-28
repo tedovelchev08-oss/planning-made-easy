@@ -78,6 +78,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   plaster: look({ ground: "#e9dccb", image: "plaster", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),
   tide: look({ ground: "#8a5f49", image: "tide", lift: -110, ink: "#fff1e2", accent: "#ffd9b8", names: { font: "Cormorant Garamond", italic: true, weight: 400 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
   undersea: look({ ground: "#1b7f92", image: "undersea", ink: "#fbffff", accent: "#e2fffb", names: { font: "Marcellus" }, label: { font: "Marcellus" } }),
+  "shore-dinner": look({ ground: "#6b3f63", image: "shore-dinner", lift: 96, ink: "#fff4e4", accent: "#ffdba4", names: { font: "Libre Caslon Text", italic: true }, label: { font: "Karla", weight: 500 } }),
   amalfi: look({ ground: "#efe9dc", image: "amalfi", ink: "#143a78", accent: "#1f55a6", names: { font: "DM Serif Display" }, label: { font: "EB Garamond", italic: true } }),
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
   "palm-springs": look({ ground: "#3a0f58", image: "palm-springs", ink: "#fff0f6", accent: "#ffc46a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
