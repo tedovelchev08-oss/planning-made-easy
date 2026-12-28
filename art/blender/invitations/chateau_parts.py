@@ -203,6 +203,7 @@ SILK = (.60, .80)                                                         # the 
 class Mats:
     def __init__(s):
         s.white = scanned("white", "white_plaster_02", 1.6, (.93, .89, .81), .25, 1.10, .35, (.30, .46), .12, .0006); s.gold = brass("gild", (1.0, .69, .29), .20, False); n, l = s.gold.node_tree.nodes, s.gold.node_tree.links; b = n["Principled BSDF"]; tc = n.new("ShaderNodeTexCoord"); l.new(noise(n, l, 38, 4, tc.outputs["Object"], .12, .34), b.inputs["Roughness"])
+        s.ceil = scanned("ceiling", "white_plaster_02", 1.6, (.97, .92, .82), .25, 1.10, .35, (.40, .6), .12, .0006); cb = s.ceil.node_tree.nodes["Principled BSDF"]; cb.inputs["Emission Color"].default_value = (1, .90, .76, 1); cb.inputs["Emission Strength"].default_value = .16
         s.marble = scanned("marble", "Marble012", 2.4, (1, .98, .94), .3, 1.05, 1, (.06, .14), .05, .0004); s.black = scanned("black", "Marble016", 2.0, (.30, .31, .34), .5, .55, 1.2, (.05, .12), .05, .0004); s.cut = glass("cut", (1, 1, 1), 1.55, 0); s.wax = principled("wax", (.95, .90, .78), .5)[0]; s.flame = glow("flame", (1, .56, .18), 26); s.iron = principled("iron", (.03, .03, .035), .4, .8)[0]
         s.satin = principled("satin", (.93, .90, .84), .38)[0]; s.crystal = glass("crystal", (1, 1, 1), 1.45, 0); s.wine, n, l, b = principled("wine", (1.0, .62, .16), .05); b.inputs["Transmission Weight"].default_value = .5; b.inputs["Emission Color"].default_value = (1, .60, .16, 1); b.inputs["Emission Strength"].default_value = .22; s.bark = principled("bark", (.16, .10, .06), .9)[0]; s.citrus = leaf_mat("citrus", (.02, .12, .025), (.14, .32, .05)); s.shade = principled("shade", (.008, .03, .008), 1)[0]; s.orange = principled("orange", (1.0, .26, .01), .42)[0]; s.paint = principled("tub", (.86, .88, .84), .4)[0]; s.panel = principled("tubin", (.42, .55, .47), .4)[0]
         s.walnut = scanned("walnut", "black_walnut_veneer_01", 1.3, (.185, .118, .080), .85, .95, 1.1, (.22, .38), .25, .0006); s.mirror = principled("mirror", (.93, .94, .95), .015, 1.0)[0]; s.pool = principled("pool", (.004, .05, .10), .02)[0]
@@ -308,12 +309,13 @@ def drops(X, m):
     P = np.array([p for p, _ in X]); R = np.array([r for _, r in X]); o = np.array(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1.35), (0, 0, -1.35))); V = (P[:, None] + o[None] * R[:, None, None]).reshape(-1, 3); f = np.array(((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5))); F = (np.arange(len(P))[:, None, None] * 6 + f[None]).reshape(-1, 3); me = bpy.data.meshes.new("spray"); me.from_pydata(V.tolist(), [], F.tolist()); me.materials.append(m); me.polygons.foreach_set("use_smooth", np.ones(len(F), bool)); e = bpy.data.objects.new("spray", me); col().objects.link(e); return e
 def burst(c, r, colour, n, seed, k=5, fall=.20):
     """a firework at its fullest: every spark a string of embers, close and bright at its tip, thinning to nothing inwards"""
-    q = np.random.default_rng(seed); X = []; Y = []
+    q = np.random.default_rng(seed); X = []; Y = []; had = set(bpy.data.objects)
     for i in range(n):
         z = 1 - 2 * (i + .5) / n; a = i * 2.39996; e = math.sqrt(1 - z * z); d = np.array((e * math.cos(a), e * math.sin(a), z)) + q.normal(0, .03, 3); L = r * q.uniform(.80, 1.05)
         for t in 1 - q.uniform(0, 1, 34) ** 1.9 * .72: p = np.array(c) + d * L * t + q.normal(0, .05, 3) - np.array((0, 0, r * fall * t * t)); X.append((p, .035 + .10 * max(0, t - .35)))
         Y.append((np.array(c) + d * L - np.array((0, 0, r * fall)), .19))
     drops(X, glow("ember", colour, k)); drops(Y, glow("tip", tuple(.45 + .55 * x for x in colour), k * 2.2))
+    for o in set(bpy.data.objects) - had: o["burst"] = tuple(float(v) for v in c)
 def bloom(k=.55, r=.012, lo=.72):
     """what is bright spills a little light round itself"""
     def g(im):

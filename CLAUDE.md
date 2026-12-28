@@ -86,6 +86,9 @@ As of 2026-12-28:
   **Owner: "start fixing and enchaning everythimg the same you did with the suit and the dress go up andabove": every room is refitted** (`chateau_rich.py`, ornament drawn by `ornament.py` into
   `renders\chateau\lace`, 14 s): gilded arabesques and friezes (`Riches.arabesque`, `border`), woven carpets (`rug`, `climb` for stairs), painted ceilings from a real CC0 sky (`heaven`; delete its `sky-<name>.jpg` after changing
   tones, it is cached), garlands, a porter's cart, a board of golden keys, her shoes, rings, candelabra, lanterns, a six-tier cake. Judge the objects alone with `look-things-wide 1|2`.
+  **The walk is `chateau_walk.py`**: 249 pictures a shape from the front door to the fireworks (`way()`, `eye()`), every room with its own light; while doors open, the next room is taken from the same
+  spot (layer b) and laid into the hole of the first (layer a); `join` lays them together, grades them and writes `walk-<shape>.json` (where the door leaves and fountains stand in each picture, for words and taps).
+  The pair turns as you pass (`turn`), the fireworks open one by one (`bursts`). Output `renders\chateau\walk-<shape>`; finished pictures are skipped, so just start it again. Full size about 10 to 15 s a picture.
   Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are the finished designs' own pictures (`public/designs`). A scan of patterned silk can have a nearly black colour map: dye it by its
   roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
