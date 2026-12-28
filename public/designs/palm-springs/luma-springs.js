@@ -63,8 +63,8 @@ function fit() {
 function lights() { hang($('sign')); hang($('signNight')); K.all('.tube', function (h) { bend(h, 88, Math.min(innerWidth - 44, 760), h.id === 'galleryHeading' ? BLUE : PINK, 3.4); }); bend($('num'), Math.min(230, innerWidth * .5), innerWidth * .7, '#ff5a3c', 6); }
 
 /* ---------- the opening: a drive down the strip, and the arch buzzes, stutters and catches ---------- */
-var film = $('film'), stop = null, timer = 0;
-function settle() { clearTimeout(timer); if (stop) { var s = stop; stop = null; s(); } film.pause(); body.classList.remove('opening', 'driving', 'power'); body.classList.add('settled'); body.style.overflow = ''; follow(); }
+var film = $('film'), stop = null, timer = 0, driving = !(K.RM || K.QUIET || K.EDIT);
+function settle() { clearTimeout(timer); if (stop) { var s = stop; stop = null; s(); } film.pause(); body.classList.remove('opening', 'driving', 'power'); body.classList.add('settled'); body.style.overflow = ''; if (driving) { driving = false; measure(); } else follow(); }
 function power() { stop = null; if (!body.classList.contains('opening')) return; body.classList.remove('driving'); body.classList.add('power'); timer = setTimeout(settle, 4200); }
 function open() { fit(); body.classList.add('opening'); body.style.overflow = 'hidden'; scrollTo(0, 0); stop = K.film(film, 'assets/drive-' + $('hero').getAttribute('data-shape') + '.mp4', 4250, function () { body.classList.add('driving'); }, power); }
 $('introSkip').addEventListener('click', settle);
@@ -116,7 +116,9 @@ $('rsvpSubmit').addEventListener('click', function () {
 R.draw();
 
 /* ---------- start ---------- */
-function measure() { fit(); street(); lights(); seen = -1; follow(); }
+/* the glow of the tubes is heavy to draw, and drawing it all as the film starts holds the film up for two seconds:
+   until the drive is over only the arch is hung, and the rest of the strip after it (nobody can scroll yet) */
+function measure() { fit(); if (driving) return hang($('sign')); street(); lights(); seen = -1; follow(); }
 K.onScroll(follow); K.onResize(measure); K.after = measure;
 K.near($('story'), function () { if (K.RM) return; var w = $('water'); w.src = 'assets/water.mp4'; var p = w.play(); if (p) p.catch(function () {}); }, '300px');
 K.start(function (d) { render(d); R.draw(); K.opening(open, settle); measure(); K.reveal('.rise'); });

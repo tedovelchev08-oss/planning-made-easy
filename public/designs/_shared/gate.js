@@ -52,8 +52,8 @@ G.lit = function (sel, at) { if (K.RM || K.EDIT || !('IntersectionObserver' in w
 /* ---------- up the steps ---------- */
 G.settle = function () { body.classList.remove('opening'); body.classList.add('settled', 'named'); };
 G.open = function () {
-  body.classList.add('opening'); G.fit(); var film = $('film'), t; function done() { clearTimeout(t); G.settle(); setTimeout(function () { film.pause(); }, 900); }
-  var stop = K.film(film, 'assets/gate-' + shape + '.mp4' + Q, 4600, function () { t = setTimeout(function () { body.classList.add('named'); }, 2700); }, done); $('introSkip').onclick = function () { stop(false); };
+  body.classList.add('opening'); G.fit(); var film = $('film'), t; function done() { clearInterval(t); G.settle(); setTimeout(function () { film.pause(); }, 900); }
+  var stop = K.film(film, 'assets/gate-' + shape + '.mp4' + Q, 4600, function () { t = K.at(film, 2700, function () { body.classList.add('named'); }); }, done); $('introSkip').onclick = function () { stop(false); };
 };
 G.start = function (go, after) { K.after = function () { G.fit(); if (after) after(); }; K.onResize(K.after); K.start(function (d) { go(d); G.fit(); K.opening(G.open, G.settle); K.reveal('.rise'); }); };
 })();

@@ -68,7 +68,9 @@ As of 2026-12-28:
   (film, names above the arch, corner object, `G.along` for light that changes down the page); renders `gates.py`, `gate_parts.py`, `pack_gates.py`.
   Clouds are rendered once in white under three lights and coloured afterwards, so one set serves any sky. Dictionaries v=16, bridge v=32.
   **Next:** flowers, a wedding venue and slots as new, bolder pictures to choose from (three or more each). Palm Springs' opening film (a drive down the
-  strip) is in. Nothing here has been checked on a real phone or in Safari.
+  strip) is in. **Films:** `K.film` counts on the film's own clock (a timer cut openings short when a phone stalled); use `K.at(film, ms, fn)`, never
+  `setTimeout`, for what happens during one. Never draw heavy canvases (neon glow) as a film starts: it
+  held Palm Springs' up for two seconds. Draw them once it is over. Nothing here has been checked on a real phone or in Safari.
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that
@@ -91,7 +93,7 @@ As of 2026-12-28:
   that spin and land on the names and the date); plus other original ideas of ours.
 
 - **2026-12-27 (Windows), `feat/blender-invitations`: the last six rebuilt whole.** All from `public/designs/_shared/kit.js`
-  (`window.Kit`, v=2: details, calendar, openings, films, menu, reply; read it before starting a new design) plus one own script and
+  (`window.Kit`, v=3: details, calendar, openings, films, menu, reply; read it before starting a new design) plus one own script and
   stylesheet each. Scenes and packers: `art/blender/invitations/README.md`. Dictionaries v=15, bridge v=31.
   **Palm Shadow** (`luma-shadow.js`): the names fall as shadow in a window of late sun; the hours on a sundial; reply = opening shutters.
   **Celestial** (`luma-night.js`, `sky.js`): an observatory's shutters part on the real sky of their date (moon phase, constellations,

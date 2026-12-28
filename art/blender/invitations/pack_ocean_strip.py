@@ -19,7 +19,7 @@ def cut(n, w, q=82, name=None, trim=True):
 for s in ("tall", "wide"):
     w = 1080 if s == "tall" else 1760
     for n in ("lit", "late", "bay"): flat(n + "-" + s, w, 80)
-    flat("drive-" + s if find("drive-" + s) else "lit-" + s, w, 80, "drive-" + s); film(at("drive-" + s), 100, os.path.join(out, "drive-" + s + ".mp4"), 24, "", 22)
+    flat("drive-" + s if find("drive-" + s) else "lit-" + s, w, 80, "drive-" + s); film(at("drive-" + s), 100, os.path.join(out, "drive-" + s + ".mp4"), 24, "scale=810:-2," if s == "tall" else "scale=1440:-2,", 22)
 for k in "abc":
     for on in ("", "on"): flat("front-" + k + on, 1000, 76)
 cut("car", 1000, 84, trim=False); cut("side", 1300, 84); cut("tree", 760, 70); cut("hat", 360); cut("hat2", 360); cut("plate", 640, 84); cut("starter", 440, 84)

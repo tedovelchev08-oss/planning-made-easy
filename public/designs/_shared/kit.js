@@ -86,10 +86,16 @@ K.opening = function (first, settle) {
 K.film = function (film, src, ms, started, done) {
   var began = false, over = false, timers = [];
   function finish(failed) { if (over) return; over = true; timers.forEach(clearTimeout); done(failed); }
-  function on() { if (began) return; began = true; started(); timers.push(setTimeout(finish, ms)); }
+  function on() { if (began) return; began = true; started();
+    /* counted on the film's own clock: while a slow phone waits for more of it, the opening waits too (four seconds at most) */
+    var last = -1, still = 0; (function tick() { if (over) return; var t = film.currentTime * 1000; if (film.ended || t >= ms) return finish(); still = t > last ? 0 : still + 50; last = t; if (still >= 4000) return finish(true); timers.push(setTimeout(tick, 50)); })();
+  }
   film.src = src; var p = film.play(); if (p && p.then) p.then(on, function () { finish(true); }); else on();
   timers.push(setTimeout(function () { if (!began) finish(true); }, 3000)); return finish;
 };
+
+/* something that belongs at a moment of the film; clearInterval(what it returns) calls it off */
+K.at = function (film, ms, fn) { var t = setInterval(function () { if (film.currentTime * 1000 < ms && !film.ended) return; clearInterval(t); fn(); }, 50); return t; };
 
 /* ---------- where the guest is ---------- */
 K.sections = function () {

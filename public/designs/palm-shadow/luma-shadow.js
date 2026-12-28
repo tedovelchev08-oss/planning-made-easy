@@ -49,7 +49,7 @@ var film = $('film'), stop = null;
 function settle() { body.classList.remove('opening', 'arriving'); body.classList.add('settled'); body.style.overflow = ''; $('still').style.visibility = ''; setTimeout(function () { try { film.pause(); } catch (e) {} film.hidden = true; }, 900); }
 function open() {
   fit(); body.classList.add('opening'); body.style.overflow = 'hidden'; scrollTo(0, 0); $('still').style.visibility = 'hidden';
-  stop = K.film(film, 'assets/wall-' + $('hero').getAttribute('data-shape') + '.mp4', 3700, function () { $('still').style.visibility = ''; setTimeout(function () { if (body.classList.contains('opening')) body.classList.add('arriving'); }, 1150); }, settle);
+  stop = K.film(film, 'assets/wall-' + $('hero').getAttribute('data-shape') + '.mp4', 3700, function () { $('still').style.visibility = ''; K.at(film, 1150, function () { if (body.classList.contains('opening')) body.classList.add('arriving'); }); }, settle);
 }
 $('introSkip').addEventListener('click', function () { if (stop) stop(); });
 
