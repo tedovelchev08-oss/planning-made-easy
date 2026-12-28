@@ -75,7 +75,7 @@ def gallery(M, S):
     for f in (left(w), right(w)):
         cornice(f, y0, Yf, h, M, .75); skirting(f, y0, Yf, M); sweep(f, [(y0, .95), (Yf, .95)], OGEE, M.white, False, 1.1); sweep(f, [(y0, .95), (Yf, .95)], BEAD, M.gold, False, 1.1); block(f, y0, Yf, .24, .95, 0, .012, M.white, .004); [panel(f, y + .12, y + 2.28, .34, .84, M, 0, .55) for y in np.arange(y0 + .3, Yf - 1, 2.4)]
     cornice(far(Yf), -w, w, h, M, .75); skirting(far(Yf), -w, -DW - .3, M); skirting(far(Yf), DW + .3, w, M)
-    pics = [(renders("bold", k + ".jpg"), b) for k, b in (("meadow", (0, .30, 1, .95)), ("wisteria_day", (0, .15, 1, .8)), ("island_day", (0, .2, 1, .85)), ("lake", (0, .46, 1, 1)), ("balloons", (0, .22, 1, .75)), ("chateau", (0, .3, 1, .85)), ("pavilion", (0, .2, 1, .8)), ("cliff", (0, .2, 1, .85)))]; pics = [p for p in pics if os.path.exists(p[0])]; k = 0
+    pics = [(renders("bold", k + ".jpg"), b) for k, b in (("meadow", (0, .30, 1, .95)), ("wisteria_day", (0, .40, 1, 1)), ("island_day", (0, .2, 1, .85)), ("lake", (0, .46, 1, 1)), ("balloons", (0, .22, 1, .75)), ("chateau", (0, .3, 1, .85)), ("pavilion", (0, .2, 1, .8)), ("cliff", (0, .2, 1, .85)))]; pics = [p for p in pics if os.path.exists(p[0])]; k = 0
     for i, y in enumerate(np.arange(y0 + 1.5, Yf - .8, 2.4)):
         for f in (left(w), right(w)): painting(f, y, 2.55, 1.30, 1.62, pics[k % len(pics)][0], M, S, pics[k % len(pics)][1]); k += 1
         if i: [sconce(f, y - 1.2, 2.35, M, S, 10) for f in (left(w), right(w))]
