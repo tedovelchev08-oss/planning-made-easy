@@ -10,16 +10,18 @@ opens on the next room, each room holds one part of the wedding. Noon at the gat
 |---|---|---|---|
 | Opening (film) | The golden gates | They open; low over the water, the fountains leap up one after another | The names, in the sky |
 | 1 | The front doors, noon | They open by themselves | "You are expected", the date |
-| 2 | The great hall | Sun on marble, a chandelier, twin stairs | Day, place, directions, calendar |
+| 2 | The great hall | Sun on marble, a chandelier, twin stairs | Day, place, directions, calendar, travel, where to stay |
 | 3 | The gallery | Red silk, gilt frames | The story, their photos in the frames |
-| 4 | The chapel | An aisle of roses, petals | The ceremony |
-| 5 | The orangery | Glass roof, golden hour, a tower of champagne | Drinks |
-| 6 | The banquet | Along the table, candles lighting ahead | Dinner |
-| 7 | The ballroom | Chandeliers in mirrors, night | The dance |
-| 8 | The library | Letters by lamplight | Good to know, registry |
+| 4 | The morning suite | Her gown and his suit on their stands, the bouquet, the rings | Dress code |
+| 5 | The chapel | The gown and the suit under an arch of roses, petals | The ceremony |
+| 6 | The orangery | Glass roof, golden hour, a tower of champagne | Drinks |
+| 7 | The banquet | Along the table, candles lighting ahead | Dinner, gifts, registry |
+| 8 | The ballroom | The gown and the suit dancing, chandeliers in mirrors, night | The dance |
 | 9 | The garden | Touch a fountain for each guest: it leaps up with their name | The reply |
 | Finale | Turning round | Windows light, fountains, fireworks | See you there |
 
+- **The gown and the suit** make the journey themselves, worn by nobody, so every couple can see themselves in them (owner's choice, 2026-12-28; the library was dropped:
+  "the entire thing should be a wedding journey in a castle"). A couple picks gown and suit, two gowns or two suits.
 - **Words on the doors.** What is behind a pair of doors is written on them in gold, over both leaves (`FIELD` in
   `chateau_parts.py`), and parts with them as they open. On the page: real text laid on each leaf's corners, printed per frame.
 - **Hours** go to the room that suits them, in their own order; every room is walked through even without one.

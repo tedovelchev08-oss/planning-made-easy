@@ -9,12 +9,12 @@ from chateau_parts import I, _P
 from chateau_attire import *
 ARGS = sys.argv[sys.argv.index("--") + 1:]; WHAT, OUT = ARGS[:2]; TEST = "test" in ARGS; NUMS = [int(a) for a in ARGS[2:] if a.isdigit()]
 LATE = [(0, (1.0, .90, .72)), (.15, (.62, .80, .98)), (.4, (.22, .50, .92)), (.8, (.07, .22, .62))]
-AMBER = [(0, (1.0, .55, .15)), (.20, (1.0, .62, .28)), (.40, (.96, .64, .46)), (.62, (.40, .62, .90)), (.90, (.12, .36, .80))]
+AMBER = [(0, (1.0, .48, .08)), (.20, (1.0, .54, .16)), (.42, (1.0, .56, .30)), (.66, (.86, .52, .56)), (.92, (.34, .42, .80))]
 DUSK = [(0, (1.0, .42, .26)), (.12, (.86, .30, .42)), (.35, (.26, .16, .52)), (.8, (.04, .06, .28))]
 NIGHT = [(0, (.10, .12, .34)), (.15, (.05, .07, .26)), (.4, (.018, .030, .15)), (.8, (.006, .010, .06))]
 NOON = [(0, (.80, .92, 1.0)), (.15, (.42, .72, 1.0)), (.4, (.14, .42, .92)), (.8, (.04, .18, .66))]
 #        from, to, half its width, height
-ROOMS = {"hall": (0, 15, 5.6, 9.6), "gallery": (15, 30, 2.7, 4.5), "chapel": (30, 47, 4.3, 6.2), "orangery": (47, 62, 4.3, 5.2), "banquet": (62, 80, 3.9, 6.2), "ballroom": (80, 98, 5.0, 8.4), "library": (98, 109, 2.9, 5.4), "suite": (0, 12.5, 3.9, 5.5)}; ORDER = list(ROOMS)
+ROOMS = {"hall": (0, 15, 5.6, 9.6), "gallery": (15, 30, 2.7, 4.5), "suite": (30, 42.5, 3.9, 5.5), "chapel": (42.5, 59.5, 4.3, 6.2), "orangery": (59.5, 74.5, 4.3, 5.2), "banquet": (74.5, 92.5, 3.9, 6.2), "ballroom": (92.5, 110.5, 5.0, 8.4)}; ORDER = list(ROOMS)
 
 
 def shell(n, M, wall, holes={}, door=True, ceil=None):
@@ -90,7 +90,7 @@ def gallery(M, S):
 
 def chapel(M, S):
     """white and gold, afternoon sun through tall windows, an aisle of roses to an arch of them"""
-    n = "chapel"; y0, y1, w, h = ROOMS[n]; Yf = y1 - .3; q = np.random.default_rng(8); lime = scanned("lime", "white_plaster_02", 2.6, (1.0, .955, .875), .3, 1.12, .4, (.40, .6), .10, .001); W = [(y - .75, y + .75, 1.1, 5.4, .75) for y in np.arange(y0 + 2.2, Yf - 1, 3.0)]; shell(n, M, lime, {"left": W, "right": W}); tiles(-w, w, y0, y1, .62, M.marble, scanned("rosy", "Marble001", 2.0, (.95, .70, .60), .6, 1.0, 1, (.07, .15), .05, .0004))
+    n = "chapel"; y0, y1, w, h = ROOMS[n]; Yf = y1 - .3; q = np.random.default_rng(8); lime = scanned("lime", "white_plaster_02", 2.6, (1.0, .915, .815), .4, 1.18, .4, (.40, .6), .10, .001); W = [(y - .75, y + .75, 1.1, 5.4, .75) for y in np.arange(y0 + 2.2, Yf - 1, 3.0)]; shell(n, M, lime, {"left": W, "right": W}); tiles(-w, w, y0, y1, .62, M.marble, scanned("rosy", "Marble001", 2.0, (.95, .70, .60), .6, 1.0, 1, (.07, .15), .05, .0004))
     sky_, nd, l, b = principled("heaven2", (.4, .6, .9), .8); tc = nd.new("ShaderNodeTexCoord"); rr = nd.new("ShaderNodeValToRGB"); rr.color_ramp.elements[0].color = (.20, .43, .78, 1); rr.color_ramp.elements[1].color = (1, .87, .78, 1); rr.color_ramp.elements[0].position = .30; rr.color_ramp.elements[1].position = .95; l.new(noise(nd, l, .42, 5, tc.outputs["Object"], 0, 1), rr.inputs[0]); l.new(rr.outputs[0], b.inputs["Base Color"]); A = vault(y0, Yf, w, h, 3.0, sky_); ribs(A, np.arange(y0 + .7, Yf, 3.0), M, 1.5)
     c = column(h - .50, .20, M)
     for s, f in ((-1, left(w)), (1, right(w))):
@@ -161,32 +161,13 @@ def ballroom(M, S):
     cornice(fw, -w, w, h, M, 1.15); skirting(fw, -w, -DW - .3, M, pil); skirting(fw, DW + .3, w, M, pil)
     for s in (-1, 1): p = rect(*sorted((s * 1.95, s * 3.75)), .4, 5.6, .9, 28); slab(fw, p, .012, M.mirror); sweep(fw, p, [(-o * 1.8, d * 1.8) for o, d in OGEE], M.gold); fix(S["crest"], fw, s * 2.85, 6.0, 1.0, .04); block(fw, *sorted((s * 4.25, s * 4.8)), .25, h - .9, 0, .10, pil, .01)
     [block(fw, *sorted((s * 1.50, s * 1.74)), .25, h - .9, 0, .08, pil, .01) for s in (-1, 1)]; p = rect(-1.15, 1.15, 5.0, 7.3, .5); sweep(fw, p, [(o * 1.6, d * 1.6) for o, d in OGEE], M.gold); slab(fw, p, .01, M.silk("night", (.03, .08, .34), .6)); fix(S["rose"], fw, 0, 6.1, 1.35, .03)
-    big = crystal(M); sm = crystal(M, ((.62, 0, 12), (.42, .36, 8))); [(hang(big, (0, y, 5.75), 1.45, M, 260), tube("chain", [(0, y, 7.9), (0, y, h + 1.9)], .025, M.gold)) for y in (y0 + 6.4, y0 + 11.2, y0 + 15.6)]; [(hang(sm, (s * 2.9, y, 4.7), 1.15, M, 46), tube("chain", [(s * 2.9, y, 6), (s * 2.9, y, h + 1.2)], .018, M.gold)) for s in (-1, 1) for y in (y0 + 3.4, y0 + 7.8, y0 + 12.6)]
+    big = crystal(M); sm = crystal(M, ((.62, 0, 12), (.42, .36, 8))); [(hang(big, (0, y, 5.75), 1.45, M, 260), tube("chain", [(0, y, 7.9), (0, y, h + 1.9)], .025, M.gold)) for y in (y0 + 7.4, y0 + 11.8, y0 + 15.8)]; [(hang(sm, (s * 2.9, y, 4.7), 1.15, M, 46), tube("chain", [(s * 2.9, y, 6), (s * 2.9, y, h + 1.2)], .018, M.gold)) for s in (-1, 1) for y in (y0 + 3.4, y0 + 7.8, y0 + 12.6)]
     # gilded lights on the floor, between the windows
     st = kept(joined_o([lathe("tor", rounded([(0, 0), (.24, 0), (.24, .05), (.12, .14), (.06, .24), (.09, .40), (.05, .60), (.04, 1.05), (.08, 1.18), (.05, 1.30), (.16, 1.44), (.20, 1.52), (0, 1.52)], .008), M.gold, 48)] + [acanthus((0, .3), a, .34, M.gold) for a in (.9, 2.24)]))
     for s in (-1, 1):
         for y in np.arange(y0 + 3.47, Yf, 2.95):
             again(st, (s * (w - .62), y, 0)); [tube("arm", [(s * (w - .62), y, 1.50), (s * (w - .62) + .14 * math.cos(a), y + .14 * math.sin(a), 1.44), (s * (w - .62) + .24 * math.cos(a), y + .24 * math.sin(a), 1.58)], .010, M.gold) for a in np.linspace(0, 6.283, 7)[:-1]]; [candle(s * (w - .62) + .24 * math.cos(a), y + .24 * math.sin(a), 1.585, .20, M, .012) for a in np.linspace(0, 6.283, 7)[:-1]]; candle(s * (w - .62), y, 1.52, .32, M, .014); glow_at((s * (w - .62), y, 2.05), 12)
     [panes((-w - .5, (z[0] + z[1]) / 2, 3), (2, (z[0] + z[1]) / 2, .5), (1.8, 5), 50, (.22, .36, 1.0)) for z in W]; panes((0, y0 + .4, 3.4), (0, Yf, 2.4), (3, 3), 220, (1, .84, .64)); panes((0, Yf - 4, 4.6), (0, Yf, 2.4), (2.6, .5), 150, (1, .84, .64)); [panes((0, y, h - .3), (0, y, h + 3), (5, 3), 150, (1, .80, .58)) for y in (y0 + 5, y0 + 12)]
-
-
-def library(M, S):
-    """walnut to the ceiling, letters on the desk, a lamp, a fire"""
-    n = "library"; y0, y1, w, h = ROOMS[n]; Yf = y1 - .3; q = np.random.default_rng(24); wd = M.walnut; shell(n, M, wd, ceil=wd); ground(n, scanned("parquet", "herringbone_parquet", 1.6, (.36, .25, .18), .7, .85, 1.1, (.12, .25), .3, .001)); fw = far(Yf); mw = type("m", (), dict(white=wd, gold=M.gold)); rug = M.silk("rug", (.15, .008, .014), 1.6); box("rug", (2.5, 7.2, .014), (0, y0 + 5.0, .007), rug, .004); [box("hem", (2.5 - .2 * k, 7.2 - .2 * k, .001 * k), (0, y0 + 5.0, .0145), (M.gold, principled("navy", (.012, .025, .08), .9)[0], rug)[k - 1], .0002) for k in (1, 2, 3)]
-    def shelves(f, a0, a1, b0=.75, b1=4.75, step=.41):
-        n_ = max(1, round((a1 - a0) / 1.15)); u = (a1 - a0) / n_; [(block(f, a0 + i * u - .035, a0 + i * u + .035, 0, b1 + .1, 0, .34, wd, .006), sweep(f, rect(a0 + i * u - .020, a0 + i * u + .020, b0, b1), [(0, .34), (0, .346), (.012, .346), (.012, .34)], M.gold)) for i in range(n_ + 1)]; [block(f, a0, a1, b - .016, b + .016, 0, .30, wd, .004) for b in np.arange(b0, b1 + .1, step)]; block(f, a0, a1, 0, b0 - .02, 0, .40, wd, .008); [panel(f, a0 + i * u + .08, a0 + (i + 1) * u - .08, .16, b0 - .12, mw, 0, .6) if False else sweep(lambda a, b, d: f(a, b, d + .40), rect(a0 + i * u + .09, a0 + (i + 1) * u - .09, .17, b0 - .12), BEAD, M.gold, True, .6) for i in range(n_)]
-        [book_row(f, a0 + i * u + .045, a0 + (i + 1) * u - .045, b + .018, q, M, .345) for i in range(n_) for b in np.arange(b0, b1 - .1, step)]
-    for f in (left(w), right(w)): shelves(f, y0 + .15, Yf - .1); cornice(f, y0, Yf, h, mw, 1.0)
-    [shelves(fw, *sorted((s * 1.62, s * (w - .36)))) for s in (-1, 1)]; cornice(fw, -w, w, h, mw, 1.0); c = above(h); [(sweep(c, rect(x - .82, x + .82, y - .82, y + .82), [(o * 1.6, d * 1.6) for o, d in OGEE], wd), sweep(c, rect(x - .82, x + .82, y - .82, y + .82), [(o * 1.6, d * 1.6) for o, d in BEAD], M.gold), fix(S["rose"], c, x, y, .7, .01)) for x in (-1.75, 0, 1.75) for y in np.arange(y0 + 1.1, Yf - .5, 1.95)]
-    # the ladder, the desk with its letters, a chair, a globe
-    for a in (y0 + 5.1, y0 + 5.55): tube("lad", [(w - .95, a, 0), (w - .42, a, 4.1)], .022, M.gold)
-    [tube("rung", [(w - .95 + .53 * t, y0 + 5.1, 4.1 * t), (w - .95 + .53 * t, y0 + 5.55, 4.1 * t)], .013, M.gold) for t in np.arange(.07, 1, .075)]; X, Y = -1.42, y0 + 6.3; box("desk", (.92, 1.75, .05), (X, Y, .775), wd, .012); box("hide", (.74, 1.5, .004), (X, Y, .802), M.lacquer("greenhide", (.012, .10, .05), .5), .001); [box("ped", (.74, .44, .70), (X, Y + s * .60, .38), wd, .01) for s in (-1, 1)]; [sweep(lambda a, b, d, s=s: V3((X + .37 + d, a, b)), rect(Y + s * .60 - .18, Y + s * .60 + .18, z, z + .18), BEAD, M.gold, True, .5) for s in (-1, 1) for z in (.08, .30, .52)]
-    pp = scanned("paper", "Paper003", .5, (1.0, .93, .80), .7, 1.05, 1, (.7, .9), .3, .001); wax = M.lacquer("seal", (.42, .008, .015), .25); [(box("letter", (.21, .30, .0015), (X + q.normal(.05, .12), Y + q.uniform(-.55, .55), .806 + i * .0018), pp, .0004, (0, 0, q.uniform(-40, 40)))) for i in range(9)]; [lathe("seal", rounded([(0, 0), (.022, 0), (.021, .005), (.014, .004), (0, .004)], .001), wax, 24).__setattr__("location", (X + .14 + q.normal(0, .08), Y + q.uniform(-.5, .5), .823)) for _ in range(3)]
-    prop("vintage_oil_lamp", (X - .22, Y + .55, .80), 0, 1.0); prop("mantel_clock_01", (X - .28, Y - .40, .80), 90, .55, "wdg") if False else None; prop("ArmChair_01", (1.55, y0 + 7.35, 0), 200, 1.02); prop("ArmChair_01", (X + .85, Y + 1.7, 0), 150, 1.0) if False else None; [prop("marble_bust_01", (s * (w - .55), Yf - .52, 2.0), -s * 20, .01) for s in ()]
-    gl = _globe(M); o = ball((1.62, y0 + 9.0, 1.02), .30, gl, 64); o.rotation_euler = (.35, .2, .4); tube("mer", [(1.62 + .335 * math.cos(a), y0 + 9.0, 1.02 + .335 * math.sin(a)) for a in np.linspace(0, 6.283, 60)[:-1]], .010, M.gold, True); [tube("leg", [(1.62 + .30 * math.cos(a), y0 + 9.0 + .30 * math.sin(a), 0), (1.62 + .20 * math.cos(a), y0 + 9.0 + .20 * math.sin(a), .35), (1.62 + .36 * math.cos(a), y0 + 9.0 + .36 * math.sin(a), .92)], .018, wd) for a in (.5, 2.6, 4.7)]; tube("eq", [(1.62 + .37 * math.cos(a), y0 + 9.0 + .37 * math.sin(a), .95) for a in np.linspace(0, 6.283, 60)[:-1]], .022, wd, True)
-    for x, y, z, k in ((X + .12, Y - .62, .80, .22), (X - .05, Y - .72, .80, .16), (X + .28, Y - .74, .80, .12)): lathe("st", rounded([(0, 0), (.045, 0), (.045, .008), (.012, .02), (.012, .06), (.022, .07), (0, .07)], .002), M.gold, 32).location = (x, y, z); candle(x, y, z + .07, k, M, .011)
-    glow_at((X + .1, Y - .65, 1.22), 14, (1, .60, .28), .06); glow_at((X - .22, Y + .55, 1.12), 16, (1, .62, .30), .06); ch = crystal(M, ((.62, 0, 12), (.42, .36, 8))); hang(ch, (0, y0 + 5.0, 3.55), .95, M, 90); tube("chain", [(0, y0 + 5, 4.6), (0, y0 + 5, h)], .015, M.gold)
-    [sconce(fw, s * 1.62, 2.3, M, S, 12) for s in (-1, 1)]; panes((0, y0 + .4, 3.0), (0, Yf, 1.6), (2.4, 2.4), 330, (1, .84, .64)); panes((0, y0 + 4.5, h - .3), (0, y0 + 4.5, 0), (2, 7), 330, (1, .84, .66)); [panes((0, y, 2.6), (s * w, y, 2.6), (.8, 2.4), 150, (1, .82, .60)) for y in (y0 + 3.2, y0 + 8.4) for s in (-1, 1)]; panes((0, Yf - 2.6, 4.6), (0, Yf, 2.2), (2, .4), 34, (1, .78, .52))
 
 
 def suite(M, S):
@@ -201,6 +182,9 @@ def suite(M, S):
     m, nd, l, b = principled("morning", (.4, .6, .9), .8); tc = nd.new("ShaderNodeTexCoord"); rr = nd.new("ShaderNodeValToRGB"); e = rr.color_ramp.elements; e[0].color, e[1].color = (.36, .60, .86, 1), (1, .86, .78, 1); e[0].position, e[1].position = .25, .85; l.new(noise(nd, l, .5, 6, tc.outputs["Object"], 0, 1), rr.inputs[0]); l.new(rr.outputs[0], b.inputs["Base Color"]); b.inputs["Emission Strength"].default_value = .25; l.new(rr.outputs[0], b.inputs["Emission Color"])
     c = above(h); ring = [(2.6 * math.cos(a), y0 + 6.2 + 4.6 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 80)[:-1]]; [sweep(c, ring, [(o * 2, d * 2) for o, d in k], m) for k, m in ((OGEE, M.white), (BEAD, M.gold))]; slab(c, ring, .006, m); carpet(1.55, y0 + 1.0, Yf - .8, scanned("cream", "velour_velvet", .9, (.62, .50, .48), .35, 1.15, .9, (.85, .95), .6, .003), M)
     gown(M, K, CLOTH, (-.98, y0 + 7.3, .012), 158, "train", form=True); suit(M, K, (1.12, y0 + 7.4, .012), -14, form=True)
+    # on a silk stool between them: the bouquet and the rings
+    X, Y = .38, y0 + 8.35; lathe("pouf", rounded([(0, .30), (.27, .30), (.31, .34), (.31, .44), (.27, .49), (0, .50)], .02), ivs, 72).location = (X, Y, 0); [lathe("leg", rounded([(0, 0), (.018, 0), (.024, .03), (.016, .10), (.030, .24), (.030, .31), (0, .31)], .004), M.gold, 24).__setattr__("location", (X + .22 * math.cos(a), Y + .22 * math.sin(a), .012)) for a in (.8, 2.37, 3.94, 5.5)]; tube("braid", [(X + .312 * math.cos(a), Y + .312 * math.sin(a), .34) for a in np.linspace(0, 6.283, 60)[:-1]], .008, M.gold, True); flowers(M, q, [(X - .07, Y + .06, .62, .15)])
+    vel = principled("ringbox", (.045, .10, .16), .85)[0]; bx, by = X + .15, Y - .13; box("rb", (.085, .075, .035), (bx, by, .515), vel, .006); box("rl", (.085, .012, .070), (bx, by + .042, .565), vel, .005); [tube("ring", [(bx + k * .016 + .0105 * math.cos(a), by, .542 + .0105 * math.sin(a)) for a in np.linspace(0, 6.283, 30)[:-1]], .0016, M.gold, True) for k in (-1, 1)]
     # her table with its glass; his chair, shoes, and the rings
     f = left(w); prop("ClassicConsole_01", (-w + .34, y0 + 4.4, 0), 90, 1.0); prop("ornate_mirror_01", (-w + .10, y0 + 4.4, .98), 90, 1.9) if False else None; p = rect(y0 + 3.98, y0 + 4.82, 1.12, 2.45, .42, 28); slab(f, p, .05, M.mirror); sweep(f, p, [(-o * 1.5, d * 1.5 + .02) for o, d in OGEE], M.gold); fix(S["crest"], f, y0 + 4.4, 2.56, .55, .08)
     amber = [glass("scent%d" % i, t, 1.45, 0) for i, t in enumerate(((1, .80, .52), (1, .72, .76), (.86, .92, 1)))]
@@ -208,7 +192,13 @@ def suite(M, S):
     prop("ArmChair_01", (2.75, y0 + 5.3, 0), -68, 1.02); [prop("ClassicConsole_01", (w - .34, y0 + 8.0, 0), -90, 1.0)]
     flowers(M, q, [(-w + .36, y0 + 4.84, 1.22, .20), (w - .36, y0 + 8.0, 1.36, .30), (-2.9, y0 + 10.9, 1.45, .46), (2.9, y0 + 10.9, 1.45, .46)]); [lathe("vs", rounded([(0, 0), (.09, 0), (.06, .04), (.13, .15), (.10, .26), (.13, .30), (0, .28)], .006), M.gold, 48).__setattr__("location", p) for p in ((w - .36, y0 + 8.0, .95), (-w + .36, y0 + 4.84, .85))]; [(lathe("ped", rounded([(0, 0), (.24, 0), (.24, .09), (.17, .15), (.16, .94), (.23, 1.0), (.23, 1.06), (0, 1.06)], .012), M.marble, 64).__setattr__("location", (s * 2.9, y0 + 10.9, 0))) for s in (-1, 1)]
     ch = crystal(M, ((.62, 0, 12), (.42, .36, 8))); hang(ch, (0, y0 + 6.2, 4.15), 1.05, M, 40); tube("chain", [(0, y0 + 6.2, 5.0), (0, y0 + 6.2, h)], .015, M.gold); fix(S["rose"], c, 0, y0 + 6.2, .9, .01)
-    C.sun("sun", 200, 33, 5.5, .6, (1, .85, .66)); [panes((s * (w + .5), (z[0] + z[1]) / 2, 2.6), (0, (z[0] + z[1]) / 2, 1.0), (1.5, 3.8), 80, (1, .93, .84) if s < 0 else (.90, .95, 1)) for z in W for s in (-1, 1)]; panes((0, y0 + .4, 3.2), (0, Yf, 1.6), (3, 2.6), 60, (1, .92, .82)); panes((0, Yf - 3.4, 4.6), (0, Yf, 2.5), (5, .5), 170, (1, .92, .82)); [panes((s * 1.2, y, 2.6), (s * w, y, 2.6), (1, 2.4), 26, (1, .90, .80)) for s in (-1, 1) for y in (y0 + 4.4, y0 + 8.0)]; panes((0, y0 + 5.4, h - .3), (0, y0 + 6.5, 0), (3.5, 8), 40, (1, .94, .86)); [panes((s * 2.4, y0 + 6, h - 1.0), (s * .6, y0 + 6, h + 2), (.6, 9), 60, (1, .86, .66)) for s in (-1, 1)]
+    C.sun("sun", 200, 33, 4.6, .6, (1, .85, .66)); [panes((s * (w + .5), (z[0] + z[1]) / 2, 2.6), (0, (z[0] + z[1]) / 2, 1.0), (1.5, 3.8), 80, (1, .93, .84) if s < 0 else (.90, .95, 1)) for z in W for s in (-1, 1)]; panes((0, y0 + .4, 3.2), (0, Yf, 1.6), (3, 2.6), 60, (1, .92, .82)); panes((0, Yf - 3.4, 4.6), (0, Yf, 2.5), (5, .5), 170, (1, .92, .82)); [panes((s * 1.2, y, 2.6), (s * w, y, 2.6), (1, 2.4), 26, (1, .90, .80)) for s in (-1, 1) for y in (y0 + 4.4, y0 + 8.0)]; panes((0, y0 + 5.4, h - .3), (0, y0 + 6.5, 0), (3.5, 8), 40, (1, .94, .86)); [panes((s * 2.4, y0 + 6, h - 1.0), (s * .6, y0 + 6, h + 2), (.6, 9), 60, (1, .86, .66)) for s in (-1, 1)]
+
+
+def fitting(M, S):
+    """an empty studio, to judge the suit by: front, turned, back"""
+    K = Cloths(M); g = principled("paper", (.42, .40, .38), .9)[0]; mesh("sweep", [(-9, -9, 0), (9, -9, 0), (9, 3, 0), (-9, 3, 0), (9, 3.4, .4), (-9, 3.4, .4), (9, 3.4, 9), (-9, 3.4, 9)], [(0, 1, 2, 3), (3, 2, 4, 5), (5, 4, 6, 7)], g, None, False)
+    [suit(M, K, (x, 0, 0), t, form=x < .5) for x, t in ((-.86, 0), (0, 38), (.86, 180))]; panes((-3.2, -3.4, 3.6), (0, 0, 1.0), (1.6, 2.4), 260, (1, .95, .90)); panes((3.6, 1.4, 2.8), (0, 0, 1.1), (.8, 2.6), 240, (.88, .93, 1)); panes((-3.6, 1.6, 2.6), (0, 0, 1.1), (.6, 2.6), 170, (1, .95, .90)); panes((1.5, -4.5, 1.6), (0, 0, 1), (2, 2), 60, (1, 1, 1))
 
 
 def garden(M, S):
@@ -237,24 +227,24 @@ def garden(M, S):
 
 
 def joined_o(L): me = joined(L); return again(me, (0, 0, 0))
-def _globe(M): m, n, l, b = principled("globe", (.05, .16, .22), .3); tc = n.new("ShaderNodeTexCoord"); r = n.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "CONSTANT"; r.color_ramp.elements[0].color = (.03, .13, .20, 1); r.color_ramp.elements[1].color = (.48, .30, .12, 1); r.color_ramp.elements[1].position = .52; l.new(noise(n, l, 1.4, 9, tc.outputs["Normal"], 0, 1), r.inputs[0]); l.new(r.outputs[0], b.inputs["Base Color"]); b.inputs["Coat Weight"].default_value = .8; return m
 
 
 CLOTH = os.path.join(OUT, "cloth"); os.makedirs(CLOTH, exist_ok=True)
-SKY_ = {"hall": (NOON, 1.3), "gallery": (NOON, 1.3), "chapel": (LATE, 1.2), "orangery": (AMBER, 1.0), "banquet": (DUSK, .55), "ballroom": (NIGHT, .9), "library": (NIGHT, .8), "suite": (NOON, 1.3), "garden": (NIGHT, 1.0)}
-FACE = {"hall": (.012, .050, .24), "gallery": (.24, .006, .016), "chapel": (.80, .74, .64), "orangery": (.030, .15, .085), "banquet": (.006, .055, .080), "ballroom": (.018, .030, .15), "library": (.010, .070, .038), "suite": (.62, .27, .25)}
-BUILD = {f.__name__: f for f in (hall, gallery, chapel, orangery, banquet, ballroom, library, suite, garden)}
+SKY_ = {"fitting": (NOON, .25), "hall": (NOON, 1.3), "gallery": (NOON, 1.3), "chapel": (LATE, 1.2), "orangery": (AMBER, 1.0), "banquet": (DUSK, .55), "ballroom": (NIGHT, .9), "suite": (NOON, 1.3), "garden": (NIGHT, 1.0)}
+FACE = {"hall": (.012, .050, .24), "gallery": (.24, .006, .016), "chapel": (.80, .74, .64), "orangery": (.030, .15, .085), "banquet": (.006, .055, .080), "ballroom": (.018, .030, .15), "suite": (.62, .27, .25)}
+BUILD = {f.__name__: f for f in (hall, gallery, chapel, orangery, banquet, ballroom, suite, garden, fitting)}
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); kind, room, shape = WHAT.split("-"); wide = shape == "wide"; size = (1216, 684) if wide else (684, 1216); reset(*((size[0] // 2, size[1] // 2, 40) if TEST else (*size, 96))); sc = bpy.context.scene; c_ = sc.cycles; c_.max_bounces = 7; c_.diffuse_bounces = 4; c_.glossy_bounces = 4; c_.transmission_bounces = 5; c_.transparent_max_bounces = 12; c_.adaptive_threshold = .05; c_.use_light_tree = True; c_.sample_clamp_indirect = 6; c_.caustics_reflective = c_.caustics_refractive = False
     grade(*SKY_[room]); M = Mats(); c_.transmission_bounces = c_.max_bounces = 16 if room == "orangery" else 7; S = scrolls(M); BUILD[room](M, S); PAIR = "pair" in ARGS
-    if PAIR: K = Cloths(M); pair(M, K, CLOTH, *{"chapel": ((0, 44.3, .012), 180, "altar"), "ballroom": ((0, 87.2, 0), 25, "dance"), "garden": ((0, -.75, 0), 180, "altar")}[room])
+    if PAIR: K = Cloths(M); pair(M, K, CLOTH, *{"chapel": ((0, 56.8, .012), 180, "altar"), "ballroom": ((0, 99.7, 0), next((float(a[4:]) for a in ARGS if a.startswith("turn")), 215), "dance"), "garden": ((0, -.75, 0), 180, "altar")}[room])
     if PAIR and room == "garden": panes((-3.2, -5.6, 3.4), (.2, -.6, 1.0), (1.2, 1.2), 150, (1, .80, .60)); panes((3.4, -4.2, 2.6), (.2, -.8, .9), (1, 1.4), 70, (.62, .72, 1)); [glow_at((x, .15, .9), 30, (1, .72, .44), .1) for x in (-1.3, 1.5)]
     if room == "garden": cam = camera((0, -3.7 - 2.6 * PAIR, 2.05 - .25 * PAIR), (0, 40, 9.4 if not wide else 7.0), 25 if not wide else 21)
+    elif room == "fitting": cam = camera((0, -4.4, 1.25), (0, 0, .92), 44) if not NUMS else camera((0, -4.4, 1.55), ((0, .0, 1.32) if NUMS[0] == 1 else (-.86, 0, 1.32)), 120)
     else:
-        y0, y1, w, h = ROOMS[room]; D = doors(y1 - .3, M, M.lacquer("face", FACE[room]), S, M.walnut if room == "library" else None); swing(D, 0); box("beyond", (4, .1, 5), (0, y1 + .2, 2.4), M.shade, .01)
+        y0, y1, w, h = ROOMS[room]; D = doors(y1 - .3, M, M.lacquer("face", FACE[room]), S); swing(D, 0); box("beyond", (4, .1, 5), (0, y1 + .2, 2.4), M.shade, .01)
         y = y0 + (NUMS[0] / 10 if NUMS else 1.0); cam = camera((0, y, 1.72), (0, y + 10, 1.72 + (1.55 if not wide else .9)), 20 if wide else 25); 
     cam.data.clip_end = 9000; shown(); f = os.path.join(OUT, WHAT + ("-%d" % NUMS[0] if NUMS else "") + ("-pair" if PAIR else "") + ("-test" if TEST else "")); render_still(f + ".png"); I.AFTER.clear(); rich(1.12, 1.10); im = Image.open(f + ".png")
-    for g in I.AFTER + ([bloom()] if room in ("garden", "ballroom", "banquet", "library") else []): im = g(im)
+    for g in I.AFTER + ([bloom()] if room in ("garden", "ballroom", "banquet") else []): im = g(im)
     im.convert("RGB").save(f + ".jpg", quality=93)
