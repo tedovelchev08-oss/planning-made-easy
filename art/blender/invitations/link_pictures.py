@@ -28,8 +28,7 @@ def palm_springs(): return times(crop(op("motel/on-wide.jpg").convert("RGB"), 60
 def tide(): i = op("tide/shore-wide.jpg").convert("RGB"); w = i.width * .74; return times(crop(i, i.width * .10, i.height - w * 630 / 1200, w), .94)
 def shore_dinner():
     i = Image.open(os.path.join(OUT, "../../designs/shore-dinner/assets/end-tall-lit.webp")).convert("RGB"); return times(crop(i, 0, i.height * .168, i.width), .92)
-def riviera():
-    i = op("trip/open-wide/000.jpg").convert("RGB"); k = 1200 / i.width; i = i.resize((1200, round(i.height * k)), Image.LANCZOS); s = Image.new("RGB", (1200, 630)); s.paste(i.resize((1200, 250), Image.LANCZOS, box=(0, 0, 1200, 130)), (0, 0)); s.paste(i.crop((0, 130, 1200, 510)), (0, 250)); return times(s, (.86, .90, .92))
+def riviera(): i = op("yacht/open-wide/000.jpg").convert("RGB"); return times(crop(i, i.width * .19, i.height * .28, i.width * .6), .72)
 def amalfi():
     p = op("lemons/dish-0.png").convert("RGBA"); a = np.asarray(p, float).copy(); a[..., :3] *= (1.09, 1.07, 1.02); p = Image.fromarray(a.clip(0, 255).astype(np.uint8)).resize((1920, 1920), Image.LANCZOS)
     l = times(op("lemons/linen.png").convert("RGB").resize((1200, 1200), Image.LANCZOS), (1.16, 1.11, 1.05)).crop((0, 0, 1200, 630)); l.paste(p, (600 - round(.502 * 1920), 315 - round(.498 * 1920)), p); return l
