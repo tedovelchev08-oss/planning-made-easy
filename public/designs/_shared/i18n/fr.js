@@ -833,5 +833,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "The bells will miss you": "Vous manquerez aux cloches",
   "Ring it out": "Faire sonner",
   "We heard you. See you there.": "Nous vous avons entendus. À très vite.",
-  "Ring a bell first, or tell us you can’t be there.": "Faites d’abord sonner une cloche, ou dites-nous que vous ne pourrez pas être là."
+  "Ring a bell first, or tell us you can’t be there.": "Faites d’abord sonner une cloche, ou dites-nous que vous ne pourrez pas être là.",
+  // --- Jackpot ---
+  "Luck had nothing to do with it.": "La chance n’y est pour rien.",
+  "Lucky shots": "Coups de chance",
+  "Are you in?": "Vous en êtes ?",
+  "Coin {n}": "Pièce {n}",
+  "Turn a coin for each of you who is coming": "Retournez une pièce pour chacun de vous qui vient",
+  "Turn the coin to say yes": "Retournez la pièce pour dire oui",
+  "The table won’t be the same without you": "La table ne sera pas la même sans vous",
+  "Pull the lever": "Tirez le levier",
+  "Jackpot": "Jackpot",
+  "You’re in. See you there.": "Vous en êtes. À très vite.",
+  "Turn a coin first, or tell us you can’t be there.": "Retournez d’abord une pièce, ou dites-nous que vous ne pourrez pas être là."
 };

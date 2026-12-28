@@ -60,6 +60,8 @@ export interface Look {
   quietEyebrow?: boolean;
   /** how far above the middle the words sit, for a picture whose calm part is its upper half */
   lift?: number;
+  /** how wide the words may run, when the picture has something at its sides */
+  room?: number;
   names: Type;
   label: Type;
 }
@@ -86,6 +88,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   wildflower: look({ ground: "#1f6fd0", image: "wildflower", ink: "#ffffff", accent: "#fff3b0", names: { font: "Prata" }, label: { font: "Outfit" } }),
   rosewater: look({ ground: "#2a1466", image: "rosewater", lift: 90, ink: "#ffffff", accent: "#ffd9a6", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost" } }),
   aegean: look({ ground: "#0b5fc4", image: "aegean", lift: 90, ink: "#ffffff", accent: "#ffffff", names: { font: "Marcellus" }, label: { font: "Albert Sans" } }),
+  jackpot: look({ ground: "#8e0a18", image: "jackpot", room: 860, ink: "#a80d1c", accent: "#a66a12", names: { font: "Gloock" }, label: { font: "Outfit" } }),
   undersea: look({ ground: "#1b7f92", image: "undersea", ink: "#fbffff", accent: "#e2fffb", names: { font: "Marcellus" }, label: { font: "Marcellus" } }),
   "shore-dinner": look({ ground: "#6b3f63", image: "shore-dinner", lift: 96, ink: "#fff4e4", accent: "#ffdba4", names: { font: "Libre Caslon Text", italic: true }, label: { font: "Karla", weight: 500 } }),
   amalfi: look({ ground: "#efe9dc", image: "amalfi", ink: "#143a78", accent: "#1f55a6", names: { font: "DM Serif Display" }, label: { font: "EB Garamond", italic: true } }),
@@ -183,7 +186,7 @@ export function nameSizes(words: Pick<Words, "first" | "second">, width: number,
 
 /** the element tree Satori draws (positioned layers paint over the rest, as in a browser: the words are positioned too); `image` is the background as a data: address, when the design has one */
 export function previewTree(lk: Look, words: Words, image?: string): Node {
-  const width = lk.card ? 720 : 1000;
+  const width = lk.card ? 720 : (lk.room ?? 1000);
   const sizes = nameSizes(words, width, !!lk.names.caps);
   const names = typeStyle(lk.names);
   const label = typeStyle(lk.label);

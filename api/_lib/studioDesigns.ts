@@ -430,6 +430,22 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
+  {
+    id: "jackpot", name: "Jackpot", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever",
+    placeholder: { from: "#C4101F", to: "#F3E8CE", ink: "#8E0A18" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "What were the odds?" },
+        { key: "closingLine", label: "The last line", max: 60, placeholder: "Luck had nothing to do with it.", fallback: "Luck had nothing to do with it." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
   { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a painted tile in your wall for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {

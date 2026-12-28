@@ -1015,6 +1015,7 @@ const text: Record<string, string> = {
   "ld.shelf.wildflower": "un día en un prado silvestre",
   "ld.shelf.rosewater": "una rosa se abre mientras amanece",
   "ld.shelf.aegean": "un pueblo blanco, del mediodía a las ventanas encendidas",
+  "ld.shelf.jackpot": "una gran tragaperras que se detiene en vosotros dos",
   "ld.shelf.undersea": "vuestros nombres, en luz bajo el agua",
   "ld.shelf.shore-dinner": "vuestros nombres, bordados a la luz de las velas",
   "ld.shelf.tide": "vuestros nombres, dejados por una ola",
@@ -1300,6 +1301,9 @@ const text: Record<string, string> = {
   "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Una campana suena sobre un pueblo blanco junto al mar: los invitados bajan entre sus casas con vuestras palabras pintadas en las paredes, la luz pasa del mediodía al atardecer y a las ventanas encendidas con las horas de vuestro día, y responden tocando una campana por cada uno",
   "sd.It began on a white terrace.": "Empezó en una terraza blanca.",
   "sd.Until the bells ring.": "Hasta que suenen las campanas.",
+  "sd.A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever": "Se enciende un corazón de neón, los rodillos de una gran tragaperras vuelan y se paran en vuestros nombres: al desplazarse giran hasta cada hora de vuestro día mientras la sala cambia de color, y los invitados responden dando la vuelta a una moneda por cada uno y tirando de la palanca",
+  "sd.What were the odds?": "¿Qué probabilidades había?",
+  "sd.Luck had nothing to do with it.": "La suerte no tuvo nada que ver.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "¿Qué te gustaría beber?",
   "drink.sparkling": "Vino espumoso",

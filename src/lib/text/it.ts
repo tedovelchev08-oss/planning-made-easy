@@ -1015,6 +1015,7 @@ const text: Record<string, string> = {
   "ld.shelf.wildflower": "un giorno in un prato fiorito",
   "ld.shelf.rosewater": "una rosa si apre mentre si fa mattino",
   "ld.shelf.aegean": "un villaggio bianco, da mezzogiorno alle finestre accese",
+  "ld.shelf.jackpot": "una grande slot machine che si ferma su voi due",
   "ld.shelf.undersea": "i vostri nomi, in luce sott’acqua",
   "ld.shelf.shore-dinner": "i vostri nomi, ricamati a lume di candela",
   "ld.shelf.tide": "i vostri nomi, lasciati da un’onda",
@@ -1300,6 +1301,9 @@ const text: Record<string, string> = {
   "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Una campana suona sopra un villaggio bianco sul mare: gli invitati scendono tra le case con le vostre parole dipinte sui muri, la luce passa da mezzogiorno al tramonto alle finestre accese con le ore del vostro giorno, e rispondono suonando una campana per ognuno di loro",
   "sd.It began on a white terrace.": "Tutto è iniziato su una terrazza bianca.",
   "sd.Until the bells ring.": "Finché non suoneranno le campane.",
+  "sd.A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever": "Un cuore al neon si accende, i rulli di una grande slot machine volano e si fermano sui vostri nomi: scorrendo girano fino a ogni ora del vostro giorno mentre la sala cambia colore, e gli invitati rispondono girando una moneta per ognuno di loro e tirando la leva",
+  "sd.What were the odds?": "Quante probabilità c’erano?",
+  "sd.Luck had nothing to do with it.": "La fortuna non c’entra.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Cosa ti piacerebbe bere?",
   "drink.sparkling": "Bollicine",

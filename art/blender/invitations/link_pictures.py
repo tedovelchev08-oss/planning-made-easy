@@ -50,6 +50,9 @@ def rosewater():
 def aegean():
     """the chapel and its bell over the sea at noon, the sky deeper behind the names"""
     o = Image.open(os.path.join(OUT, "../../designs/aegean/assets/first-wide.webp")).convert("RGB").resize((1200, 675), Image.LANCZOS); i = Image.new("RGB", (1200, 630)); i.paste(o, (0, 130)); i.paste(o.crop((0, 0, 1200, 130)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0)); a = np.asarray(i, np.float32); y = np.mgrid[0:630, 0:1200][0]; g = (np.clip((400 - y) / 120, 0, 1) * .62)[..., None]; return Image.fromarray((a * (1 - g) + np.array((4, 66, 176)) * g).astype(np.uint8))
-for f in (aegean, rosewater, wildflower, passage, starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
+def jackpot():
+    """one window of the machine, its bulbs lit, the names on the ivory"""
+    return Image.open(os.path.join(R, "jackpot/link.jpg")).convert("RGB").resize((1200, 630), Image.LANCZOS)
+for f in (jackpot, aegean, rosewater, wildflower, passage, starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
     n = f.__name__.replace("_", "-")
     if not ONLY or n in ONLY: f().save(os.path.join(OUT, n + ".jpg"), quality=88); print(n)

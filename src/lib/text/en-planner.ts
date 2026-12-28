@@ -635,6 +635,9 @@ const text: Record<string, string> = {
   "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them",
   "sd.It began on a white terrace.": "It began on a white terrace.",
   "sd.Until the bells ring.": "Until the bells ring.",
+  "sd.A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever": "A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever",
+  "sd.What were the odds?": "What were the odds?",
+  "sd.Luck had nothing to do with it.": "Luck had nothing to do with it.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "What would you like to drink?",
   "drink.sparkling": "Sparkling wine",

@@ -561,6 +561,7 @@ const text: Record<string, string> = {
   "ld.shelf.wildflower": "one day in a wild meadow",
   "ld.shelf.rosewater": "a rose opens as the night turns to morning",
   "ld.shelf.aegean": "a white village from noon to lit windows",
+  "ld.shelf.jackpot": "a great slot machine that lands on you two",
   "ld.shelf.undersea": "your names, in light under water",
   "ld.shelf.shore-dinner": "your names, sewn by candlelight",
   "ld.shelf.tide": "your names, left by a wave",

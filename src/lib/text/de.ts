@@ -1015,6 +1015,7 @@ const text: Record<string, string> = {
   "ld.shelf.wildflower": "ein Tag auf der Blumenwiese",
   "ld.shelf.rosewater": "eine Rose öffnet sich, während es Morgen wird",
   "ld.shelf.aegean": "ein weißes Dorf vom Mittag bis zu hellen Fenstern",
+  "ld.shelf.jackpot": "ein großer Spielautomat, der bei Ihnen beiden stehen bleibt",
   "ld.shelf.undersea": "Ihre Namen, als Licht unter Wasser",
   "ld.shelf.shore-dinner": "Ihre Namen, bei Kerzenlicht gestickt",
   "ld.shelf.tide": "Ihre Namen, von einer Welle freigelegt",
@@ -1300,6 +1301,9 @@ const text: Record<string, string> = {
   "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Eine Glocke läutet über einem weißen Dorf am Meer: Die Gäste gehen zwischen den Häusern hinab, Ihre Worte stehen gemalt an den Wänden, das Licht wandert mit den Stunden Ihres Tages vom Mittag zum Sonnenuntergang und zu hellen Fenstern, und sie antworten, indem sie für jeden eine Glocke läuten",
   "sd.It began on a white terrace.": "Es begann auf einer weißen Terrasse.",
   "sd.Until the bells ring.": "Bis die Glocken läuten.",
+  "sd.A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever": "Ein Neonherz geht an, die Walzen eines großen Spielautomaten fliegen und bleiben bei Ihren Namen stehen: Beim Scrollen drehen sie sich weiter zu jeder Stunde Ihres Tages, der Saal wechselt die Farbe, und die Gäste antworten, indem sie für jeden eine Münze umdrehen und den Hebel ziehen",
+  "sd.What were the odds?": "Wie standen die Chancen?",
+  "sd.Luck had nothing to do with it.": "Mit Glück hatte das nichts zu tun.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Was möchten Sie trinken?",
   "drink.sparkling": "Sekt",

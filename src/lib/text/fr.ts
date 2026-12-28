@@ -1015,6 +1015,7 @@ const text: Record<string, string> = {
   "ld.shelf.wildflower": "une journée dans une prairie",
   "ld.shelf.rosewater": "une rose s’ouvre quand la nuit devient matin",
   "ld.shelf.aegean": "un village blanc, de midi aux fenêtres allumées",
+  "ld.shelf.jackpot": "une grande machine à sous qui tombe sur vous deux",
   "ld.shelf.undersea": "vos noms, en lumière sous l’eau",
   "ld.shelf.shore-dinner": "vos noms, brodés à la lueur des bougies",
   "ld.shelf.tide": "vos noms, laissés par une vague",
@@ -1300,6 +1301,9 @@ const text: Record<string, string> = {
   "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Une cloche sonne au-dessus d’un village blanc au bord de la mer : les invités descendent entre les maisons, vos mots peints sur les murs, la lumière passe de midi au couchant puis aux fenêtres allumées au fil des heures de votre journée, et ils répondent en faisant sonner une cloche pour chacun d’eux",
   "sd.It began on a white terrace.": "Tout a commencé sur une terrasse blanche.",
   "sd.Until the bells ring.": "Jusqu’à ce que sonnent les cloches.",
+  "sd.A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever": "Un cœur de néon s’allume, les rouleaux d’une grande machine à sous filent et s’arrêtent sur vos noms : en faisant défiler, ils tournent jusqu’à chaque heure de votre journée tandis que la salle change de couleur, et les invités répondent en retournant une pièce pour chacun d’eux puis en tirant le levier",
+  "sd.What were the odds?": "Quelles étaient les chances ?",
+  "sd.Luck had nothing to do with it.": "La chance n’y est pour rien.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Qu’aimeriez-vous boire ?",
   "drink.sparkling": "Vin pétillant",
