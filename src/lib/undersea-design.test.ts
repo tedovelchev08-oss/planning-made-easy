@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { $, couple, renderDesign, sends, texts } from "../test/studioPage";
+import { $, couple, renderDesign, texts } from "../test/studioPage";
 
 /** Under the Surface on Twofold: the real page, its own script and the shared plumbing (_shared/kit.js) */
 const render = (over: Record<string, unknown> = {}) => renderDesign("undersea", "luma-undersea.js", { ...couple, ...over });
