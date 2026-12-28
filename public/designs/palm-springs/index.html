@@ -6,27 +6,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>You&rsquo;re Invited</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2a2440">
+<meta name="theme-color" content="#1d0b33">
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="springs.css?v=5">
+<link rel="stylesheet" href="springs.css?v=9">
 <style>
-  html.luma-loading { background: #1c1830; }
+  html.luma-loading { background: #1d0b33; }
   html.luma-loading body { visibility: hidden; }
-  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #231d3a; color: #ffe3c4; font-family: 'Cormorant Garamond', Georgia, serif; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #1d0b33; color: #ffe9f2; font-family: 'Cormorant Garamond', Georgia, serif; }
   .luma-notice h1 { font-size: 38px; font-weight: 400; font-style: italic; margin: 0; }
   .luma-notice p { font-size: 20px; max-width: 30rem; margin: 0; }
-  .luma-notice a { margin-top: 8px; color: #ffe3c4; font-size: 19px; }
+  .luma-notice a { margin-top: 8px; color: #ffe9f2; font-size: 19px; }
   .luma-check:empty { display: none; }
 </style>
 </head>
 <body>
 <!-- ============================================================
-     PALM SPRINGS · the sign comes on
-     A motel at blue hour (Blender: art/blender/invitations/neon_motel.py).
-     Its sign is rendered empty; the names are bent out of neon tube by the page
-     (_shared/neon.js), so any name can hang there.
+     PALM SPRINGS · the ocean strip
+     An ocean drive after the rain (Blender: art/blender/invitations/ocean_strip.py).
+     Every sign in it is rendered empty; the names and the hours are bent out of
+     neon tube by the page (_shared/neon.js), so anyone's can hang there.
 ============================================================ -->
 <div class="tab" id="tab">
   <button type="button" id="tabBtn" aria-expanded="false" aria-controls="rooms"><span id="tabWord"></span></button>
@@ -36,18 +36,20 @@
 <main id="main">
   <section id="hero">
     <div class="plate" id="plate">
-      <img class="off" id="offImg" alt=""><img class="on" id="onImg" alt=""><video id="loop" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+      <img class="off" id="offImg" alt=""><img class="on" id="onImg" alt=""><video id="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <h1 class="sign" id="sign"><span class="nm one" data-edit="partner1"></span><i class="and">&amp;</i><span class="nm two" data-edit="partner2"></span></h1>
       <p class="board" id="board" data-fact="date"></p>
     </div>
-    <div class="pooltext"><p id="inviteAbove" data-edit="inviteAbove" data-edit-label="Above your names"></p><p id="inviteLine" data-edit="inviteLine" data-edit-label="Under your names"></p></div>
+    <div class="under"><p id="inviteAbove" data-edit="inviteAbove" data-edit-label="Above your names"></p><p id="inviteLine" data-edit="inviteLine" data-edit-label="Under your names"></p></div>
     <button type="button" class="skip" id="introSkip">Skip</button>
   </section>
 
   <section id="the-day" data-name="The day">
     <h2 class="away">The day</h2>
-    <div class="arrow rise"><img src="assets/arrow.webp" alt=""><div class="letters"><p data-fact="week"></p><p class="num" data-fact="day"></p><p><span data-fact="month"></span> <span data-fact="year"></span></p></div></div>
-    <div class="place">
+    <div class="bay"><img id="bayImg" alt="" loading="lazy">
+      <div class="when"><p class="week" data-fact="week"></p><p class="num" id="num" data-fact="day"></p><p class="month"><span data-fact="month"></span> <span data-fact="year"></span></p></div>
+    </div>
+    <div class="place rise">
       <h3 id="dayVenue" data-edit="venueName"></h3>
       <p id="dayAddr" data-edit="venueAddress"></p><p data-fact="time"></p><p class="dress" data-fact="dress"></p>
       <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p>
@@ -63,9 +65,13 @@
     </div>
   </section>
 
-  <section id="schedule" data-name="The doors">
+  <section id="schedule" data-name="The strip">
     <h2 class="tube" id="scheduleHeading" data-edit="scheduleHeading" data-edit-label="Schedule heading"></h2>
-    <ol id="tlItems" tabindex="0" aria-label="The order of the day"></ol>
+    <div class="cruise" id="cruise"><div class="view" id="view">
+      <ol id="tlItems" aria-label="The order of the day"></ol>
+      <div class="car" id="car" aria-hidden="true"><img src="assets/side.webp" alt=""></div>
+      <div class="trees" id="trees" aria-hidden="true"></div>
+    </div></div>
   </section>
 
   <section id="gallery" data-name="Photographs">
@@ -74,7 +80,7 @@
   </section>
 
   <section id="rsvp" data-name="Your reply">
-    <h2 class="tube" id="replyHead">Take your key</h2>
+    <h2 class="tube" id="replyHead">Hop in</h2>
     <p class="by" data-fact="by"></p>
     <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
       <input type="hidden" name="form-name" value="rsvp">
@@ -85,14 +91,12 @@
         <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
         <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
       </div></div>
-      <p class="say" id="say" aria-live="polite"></p>
-      <div class="rack"><img src="assets/rack.webp" alt="" loading="lazy"><div id="keys" role="group" aria-label="How many of you"></div></div>
-      <div class="hand" id="hand" aria-hidden="true"></div>
+      <div class="road"><div class="ride" id="ride"><i class="beam" aria-hidden="true"></i><img src="assets/car.webp" alt="" loading="lazy"><p class="say" id="say" aria-live="polite"></p><div id="seats" role="group" aria-label="How many of you"></div></div></div>
       <div id="others"></div>
-      <button type="button" class="vacancy" id="vacancy" aria-pressed="false"><span class="lamp" data-tf-art aria-hidden="true"><b class="no">NO</b> <b>VACANCY</b></span><em id="vacancySay"></em></button>
+      <button type="button" class="without" id="without" aria-pressed="false"></button>
       <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
       <p class="err" id="rsvp-error" role="alert"></p>
-      <button type="submit" class="bell" id="rsvpSubmit"><img src="assets/bell.webp" alt="" loading="lazy"><span id="bellSay"></span></button>
+      <button type="submit" class="starter" id="rsvpSubmit"><img src="assets/starter.webp" alt="" loading="lazy"><span id="startSay"></span></button>
     </form>
     <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
   </section>
@@ -110,6 +114,6 @@
 <script src="../_shared/luma-bridge.js?v=31"></script>
 <script src="../_shared/kit.js?v=2"></script>
 <script src="../_shared/neon.js?v=1"></script>
-<script src="luma-springs.js?v=5"></script>
+<script src="luma-springs.js?v=9"></script>
 </body>
 </html>

@@ -101,8 +101,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "riviera", name: "Riviera", plan: "luxe", motif: "frame",
-    blurb: "A suitcase opens above the sea, your names on the travel poster inside its lid; then a first-class ticket, a postcard to turn over, a passport stamped at every stop, and a case for each guest who says yes",
-    placeholder: { from: "#5B86A8", to: "#D9CAB4", ink: "#FFF3DA" },
+    blurb: "A hand-made case opens on the deck of a boat, your names on the travel poster in its lid; then clear blue water, a lifebuoy with your date, a launch that sails your guests from hour to hour, and a leather label tied on for each guest who says yes",
+    placeholder: { from: "#7FB4CC", to: "#C4703F", ink: "#FFF3DA" },
     tracks: [
       { id: "gnossienne", name: "Gnossienne No. 1", composer: "Satie" },
       { id: "clairdelune", name: "Clair de lune", composer: "Debussy" },
@@ -290,8 +290,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {
     id: "palm-springs", name: "Palm Springs", plan: "luxe", motif: "frame", heroPlaceholder: "design",
-    blurb: "A motel at blue hour: the sign buzzes, flickers and lights up with your names in neon, a door opens for every moment of the day, and guests reply by taking a key off the rack",
-    placeholder: { from: "#8A7BA6", to: "#3C2B41", ink: "#FFE3C4" },
+    blurb: "An ocean drive at sundown: your names catch in neon over the wet road, a pink convertible cruises past a hotel for every hour of the day, and guests reply by taking a seat in it",
+    placeholder: { from: "#D83C86", to: "#2A0B4A", ink: "#FFE9F2" },
     tracks: [],
     extras: {
       photos: [],

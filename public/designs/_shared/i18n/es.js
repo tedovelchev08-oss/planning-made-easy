@@ -668,5 +668,29 @@ window.TWOFOLD_DESIGN_TEXT = {
   "There’s a place for you here": "Aquí hay sitio para ti",
   "What’s on the menu": "Qué hay en el menú",
   "Your place": "Tu sitio",
-  "Your place is laid": "Tu plato está puesto"
+  "Your place is laid": "Tu plato está puesto",
+  // --- Palm Springs, the strip ---
+  "Hop in": "Subid",
+  "The strip": "El paseo",
+  "Seat {n}": "Asiento {n}",
+  "Can’t make it? Drive on without me.": "¿No puedes venir? Seguid sin mí.",
+  "We’ll keep your seat warm": "Te guardaremos el sitio",
+  "Tap a seat for each of you who is coming": "Toca un asiento por cada persona que venga",
+  "Tap a seat to say yes": "Toca un asiento para decir que sí",
+  "Start the engine": "Arranca el motor",
+  "Tap a seat first, or let us drive on without you.": "Toca primero un asiento, o déjanos seguir sin ti.",
+  "You’re in. See you on the strip.": "Estás dentro. Nos vemos en el paseo.",
+  // --- Riviera, the suitcase at sea ---
+  "A stop for every hour": "Una escala para cada hora",
+  "Through the portholes": "Por los ojos de buey",
+  "Coming aboard?": "¿Subes a bordo?",
+  "Sound the horn": "Tocar la bocina",
+  "Label {n}": "Etiqueta {n}",
+  "Can’t come? We’ll send you a postcard.": "¿No puedes venir? Te enviaremos una postal.",
+  "We’ll write from the sea": "Te escribiremos desde el mar",
+  "Tie on a label for each of you who is coming": "Ata una etiqueta por cada persona que venga",
+  "Tie on your label to say yes": "Ata tu etiqueta para decir que sí",
+  "Bon voyage": "Buen viaje",
+  "Tie on a label first, or tell us you can’t come.": "Ata primero una etiqueta, o dinos que no puedes venir.",
+  "Your place aboard is kept. See you there.": "Tu sitio a bordo está reservado. Nos vemos allí."
 };

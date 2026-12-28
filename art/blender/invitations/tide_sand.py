@@ -23,7 +23,7 @@ def damp():
     at(1.62, 1); return m, at
 
 
-def sea(kx, ky, reach=34, wide=14, breaker=True):
+def sea(kx, ky, reach=34, wide=14, breaker=True, clear=False):
     """the sheet of water: a thin running edge of foam, lace behind it, a breaker further out. at(front, t, rush) bends the mesh"""
     wm, n, l, b = principled("sea", (.02, .10, .12), .05); b.inputs["IOR"].default_value = 1.33; an = n.new("ShaderNodeVertexColor"); an.layer_name = "foam"; sp = n.new("ShaderNodeSeparateColor"); l.new(an.outputs["Color"], sp.inputs[0]); po = n.new("ShaderNodeAttribute"); po.attribute_name = "flow"
     def math_(op, a, c=None, d=None, clamp=False):
@@ -37,8 +37,10 @@ def sea(kx, ky, reach=34, wide=14, breaker=True):
     for sc_, w_ in ((7, .9), (19, .60), (47, .42), (110, .22)):                                                  # froth: bubbles pull it into nets, small ones inside large ones
         v = n.new("ShaderNodeTexVoronoi"); v.feature = "DISTANCE_TO_EDGE"; v.voronoi_dimensions = "2D"; v.inputs["Scale"].default_value = sc_; l.new(mv.outputs[0], v.inputs["Vector"]); w = math_("SUBTRACT", w_, math_("MULTIPLY", v.outputs["Distance"], 3.2 * w_ if sc_ < 10 else 2.2 * w_)); lace = w if lace is None else math_("ADD", lace, w)
     foam = math_("MULTIPLY", math_("SUBTRACT", math_("ADD", math_("MULTIPLY", lace, .60), math_("MULTIPLY", sp.outputs["Red"], 1.05)), 1.10), 2.6, clamp=True); foam = math_("MULTIPLY", foam, math_("MULTIPLY", sp.outputs["Red"], 3.0, clamp=True))
-    dp = n.new("ShaderNodeMix"); dp.data_type = "RGBA"; l.new(sp.outputs["Green"], dp.inputs["Factor"]); dp.inputs["A"].default_value = (.93, .86, .76, 1); dp.inputs["B"].default_value = (.09, .22, .23, 1); mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(foam, mx.inputs["Factor"]); l.new(dp.outputs["Result"], mx.inputs["A"]); mx.inputs["B"].default_value = (.96, .94, .91, 1); l.new(mx.outputs["Result"], b.inputs["Base Color"])
-    l.new(math_("MULTIPLY", math_("SUBTRACT", 1.0, foam, clamp=True), math_("SUBTRACT", .97, math_("MULTIPLY", sp.outputs["Green"], .30))), b.inputs["Transmission Weight"]); l.new(math_("MULTIPLY_ADD", foam, .8, .04), b.inputs["Roughness"]); bump_from(n, l, b, foam, .5, .006)
+    dp = n.new("ShaderNodeMix"); dp.data_type = "RGBA"; l.new(sp.outputs["Green"], dp.inputs["Factor"]); dp.inputs["A"].default_value = (.93, .86, .76, 1); dp.inputs["B"].default_value = (.0, .30, .31, 1) if clear else (.09, .22, .23, 1); mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(foam, mx.inputs["Factor"]); l.new(dp.outputs["Result"], mx.inputs["A"]); mx.inputs["B"].default_value = (1.0, .97, .90, 1) if clear else (.96, .94, .91, 1); l.new(mx.outputs["Result"], b.inputs["Base Color"])
+    l.new(math_("MULTIPLY", math_("SUBTRACT", 1.0, foam, clamp=True), math_("SUBTRACT", .97, math_("MULTIPLY", sp.outputs["Green"], .62 if clear else .30))), b.inputs["Transmission Weight"]); l.new(math_("MULTIPLY_ADD", foam, .8, .04), b.inputs["Roughness"]); bump_from(n, l, b, foam, .5, .006)
+    if clear:                                                                       # daylight comes back out of deep clear water: it has a colour of its own, not only the sky's
+        b.inputs["IOR"].default_value = 1.17; b.inputs["Specular IOR Level"].default_value = .5; b.inputs["Emission Color"].default_value = (.0, .40, .40, 1); l.new(math_("MULTIPLY", math_("SUBTRACT", 1.0, foam, clamp=True), math_("MULTIPLY", sp.outputs["Green"], .17)), b.inputs["Emission Strength"])
     u, vv = np.linspace(-1, 1, kx), np.linspace(0, 1, ky); gx, gv = np.meshgrid(u, vv); gx = wide * (.22 * gx + .78 * gx ** 3); away = gv ** 2.6 * reach; NZ = [smooth_noise((ky, kx), s_, k) for s_, k in ((9, 21), (9, 31), (3, 22), (3, 32), (1.1, 23), (5, 30))]; i = np.arange(kx * ky).reshape(ky, kx); Fc = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     o = mesh("sea", np.zeros((kx * ky, 3)).tolist(), Fc.tolist(), wm, None, True, 180); ca = o.data.color_attributes.new("foam", "FLOAT_COLOR", "POINT"); fl = o.data.attributes.new("flow", "FLOAT_VECTOR", "POINT"); o.visible_shadow = False
     def at(front, t, rush):
@@ -77,15 +79,39 @@ def ground(x0, x1, y0, y1, nx, ny, m, rough=1):
     g = nx / 700; yy, xx = np.mgrid[0:ny, 0:nx]; y = y1 - yy / (ny - 1) * (y1 - y0); x = x0 + xx / (nx - 1) * (x1 - x0); z = rough * (.0022 * smooth_noise((ny, nx), 26 * g, 9) + .0010 * smooth_noise((ny, nx), 7 * g, 10) + .0006 * smooth_noise((ny, nx), 1.6, 12)) - .055 * np.clip(y - 1.5, 0, 9) ** 1.2; i = np.arange(nx * ny).reshape(ny, nx); mesh("sand", np.stack([x.ravel(), y.ravel(), z.ravel()], 1).tolist(), np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4).tolist(), m, None, True, 180)
 
 
+def glory(el, disc=1.35):
+    """a clear evening: turquoise above, gold along the sea, long thin clouds, and a great sun `el` degrees up"""
+    w = bpy.context.scene.world; n, l = w.node_tree.nodes, w.node_tree.links; bg = n["Background"]; S = Vector((0, math.cos(math.radians(el)), math.sin(math.radians(el)))); tc = n.new("ShaderNodeTexCoord"); sp = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Generated"], sp.inputs[0])
+    def op(k, a, b=None, c=None, clamp=False):
+        q = n.new("ShaderNodeMath"); q.operation = k; q.use_clamp = clamp
+        for i, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): q.inputs[i].default_value = v
+            else: l.new(v, q.inputs[i])
+        return q.outputs[0]
+    ra = n.new("ShaderNodeValToRGB"); e = ra.color_ramp.elements; stops = ((0, (1.15, .46, .13)), (.05, (1.15, .58, .24)), (.11, (.98, .66, .44)), (.19, (.36, .64, .70)), (.30, (.13, .48, .64)), (1, (.05, .26, .52)))
+    while len(e) < len(stops): e.new(.5)
+    for x, (q, c) in zip(e, stops): x.position = q; x.color = (*c, 1)
+    l.new(sp.outputs["Z"], ra.inputs["Fac"]); dt = n.new("ShaderNodeVectorMath"); dt.operation = "DOT_PRODUCT"; l.new(tc.outputs["Generated"], dt.inputs[0]); dt.inputs[1].default_value = S; d = op("MAXIMUM", dt.outputs["Value"], 0.0)
+    cm = n.new("ShaderNodeCombineXYZ"); l.new(op("MULTIPLY", sp.outputs["X"], 2.6), cm.inputs[0]); l.new(op("MULTIPLY_ADD", sp.outputs["Z"], 24.0, op("MULTIPLY", sp.outputs["X"], 1.6)), cm.inputs[1]); z = n.new("ShaderNodeTexNoise"); z.inputs["Scale"].default_value = 1.5; z.inputs["Detail"].default_value = 9; z.inputs["Distortion"].default_value = .5; l.new(cm.outputs[0], z.inputs["Vector"])
+    cloud = op("MULTIPLY", op("MULTIPLY", op("SUBTRACT", z.outputs["Fac"], .46), 5.0, None, True), op("MULTIPLY", sp.outputs["Z"], 14.0, None, True))
+    col = ra.outputs["Color"]
+    def add(k, c, fac):
+        nonlocal col
+        x = n.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = k; x.clamp_factor = False; x.clamp_result = False; l.new(fac, x.inputs["Factor"]); l.new(col, x.inputs["A"]); x.inputs["B"].default_value = (*c, 1); col = x.outputs["Result"]
+    add("MIX", (1.5, .66, .36), op("MULTIPLY", cloud, .75)); add("ADD", (1, .44, .10), op("MULTIPLY", op("POWER", d, 22), .65)); add("ADD", (1, .56, .14), op("MULTIPLY", op("POWER", d, 180), 2.0)); add("ADD", (1, .66, .22), op("MULTIPLY", op("POWER", d, 1500), 5))
+    a = math.cos(math.radians(disc)); add("ADD", (1, .74, .32), op("MULTIPLY", op("DIVIDE", op("SUBTRACT", d, a), (1 - a) * .25, None, True), 46.0)); l.new(col, bg.inputs["Color"]); bg.inputs["Strength"].default_value = .95
+
+
 def shore(kind):
-    sky("ivy_beach_dusk", .9, 57.6, True, (1.10, .82, .66)); m, wet = damp(); ground(-1.9, 1.9, -.6, 3.1, 900 if TEST else 1500, 800 if TEST else 1350, m); mesh("far", [(-30, -2, -.012), (-1.85, -2, -.012), (-1.85, 3.4, -.13), (-30, 3.4, -.13), (1.85, -2, -.012), (30, -2, -.012), (30, 3.4, -.13), (1.85, 3.4, -.13)], [(0, 1, 2, 3), (4, 5, 6, 7)], m, None, False); at = sea(700 if TEST else 1300, 560 if TEST else 950)
+    glory(5.6 if kind == "tall" else 4.6); m, wet = damp(); X = 1.9 if kind == "tall" else 3.6; k = X / 1.9; ground(-X, X, -.6, 3.1, int((900 if TEST else 1500) * k), 800 if TEST else 1350, m); at = sea(int((700 if TEST else 1300) * min(k, 1.5)), 560 if TEST else 950, wide=14 if kind == "tall" else 34, clear=True)
     if kind == "tall": load("lambis_shell", (.60, .33, .004), (8, -6, 130), 1.25)
     else: load("lambis_shell", (1.28, .62, .004), (8, -6, 130), 1.5)
     sm = principled("peb", (.62, .52, .44), .5)[0]
     for _ in range(60): p = (rng.uniform(-1.8, 1.8), rng.uniform(-.3, .32)); e = ball((*p, .001), rng.uniform(.002, .006), sm, 12); e.scale = (1, .75, .5)
-    sun("sun", 90.5, 8, 5.5, .8, (1, .52, .26)).visible_glossy = False; area("fill", (0, -1.5, 2.2), (0, 1, 0), (2, 2), 16, (.72, .80, 1)); r = bpy.context.scene.render
-    if kind == "wide": r.resolution_x, r.resolution_y = (960, 540) if TEST else (1760, 990); cam = camera((0, -1.30, .98), (0, 1.05, .10), 30, 8, 2.0)
-    else: cam = camera((0, -1.02, .98), (0, .95, .06), 27, 8, 1.7)
+    sun("sun", 90.5, 15, 13, .8, (1, .70, .42)).visible_glossy = False; area("fill", (0, -1.5, 2.2), (0, 1, 0), (2, 2), 42, (1, .90, .80)); r = bpy.context.scene.render
+    if kind == "wide": r.resolution_x, r.resolution_y = (960, 540) if TEST else (1760, 990); cam = camera((0, -1.30, .98), (0, 1.05, .35), 24, 8, 2.0)
+    else: cam = camera((0, -1.02, .98), (0, .95, .19), 27, 8, 1.7)
     cam.data.clip_end = 2000; bpy.context.view_layer.update(); f = lambda x, y: (lambda v: [round(v.x, 5), round(1 - v.y, 5)])(wcv(bpy.context.scene, cam, Vector((x, y, 0)))); EXTRA.update(names=[f(-.72, 1.50), f(.72, 1.50), f(.72, .22), f(-.72, .22)]); film(at, wet, 1.62, -.62, cam)
 
 
@@ -129,7 +155,7 @@ def above(w, h, H): r = bpy.context.scene.render; r.resolution_x, r.resolution_y
 def light(up=17): sky("ivy_beach_dusk", .55, 57.6, False, (1.10, .86, .72)); sun("sun", 90.5, up, 4.2 if up < 20 else 3.0, 1.2 if up < 20 else 3, (1, .62, .38)); area("fill", (0, -1.5, 3), (0, 0, 0), (3, 3), 60, (.80, .84, 1))
 
 
-def wash(): light(); m, wet = damp(); wet(9, 0); ground(-1.3, 1.3, -1.3, 1.3, 700 if TEST else 1300, 700 if TEST else 1300, m); at = sea(700 if TEST else 1200, 560 if TEST else 900, 30, 9, False); cam = above(1080, 1080, 1.65); film(at, wet, 1.15, -1.25, cam)
+def wash(): light(); m, wet = damp(); wet(9, 0); ground(-1.3, 1.3, -1.3, 1.3, 700 if TEST else 1300, 700 if TEST else 1300, m); at = sea(700 if TEST else 1200, 560 if TEST else 900, 30, 9, False, clear=True); cam = above(1080, 1080, 1.65); film(at, wet, 1.15, -1.25, cam)
 def tile(): light(); m, wet = damp(); wet(9, 0); mesh("g", [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)], m, None, False); above(1100, 1100, 1.10); render_still(os.path.join(OUT, "tile.png"))
 def edge(): light(); bpy.context.scene.render.film_transparent = True; at = sea(900, 700, 30, 9, False); above(1800, 420, .60); at(-.16, 2.2, .75); F = os.path.join(OUT, "edge.png"); render_still(F)
 

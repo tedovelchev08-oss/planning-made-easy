@@ -1,14 +1,17 @@
 RIVIERA: what the pictures are made of
 ======================================
 
-open-*, end-*         the suitcase on its terrace, and two at the end of the day
-case-*, tag           the cases a guest packs, and the luggage label
-view                  the travel poster, drawn for this design
-stone, paper          the table and the paper
+open-*, end-*         the case on the stern of a boat, open by day and shut at sunset
+front, tag-*          the case standing, and the leather labels a guest ties to it
+boat, jetty-*         the launch and its landing stages, from above
+buoy, boards          a lifebelt, and the deck
+sticker, view         the hotel label and the travel poster, drawn for this design
+sand, paper           the bottom of the sea, and the paper
 
 All drawn, modelled and rendered for Twofold (art/blender/invitations/
-suitcase.py). Scans used in them, all CC0: Poly Haven (vintage_suitcase,
-Camera_01, rough_linen, white_plaster_02, the spiaggia_di_mondello and
-qwantani_dusk_2 skies) and ambientCG (Travertine009, Paper003).
+yacht.py); the water is drawn in the browser (_shared/shallows.js). Scans
+used in them, all CC0, from Poly Haven and ambientCG: leather, walnut
+veneer, linen and satin, paper, marble, Camera_01, a rock face and the
+spiaggia_di_mondello sky.
 No photograph of anyone, and nothing made by an image generator.
 Music: see ../../_shared/audio/CREDITS.txt.

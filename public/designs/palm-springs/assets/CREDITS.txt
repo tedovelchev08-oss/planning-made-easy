@@ -1,12 +1,15 @@
 PALM SPRINGS: what the pictures are made of
 ===========================================
 
-on-*, off-*           the motel's sign at blue hour, dark and lit
-door-*, inside        the doors and the lamplight behind them
-rack, key-*, bell     the key board, the keys and the bell
-water, arrow, tab, wall    the pool from above, the signs, the wall
+drive-*, lit-*, late-*    the strip: the drive to the arch, the arch alight, after midnight
+bay-*                     the sun going into the bay
+front-*                   the hotels, dark and alight
+car, side, hat, hat2      the convertible from above and from the side, the guests' hats
+plate, starter, tree, road    the licence plate, the starter button, a palm, the wet road
+water                     the pool from above
 
 All modelled and rendered for Twofold in Blender
-(art/blender/invitations/neon_motel.py), with CC0 scans from Poly Haven and
-ambientCG. The neon names are bent by the page (../_shared/neon.js).
-No photograph of anyone, and nothing made by an image generator.
+(art/blender/invitations/ocean_strip.py; the pool: neon_motel.py), with CC0
+scans from Poly Haven and ambientCG. The neon names are bent by the page
+(../_shared/neon.js). No photograph of anyone, and nothing made by an image
+generator.

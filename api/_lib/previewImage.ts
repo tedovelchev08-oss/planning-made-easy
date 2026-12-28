@@ -79,7 +79,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   tide: look({ ground: "#8a5f49", image: "tide", ink: "#fff1e2", accent: "#ffd9b8", names: { font: "Cormorant Garamond", italic: true, weight: 400 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
   amalfi: look({ ground: "#efe9dc", image: "amalfi", ink: "#143a78", accent: "#1f55a6", names: { font: "DM Serif Display" }, label: { font: "EB Garamond", italic: true } }),
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
-  "palm-springs": look({ ground: "#2a2440", image: "palm-springs", ink: "#ffe9ee", accent: "#ffb45c", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
+  "palm-springs": look({ ground: "#3a0f58", image: "palm-springs", ink: "#fff0f6", accent: "#ffc46a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
   "orange-grove": look({ ground: "#2a1a10", image: "orange-grove", ink: "#f1e2c4", accent: "#e3c787", names: { font: "EB Garamond", caps: true, tracking: 0.1 }, label: { font: "EB Garamond", caps: true, tracking: 0.3 } }),
   "palm-shadow": look({ ground: "#d9b083", image: "palm-shadow", ink: "#4a3322", accent: "#5f4630", names: { font: "Cormorant Garamond", italic: true }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
 };

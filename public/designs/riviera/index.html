@@ -10,11 +10,11 @@
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="trip.css?v=2">
+<link rel="stylesheet" href="trip.css?v=3">
 <style>
-  html.luma-loading { background: #cdbda6; }
+  html.luma-loading { background: #8fb7cc; }
   html.luma-loading body { visibility: hidden; }
-  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #cdbda6; color: #17333c; font-family: 'Cormorant Garamond', Georgia, serif; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #8fb7cc; color: #17333c; font-family: 'Cormorant Garamond', Georgia, serif; }
   .luma-notice h1 { font-size: 38px; font-weight: 400; font-style: italic; margin: 0; }
   .luma-notice p { font-size: 20px; max-width: 30rem; margin: 0; }
   .luma-notice a { margin-top: 8px; color: #17333c; font-size: 19px; }
@@ -23,13 +23,14 @@
 </head>
 <body>
 <!-- ============================================================
-     RIVIERA · a suitcase, opened above the sea
-     The case, the table and the end of the day are renders (Blender:
-     art/blender/invitations/suitcase.py); the poster is drawn there too, with an
-     empty band where the page sets the couple's names.
+     RIVIERA · the suitcase goes to sea
+     Case, boat, landing stages, lifebelt and labels are renders (Blender:
+     art/blender/invitations/yacht.py); the sea is alive (_shared/shallows.js). The
+     poster in the lid has an empty band where the page sets the couple's names.
 ============================================================ -->
-<svg class="defs" aria-hidden="true" focusable="false"><filter id="inked" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="1.6" result="s"/><feColorMatrix in="a" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 4.05" result="m"/><feComposite in="s" in2="m" operator="in"/></filter></svg>
-<div class="top" id="top"><button type="button" id="board" aria-expanded="false" aria-controls="departures" aria-label="Sections"></button><nav id="departures" aria-label="Sections" hidden></nav></div>
+<svg class="defs" aria-hidden="true" focusable="false"><filter id="paint" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="3" seed="4" result="a"/><feColorMatrix in="a" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 3.35" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<canvas id="water" aria-hidden="true"></canvas>
+<div class="top" id="top"><button type="button" id="label" aria-expanded="false" aria-controls="manifest"><span id="labelWord"></span></button><nav id="manifest" aria-label="Sections" hidden></nav></div>
 <audio id="bg-music-audio" loop preload="none"></audio>
 <button type="button" id="music-toggle-btn" aria-label="Music" aria-pressed="false" hidden><i id="music-toggle-icon" aria-hidden="true"></i></button>
 
@@ -41,16 +42,18 @@
     <button type="button" class="skip" id="introSkip">Skip</button>
   </section>
 
-  <section id="the-day" data-name="The day">
-    <div class="ticket rise">
-      <div class="main"><p class="class"><span>First class</span> <span data-fact="year"></span></p>
-        <p class="big"><b data-fact="day"></b><span><i data-fact="week"></i><i data-fact="month"></i></span></p>
-        <dl><div><dt>To</dt><dd id="dayVenue" data-edit="venueName"></dd></div><div><dt>Address</dt><dd id="dayAddr" data-edit="venueAddress"></dd></div><div id="rowTime"><dt>Time</dt><dd data-fact="time"></dd></div><div id="rowDress"><dt>Dress</dt><dd data-fact="dress"></dd></div></dl></div>
-      <div class="stub"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></div>
+  <section id="the-day" class="sea" data-name="The day">
+    <h2 class="away">The day</h2>
+    <button type="button" class="belt" id="belt" aria-label="The day"><img src="assets/buoy.webp" alt="" loading="lazy">
+      <svg viewBox="0 0 400 400" aria-hidden="true"><path id="arcA" d="M66 236A139 139 0 0 1 164 66" fill="none"/><path id="arcB" d="M236 66A139 139 0 0 1 334 236" fill="none"/><text><textPath href="#arcA" startOffset="50%" data-fact="one"></textPath></text><text><textPath href="#arcB" startOffset="50%" data-fact="two"></textPath></text></svg>
+      <span class="date"><i data-fact="week"></i><b data-fact="day"></b><i><span data-fact="month"></span> <span data-fact="year"></span></i></span></button>
+    <div class="place rise">
+      <h3 id="dayVenue" data-edit="venueName"></h3><p id="dayAddr" data-edit="venueAddress"></p><p id="rowTime" data-fact="time"></p><p id="rowDress" data-fact="dress"></p>
+      <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p>
     </div>
   </section>
 
-  <section id="story" data-name="Our story">
+  <section id="story" class="boards" data-name="Our story">
     <div class="card" id="card"><div class="turn">
       <div class="front"><img id="couple" src="assets/view.webp" alt=""></div>
       <div class="back"><div class="msg"><p id="greeting" data-edit="postcardGreeting" data-edit-label="The postcard's first line"></p><p id="note" data-edit="postcardNote" data-edit-label="Your note"></p><p class="sign" data-fact="both"></p></div><div class="addr"><span class="stamp"><img src="assets/view.webp" alt=""></span><span class="mark" id="mark" aria-hidden="true"></span><i></i><i></i><i></i></div></div>
@@ -59,14 +62,19 @@
     <div class="letter rise" id="letter"><p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p></div>
   </section>
 
-  <section id="schedule" data-name="The hours">
-    <div class="pass"><h2>Stamped at every stop</h2><ol id="tlItems"></ol></div>
+  <section id="schedule" class="sea" data-name="The hours">
+    <h2>A stop for every hour</h2>
+    <div class="course" id="course">
+      <svg id="chart" aria-hidden="true"><path id="wakeA"/><path id="wakeB"/></svg>
+      <ol id="tlItems"></ol>
+      <button type="button" class="boat" id="boat" aria-label="Sound the horn"><img src="assets/boat.webp" alt=""></button>
+    </div>
   </section>
 
-  <section id="gallery" data-name="Photographs"><h2>Slides from before</h2><div id="slides"></div></section>
+  <section id="gallery" class="hull" data-name="Photographs"><h2>Through the portholes</h2><div id="slides"></div></section>
 
-  <section id="rsvp" data-name="Your reply">
-    <h2 id="replyHead">Are you coming?</h2>
+  <section id="rsvp" class="boards" data-name="Your reply">
+    <h2 id="replyHead">Coming aboard?</h2>
     <p class="by" data-fact="by"></p>
     <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
       <input type="hidden" name="form-name" value="rsvp">
@@ -78,13 +86,12 @@
         <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
       </div></div>
       <p class="say" id="say" aria-live="polite"></p>
-      <div class="pile" id="pile" aria-hidden="true"></div>
-      <div class="pick" role="group" aria-label="Your answer"><button type="button" id="pack" aria-pressed="false">I’m packing</button><button type="button" id="stay" aria-pressed="false">I can’t come</button></div>
-      <div class="many"><button type="button" id="less" aria-label="One fewer">−</button><p id="manySay" aria-live="polite"></p><button type="button" id="more" aria-label="One more">+</button></div>
+      <div class="stand" id="stand"><img class="case" src="assets/front.webp" alt="" loading="lazy"><img class="onit" src="assets/sticker.webp" alt="" loading="lazy"><div id="tags" role="group" aria-label="How many of you"></div></div>
       <div id="others"></div>
+      <button type="button" class="stay" id="stay" aria-pressed="false"></button>
       <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
       <p class="err" id="rsvp-error" role="alert"></p>
-      <button type="submit" class="check" id="rsvpSubmit"><span id="sendSay"></span></button>
+      <button type="submit" class="stick" id="rsvpSubmit"><img src="assets/sticker.webp" alt="" loading="lazy"><span id="sendSay"></span></button>
     </form>
     <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
     <p class="ask" id="ask"><span>Questions?</span> <b id="contact" data-edit="rsvpEmailText" data-edit-label="Contact for questions"></b></p>
@@ -100,6 +107,7 @@
 <!-- Luma first: the rest waits for window.lumaBoot -->
 <script src="../_shared/luma-bridge.js?v=31"></script>
 <script src="../_shared/kit.js?v=2"></script>
-<script src="luma-trip.js?v=1"></script>
+<script src="../_shared/shallows.js?v=2"></script>
+<script src="luma-trip.js?v=2"></script>
 </body>
 </html>

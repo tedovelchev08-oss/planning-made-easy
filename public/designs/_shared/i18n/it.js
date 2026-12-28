@@ -668,5 +668,29 @@ window.TWOFOLD_DESIGN_TEXT = {
   "There’s a place for you here": "Qui c’è un posto per te",
   "What’s on the menu": "Che cosa c’è nel menù",
   "Your place": "Il tuo posto",
-  "Your place is laid": "Il tuo posto è pronto"
+  "Your place is laid": "Il tuo posto è pronto",
+  // --- Palm Springs, the strip ---
+  "Hop in": "Salite a bordo",
+  "The strip": "Il lungomare",
+  "Seat {n}": "Posto {n}",
+  "Can’t make it? Drive on without me.": "Non puoi venire? Andate senza di me.",
+  "We’ll keep your seat warm": "Ti terremo il posto",
+  "Tap a seat for each of you who is coming": "Tocca un posto per ogni persona che viene",
+  "Tap a seat to say yes": "Tocca un posto per dire di sì",
+  "Start the engine": "Accendi il motore",
+  "Tap a seat first, or let us drive on without you.": "Tocca prima un posto, o lasciaci andare senza di te.",
+  "You’re in. See you on the strip.": "Sei a bordo. Ci vediamo sul lungomare.",
+  // --- Riviera, the suitcase at sea ---
+  "A stop for every hour": "Uno scalo per ogni ora",
+  "Through the portholes": "Dagli oblò",
+  "Coming aboard?": "Sali a bordo?",
+  "Sound the horn": "Suona il corno",
+  "Label {n}": "Etichetta {n}",
+  "Can’t come? We’ll send you a postcard.": "Non puoi venire? Ti manderemo una cartolina.",
+  "We’ll write from the sea": "Ti scriveremo dal mare",
+  "Tie on a label for each of you who is coming": "Lega un’etichetta per ognuno di voi che viene",
+  "Tie on your label to say yes": "Lega la tua etichetta per dire di sì",
+  "Bon voyage": "Buon viaggio",
+  "Tie on a label first, or tell us you can’t come.": "Lega prima un’etichetta, o dicci che non puoi venire.",
+  "Your place aboard is kept. See you there.": "Il tuo posto a bordo è riservato. Ci vediamo lì."
 };

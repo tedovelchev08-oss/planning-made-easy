@@ -668,5 +668,29 @@ window.TWOFOLD_DESIGN_TEXT = {
   "There’s a place for you here": "Hier ist ein Platz für Sie",
   "What’s on the menu": "Auf der Karte",
   "Your place": "Ihr Platz",
-  "Your place is laid": "Ihr Platz ist gedeckt"
+  "Your place is laid": "Ihr Platz ist gedeckt",
+  // --- Palm Springs, the strip ---
+  "Hop in": "Einsteigen, bitte",
+  "The strip": "Der Strip",
+  "Seat {n}": "Platz {n}",
+  "Can’t make it? Drive on without me.": "Sie können nicht kommen? Fahrt ohne mich weiter.",
+  "We’ll keep your seat warm": "Wir halten Ihnen den Platz warm",
+  "Tap a seat for each of you who is coming": "Tippen Sie für jede Person, die kommt, auf einen Platz",
+  "Tap a seat to say yes": "Tippen Sie auf einen Platz, um zuzusagen",
+  "Start the engine": "Motor starten",
+  "Tap a seat first, or let us drive on without you.": "Tippen Sie zuerst auf einen Platz, oder lassen Sie uns ohne Sie fahren.",
+  "You’re in. See you on the strip.": "Sie sind dabei. Bis bald auf dem Strip.",
+  // --- Riviera, the suitcase at sea ---
+  "A stop for every hour": "Ein Halt für jede Stunde",
+  "Through the portholes": "Durch die Bullaugen",
+  "Coming aboard?": "Kommen Sie an Bord?",
+  "Sound the horn": "Das Horn ertönen lassen",
+  "Label {n}": "Anhänger {n}",
+  "Can’t come? We’ll send you a postcard.": "Sie können nicht kommen? Wir schicken Ihnen eine Postkarte.",
+  "We’ll write from the sea": "Wir schreiben Ihnen vom Meer",
+  "Tie on a label for each of you who is coming": "Binden Sie für jeden, der kommt, einen Anhänger an",
+  "Tie on your label to say yes": "Binden Sie Ihren Anhänger an, um zuzusagen",
+  "Bon voyage": "Gute Reise",
+  "Tie on a label first, or tell us you can’t come.": "Binden Sie zuerst einen Anhänger an oder sagen Sie uns, dass Sie nicht kommen können.",
+  "Your place aboard is kept. See you there.": "Ihr Platz an Bord ist reserviert. Bis bald."
 };
