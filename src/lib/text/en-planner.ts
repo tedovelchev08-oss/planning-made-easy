@@ -625,6 +625,10 @@ const text: Record<string, string> = {
   "sd.It started on the water.": "It started on the water.",
   "sd.The last line, out on the lake": "The last line, out on the lake",
   "sd.Out into the evening, together.": "Out into the evening, together.",
+  "sd.Up out of the grass into a meadow at noon: every hour of your day is a field of its own, from red poppies to daisies under the stars, your story is pressed on paper, and guests reply by picking a flower into a jar": "Up out of the grass into a meadow at noon: every hour of your day is a field of its own, from red poppies to daisies under the stars, your story is pressed on paper, and guests reply by picking a flower into a jar",
+  "sd.It grew like a wildflower.": "It grew like a wildflower.",
+  "sd.See you among the flowers.": "See you among the flowers.",
+  "sd.The last line": "The last line",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "What would you like to drink?",
   "drink.sparkling": "Sparkling wine",

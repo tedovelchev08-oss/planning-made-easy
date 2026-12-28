@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { $, couple, renderDesign, sends, texts } from "../test/studioPage";
 
 /** Starlight, Sunrise, Paradise and Passage on Twofold: the real pages, their own scripts, _shared/kit.js and _shared/gate.js */
-const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"]] as const;
+const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"], ["wildflower", ".stem", "Send the bunch"]] as const;
 const render = (id: string, over: Record<string, unknown> = {}) => renderDesign(id, `luma-${id}.js`, { ...couple, ...over });
 const value = (id: string) => ($(id) as HTMLInputElement).value;
 const type = (e: HTMLInputElement, v: string) => { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };

@@ -1012,6 +1012,7 @@ const text: Record<string, string> = {
   "ld.shelf.sunrise": "palomas sobre una puerta y el cielo de todo un día",
   "ld.shelf.paradise": "rosas que se abren a vuestro paso",
   "ld.shelf.passage": "en barca bajo las glicinias",
+  "ld.shelf.wildflower": "un día en un prado silvestre",
   "ld.shelf.undersea": "vuestros nombres, en luz bajo el agua",
   "ld.shelf.shore-dinner": "vuestros nombres, bordados a la luz de las velas",
   "ld.shelf.tide": "vuestros nombres, dejados por una ola",
@@ -1287,6 +1288,10 @@ const text: Record<string, string> = {
   "sd.It started on the water.": "Todo empezó en el agua.",
   "sd.The last line, out on the lake": "La última línea, en el lago",
   "sd.Out into the evening, together.": "Hacia la noche, juntos.",
+  "sd.Up out of the grass into a meadow at noon: every hour of your day is a field of its own, from red poppies to daisies under the stars, your story is pressed on paper, and guests reply by picking a flower into a jar": "De entre la hierba a un prado a mediodía: cada hora de vuestro día tiene su propio campo, de las amapolas rojas a las margaritas bajo las estrellas, vuestra historia queda prensada en papel, y los invitados responden poniendo una flor en un tarro",
+  "sd.It grew like a wildflower.": "Creció como una flor silvestre.",
+  "sd.See you among the flowers.": "Nos vemos entre las flores.",
+  "sd.The last line": "La última línea",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "¿Qué te gustaría beber?",
   "drink.sparkling": "Vino espumoso",

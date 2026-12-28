@@ -798,5 +798,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "We will miss you in the boat": "Vous nous manquerez à bord",
   "Cast off": "Larguer les amarres",
   "Oar {n}": "Rame {n}",
-  "Take an oar first, or tell us you can’t be there.": "Prenez d’abord une rame, ou dites-nous que vous ne pourrez pas être là."
+  "Take an oar first, or tell us you can’t be there.": "Prenez d’abord une rame, ou dites-nous que vous ne pourrez pas être là.",
+  // --- Wildflower ---
+  "See you among the flowers.": "On se retrouve parmi les fleurs.",
+  "One day, five fields": "Un jour, cinq champs",
+  "Field by field": "De champ en champ",
+  "Pressed and kept": "Pressé et gardé",
+  "Pick a flower": "Cueillez une fleur",
+  "Flower {n}": "Fleur {n}",
+  "Pick a flower for each of you who is coming": "Cueillez une fleur pour chacun de vous qui vient",
+  "Pick a flower to say yes": "Cueillez une fleur pour dire oui",
+  "We will miss you in the meadow": "Vous nous manquerez dans la prairie",
+  "Send the bunch": "Envoyer le bouquet",
+  "Pick a flower first, or tell us you can’t be there.": "Cueillez d’abord une fleur, ou dites-nous que vous ne pourrez pas être là."
 };

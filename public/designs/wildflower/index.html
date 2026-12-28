@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <meta name="twofold-text" content="fr de es it">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f6fd0">
+
+<!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="../_shared/gate.css?v=2">
+<link rel="stylesheet" href="wildflower.css?v=1">
+<style>
+  html.luma-loading { background: #2f7fdc; }
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #17457f; color: #fff; font-family: 'Prata', Georgia, serif; }
+  .luma-notice h1 { font-size: 36px; font-weight: 400; margin: 0; }
+  .luma-notice p { font-size: 19px; max-width: 30rem; margin: 0; }
+  .luma-notice a { margin-top: 8px; color: #fff; font-size: 18px; }
+  .luma-check:empty { display: none; }
+</style>
+</head>
+<body>
+<!-- ============================================================
+     WILDFLOWER · one day in a meadow, from noon to the stars
+     Everything that looks real is a render (Blender: art/blender/invitations/meadow.py, meadow_parts.py);
+     the skies are photographs from Poly Haven.
+============================================================ -->
+<div id="fields" aria-hidden="true"><video id="film" muted playsinline preload="auto"></video></div>
+<div id="air" aria-hidden="true"></div>
+<div class="top" id="top"><button type="button" id="guide" aria-expanded="false" aria-controls="index"><span class="blow" aria-hidden="true"><i id="clock"></i><i class="seed"></i><i class="seed"></i></span><span id="guideSay"></span></button><nav id="index" aria-label="Sections" hidden></nav></div>
+
+<main id="main">
+  <section id="hero">
+    <div id="words"><p id="cardAbove" data-edit="cardAbove" data-edit-label="Above your names"></p>
+      <h1 id="names" class="names"><span data-edit="partner1"></span><i>&amp;</i><span data-edit="partner2"></span></h1>
+      <p class="when"><span data-fact="date"></span></p></div>
+    <button type="button" class="skip" id="introSkip">Skip</button>
+  </section>
+
+  <section id="the-day" data-name="The day">
+    <h2 class="away">The day</h2>
+    <div class="packet"><p class="date"><span class="week" data-fact="week"></span><b><span id="dayNumber" data-fact="day"></span> <span class="month" data-fact="month"></span></b><span id="rowTime" data-fact="time"></span></p>
+      <h3 id="dayVenue" data-edit="venueName"></h3><p id="dayAddr" data-edit="venueAddress"></p><p id="rowDress" data-fact="dress"></p>
+      <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p><div class="print" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+  </section>
+
+  <section id="story" data-name="Our story"><div class="sheet"><h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline"></h2><p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p><div class="pressed" aria-hidden="true"><i></i><u></u><em>Papaver rhoeas</em></div></div></section>
+
+  <section id="schedule" data-name="The hours"><h2 class="over" id="hoursHead">One day, five fields</h2><ol id="tlItems"></ol></section>
+
+  <section id="gallery" data-name="Photographs"><h2 class="over">Pressed and kept</h2><div id="frames"></div></section>
+
+  <section id="rsvp" data-name="Your reply"><div class="view">
+    <h2 id="replyHead">Pick a flower</h2>
+    <p class="by" data-fact="by"></p>
+    <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
+      <input type="hidden" name="form-name" value="rsvp">
+      <p class="away" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field who"><label for="rsvpName">Your name</label><input type="text" id="rsvpName" name="guest_names" autocomplete="name" required></div>
+      <div class="field" id="rowAtt"><div class="away" aria-hidden="true">
+        <label><input type="radio" name="attending" value="yes" checked tabindex="-1">Gladly</label><label><input type="radio" name="attending" value="no" tabindex="-1">Sadly not</label>
+        <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
+      </div></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div id="patch" role="group" aria-label="How many of you"><i class="ledge"></i><i class="glass"></i><ul id="tag" aria-hidden="true"></ul></div>
+      <div class="card">
+      <div id="others"></div>
+      <button type="button" class="stay" id="stay" aria-pressed="false"></button>
+      <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button type="submit" class="send" id="rsvpSubmit"><span id="sendSay"></span></button>
+      </div>
+    </form>
+    <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
+    <p class="ask" id="ask"><span>Questions?</span> <b id="contact" data-edit="rsvpEmailText" data-edit-label="Contact for questions"></b></p>
+  </div></section>
+
+  <section id="closing"><div class="last"><p class="names both"><span data-fact="one"></span><i>&amp;</i><span data-fact="two"></span></p><p id="closingLine" data-edit="closingLine" data-edit-label="The last line"></p></div><footer><p id="hashtag" data-edit="hashtag"></p><p data-tf-place></p></footer></section>
+</main>
+
+<!-- Luma first: the rest waits for window.lumaBoot -->
+<script src="../_shared/luma-bridge.js?v=34"></script>
+<script src="../_shared/kit.js?v=3"></script>
+<script src="../_shared/gate.js?v=3"></script>
+<script src="luma-wildflower.js?v=1"></script>
+</body>
+</html>

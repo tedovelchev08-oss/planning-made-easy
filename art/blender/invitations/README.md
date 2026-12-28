@@ -74,6 +74,7 @@ still, so a page can be built before its long renders are done; run the packer a
 | ideas, not built | `new_ideas.py` (twelve pictures) | none | 20 to 60 s a still |
 | ideas, not built | `bold_ideas.py` (flowers, venue, slots: nine by night, six by day; needs the clouds of `gates.py`) | none | 20 to 90 s a still |
 | Passage | `passage.py` (`open-tall`, `open-wide`, `ride-tall`, `ride-wide`), `passage_parts.py` | `pack_passage.py` | 4 to 9 s a frame, 368 frames; the parts 112 s |
+| **Wildflower** | `meadow.py` (`field-<kind>-<tall\|wide>`, `open-<tall\|wide>`), `meadow_parts.py` (`stems`, `jar`, `ledge`, `sheet`, `packet`, `clock`) | `pack_wildflower.py` |
 | ideas, not built | `venue_ideas.py` (balloons, chateau, glass house) | none | 30 to 290 s a still |
 | Under the Surface | `undersea.py` | `pack_undersea.py` | 5 to 25 s a still, the sea beds 100 s |
 | Dinner on the Shore | `shore_dinner.py` | `pack_dinner.py` | 13 to 45 s a scene |
