@@ -46,10 +46,18 @@ As of 2026-12-28:
   replies (Celestial, Riviera, Amalfi, All In, The Picture House have them: tap the object itself instead); Celestial's
   hours on plain stars only and no compass-like dials; Palm Springs too cluttered on a phone, wants a hot pink "GTA 6"
   mood (our own look, never their artwork); Riviera's black split-flap menu and beige page go.
-  **Waiting for the owner's choice** (`art/blender/invitations/options.py`, sheets in `Desktop\Work\renders\previews\*-options.jpg`):
-  The Tide (one beach one day / under the surface / dinner on the shore), Celestial (jetty / sky lanterns / jar of lights),
-  Palm Springs (motel re-lit / ocean strip / sundown), Riviera (suitcase at sea / coast train / balcony). A start on "one
-  beach, one day" is in `git stash` on the Windows laptop only; scenes in `tide_sand.py` (`hour()`).
+  **Chosen and built (same day).** Celestial exactly as on the live site, with only the telescope opening in front ("nothing new"). The Tide keeps
+  its daylight sand, with something along the way (clear water, a rowing boat, footprints, a parasol, a gull's shadow), and opens on a
+  turquoise sea under a big gold sun. The two other Tide ideas are designs of their own:
+  **Under the Surface** (`undersea`: `luma-undersea.js`, `dive.js`; the page dives from the sea's skin to the bed and back) and
+  **Dinner on the Shore** (`shore-dinner`: `luma-dinner.js`, `lamps.js`; reply = take a seat, its candle lights). `lamps.js` adds up
+  pictures taken one light at a time (`shore_dinner.py` passes), so any candle can be lit, dimmed or flicker; use it for other night scenes.
+  Palm Springs is a neon ocean strip (`ocean_strip.py`), Riviera a luxury suitcase that goes to sea (`yacht.py`).
+  **Still open:** the opening films of Riviera (`yacht` open-tall, open-wide: 72 frames) and Palm Springs (`strip` drive-tall, drive-wide: 100), then
+  `pack_yacht.py`, `pack_ocean_strip.py`, their link pictures (`link_pictures.py` still uses the old renders for these two) and landing pictures.
+  Until then both start at the page itself.
+  **Waiting for the owner's choice:** replies without plus/minus for Amalfi, All In and The Picture House, three each, sheets in
+  `Desktop\Work\renders\previews\options-*.jpg`. `git stash` on the Windows laptop ("one beach, one day") was rejected: don't use it.
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that
@@ -73,7 +81,7 @@ As of 2026-12-28:
 
 - **2026-12-27 (Windows), `feat/blender-invitations`: the last six rebuilt whole.** All from `public/designs/_shared/kit.js`
   (`window.Kit`, v=2: details, calendar, openings, films, menu, reply; read it before starting a new design) plus one own script and
-  stylesheet each. Scenes and packers: `art/blender/invitations/README.md`. Dictionaries v=14, bridge v=31.
+  stylesheet each. Scenes and packers: `art/blender/invitations/README.md`. Dictionaries v=15, bridge v=31.
   **Palm Shadow** (`luma-shadow.js`): the names fall as shadow in a window of late sun; the hours on a sundial; reply = opening shutters.
   **Celestial** (`luma-night.js`, `sky.js`): an observatory's shutters part on the real sky of their date (moon phase, constellations,
   showers computed); hours = star trails, 15 degrees an hour; reply = bringing a star into focus. Top row: the moon.

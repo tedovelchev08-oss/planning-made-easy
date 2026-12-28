@@ -66,6 +66,18 @@ Each is one script of scenes and one packer; run `<script>.py -- <scene> <out> [
 still, so a page can be built before its long renders are done; run the packer again afterwards.
 `AT=0..1` with `lemon_table.py -- lunch-tall <out> test` shows one moment of the camera's way down (it overwrites the draft).
 
+## The two sea designs, and the second round of Riviera and Palm Springs
+
+| Design | Scenes | Packer | Time |
+| --- | --- | --- | --- |
+| Under the Surface | `undersea.py` | `pack_undersea.py` | 5 to 25 s a still, the sea beds 100 s |
+| Dinner on the Shore | `shore_dinner.py` | `pack_dinner.py` | 13 to 45 s a scene |
+| Palm Springs (replaces the motel) | `ocean_strip.py` | `pack_ocean_strip.py` | stills 190 to 240 s; the drive, 100 frames |
+| Riviera (replaces the first suitcase) | `yacht.py` | `pack_yacht.py` | stills 42 to 68 s; the opening, 72 frames, about 25 s each |
+
+Dinner on the Shore is rendered one light at a time (sky, far candles, near candles, lanterns, one candle per seat). The page adds the
+pictures up (`lamps.js`), so they must stay plain linear light: view transform Standard, the exposure of each pass written in the JSON.
+
 ## What cost time here
 
 - Real scanned props, a low camera, one warm light and a dark room read as a photograph. Clean shapes from above read as a cartoon.
