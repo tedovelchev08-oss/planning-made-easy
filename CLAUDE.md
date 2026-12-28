@@ -82,7 +82,10 @@ As of 2026-12-28:
   stands) before the chapel, and the gown and suit, worn by nobody, again under the arch, dancing in the ballroom and in the garden. `chateau_attire.py`: the skirt is simulated once (`sew`, kept in
   `renders\\chateau\\cloth`); `chateau.py -- look-<chapel|ballroom|garden>-tall <out> pair`. **Owner: "the idea is a killer", but the first suit "looks a bit funny": it is recut as a model's dinner suit** (judge it with `look-fitting-wide`, an empty
   studio). The library is gone; order in `ROOMS`: hall, gallery, suite, chapel, orangery, banquet, ballroom, then the garden. Its notes move: travel and stays to the hall, dress code to the
-  suite, gifts to the banquet. Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are crops of our own renders. A scan of patterned silk can have a nearly black colour map: dye it by its
+  suite, gifts to the banquet. **Owner on the first gown: "i want somethink amazing and magestic every brideto be in lovewith it".** Three new ones in
+  `chateau_gowns.py` (pleats drawn from waist to train, not a cloth simulation; lace drawn by `lace.py`): 1 Cathedral (silk satin, off the shoulder), 2 Starfall (tulle, crystals), 3 Royal Lace
+  (long sleeves). See them with `look-gown_-wide <1-3> [1|2 for close]` and `look-suite-tall 24 g<1-3>`. **Waiting for the owner's choice; chapel, ballroom and garden still wear the first gown.**
+  Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are crops of our own renders. A scan of patterned silk can have a nearly black colour map: dye it by its
   roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
   scrolling turns its reels from stop to stop (`stops`, every fourth cell; `rows()` puts words in the three windows, `WINDOWS`/`PRINT` are where `jackpot.py` prints them, one set for phones, one for wide screens: the phone's picture is wider so the lever shows whole); each stop has its own
