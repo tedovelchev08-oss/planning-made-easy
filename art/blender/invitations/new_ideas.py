@@ -118,6 +118,109 @@ def gate():
     sun("sun", 80, 26, 5.5, 2, (1, .80, .56)); area("front", (-6, -7, 9), (0, 6, 3), (6, 6), 1500, (1, .84, .70)); cam = camera((0, -4.6, 1.7), (0, 7, 3.95), 36); cam.data.clip_end = 4000; halo(.5, .42, .13, (1, .82, .56), .42); lines(("Ana & Boris", .5, .115, .056, (255, 246, 226), "cormorant-garamond-300-normal.ttf", -.004))
 
 
+def gateway(steps=17):
+    """the steps, the pillars and the gold gate standing open; returns (y, z) of the landing"""
+    ma = scanned("marble", "Marble012", 1.6, (1, .97, .93), .5, 1.15, 1, (.18, .4), .2, .001); go = brass("gold", (1.0, .70, .30), .20, False)
+    for i in range(steps): box("step", (3.3, .46, .17), (0, i * .40, i * .165), ma, .022)
+    y, z = steps * .40 + .2, steps * .165; box("landing", (4.6, 3, .2), (0, y + 1.2, z - .02), ma, .03)
+    for s in (-1, 1):
+        x = s * 1.55; box("base", (.86, .86, .5), (x, y, z + .25), ma, .03); box("shaft", (.62, .62, 3.0), (x, y, z + 1.9), ma, .04); box("cap", (.80, .80, .10), (x, y, z + 3.42), ma, .02); box("cap", (.94, .94, .12), (x, y, z + 3.54), ma, .03); lathe("urn", rounded([(0, 0), (.20, 0), (.18, .06), (.07, .12), (.09, .18), (.27, .40), (.31, .62), (.24, .68), (.27, .73), (.10, .86), (.05, .98), (0, 1.02)], .02), go, 80).location = (x, y, z + 3.6)
+        h = Vector((s * 1.22, y - .1, z)); a = math.radians(62); d = Vector((-s * math.cos(a), math.sin(a), 0)); top = lambda t: 2.35 + .85 * math.sin(t * math.pi / 2)
+        for i in range(9):
+            t = i / 8; b = h + d * 1.18 * t; tube("bar", [b + Vector((0, 0, .08)), b + Vector((0, 0, top(t)))], .017 if 0 < i < 8 else .03, go); lathe("tip", [(0, -.05), (.035, 0), (.012, .05), (.030, .09), (0, .22)], go, 20).location = b + Vector((0, 0, top(t)))
+        for f in (lambda t: .14, lambda t: 1.05, lambda t: 1.25, lambda t: top(t) - .12): tube("rail", [h + d * 1.18 * t + Vector((0, 0, f(t))) for t in np.linspace(0, 1, 24)], .022, go)
+        for c, r in ((.27, .25), (.75, .25), (.5, .17)):
+            for w in (1, -1): tube("scroll", [h + d * 1.18 * (c + w * (r * .55 * k / 40) * math.cos(k * .30) / 1.18) + Vector((0, 0, 1.75 + w * (r * k / 40) * math.sin(k * .30))) for k in range(41)], .011, go)
+    tube("arch", [(1.5 * math.cos(a), y, z + 3.62 + 1.25 * math.sin(a)) for a in np.linspace(.12, math.pi - .12, 60)], .035, go); tube("arch", [(1.28 * math.cos(a), y, z + 3.62 + 1.03 * math.sin(a)) for a in np.linspace(.12, math.pi - .12, 60)], .022, go); [tube("ray", [(1.28 * math.cos(a), y, z + 3.62 + 1.03 * math.sin(a)), (1.5 * math.cos(a), y, z + 3.62 + 1.25 * math.sin(a))], .014, go) for a in np.linspace(.2, math.pi - .2, 17)]
+    return y, z, ma, go
+
+
+def cumulus(blobs, seed=1, density=9, voxels=110, name="cu", glow_=None):
+    """a towering cloud: heaps of spheres turned into a volume, its skin broken up twice over. blobs: (x, y, z, radius)"""
+    q = np.random.default_rng(seed); V, F = [], []; c = 0
+    def add(p, r):
+        nonlocal c
+        A, B = 14, 8; P = [(p[0] + r * math.sin(b) * math.cos(a), p[1] + r * math.sin(b) * math.sin(a), p[2] + r * math.cos(b)) for b in np.linspace(.02, math.pi - .02, B) for a in np.linspace(0, 6.2832, A, endpoint=False)]; V.extend(P); F.extend((c + j * A + i, c + (j + 1) * A + i, c + (j + 1) * A + (i + 1) % A, c + j * A + (i + 1) % A) for j in range(B - 1) for i in range(A)); F.append(tuple(c + i for i in range(A))); F.append(tuple(c + (B - 1) * A + i for i in reversed(range(A)))); c += len(P)
+    for x, y, z, r in blobs:
+        add((x, y, z), r)
+        for _ in range(16): d = q.normal(0, 1, 3); d /= np.linalg.norm(d); d[2] = abs(d[2]) * .9 - .15; k = q.uniform(.30, .55); add(np.array((x, y, z)) + d * r * .86, r * k)
+    src = mesh(name, V, F, None, None, False); src.hide_render = True; vo = bpy.data.volumes.new(name); o = bpy.data.objects.new(name, vo); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new("m", "MESH_TO_VOLUME"); m.object = src; m.resolution_mode = "VOXEL_AMOUNT"; m.voxel_amount = voxels; m.density = 1; R = float(np.mean([b[3] for b in blobs]))
+    for sc, st in ((.55, .55), (.20, .26)): t = bpy.data.textures.new(name, "CLOUDS"); t.noise_scale = R * sc; t.noise_depth = 3; dm = o.modifiers.new("d", "VOLUME_DISPLACE"); dm.texture = t; dm.strength = R * st; dm.texture_mid_level = (.5, .5, .5)
+    mt = bpy.data.materials.new(name); mt.use_nodes = True; n, l = mt.node_tree.nodes, mt.node_tree.links; n.remove(n["Principled BSDF"]); v = n.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = (1, .99, .98, 1); v.inputs["Density"].default_value = density / R; v.inputs["Anisotropy"].default_value = .35; bpy.context.scene.cycles.volume_bounces = 14; bpy.context.scene.cycles.max_bounces = 18
+    if glow_: v.inputs["Emission Color"].default_value = (*glow_[0], 1); v.inputs["Emission Strength"].default_value = glow_[1] / R
+    l.new(v.outputs[0], n["Material Output"].inputs["Volume"]); vo.materials.append(mt); return o
+
+
+def dove(at, way, s, m, lift=.6):
+    """a white dove on the wing"""
+    B = bpy.data.objects.new("dove", None); bpy.context.scene.collection.objects.link(B); P = []
+    for k in (-1, 1):
+        for row, (n_, L0, L1, w, y0) in enumerate(((11, .34, .62, .050, 0), (11, .20, .30, .042, -.012), (10, .10, .14, .034, -.022))):
+            for i in range(n_): t = i / (n_ - 1); a = math.radians(8 + 74 * t ** 1.3); r = .10 + .50 * t; P.append(((k * r * math.cos(lift), .10 - .06 * t, r * math.sin(lift) - y0), (k * math.sin(a) * math.cos(lift), -math.cos(a), math.sin(a) * math.sin(lift)), (0, 0, 1), L0 + (L1 - L0) * t, w, -k * .12))
+    for i in range(7): a = (i - 3) * .13; P.append(((0, -.20, 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1), .30, .045, 0))
+    w = feathers("dw", P, m, 8); b = lathe("db", [(0, -.30), (.05, -.22), (.105, -.02), (.095, .12), (.055, .22), (.058, .28), (.045, .33), (.012, .36), (0, .40)], m, 24); b.rotation_euler = (-math.pi / 2, 0, 0); w.parent = b.parent = B; B.location = at; B.scale = (s,) * 3; B.rotation_mode = "QUATERNION"; B.rotation_quaternion = Vector(way).to_track_quat("Y", "Z")
+
+
+def sign(text, at, width, mat, depth=.035):
+    """the names, standing in the arch as cut gold"""
+    cu = bpy.data.curves.new("sign", "FONT"); cu.body = text; cu.font = bpy.data.fonts.load(os.path.join(FONTS, "cormorant-garamond-400-italic.ttf")); cu.align_x = "CENTER"; cu.extrude = depth; cu.bevel_depth = .006; cu.bevel_resolution = 3; cu.size = 1; o = bpy.data.objects.new("sign", cu); bpy.context.scene.collection.objects.link(o); cu.materials.append(mat); bpy.context.view_layer.update(); k = width / o.dimensions.x; o.scale = (k,) * 3; o.location = at; o.rotation_euler = (math.pi / 2, 0, 0); return o
+
+
+def rays(cx, cy, k=.55, col=(1, .84, .58), length=.55, cut=.72):
+    """light streaming out from behind things: the bright parts smeared away from the sun"""
+    def f(im):
+        a = np.asarray(im.convert("RGB"), np.float32) / 255; H, W = a.shape[:2]; s = 4; b = np.clip(np.asarray(im.convert("L").resize((W // s, H // s), Image.BILINEAR), np.float32) / 255 - cut, 0, 1) / (1 - cut); h, w = b.shape; y, x = np.mgrid[0:h, 0:w].astype(np.float32); out = np.zeros_like(b); N = 90
+        for i in range(N): t = 1 - length * i / N; out += b[np.clip(cy * h + (y - cy * h) * t, 0, h - 1).astype(int), np.clip(cx * w + (x - cx * w) * t, 0, w - 1).astype(int)] * (1 - i / N)
+        out = np.asarray(Image.fromarray((np.clip(gaussian_filter(out / N * 2, 1.2), 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255; return Image.fromarray(((1 - (1 - a) * (1 - np.clip(out[..., None] * np.array(col) * k, 0, 1))) * 255).astype(np.uint8))
+    AFTER.append(f)
+
+
+def rich(sat=1.25, con=1.18, warm=(1, 1, 1)):
+    """the grade: deeper shadows, fuller colour"""
+    def f(im):
+        a = np.asarray(im.convert("RGB"), np.float32) / 255 * np.array(warm); g = a.mean(-1, keepdims=True); a = np.clip(g + (a - g) * sat, 0, 1); q = a * a * (3 - 2 * a); return Image.fromarray((np.clip(a + (q - a) * (con - 1) * 2.4, 0, 1) * 255).astype(np.uint8))
+    AFTER.append(f)
+
+
+def heap(side, y, z, r, q): return [(side * (r * .9 + abs(q.normal(0, r * .5))) + side * 1.9, y + q.normal(0, r * .7), z + q.uniform(-.4, .8) * r, r * q.uniform(.6, 1.1)) for _ in range(5)]
+
+
+def gate_sun():
+    """1: the sun itself stands in the gate, and the whole sky is on fire"""
+    grade([(0, (1.0, .62, .20)), (.30, (1.0, .50, .13)), (.42, (1.0, .27, .09)), (.56, (.70, .10, .18)), (.82, (.10, .025, .17))], .62); y, z, ma, go = gateway(19); q = np.random.default_rng(4); sign("Ana & Boris", (0, y - .1, z + 5.35), 4.1, glow("lit", (1, .74, .34), 2.6))
+    for s in (-1, 1): cumulus(heap(s, 3, 1.0, 1.1, q) + heap(s, 6.5, 2.6, 1.6, q) + heap(s * 1.15, 11, 5.0, 2.6, q), 5 + s, name="c%d" % s, density=7, glow_=((1, .30, .16), .020))
+    cumulus([(q.uniform(-14, 14), 26 + q.uniform(-3, 4), q.uniform(-1, 3), q.uniform(2.5, 4.4)) for _ in range(11)], 9, name="far", density=6, glow_=((1, .34, .14), .035)); ball((0, 420, 186), 25, glow("sun", (1, .74, .36), 30), 64); sun("s", 90, 20, 16, 1.2, (1, .50, .20)); area("gold", (0, y + 3.2, z + 2.6), (0, 0, 0), (2.4, 3.6), 1500, (1, .58, .22)); area("front", (-5, -6, 7), (0, 6, 3), (4, 4), 420, (1, .56, .50))
+    dm = translucent("dove", (.97, .93, .88), (.95, .88, .80), .6, .35, 9); [dove(p, w, s, dm, l) for p, w, s, l in (((-1.75, 3.4, 4.6), (.7, .5, .5), .72, .7), ((1.55, 4.6, 7.2), (-.5, .7, .5), .62, .25), ((.55, 1.6, 3.0), (-.8, .3, .6), .55, .95), ((-1.9, 6.5, 8.0), (.4, .8, .3), .6, .5))]
+    cam = camera((0, -4.9, 1.35), (0, 7, 4.35), 32); cam.data.clip_end = 9000; halo(.5, .455, .15, (1, .60, .24), .42); rays(.5, .44, .42, (1, .66, .32), .66, .90); rich(1.22, 1.32)
+
+
+def gate_night():
+    """2: heaven by night: a sky of stars, the gate pouring gold light down the steps"""
+    grade([(0, (.05, .10, .34)), (.25, (.022, .045, .20)), (.7, (.006, .012, .07))], .9); y, z, ma, go = gateway(19); q = np.random.default_rng(8); sign("Ana & Boris", (0, y - .1, z + 5.35), 4.1, glow("lit", (1, .60, .22), 2.6)); bpy.context.scene.render.film_transparent = True
+    for s in (-1, 1): cumulus(heap(s, 3, .8, 1.1, q) + heap(s, 6.5, 2.2, 1.5, q) + heap(s * 1.1, 11, 3.8, 2.3, q), 15 + s, name="c%d" % s, density=7, glow_=((.16, .24, .60), .012))
+    cumulus([(q.uniform(-13, 13), 24 + q.uniform(-3, 4), q.uniform(-1, 1.6), q.uniform(2.2, 3.6)) for _ in range(10)], 19, name="far")
+    area("door", (0, y + 2.4, z + 2.4), (0, -4, 0), (2.2, 3.6), 1700, (1, .56, .20)); point((0, y + 1.4, z + 2.0), 900, (1, .60, .24), .5); area("moon", (-9, -6, 13), (0, 6, 3), (4, 4), 1500, (.34, .48, 1)); [point((s * 1.55, y - .7, z + 4.3), 160, (1, .55, .2), .1) for s in (-1, 1)]; gl = glow("spark", (1, .66, .28), 30)
+    for i in range(19):
+        if i % 2 == 0: [(ball((s * 1.45, i * .40 - .02, i * .165 + .15), .045, gl, 16), point((s * 1.45, i * .40 - .05, i * .165 + .26), 16, (1, .54, .20), .04)) for s in (-1, 1)]
+    for _ in range(90): ball((q.normal(0, 1.5), q.uniform(-1, 10), q.uniform(.6, 9)), q.uniform(.006, .020), gl, 8)
+    cam = camera((0, -4.9, 1.35), (0, 7, 4.35), 32); cam.data.clip_end = 9000; AFTER.append(lambda im: stars(im, .80, 1.5)); halo(.5, .485, .15, (1, .70, .34), .95); rays(.5, .485, .85, (1, .66, .32), .6, .70); rich(1.28, 1.26)
+
+
+def gate_bloom():
+    """3: paradise: the gate grown over with roses, petals on the wind, a sky of rose and gold"""
+    grade([(0, (1.0, .72, .42)), (.30, (1.0, .62, .36)), (.44, (1.0, .38, .36)), (.60, (.72, .24, .52)), (.90, (.10, .10, .48))], .62); y, z, ma, go = gateway(19); q = np.random.default_rng(12); sign("Ana & Boris", (0, y - .55, z + 5.85), 4.3, glow("lit", (1, .80, .46), 2.8))
+    for s in (-1, 1): cumulus(heap(s, 2.5, .4, 1.0, q) + heap(s, 7, 1.9, 1.5, q) + heap(s * 1.2, 12, 4.4, 2.6, q), 25 + s, name="c%d" % s, density=7, glow_=((1, .42, .42), .020))
+    cumulus([(q.uniform(-14, 14), 26 + q.uniform(-3, 4), q.uniform(-1, 3), q.uniform(2.5, 4.2)) for _ in range(11)], 29, name="far", density=6, glow_=((1, .46, .36), .035)); me = [rose_mesh(a, o, 80 + a, .03) for a, o in ((24, .8), (32, 1.0), (28, .9))]; cs = [veined("r%d" % i, *c) for i, c in enumerate((((.90, .40, .20), (.86, .12, .22), (.96, .42, .44)), ((.93, .60, .30), (.94, .36, .36), (.98, .66, .58)), CREAM, ((.55, .02, .06), (.62, .015, .08), (.85, .08, .18))))]; GP, GD, S = [], [], []
+    for _ in range(520): a = q.uniform(.02, math.pi - .02); d = q.normal(0, .15, 3); S.append(((1.42 * math.cos(a) + d[0], y - .15 + d[1], z + 3.62 + 1.18 * math.sin(a) + d[2]), d))
+    for s in (-1, 1):
+        for _ in range(230): h = q.uniform(0, 1) ** 1.5 * 3.7; d = q.normal(0, .12, 3); S.append(((s * (1.55 + .22 * math.sin(h * 2.2 + s)) + d[0], y - .40 + d[1] * .5, z + h), d))
+        for i in range(19):
+            for _ in range(15): d = q.normal(0, .11, 3); S.append(((s * (1.42 + abs(d[0])), i * .40 + d[1], i * .165 + .13 + abs(d[2])), (d[0], -.1, .15)))
+    for i, (p, d) in enumerate(S): put(me[i % 3], cs[int(q.choice(4, p=[.36, .30, .16, .18]))], p, (d[0] * 4, -1, d[2] * 4 + .4), q.uniform(.15, .30)); [(GP.append(Vector(p) + Vector(q.normal(0, .09, 3))), GD.append(q.normal(0, 1, 3) + (0, -.4, 0))) for _ in range(5)]
+    leaves("green", GP, GD, .15, leaf_mat("g", (.025, .085, .030), (.12, .24, .06))); feathers("pet", [((q.normal(0, 1.5), q.uniform(-3, 7), q.uniform(.6, 7.5)), q.normal(0, 1, 3), q.normal(0, 1, 3), .10, .045, .2) for _ in range(170)] + [((q.uniform(-1.4, 1.4), i * .40 + q.uniform(-.2, .15), i * .165 + .10), (*q.normal(0, 1, 2), 0), (0, 0, 1), .10, .042, .1) for i in range(19) for _ in range(11)], translucent("lp", (.92, .22, .30), (.97, .55, .52), .5, .4, 9), 6)
+    ball((0, 420, 186), 22, glow("sun", (1, .80, .50), 24), 64); sun("s", 92, 20, 11, 1.2, (1, .58, .32)); area("gold", (0, y + 3.2, z + 2.6), (0, 0, 0), (2.4, 3.6), 900, (1, .62, .34)); area("front", (-4, -7, 7), (0, 6, 3), (4, 4), 1000, (1, .74, .70)); cam = camera((0, -4.9, 1.35), (0, 7, 4.45), 32); cam.data.clip_end = 9000; halo(.5, .455, .15, (1, .68, .40), .38); rays(.5, .44, .34, (1, .72, .46), .66, .90); rich(1.24, 1.30)
+
+
 def wings():
     """a pair of wings, folded over the names, opens feather by feather"""
     m = translucent("down", (.95, .93, .90), (.86, .85, .86), .7, .22, 14); n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]; b.inputs["Sheen Weight"].default_value = .4
