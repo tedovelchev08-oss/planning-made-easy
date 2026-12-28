@@ -4,6 +4,8 @@
 
 The names and the day are drawn over the middle by api/_lib/previewImage.ts, so each one is framed
 to leave a calm place there: the lit wall, the open sky, the motel's sign, wet sand, the sea, the plate.
+Under the Surface has no picture here: its light is drawn live, so public/og/bg/undersea.jpg is a
+1200 x 630 photograph of the page's own first screen without the words.
 """
 import os, sys
 import numpy as np

@@ -65,7 +65,7 @@ img,video{display:block;max-width:100%} button,input,textarea{font:inherit;color
 .sea{height:min(120vw,820px);margin-top:-40px;background:url(assets/end.webp) 50% 100%/cover;transform:scaleY(-1);-webkit-mask-image:linear-gradient(#000 70%,transparent 97%);mask-image:linear-gradient(#000 70%,transparent 97%)} #closing::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(64vw,420px);background:linear-gradient(transparent,rgba(24,52,54,.86) 62%,#183436)} footer{position:absolute;left:0;right:0;bottom:22px;z-index:2;color:#f4eee4} body #tf-credit{background:#183436;color:#f4eee4!important}
 #lightbox{position:fixed;inset:0;z-index:95;background:rgba(36,16,9,.96);color:#ffeedd;display:none;place-content:center;justify-items:center;gap:14px;padding:20px} #lightbox.open{display:grid} #lightbox img{max-width:92vw;max-height:78svh} #lightbox button{position:absolute;top:10px;right:10px;min-height:46px;padding:0 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#hero[data-shape="wide"] .sky{color:#2a140d;font-weight:600;text-shadow:0 0 6px #ead9d3,0 0 14px #ead9d3,0 0 26px #ead9d3,0 0 26px #ead9d3}
+#hero[data-shape="wide"] .sky{top:14.6%;color:#2a140d;font-weight:600;text-shadow:0 0 6px #ead9d3,0 0 14px #ead9d3,0 0 26px #ead9d3,0 0 26px #ead9d3}
 
 /* ---------- what happens on the way down ---------- */
 .steps{position:relative;height:760px;margin:-10px 0 -60px;pointer-events:none} .steps canvas{position:absolute;opacity:0;transition:opacity .7s} .steps .in{opacity:.92}

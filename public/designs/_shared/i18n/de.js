@@ -692,5 +692,20 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Tie on your label to say yes": "Binden Sie Ihren Anhänger an, um zuzusagen",
   "Bon voyage": "Gute Reise",
   "Tie on a label first, or tell us you can’t come.": "Binden Sie zuerst einen Anhänger an oder sagen Sie uns, dass Sie nicht kommen können.",
-  "Your place aboard is kept. See you there.": "Ihr Platz an Bord ist reserviert. Bis bald."
+  "Your place aboard is kept. See you there.": "Ihr Platz an Bord ist reserviert. Bis bald.",
+  // --- Under the Surface ---
+  "Open a shell first, or tell us you can’t be there.": "Öffnen Sie zuerst eine Muschel, oder sagen Sie uns, dass Sie nicht dabei sein können.",
+  "We’ll miss you down here": "Sie werden uns hier unten fehlen",
+  "I can’t be there": "Ich kann nicht dabei sein",
+  "The last line": "Die letzte Zeile",
+  "On the sea bed": "Am Meeresgrund",
+  "Shell {n}": "Muschel {n}",
+  "Deeper with every hour": "Mit jeder Stunde tiefer",
+  "Open the shell to say yes": "Öffnen Sie die Muschel, um zuzusagen",
+  "Let it rise": "Steigen lassen",
+  "It’s on its way up to us. Thank you for telling us.": "Sie steigt zu uns auf. Danke, dass Sie Bescheid gesagt haben.",
+  "What we carry with us": "Was wir mit uns tragen",
+  "Open a shell for each of you who is coming": "Öffnen Sie eine Muschel für jeden, der kommt",
+  "It’s on its way up to us. See you there.": "Sie steigt zu uns auf. Wir sehen uns dort.",
+  "Come up for air. We’ll be there.": "Tauchen Sie auf. Wir sind da."
 };

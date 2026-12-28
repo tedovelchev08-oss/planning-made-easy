@@ -554,6 +554,7 @@ const text: Record<string, string> = {
   "ld.shelf.palm-springs": "your names in neon, over an ocean drive",
   "ld.shelf.art-deco": "brass doors onto an ivory hall",
   "ld.shelf.riviera": "a suitcase that goes to sea",
+  "ld.shelf.undersea": "your names, in light under water",
   "ld.shelf.tide": "your names, left by a wave",
   "ld.shelf.orange-grove": "a garden book from 1714, bound in leather",
   "ld.hero.kicker": "The wedding planner you share",

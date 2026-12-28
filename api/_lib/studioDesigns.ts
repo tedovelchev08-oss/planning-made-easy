@@ -286,6 +286,22 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
+  {
+    id: "undersea", name: "Under the Surface", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "The water closes over the lens and there are your names, written in light; a shoal of fish swims into the shape of your day, a manta crosses the hours as the blue grows deep, and shells on the sea bed open on a pearl for every guest who says yes",
+    placeholder: { from: "#5AA5B2", to: "#063247", ink: "#F4FFFD" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started on a beach in the wrong season." },
+        { key: "closingLine", label: "The last line, back above the water", max: 60, placeholder: "Come up for air. We’ll be there.", fallback: "Come up for air. We’ll be there." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
   { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a hand-painted plate laid for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {
