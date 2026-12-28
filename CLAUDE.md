@@ -77,12 +77,12 @@ As of 2026-12-28:
   **Waiting for the owner's choice instead of the cliff** (`venue_ideas.py`, `choose-venue-2.jpg`): A balloons over rose fields, B a chateau with
   fountains, C a glass house on an alpine lake. **All the chosen ones are built; next is the venue, once the owner has picked A, B or C.**
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
-  scrolling turns its reels from stop to stop (`stops`, every fourth cell; `rows()` puts words in the three windows, `WINDOWS`/`ROWS` are where `jackpot.py` prints them); each stop has its own
+  scrolling turns its reels from stop to stop (`stops`, every fourth cell; `rows()` puts words in the three windows, `WINDOWS`/`PRINT` are where `jackpot.py` prints them, one set for phones, one for wide screens: the phone's picture is wider so the lever shows whole); each stop has its own
   colour of room, which comes down as a gauze (a plain fade from red to green is brown halfway). Day, story and Good to know are tickets. Reply = turn a coin per guest, pull the lever; a yes
   makes the machine pay out. A `filter` on an element flattens `preserve-3d`: put shadows beside it.
   **Aegean is built** (the white island; `aegean`: `luma-aegean.js`, `aegean.py`, `pack_aegean.py`): a film draws back from a swinging bell to a village at noon; then the page goes
   down between white houses to the sea, and sky, walls and flowers turn from noon to gold, dusk and night by the couple's own hours (`hourOf`). `--u` is one metre: a house is four pictures
-  (one an hour) over a strip of wall that stretches with the words. Reply = ring a bell per guest (they hang above the form, so tests look in `#rsvp`). `gate.css` owns the class `top`: don't reuse it.
+  (one an hour) over a strip of wall that stretches with the words. Reply = ring a bell per guest (they hang above the form, so tests look in `#rsvp`). `gate.css` owns the class `top`: don't reuse it. Neighbouring houses share a wall just behind their fronts (`sides`): a slit between two renders black.
   **Wildflower is built** (the meadow; `wildflower`: `luma-wildflower.js`, `meadow.py`, `meadow_parts.py`, `pack_wildflower.py`): a film rises out of the grass over
   a field at noon, then every hour has its own field and sky (`KINDS`: poppy, gold, cosmos, corn, daisy under the stars) crossfading on a fixed stage, its flowers
   growing up as the guest arrives; the day on a seed packet, the story on a herbarium sheet; corner = a dandelion the page blows away; reply = a flower per guest in a

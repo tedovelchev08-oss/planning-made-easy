@@ -8,10 +8,10 @@
 (function () {
 'use strict';
 var K = window.Kit, G = window.Gate; if (!window.lumaBoot || !K || !G) return;
-var $ = K.$, T = K.T, body = document.body, root = document.documentElement, Q = '?v=1', shape = 'tall';
+var $ = K.$, T = K.T, body = document.body, root = document.documentElement, Q = '?v=2', shape = 'tall';
 var HUES = ['ruby', 'amber', 'emerald', 'sapphire', 'fuchsia'], SIGNS = ['heart', 'seven', 'cherry', 'bell', 'gem', 'ring', 'clover'], STEP = 4;
 /* where the three windows are in the pictures, as parts of them (jackpot.py prints these) */
-var SIZE = { tall: [1080, 1920], wide: [1920, 1080] }, WINDOWS = { tall: [.184, .816], wide: [.400, .600] }, ROWS = [[.3358, .4528], [.4775, .5945], [.6192, .7362]], cell = 100, stops = [], turned = 0;
+var SIZE = { tall: [1080, 1920], wide: [1920, 1080] }, WINDOWS = { tall: [.2219, .7781], wide: [.400, .600] }, PRINT = { tall: [[.3475, .4505], [.4723, .5752], [.5970, .7000]], wide: [[.3358, .4528], [.4775, .5945], [.6192, .7362]] }, FOOT = { tall: .884, wide: .945 }, ROWS = PRINT.tall, cell = 100, stops = [], turned = 0;
 function url(n) { return 'url(assets/' + n + '.webp' + Q + ')'; }
 
 /* ---------- the room ----------
@@ -54,9 +54,9 @@ function look() {
 function dress() { var n = 0; ['tf-know', 'luma-registry'].forEach(function (id, i) { var e = $(id); if (!e || e.classList.contains('slip')) return; e.classList.add('slip'); n++; stops.push({ el: e, hue: i ? 3 : 2 }); }); if (n) { stops.sort(function (a, b) { return a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1; }); signs.forEach(function (t) { t.forEach(function (c) { c._k = null; }); }); } }
 
 G.fit = function () {
-  var W = innerWidth, H = $('hero').offsetHeight || innerHeight, s = W > H ? 'wide' : 'tall', z = SIZE[s], k, w, h, left, top, x = WINDOWS[s]; shape = s; root.setAttribute('data-shape', s);
+  var W = innerWidth, H = $('hero').offsetHeight || innerHeight, s = W > H ? 'wide' : 'tall', z = SIZE[s], k, w, h, left, top, x = WINDOWS[s]; shape = s; ROWS = PRINT[s]; root.setAttribute('data-shape', s);
   k = Math.max(W / z[0], H / z[1]); w = z[0] * k; h = z[1] * k; left = (W - w) / 2; top = (H - h) / 2; cell = (ROWS[0][1] - ROWS[0][0]) * h;
-  var st = root.style; st.setProperty('--pw', w + 'px'); st.setProperty('--ph', h + 'px'); st.setProperty('--px', left + 'px'); st.setProperty('--py', top + 'px'); st.setProperty('--wx', left + x[0] * w + 'px'); st.setProperty('--ww', (x[1] - x[0]) * w + 'px'); st.setProperty('--cell', cell + 'px'); st.setProperty('--w0', top + ROWS[0][0] * h + 'px'); st.setProperty('--gap', (ROWS[1][0] - ROWS[0][0]) * h + 'px'); st.setProperty('--foot-at', top + .945 * h + 'px');
+  var st = root.style; st.setProperty('--pw', w + 'px'); st.setProperty('--ph', h + 'px'); st.setProperty('--px', left + 'px'); st.setProperty('--py', top + 'px'); st.setProperty('--wx', left + x[0] * w + 'px'); st.setProperty('--ww', (x[1] - x[0]) * w + 'px'); st.setProperty('--cell', cell + 'px'); st.setProperty('--w0', top + ROWS[0][0] * h + 'px'); st.setProperty('--gap', (ROWS[1][0] - ROWS[0][0]) * h + 'px'); st.setProperty('--foot-at', top + FOOT[s] * h + 'px');
   $('film').poster = 'assets/start-' + s + '.webp' + Q; stops.forEach(function (o) { if (o.rows) o.rows.forEach(size); }); signs.forEach(function (t) { t.forEach(function (c) { c._k = null; }); });
 };
 G.settle = function () { body.classList.remove('opening'); body.classList.add('settled', 'named'); };

@@ -8,7 +8,7 @@
 (function () {
 'use strict';
 var K = window.Kit, G = window.Gate; if (!window.lumaBoot || !K || !G) return;
-var $ = K.$, T = K.T, body = document.body, root = document.documentElement, Q = '?v=1', HOURS = ['noon', 'gold', 'dusk', 'night'], shape = 'tall', stops = [], houses = [], light = 0;
+var $ = K.$, T = K.T, body = document.body, root = document.documentElement, Q = '?v=2', HOURS = ['noon', 'gold', 'dusk', 'night'], shape = 'tall', stops = [], houses = [], light = 0;
 function url(n) { return 'url(assets/' + n + '.webp' + Q + ')'; }
 
 /* ---------- houses ----------

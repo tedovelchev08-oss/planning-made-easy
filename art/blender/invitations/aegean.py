@@ -75,7 +75,6 @@ def vine(path, M, q, n=900, thick=.16, s=.040, green=.5):
 
 
 def sides(M, q, left, right):
-    wall(-4.4, 4.4, 1.3, 1.6, -1.2, M.white)                                   # no sky between two houses
     """the houses next door: (set back, roof height, what is on it)"""
     for s_, (back, z, what) in ((-1, left), (1, right)):
         x0, x1 = (-3.55, -1.33) if s_ < 0 else (1.33, 3.55); xc = (x0 + x1) / 2; y = back; roof(x0, x1, y, y + 2.4, z, M); window(xc - s_ * .42, y, z - .75, .42, .62, M); window(xc + s_ * .55, y, z - .75, .42, .62, M); door(xc + s_ * .1, y, z - 2.62, .62, 1.18, M); lantern(xc - s_ * .52, y, z - 1.62, M, .7); pot(xc + s_ * .85, y - .22, z - 2.75, .13, M, q, "ge")
@@ -83,6 +82,7 @@ def sides(M, q, left, right):
         elif what == "chimney": box("ch", (.34, .34, .62), (xc + s_ * .5, y + 1.2, z + .3), M.white, .04); box("cap", (.42, .42, .06), (xc + s_ * .5, y + 1.2, z + .68), M.white, .02); pot(xc - s_ * .45, y + .5, z, .16, M, q)
         elif what == "vault": arch(xc, y + .15, z, .86, 2.1, M)
         else: pot(xc - s_ * .5, y + .5, z, .17, M, q); pot(xc + s_ * .3, y + .5, z, .13, M, q, "ge")
+        for a_, b_, y_, top in ((1.15, 1.45, y + .07, min(0, z) - .22), (3.45, 3.80, y + .07, min(z, z - .75 - .3 * s_) - .22)): wall(min(s_ * a_, s_ * b_), max(s_ * a_, s_ * b_), y_, y_ + .14, top, M.white)      # houses share a wall: a slit between two is black, however far back its wall stands
         X0, X1 = (-6.4, -3.7) if s_ < 0 else (3.7, 6.4); roof(X0, X1, y + .5, y + 3, z - .75 - .3 * s_, M); window((X0 + X1) / 2 - s_ * .8, y + .5, z - 1.6 - .3 * s_, .42, .62, M)
 def arch(x, y, z, r, L, M):
     """a barrel vault with a round-headed front"""
