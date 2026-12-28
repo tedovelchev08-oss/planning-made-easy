@@ -78,6 +78,7 @@ still, so a page can be built before its long renders are done; run the packer a
 | **Rosewater** | `rose.py` (`way-<tall\|wide>`, `open-<tall\|wide>`), `rosewater_parts.py` (`red`, `blush`, `send`, `petal`, `core`, `bud00` to `bud11`, `water`) | `pack_rosewater.py` | 8 s a picture of the way, 4.5 s a frame of the opening, 67 s for all the parts |
 | **Aegean** | `aegean.py` (`house-<dome\|table\|vault\|mill\|lights>-<noon\|gold\|dusk\|night>`, `house-bells-<dusk\|night>`, `edge-<hour>`, `sails-<hour>`, `sea-<shape>-<hour>`, `home-<shape>`, `open-<shape>`, `bell`, `cupola`, `boat`, `sign`, `tag`) | `pack_aegean.py` | 2.7 s a frame of the opening |
 | **Jackpot** | `jackpot.py` (`room-<tall\|wide>-<ruby\|amber\|emerald\|sapphire\|fuchsia>`, `open-<tall\|wide>`, `sym-<name>`, `coin-a`, `coin-b`, `spin00` to `spin11`, `lever00` to `lever11`, `ticket`, `panel`, `link`) | `pack_jackpot.py` | 2.2 s a frame of the opening, 22 to 37 s a room, 2 to 6 s a small part |
+| Château (being built) | `chateau.py` (rooms), `chateau_parts.py` (architecture), `chateau_rich.py` (gilding, carpets, painted ceilings, objects), `chateau_attire.py` (suit), `chateau_gowns.py` (gowns), `lace.py` and `ornament.py` (drawn lace and ornament) | none yet | 40 to 190 s a still |
 | ideas, not built | `venue_ideas.py` (balloons, chateau, glass house) | none | 30 to 290 s a still |
 | Under the Surface | `undersea.py` | `pack_undersea.py` | 5 to 25 s a still, the sea beds 100 s |
 | Dinner on the Shore | `shore_dinner.py` | `pack_dinner.py` | 13 to 45 s a scene |
