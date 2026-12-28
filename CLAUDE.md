@@ -56,6 +56,10 @@ As of 2026-12-28:
   **Replies without plus/minus (owner: "your choices are good go with them"):** Amalfi turns a tile in the wall for each guest, All In turns a
   card (an ace with the guest's name; its corner turns it back), The Picture House pulls a ticket (each extra one can be handed back).
   `tap-replies.test.ts` keeps plus and minus buttons out. `git stash` on the Windows laptop ("one beach, one day") was rejected: don't use it.
+  **New themes, twelve pictured ideas (waiting for the owner's choice; build none before it):** `art/blender/invitations/new_ideas.py`, stills in
+  `Desktop\Work\renders\ideas`: 1 gate, 2 wings, 3 nave (heaven); 4 bloom, 5 door, 6 bouquet (flowers); 7 villa, 8 aisle, 9 model (venue);
+  10 bandit, 11 reels, 12 jackpot (slots). `rose_mesh` + `veined` make a real garden rose (no petal cuts another). Official free Blender add-ons are in
+  `Desktop\Work\blender-library\addons` (set `BLENDER_USER_EXTENSIONS` to it): sapling_tree_gen, easy_clouds, ivygen, dynamic_sky; Bagapie doesn't load.
   **Still open:** Palm Springs' opening film (`strip` drive-tall, drive-wide: 100 frames each, `Desktop\Work\renders\strip`), then
   `pack_ocean_strip.py`; until then it starts at the page itself. Nothing here checked on a real phone or in Safari.
 
