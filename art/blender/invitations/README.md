@@ -72,6 +72,7 @@ still, so a page can be built before its long renders are done; run the packer a
 | --- | --- | --- | --- |
 | Starlight, Sunrise, Paradise | `gates.py` (the flight up to the gate, `end` and `near` stills, clouds), `gate_parts.py` (lanterns, doves, roses…) | `pack_gates.py` | films 460 to 940 s each (112 frames, two at a time), stills 30 to 50 s, objects 10 to 40 s |
 | ideas, not built | `new_ideas.py` (twelve pictures) | none | 20 to 60 s a still |
+| ideas, not built | `bold_ideas.py` (flowers, venue, slots: nine by night, six by day; needs the clouds of `gates.py`) | none | 20 to 90 s a still |
 | Under the Surface | `undersea.py` | `pack_undersea.py` | 5 to 25 s a still, the sea beds 100 s |
 | Dinner on the Shore | `shore_dinner.py` | `pack_dinner.py` | 13 to 45 s a scene |
 | Palm Springs (replaces the motel) | `ocean_strip.py` | `pack_ocean_strip.py` | stills 190 to 240 s; the drive, 100 frames |
