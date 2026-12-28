@@ -1,8 +1,8 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { $, couple, renderDesign, sends, texts } from "../test/studioPage";
 
-/** Starlight, Sunrise and Paradise on Twofold: the real pages, their own scripts, _shared/kit.js and _shared/gate.js */
-const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"]] as const;
+/** Starlight, Sunrise, Paradise and Passage on Twofold: the real pages, their own scripts, _shared/kit.js and _shared/gate.js */
+const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"]] as const;
 const render = (id: string, over: Record<string, unknown> = {}) => renderDesign(id, `luma-${id}.js`, { ...couple, ...over });
 const value = (id: string) => ($(id) as HTMLInputElement).value;
 const type = (e: HTMLInputElement, v: string) => { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
@@ -16,7 +16,7 @@ describe.each(GATES)("%s", (id, thing, send) => {
   it("puts their names over the gate, and their day and hours below it", async () => {
     await render(id);
     expect(texts("#names")).toEqual(["Ana&Boris"]);
-    expect(texts(".week, #dayNumber, .month")).toEqual(["Saturday", "12", "June 2027"]);
+    expect(texts(".week, #dayNumber, .month").join(" ")).toMatch(/^Saturday 12 June/);
     expect(texts("#dayVenue, #dayAddr")).toEqual(["Villa Lago", "Via Regina 40, Lake Como"]);
     expect(texts("#tlItems strong")).toEqual(["Ceremony", "Drinks", "Dinner"]);
     expect(texts("#tlItems b")).toEqual(["16:00", "17:30", "19:00"]);

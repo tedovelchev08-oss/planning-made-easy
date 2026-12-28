@@ -38,6 +38,9 @@ def gate(id):
 def starlight(): return gate("starlight")
 def sunrise(): return gate("sunrise")
 def paradise(): return gate("paradise")
-for f in (starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
+def passage():
+    """among the flowers over the boat's bow, with a quiet place for the names"""
+    i = Image.open(os.path.join(OUT, "../../designs/passage/assets/first-wide.webp")).convert("RGB").resize((1200, 675), Image.LANCZOS).crop((0, 45, 1200, 675)); a = np.asarray(i, np.float32); y, x = np.mgrid[0:630, 0:1200]; g = np.exp(-(((x - 600) / 470) ** 4) - ((y - 300) / 235) ** 4)[..., None] * .62; return Image.fromarray((a * (1 - g) + np.array((58, 28, 130)) * g).astype(np.uint8))
+for f in (passage, starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
     n = f.__name__.replace("_", "-")
     if not ONLY or n in ONLY: f().save(os.path.join(OUT, n + ".jpg"), quality=88); print(n)

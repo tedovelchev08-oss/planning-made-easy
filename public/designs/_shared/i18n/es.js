@@ -786,5 +786,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Rosebud {n}": "Capullo {n}",
   "Send it on the wind": "Confíala al viento",
   "Touch a bud first, or tell us you can’t be there.": "Toca antes un capullo, o dinos que no podrás venir.",
-  "Come in. Everything is in bloom.": "Pasad. Todo está en flor."
+  "Come in. Everything is in bloom.": "Pasad. Todo está en flor.",
+  // --- Passage ---
+  "Out into the evening, together.": "Hacia la noche, juntos.",
+  "The last line, out on the lake": "La última línea, en el lago",
+  "Lanterns along the way": "Farolillos por el camino",
+  "Under the flowers": "Bajo las flores",
+  "Take an oar": "Toma un remo",
+  "Take an oar for each of you who is coming": "Toma un remo por cada uno que venga",
+  "Take the oar to say yes": "Toma el remo para decir que sí",
+  "We will miss you in the boat": "Te echaremos de menos a bordo",
+  "Cast off": "Soltar amarras",
+  "Oar {n}": "Remo {n}",
+  "Take an oar first, or tell us you can’t be there.": "Toma primero un remo, o dinos que no podrás venir."
 };

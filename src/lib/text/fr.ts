@@ -1011,6 +1011,7 @@ const text: Record<string, string> = {
   "ld.shelf.starlight": "des marches dans la nuit, jusqu’à une grille illuminée",
   "ld.shelf.sunrise": "des colombes et le ciel de toute une journée",
   "ld.shelf.paradise": "des roses qui s’ouvrent à votre passage",
+  "ld.shelf.passage": "une barque sous la glycine",
   "ld.shelf.undersea": "vos noms, en lumière sous l’eau",
   "ld.shelf.shore-dinner": "vos noms, brodés à la lueur des bougies",
   "ld.shelf.tide": "vos noms, laissés par une vague",
@@ -1282,6 +1283,10 @@ const text: Record<string, string> = {
   "sd.Pavane": "Pavane",
   "sd.Nocturne in E-flat": "Nocturne en mi bémol",
   "sd.Träumerei": "Rêverie (Träumerei)",
+  "sd.A rowing boat slips under a curtain of wisteria, and every scroll takes it further down the tunnel, from noon to sunset and out on to the lake; a lantern lights for every hour, and guests reply by taking an oar": "Une barque se glisse sous un rideau de glycine et avance à mesure que l’on défile, de midi au coucher du soleil, jusqu’au lac ; une lanterne s’allume à chaque heure, et les invités répondent en prenant une rame",
+  "sd.It started on the water.": "Tout a commencé sur l’eau.",
+  "sd.The last line, out on the lake": "La dernière ligne, sur le lac",
+  "sd.Out into the evening, together.": "Vers le soir, ensemble.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Qu’aimeriez-vous boire ?",
   "drink.sparkling": "Vin pétillant",

@@ -1,0 +1,13 @@
+PASSAGE: what the pictures are made of
+======================================
+
+open-*, start-*, first-*    the boat going in under the wisteria, and the stills it begins and ends on
+tall-*, wide-*              the way down the tunnel and out on to the lake, one picture for each step of the page
+rope, plank-*               the hanging sign
+linen-*                     the linen on its rod
+lantern-off, lantern-on     a paper lantern, before and after it is lit
+boat, oar, water            the boat from above, an oar, and the lake in the evening
+
+All modelled and rendered for Twofold in Blender (art/blender/invitations/passage.py and
+passage_parts.py). The woods and the leather are CC0 scans from Poly Haven and ambientCG.
+No photograph of anyone, and nothing made by an image generator.

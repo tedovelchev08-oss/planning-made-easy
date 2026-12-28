@@ -786,5 +786,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Rosebud {n}": "Rosenknospe {n}",
   "Send it on the wind": "Dem Wind mitgeben",
   "Touch a bud first, or tell us you can’t be there.": "Berühren Sie zuerst eine Knospe, oder sagen Sie uns, dass Sie nicht kommen können.",
-  "Come in. Everything is in bloom.": "Kommen Sie herein. Alles steht in Blüte."
+  "Come in. Everything is in bloom.": "Kommen Sie herein. Alles steht in Blüte.",
+  // --- Passage ---
+  "Out into the evening, together.": "Hinaus in den Abend, gemeinsam.",
+  "The last line, out on the lake": "Die letzte Zeile, draußen auf dem See",
+  "Lanterns along the way": "Laternen auf dem Weg",
+  "Under the flowers": "Unter den Blüten",
+  "Take an oar": "Nehmen Sie ein Ruder",
+  "Take an oar for each of you who is coming": "Nehmen Sie ein Ruder für jeden von Ihnen, der kommt",
+  "Take the oar to say yes": "Nehmen Sie das Ruder, um zuzusagen",
+  "We will miss you in the boat": "Sie werden uns im Boot fehlen",
+  "Cast off": "Leinen los",
+  "Oar {n}": "Ruder {n}",
+  "Take an oar first, or tell us you can’t be there.": "Nehmen Sie zuerst ein Ruder, oder sagen Sie uns, dass Sie nicht kommen können."
 };

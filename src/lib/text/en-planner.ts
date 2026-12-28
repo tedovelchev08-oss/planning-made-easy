@@ -621,6 +621,10 @@ const text: Record<string, string> = {
   "sd.Pavane": "Pavane",
   "sd.Nocturne in E-flat": "Nocturne in E-flat",
   "sd.Träumerei": "Träumerei",
+  "sd.A rowing boat slips under a curtain of wisteria, and every scroll takes it further down the tunnel, from noon to sunset and out on to the lake; a lantern lights for every hour, and guests reply by taking an oar": "A rowing boat slips under a curtain of wisteria, and every scroll takes it further down the tunnel, from noon to sunset and out on to the lake; a lantern lights for every hour, and guests reply by taking an oar",
+  "sd.It started on the water.": "It started on the water.",
+  "sd.The last line, out on the lake": "The last line, out on the lake",
+  "sd.Out into the evening, together.": "Out into the evening, together.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "What would you like to drink?",
   "drink.sparkling": "Sparkling wine",

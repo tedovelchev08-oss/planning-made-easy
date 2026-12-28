@@ -66,11 +66,18 @@ As of 2026-12-28:
   sky has the colours of the hour you have reached, read from the couple's own times; reply = let a dove fly) and **Paradise** (`paradise`: roses climb
   the page's edges and one opens at every hour; reply = touch a bud). All open on a film up the steps to a gate. Shared: `_shared/gate.js` + `gate.css`
   (film, names above the arch, corner object, `G.along` for light that changes down the page); renders `gates.py`, `gate_parts.py`, `pack_gates.py`.
-  Clouds are rendered once in white under three lights and coloured afterwards, so one set serves any sky. Dictionaries v=16, bridge v=32.
-  **Next: the owner chooses from fifteen bolder pictures (build none before it):** `bold_ideas.py`, stills in `Desktop\Work\renders\bold`
-  (`choose-flowers|venue|slots.jpg`, numbered). Flowers: 1 meadow, 2 wisteria_day, 3 wisteria, 4 poppies, 5 lake. Venue: 6 island_day, 7 cliff,
-  8 island, 9 fireworks, 10 candles. Slots: 11 luck_day, 12 burst_day, 13 luck, 14 burst, 15 palace. **Owner: "why is everything dark can't we have
-  stuff thats in the day": always offer daylight too.** `day()` in that script turns a night scene to noon (deep blue sky, one sun, white clouds).
+  Clouds are rendered once in white under three lights and coloured afterwards, so one set serves any sky. Dictionaries v=17, bridge v=33.
+  **The owner chose from fifteen bolder pictures** (`bold_ideas.py`, stills in `Desktop\Work\renders\bold`): build **the meadow (1)**, **the wisteria
+  day and night (2, 3) as one boat ride**, **the rose on the lake (5)**, **the white island (6)** and **the slot palace (15)**; not the cliff (7).
+  **Passage is built** (`passage`: `luma-passage.js`, `passage.py`, `passage_parts.py`, `pack_passage.py`): a film takes the boat in under the wisteria,
+  then the page is 72 pictures of the way (`tall-NN`, `wide-NN`), noon to sunset, drawn on a fixed canvas: between two pictures the flowers swell
+  and the boat (the `hull` outline in `VIEW`) stays put; it comes to rest on a whole picture. Words hang on a sign, linen and lanterns; reply = take an oar.
+  To go down a way like this again: render at 24 samples with the light tree off (4 to 9 s a frame; 48 samples and 40 transparent bounces took 70 s).
+  Blender sometimes crashes on quitting or mid-run: scripts skip finished frames, so run again; start long queues with `Win32_Process.Create`.
+  **Waiting for the owner's choice instead of the cliff** (`venue_ideas.py`, `choose-venue-2.jpg`): A balloons over rose fields, B a chateau with
+  fountains, C a glass house on an alpine lake. **Next to build:** meadow, rose on the lake, white island, slot palace.
+  **Owner: "why is everything dark can't we have
+  stuff thats in the day": always offer daylight too.** `day()` in `bold_ideas.py` turns a night scene to noon (deep blue sky, one sun, white clouds).
   Palm Springs' opening film (a drive down the
   strip) is in. **Films:** `K.film` counts on the film's own clock (a timer cut openings short when a phone stalled); use `K.at(film, ms, fn)`, never
   `setTimeout`, for what happens during one. Never draw heavy canvases (neon glow) as a film starts: it
