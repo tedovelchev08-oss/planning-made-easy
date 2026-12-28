@@ -40,10 +40,28 @@ G.along = function (stops) {
   var mid = innerHeight * .5, at = stops.filter(function (s) { return s[0] && s[0].offsetHeight; }).map(function (s) { var r = s[0].getBoundingClientRect(); return [r.top + Math.min(r.height / 2, innerHeight * .5), s[1]]; }).sort(function (a, b) { return a[0] - b[0]; }), i = 0;
   if (!at.length) return stops[0][1]; while (i < at.length - 1 && at[i + 1][0] < mid) i++; var A = at[i], B = at[Math.min(i + 1, at.length - 1)]; return A === B ? A[1] : G.mix(A[1], B[1], K.clamp((mid - A[0]) / (B[0] - A[0]), 0, 1));
 };
+/* does anything to read or to tap reach into this box of the screen? Line by line, so a short line in a wide paragraph doesn't count. */
+G.busy = function (x0, y0, x1, y1) {
+  function hits(r) { return r.width > 0 && r.height > 0 && r.right > x0 && r.left < x1 && r.bottom > y0 && r.top < y1; }
+  return [].some.call(document.querySelectorAll('#main h2,#main h3,#main p,#main b,#main strong,#main small,#main label,#main li,#main li *,#luma-registry *,#tf-know *,#main a,#main button,#main input,#main textarea'), function (e) {
+    if (!hits(e.getBoundingClientRect())) return false; if (/^(BUTTON|INPUT|TEXTAREA)$/.test(e.tagName)) return true;
+    return [].some.call(e.childNodes, function (n) { if (n.nodeType !== 3 || !n.data.trim()) return false; var r = document.createRange(); r.selectNodeContents(n); return [].some.call(r.getClientRects(), hits); });
+  });
+};
 /* the thing in the corner: which part the guest is in, and how far along the page (0 to 1) */
 G.corner = function (item, moved) {
-  var here = null, quiet, menu = K.menu($('guide'), $('index'), item, 96); return function () {
+  var here = null, quiet, back, top = $('top'), guide = $('guide'), menu = K.menu(guide, $('index'), item, 96);
+  /* it never covers words: it lifts out of their way at once, and comes down again when its place has been clear for a moment */
+  function room() {
+    var t = top.getBoundingClientRect(), say = $('guideSay').getBoundingClientRect(), it = guide.querySelector(':scope > :not(#guideSay)').getBoundingClientRect(), held = !$('index').hidden || guide.matches(':focus-visible');
+    function under(r, pad) { return r.width && G.busy(r.left - 6, r.top - t.top - 12, r.right + 6, r.bottom - t.top + pad); }
+    var away = !held && under(it, 26); top.classList.toggle('mute', !!under(say, 8)); clearTimeout(back); back = 0;
+    if (away) top.classList.add('aside'); else if (held) top.classList.remove('aside'); else if (top.classList.contains('aside')) back = setTimeout(function () { top.classList.remove('aside'); }, 260);
+  }
+  guide.addEventListener('focus', room); guide.addEventListener('blur', room);
+  return function () {
     var H = innerHeight, now = '', end = $('closing').getBoundingClientRect().top; K.sections().forEach(function (s) { if (s[0].getBoundingClientRect().top < H * .5) now = s[1]; }); if (end < H * .35) now = ''; if (now !== here) { here = now; $('top').classList.toggle('shown', !!now); if (now) { K.set('guideSay', T.t(now)); $('top').classList.add('says'); clearTimeout(quiet); quiet = setTimeout(function () { $('top').classList.remove('says'); }, 1900); } else menu(false); }
+    if (now) room();
     if (moved) moved(K.clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - H), 0, 1));
   };
 };

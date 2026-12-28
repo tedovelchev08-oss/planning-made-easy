@@ -23,8 +23,18 @@ export const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.g
 export const texts = (sel: string) => [...document.querySelectorAll(sel)].map((e) => e.textContent!.replace(/\s+/g, " ").trim());
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
+/** what the page before this one listens for on the window: without this a scroll in one test wakes the pages of earlier ones */
+let heard: Parameters<typeof window.addEventListener>[] = [];
+const listen = window.addEventListener.bind(window);
+function quietOldPages() {
+  heard.forEach(([type, fn, how]) => window.removeEventListener(type, fn, how));
+  heard = [];
+  window.addEventListener = ((...a: Parameters<typeof window.addEventListener>) => { heard.push(a); listen(...a); }) as typeof window.addEventListener;
+}
+
 /** resolves to the spy on window.lumaAfterRender */
 export async function renderDesign(id: string, script: string, data: Record<string, unknown>) {
+  quietOldPages();
   const html = readFileSync(resolve(ROOT, id, "index.html"), "utf8");
   document.documentElement.innerHTML = html.replace(/^<!DOCTYPE html>/i, "").replace(/<script[\s\S]*?<\/script>/g, "");
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.reject(new Error("no film in a test")));

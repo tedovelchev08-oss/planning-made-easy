@@ -1,5 +1,5 @@
 /* STARLIGHT: gold on deep blue, and every light on the page is a flame or a star */
-:root{--foot:rgba(8,13,44,.82);--d:'Cinzel','Cormorant Garamond',Georgia,serif;--b:'EB Garamond',Georgia,serif;--ink:#f6f1e6;--head:#ffdf9d;--soft:#d9def7;--dark:#0a1130;--glow:0 1px 3px rgba(4,8,30,.9),0 0 20px rgba(4,8,34,.7);--h2:400 clamp(32px,8.8vw,58px)/1.14 var(--d);--h3:400 clamp(24px,6.6vw,32px)/1.22 var(--d);--write:400 27px/1.2 var(--b)}
+:root{--foot:rgba(8,13,44,.9);--d:'Cinzel','Cormorant Garamond',Georgia,serif;--b:'EB Garamond',Georgia,serif;--ink:#f6f1e6;--head:#ffdf9d;--soft:#d9def7;--dark:#0a1130;--glow:0 1px 3px rgba(4,8,30,.9),0 0 20px rgba(4,8,34,.7);--h2:400 clamp(32px,8.8vw,58px)/1.14 var(--d);--h3:400 clamp(24px,6.6vw,32px)/1.22 var(--d);--write:400 27px/1.2 var(--b)}
 html{background:#0a1233} body{font-size:21px} h2,.place h3{color:var(--head)}
 #sky{background:#0c1536}
 .names{font:400 min(15vw,7.7svh,64px)/1.02 var(--d);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 6px -.05em;color:#ffe3a6;text-shadow:none;filter:drop-shadow(0 0 16px rgba(255,170,70,.65)) drop-shadow(0 1px 2px rgba(20,8,0,.8))} .names i{font-style:normal;font-size:.5em;line-height:1.05;color:#fff} @media(min-aspect-ratio:1/1){.names{font-size:min(6.4vw,10svh)} .names i{align-self:center}}

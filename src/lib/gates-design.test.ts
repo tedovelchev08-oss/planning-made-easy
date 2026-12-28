@@ -47,6 +47,20 @@ describe.each(GATES)("%s", (id, thing, send) => {
     expect(post.body().get("plusone_name")).toBe("Ivan Petrov");
   });
 
+  it("lifts the corner object out of the way of words, and brings it back", async () => {
+    await render(id);
+    const { Gate: gate, Kit: kit } = window as unknown as { Gate: { busy: () => boolean }; Kit: { sections: () => unknown[] } };
+    kit.sections = () => [[$("story"), "Our story"]];   // nothing has a height here, so the page would find none
+    vi.spyOn($("closing"), "getBoundingClientRect").mockReturnValue({ top: 5000 } as DOMRect);
+    vi.spyOn(document.querySelector("#guide > :not(#guideSay)")!, "getBoundingClientRect").mockReturnValue({ width: 90, height: 90, left: 290, right: 380, top: 0, bottom: 90 } as DOMRect);
+    const scroll = async () => { window.dispatchEvent(new Event("scroll")); await new Promise((r) => setTimeout(r, 400)); };
+    const top = $("top").classList;
+    gate.busy = () => true; await scroll();
+    expect(top.contains("shown")).toBe(true); expect(top.contains("aside")).toBe(true);
+    gate.busy = () => false; await scroll();
+    expect(top.contains("aside")).toBe(false);
+  });
+
   it("takes one back, and all of them for a no", async () => {
     await render(id);
     one(1).click(); one(3).click(); one(3).click();

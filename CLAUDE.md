@@ -70,7 +70,8 @@ As of 2026-12-28:
   **Next:** flowers, a wedding venue and slots as new, bolder pictures to choose from (three or more each). Palm Springs' opening film (a drive down the
   strip) is in. **Films:** `K.film` counts on the film's own clock (a timer cut openings short when a phone stalled); use `K.at(film, ms, fn)`, never
   `setTimeout`, for what happens during one. Never draw heavy canvases (neon glow) as a film starts: it
-  held Palm Springs' up for two seconds. Draw them once it is over. Nothing here has been checked on a real phone or in Safari.
+  held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
+  or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that
