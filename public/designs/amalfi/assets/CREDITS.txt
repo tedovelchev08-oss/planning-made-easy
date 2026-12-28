@@ -2,7 +2,7 @@ AMALFI: what the pictures are made of
 =====================================
 
 lunch-*, night-*      the table under the lemon trees, at noon and by candlelight
-dish-*, tiles         the plates and the tiles, painted for this design
+tiles                 the tiles, painted for this design
 bottle, fruit         the bottle with its empty label, and a lemon
 linen, paper, shade   the cloth, the menu's paper, and what the branches throw on them
 

@@ -213,7 +213,7 @@ $('calBtn').addEventListener('click', function (e) {
 });
 
 /* ---------- the tickets ----------
-   One for each guest. Pulling the strip (or + and −) sets the real list
+   One for each guest. Pulling the strip sets the real list
    underneath; the names written on the others go into the one field the reply
    has for them. New tickets come out of the slot, so the first stays lowest. */
 var form = $('rsvp-form'), strip = $('strip'), count = $('rsvp-guest-count'), others = $('rsvp-plusone-name'), pull = $('pull'), sent = false, written = [];
@@ -224,16 +224,16 @@ function names() { others.value = [].map.call(strip.querySelectorAll('.tk-other 
 function tickets() {
   var yes = going(), want = yes ? many() : 1, have = strip.children.length;
   while (have < want) {
-    var t = document.createElement('div'), i = document.createElement('input'), b = document.createElement('span'); have++;
+    var t = document.createElement('div'), i = document.createElement('input'), b = document.createElement('span'), w = document.createElement('span'), x = document.createElement('button'); have++;
     t.className = 'tk tk-other'; b.className = 'tk-admit'; b.textContent = T.t('Admit one');
     i.type = 'text'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = T.t('Name of your guest'); i.setAttribute('aria-label', T.t('Name of your guest')); i.addEventListener('input', names);
     i.value = written[have - 2] || '';                                     // a ticket pulled back and out again keeps its name
-    t.appendChild(b); t.appendChild(i); strip.appendChild(t);
+    w.className = 'tk-no'; w.textContent = $('rowName').querySelector('.tk-no').textContent; x.type = 'button'; x.className = 'tk-back'; x.textContent = T.t('Hand it back'); x.addEventListener('click', function () { back(t_(this)); });
+    t.appendChild(w); t.appendChild(i); t.appendChild(b); t.appendChild(x); strip.appendChild(t);
   }
   while (strip.children.length > want) strip.lastChild.remove();
   names(); form.classList.toggle('missing', !yes);
-  $('seats').textContent = many() === 1 ? T.t('Just me') : T.t('{n} of us', { n: many() });
-  $('fewer').disabled = many() <= 1; $('more').disabled = many() >= limit(); $('booth').classList.toggle('only-one', limit() < 2);
+  setText('pullSay', T.t(many() >= limit() ? 'That’s everyone' : many() > 1 ? 'Pull again for one more' : 'Pull for one more')); $('booth').classList.toggle('all-out', many() >= limit()); $('booth').classList.toggle('only-one', limit() < 2);
   $('tearLabel').textContent = T.t(yes ? 'Tear off and send' : 'Send my regrets'); $('miss').textContent = T.t(yes ? 'I’ll have to miss this one' : 'I can come after all');
 }
 function take(n) {
@@ -242,7 +242,8 @@ function take(n) {
   var by = was - strip.offsetHeight;
   if (!RM && strip.animate) strip.animate([{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' });
 }
-$('more').addEventListener('click', function () { take(many() + 1); }); $('fewer').addEventListener('click', function () { take(many() - 1); });
+function t_(b) { return [].indexOf.call(strip.children, b.parentNode); }
+function back(n) { names(); written.splice(n - 1, 1); [].forEach.call(strip.querySelectorAll('.tk-other input'), function (i, k) { i.value = written[k] || ''; }); take(many() - 1); }        // that guest's ticket goes, the others keep their names
 var from = null, moved = false;
 pull.addEventListener('pointerdown', function (e) { from = e.clientY; moved = false; pull.setPointerCapture(e.pointerId); });
 pull.addEventListener('pointermove', function (e) {

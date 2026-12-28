@@ -15,7 +15,6 @@ def warm(i, k=(1.07, 1.04, .98)): a = np.asarray(i.convert("RGBA"), float); a[..
 for n in ("lunch-tall", "lunch-wide", "night-tall", "night-wide", "bottle"): save(grade(op(n).convert("RGB")), out, n, 80)
 for n in ("lunch-tall", "lunch-wide"): film(os.path.join(src, n), 84, os.path.join(out, n + ".mp4"), 24, GRADE)
 yy, xx = np.mgrid[0:560, 0:560] / 559 - .5; fade = np.clip((.5 - np.maximum(abs(xx), abs(yy))) / .035, 0, 1)
-for k in range(4): i = warm(cut(op("dish-%d" % k), 30)).resize((560, 560), Image.LANCZOS); a = np.asarray(i).copy(); a[..., 3] = (a[..., 3] * fade).astype(np.uint8); save(Image.fromarray(a), out, "dish-%d" % k, 82)
 i = warm(cut(op("fruit"), 20)); i = i.crop(i.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()); save(i.resize((420, round(420 * i.height / i.width)), Image.LANCZOS), out, "fruit", 84); print("fruit", i.width / i.height)
 i = warm(cut(op("tiles"), 60)); save(i.resize((1360, 680), Image.LANCZOS), out, "tiles", 84)
 t = np.asarray(op("linen").convert("RGB").resize((900, 900), Image.LANCZOS), float); m = t.mean((0, 1)); save(Image.fromarray((m * 0 + np.array((240, 235, 224)) * (1 + (t / m - 1) * .8)).clip(0, 255).astype(np.uint8)), out, "linen", 62)

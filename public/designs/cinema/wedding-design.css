@@ -107,22 +107,22 @@ h2 em{font-style:italic}
 #rsvp h2{text-shadow:0 3px 14px rgba(20,0,2,.7)} .by{margin-top:10px;font-size:20px;text-shadow:0 1px 6px #300}
 #rsvp-form{margin:34px auto 0;width:min(100%,430px)}
 .slot{position:relative;width:340px;height:95.6px;margin-left:calc(50% - 170px)!important;margin:0 auto;background:url(assets/slot.webp) center/100% 100%;filter:drop-shadow(0 12px 14px rgba(20,0,2,.65))}
-.strip-window{position:relative;width:226px;margin:-49px auto 0;overflow:hidden;padding:0 0 14px;clip-path:inset(0 -30px -40px)}
+.strip-window{position:relative;width:min(300px,82vw);margin:-49px auto 0;overflow:hidden;padding:0 0 14px;clip-path:inset(0 -30px -40px)}
 .strip{display:flex;flex-direction:column-reverse;transform:translateY(var(--pull,0));transition:transform .25s var(--eo);filter:drop-shadow(0 12px 12px rgba(20,0,2,.6))}
 .strip::before{content:"";order:99;height:60px;margin-top:-60px;background:url(assets/ticket.webp) center top/100% 180px}
 .strip{padding-top:0;margin-top:0} .strip-window::before{content:"";position:absolute;z-index:3;left:0;right:0;top:0;height:26px;background:linear-gradient(rgba(20,4,2,.75),transparent)}
-.tk{position:relative;width:100%;background:linear-gradient(rgba(255,240,196,.5),rgba(255,240,196,.5)) center/calc(100% - 14px) calc(100% - 14px) no-repeat,url(assets/ticket.webp) center/100% 100%;color:var(--ink);padding:20px 26px;display:grid;justify-items:center;align-content:center;min-height:112px}
-.tk::before{content:"";position:absolute;inset:11px 15px;border:1.5px solid var(--red);outline:1px solid var(--red);outline-offset:-5px;pointer-events:none;border-radius:3px}
-.tk-first{min-height:182px} .tk-house{font-family:var(--set);font-weight:500;font-size:13px;color:var(--red)} .tk-admit{font-family:var(--show);font-style:italic;font-size:31px;line-height:1.2;color:var(--red);white-space:nowrap} .tk-other .tk-admit{font-size:24px}
-.tk input{width:100%;min-height:44px;background:none;border:0;border-bottom:1.5px dotted rgba(36,17,13,.6);text-align:center;font-family:var(--read);font-style:italic;font-weight:600;font-size:23px;outline-offset:-2px;color:var(--ink)!important;background-color:transparent!important;border-radius:0}
-.tk input::placeholder{color:#7a5a45;opacity:1;font-weight:500} .tk.bad input{border-bottom:2px solid var(--red)} .tk-no{font-family:var(--set);font-size:14px;margin-top:7px;color:#6b3a2a}
+.tk{position:relative;width:100%;background:url(assets/ticket.webp) center/100% 100%;color:var(--ink);padding:18px 30px 16px;display:grid;justify-items:center;align-content:center;gap:4px;min-height:158px}
+.strip .tk+.tk::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;border-bottom:2px dashed rgba(60,28,18,.55)} .kept .tk::before{content:"";position:absolute;inset:11px 15px;border:1.5px solid var(--red);outline:1px solid var(--red);outline-offset:-5px;pointer-events:none;border-radius:3px}
+.tk-house{font-family:var(--set);font-weight:500;font-size:13px;color:var(--red)} .tk-admit{font-family:var(--set);font-size:17px;line-height:1.3;white-space:nowrap} .kept .tk-admit{font-family:var(--show);font-style:italic;color:var(--red)} .tk-back{min-height:44px;margin:-6px 0 -10px;padding:0 10px;font-size:16px;color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.tk input{width:100%;min-height:44px;background:none;border:0;border-bottom:1.5px dotted rgba(36,17,13,.6);text-align:center;font-family:var(--show);font-style:italic;font-weight:500;font-size:29px;outline-offset:-2px;color:var(--ink)!important;background-color:transparent!important;border-radius:0}
+.tk input::placeholder{color:#7a5a45;opacity:1;font-weight:500} .tk.bad input{border-bottom:2px solid var(--red)} .tk-no{font-family:var(--set);font-weight:500;font-size:16px;color:#4a2015}
 .pull{position:relative;z-index:2;display:grid;justify-items:center;gap:10px;margin:-22px auto 0;padding:0 10px;touch-action:none;transform:translateY(var(--pull,0));color:#ffe9c4;user-select:none;-webkit-user-select:none}
 .pull i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff2c8,#dca24a 38%,#8a5419 78%,#5d350d);box-shadow:0 7px 12px rgba(20,0,2,.6),inset 0 0 0 5px rgba(255,226,160,.28);position:relative;animation:tug 2.8s infinite} .pull i::after{content:"";position:absolute;left:18px;top:14px;width:10px;height:10px;border:solid #4a2608;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 @keyframes tug{0%,70%,100%{transform:none}80%{transform:translateY(7px)}88%{transform:none}94%{transform:translateY(4px)}}
 .pull span{font-family:var(--show);font-style:italic;font-size:21px;line-height:1.25;max-width:270px;text-wrap:balance;text-shadow:0 1px 8px #300}
-.count{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;font-family:var(--set);font-size:18px} .count button{width:46px;height:46px;font-size:27px;line-height:1;border-radius:50%} .count button:disabled{opacity:.35;cursor:default} .count output{min-width:92px}
-.missing .pull,.missing .count,.only-one .pull,.only-one .count{display:none}
-.tk-rain{display:none;position:absolute;right:12px;top:40px;font:600 24px/1 var(--set);color:#25408f;border:3px solid;padding:8px 12px;border-radius:6px;transform:rotate(-13deg);mix-blend-mode:multiply;opacity:.88} .missing .tk-admit{opacity:.22} .missing .tk-rain{display:block;animation:stamp .35s var(--eo)} @keyframes stamp{from{transform:rotate(-13deg) scale(2);opacity:0}}
+.all-out .pull i{display:none}
+.missing .pull,.only-one .pull{display:none}
+.tk-rain{display:none;position:absolute;right:8px;top:96px;font:600 24px/1 var(--set);color:#25408f;border:3px solid;padding:8px 12px;border-radius:6px;transform:rotate(-13deg);mix-blend-mode:multiply;opacity:.88} .missing .tk-admit{opacity:.22} .missing .tk-rain{display:block;animation:stamp .35s var(--eo)} @keyframes stamp{from{transform:rotate(-13deg) scale(2);opacity:0}}
 .memo{position:relative}
 #rsvp-form #tf-asks,.memo{color:var(--ink)}
 #rsvp-form .f-row:not(#rowAtt){background:var(--cream) url(assets/paper.webp) 0 0/300px;color:var(--ink);text-align:left;padding:18px 20px;box-shadow:0 10px 18px rgba(20,0,2,.45)}
@@ -136,7 +136,7 @@ h2 em{font-style:italic}
 .tk-error{margin-top:14px;font-size:20px;color:#ffd9a0} .tk-error:empty{display:none}
 .miss{margin-top:18px;min-height:44px;padding:0 12px;font-size:20px;color:#ffe1b4;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .torn .strip>*{animation:fall .95s cubic-bezier(.5,.05,.8,.6) forwards} .torn .strip>:nth-child(even){--r:19deg;--x:60px;animation-delay:.07s} .torn .strip-window{overflow:visible;clip-path:none}
-@keyframes fall{12%{transform:rotate(calc(var(--r,-14deg)*.3))}100%{transform:translate(var(--x,-50px),440px) rotate(var(--r,-14deg));opacity:0}} .torn .pull,.torn .count{opacity:0;transition:opacity .2s}
+@keyframes fall{12%{transform:rotate(calc(var(--r,-14deg)*.3))}100%{transform:translate(var(--x,-50px),440px) rotate(var(--r,-14deg));opacity:0}} .torn .pull{opacity:0;transition:opacity .2s}
 .put-away{opacity:0;transition:opacity .9s}
 .kept{margin:44px auto 0;width:min(100%,340px)} .kept .tk{min-height:230px;transform:rotate(-3deg);filter:drop-shadow(0 16px 16px rgba(20,0,2,.6));animation:stamp2 .6s var(--eo)} @keyframes stamp2{from{transform:rotate(5deg) translateY(-40px);opacity:0}} .kept .tk-admit{font-size:44px} .tk-name{font-size:27px;font-style:italic;font-weight:600;overflow-wrap:anywhere} .kept p{margin-top:30px;font-family:var(--show);font-style:italic;font-size:23px}
 

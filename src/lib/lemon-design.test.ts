@@ -28,19 +28,20 @@ describe("Amalfi", () => {
     for (const id of ["schedule", "gallery", "story"]) expect($(id).classList.contains("luma-empty")).toBe(true);
   });
 
-  it("lays a plate for each guest, with their name on it", async () => {
+  it("turns a tile for each guest, with their name on it", async () => {
     await render();
     const { submit, body } = sends();
     $<HTMLInputElement>("rsvpName").value = "Mila Petrova";
     await submit();
-    expect($("rsvp-error").textContent).toBe("Lay your place first, or tell us you can’t come.");
-    $("lay").click(); $("more").click(); $("more").click();
+    expect($("rsvp-error").textContent).toBe("Turn a tile first, or tell us you can’t come.");
+    const tile = (n: number) => document.querySelectorAll<HTMLButtonElement>(".azulejo")[n - 1];
+    tile(4).click(); tile(1).click(); tile(2).click(); tile(2).click(); tile(6).click();
     const guest = document.querySelector<HTMLInputElement>("#others input")!;
     guest.value = "Ivan"; guest.dispatchEvent(new Event("input", { bubbles: true }));
-    expect([...document.querySelectorAll("#setting .dish span")].map((s) => s.textContent)).toEqual(["Mila\nPetrova", "Ivan", ""]);
+    expect([...document.querySelectorAll(".azulejo.turned .name")].map((s) => s.textContent)).toEqual(["Ivan", "Mila", ""]);
     await submit();
     expect(Object.fromEntries(body())).toMatchObject({ guest_names: "Mila Petrova", attending: "yes", guest_count: "3", plusone_name: "Ivan" });
-    expect($("goneSay").textContent).toBe("It’s yours. Come hungry.");
+    expect($("goneSay").textContent).toBe("You’re part of the wall now. Come hungry.");
   });
 
   it("a no gets a lemon", async () => {

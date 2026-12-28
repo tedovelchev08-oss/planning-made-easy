@@ -10,7 +10,7 @@
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="lemons.css?v=5">
+<link rel="stylesheet" href="lemons.css?v=6">
 <style>
   html.luma-loading { background: #efe9dc; }
   html.luma-loading body { visibility: hidden; }
@@ -64,8 +64,8 @@
     <div id="wall"></div>
   </section>
 
-  <section id="rsvp" data-name="Your place">
-    <h2>Shall we lay you a place?</h2>
+  <section id="rsvp" data-name="Your reply">
+    <h2>Turn a tile for each of you</h2>
     <p class="by" data-fact="by"></p>
     <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
       <input type="hidden" name="form-name" value="rsvp">
@@ -76,11 +76,10 @@
         <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
         <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
       </div></div>
-      <div class="setting" id="setting" aria-hidden="true"></div>
+      <div class="setting" id="setting" role="group" aria-label="How many of you"></div>
       <p class="say" id="say" aria-live="polite"></p>
-      <div class="pick" role="group" aria-label="Your answer"><button type="button" id="lay" aria-pressed="false">Lay my place</button><button type="button" id="cant" aria-pressed="false">I can’t come</button></div>
-      <div class="many"><button type="button" id="less" aria-label="One fewer">−</button><p id="manySay" aria-live="polite"></p><button type="button" id="more" aria-label="One more">+</button></div>
       <div id="others"></div>
+      <button type="button" class="cant" id="cant" aria-pressed="false"></button>
       <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
       <p class="err" id="rsvp-error" role="alert"></p>
       <button type="submit" class="send" id="rsvpSubmit"><span id="sendSay"></span></button>
@@ -98,6 +97,6 @@
 <!-- Luma first: the rest waits for window.lumaBoot -->
 <script src="../_shared/luma-bridge.js?v=31"></script>
 <script src="../_shared/kit.js?v=2"></script>
-<script src="luma-lemons.js?v=2"></script>
+<script src="luma-lemons.js?v=3"></script>
 </body>
 </html>

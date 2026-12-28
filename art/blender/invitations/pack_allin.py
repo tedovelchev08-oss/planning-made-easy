@@ -21,7 +21,7 @@ for shape in ("tall", "wide"):
     if shape == "wide" and len(sys.argv) > 3:                                    # a shared link: the lights above, the cards just looking in under the words
         g = grade(op("deal-wide.jpg")).resize((1200, 675), Image.LANCZOS); o = Image.new("RGB", (1200, 630)); o.paste(g.crop((0, 0, 1200, 190)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0)); o.paste(g, (0, 190))
         dim = np.interp(np.arange(630), (0, 300, 470, 520), (.42, .5, .6, 1))[:, None, None]; Image.fromarray((np.asarray(o, float) * dim).astype(np.uint8)).save(sys.argv[3], quality=84)
-save(grade(op("bet.png").convert("RGB")), "bet", 74); save(op("back.png").convert("RGBA").resize((520, 726), Image.LANCZOS), "back", 74); save(op("button.png").convert("RGBA").resize((180, 180), Image.LANCZOS), "button", 86)
+save(op("back.png").convert("RGBA").resize((520, 726), Image.LANCZOS), "back", 74); save(op("button.png").convert("RGBA").resize((180, 180), Image.LANCZOS), "button", 86)
 chips = [grade(op("chips-%s.png" % k).convert("RGBA")) for k in ("oxblood", "black", "green", "ivory")]; bb = [i.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox() for i in chips]; b = (min(q[0] for q in bb), min(q[1] for q in bb), max(q[2] for q in bb), max(q[3] for q in bb)); print("chip box", b, "of", chips[0].size)
 for k, i in zip(("oxblood", "black", "green", "ivory"), chips): save(i.crop(b), "chip-" + k, 86)
 a = np.asarray(op("felt.png").convert("RGB"), float); a = a / gaussian_filter(a, (90, 90, 0), mode="wrap") * a.mean((0, 1)); m = np.linspace(0, 1, 90)

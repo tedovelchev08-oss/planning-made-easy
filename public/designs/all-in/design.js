@@ -4,7 +4,7 @@
    A private table at night. The lamp catches, a King and a Queen are dealt
    out of the dark and chips rain round them (a film rendered in Blender);
    the couple is printed on the two blank cards. Then the evening is laid out
-   on the felt, and the guest answers by pushing their chips over the line.
+   on the felt, and the guest answers by turning a card for each of them.
    The shared core owns `invitationData` and calls the render functions at the
    end of "the couple's details" by name; the bridge sends the reply.
    ============================================================ */
@@ -97,7 +97,7 @@ window.renderInvitationFromData = buildContent;
 window.renderScheduleTimeline = buildSchedule;
 window.renderGalleryPublic = buildGallery;
 window.renderFaqPublic = function () {};
-window.allInReady = function () { fit(); chips(); follow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); };
+window.allInReady = function () { fit(); cards(); follow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); };
 
 /* ---------- printing on the cards ----------
    Where the two cards' corners land in the render (deal-<shape>.json), so that
@@ -210,58 +210,56 @@ $('ics-link').addEventListener('click', function (e) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'wedding.ics'; body.appendChild(a); a.click(); a.remove();
 });
 
-/* ---------- the chips ----------
-   One for each guest. Pushing the pile over the line (by hand, or by pressing
-   it) is the yes, folding is the no; until one of them the form can't be
-   sent. The real fields underneath are set to match. */
-var form = $('rsvp-form'), pile = $('pile'), count = $('rsvp-guest-count'), party = $('rsvp-plusone-name'), others = $('others'), KINDS = ['oxblood', 'black', 'ivory', 'green', 'oxblood', 'black'], said = '', sent = false, written = [];
-function limit() { return Math.max(1, count.options.length); }
-function many() { return Math.max(1, count.selectedIndex + 1); }
-function names() { party.value = said === 'no' ? '' : [].map.call(others.children, function (i, n) { written[n] = i.value; return i.value.trim(); }).filter(Boolean).join(', '); }
-function chips() {
-  var n = many(), have = pile.children.length;
-  while (pile.children.length < n) { var i = make('img', have ? 'drop' : ''), k = pile.children.length; i.src = 'assets/chip-' + KINDS[k % 6] + '.webp'; i.alt = ''; i.draggable = false; i.style.setProperty('--i', k); i.style.setProperty('--dx', [0, 2.2, -1.6, 1.2, -2.4, .8][k % 6] + '%'); i.style.setProperty('--d', (k - have) * .08 + 's'); pile.appendChild(i); }
-  while (pile.children.length > n) pile.lastChild.remove();
-  while (others.children.length < n - 1) { var o = make('input'); o.type = 'text'; o.maxLength = 60; o.autocomplete = 'off'; o.placeholder = T.t('Name of your guest'); o.setAttribute('aria-label', o.placeholder); o.value = written[others.children.length] || ''; o.addEventListener('input', names); others.appendChild(o); }
-  while (others.children.length > n - 1) others.lastChild.remove();
-  others.hidden = said === 'no'; names();
-  $('seats').textContent = n === 1 ? T.t('Just me') : T.t('{n} of us', { n: n }); $('fewer').disabled = n <= 1; $('more').disabled = n >= limit(); $('bet').classList.toggle('only-one', limit() < 2);
-  form.classList.toggle('undecided', !said); form.classList.toggle('in-pot', said === 'yes'); form.classList.toggle('folded', said === 'no');
-  var say = T.t(said === 'yes' ? 'All in' : said === 'no' ? 'With regret' : 'Push your chips over the line'); setText('betSay', say); pile.setAttribute('aria-label', say); pile.setAttribute('aria-pressed', String(said === 'yes'));
-  $('fold').textContent = T.t(said === 'no' ? 'Deal me back in' : 'I’ll have to fold'); $('sendLabel').textContent = T.t(said === 'no' ? 'Send my regrets' : 'Send reply');
+/* ---------- the cards ----------
+   One for each guest, face down. Turning one over is the yes and makes it an ace with
+   that guest's name on it; its corner turns it back; folding is the no. Until one of
+   them the form can't be sent. The real fields underneath are set to match. */
+var form = $('rsvp-form'), laid = $('laid'), fan = $('fan'), count = $('rsvp-guest-count'), party = $('rsvp-plusone-name'), SUITS = [['A', HEART], ['A', '\u2666'], ['A', '\u2660'], ['A', CLUB], ['K', HEART], ['K', '\u2666']], said = '', sent = false, written = [];
+function limit() { return Math.max(1, Math.min(6, count.options.length)); }
+function many() { return Math.max(1, Math.min(limit(), count.selectedIndex + 1)); }
+function names() { party.value = said === 'no' ? '' : [].map.call(laid.querySelectorAll('input'), function (i, n) { written[n] = i.value; return i.value.trim(); }).filter(Boolean).join(', '); }
+function corner(k, br) { var x = make('span', 'ix' + (br ? ' br' : ''), SUITS[k][0]); x.setAttribute('data-tf-art', ''); x.appendChild(make('s', '', SUITS[k][1])); return x; }
+function deal(k) {
+  var c = make('div', 'ace'), f = make('div', 'pc' + (k === 2 || k === 3 ? ' black' : '')), b = make('button', 'back-again'), i; c.style.setProperty('--r', [-3, 2.4, 2, -2.6, -1.6, 3][k] + 'deg'); b.type = 'button'; b.appendChild(corner(k)); f.appendChild(b); f.appendChild(corner(k, true));
+  if (k) { i = make('input'); i.type = 'text'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = T.t('Guest’s name'); i.setAttribute('aria-label', T.t('Name of your guest')); i.value = written[k - 1] || ''; i.addEventListener('input', names); f.appendChild(i); } else f.appendChild(make('strong'));
+  b.setAttribute('aria-label', T.t('Turn this card back')); b.addEventListener('click', function () { if (sent) return; if (many() < 2) return say(''); if (k) { names(); written.splice(k - 1, 1); [].forEach.call(laid.querySelectorAll('input'), function (e, n) { e.value = written[n] || ''; }); } take(many() - 1); });
+  c.appendChild(f); c.appendChild(make('div', 'bk')); laid.appendChild(c); return c;
 }
+function cards() {
+  var n = said === 'yes' ? many() : 0, left = said === 'no' ? 0 : limit() - n, have = laid.children.length, from = fan.lastChild && fan.lastChild.getBoundingClientRect(), k;
+  while (laid.children.length > n) laid.lastChild.remove(); while (laid.children.length < n) deal(laid.children.length);
+  while (fan.children.length > left) fan.lastChild.remove(); while (fan.children.length < left) { var b = make('button', 'down'); b.type = 'button'; b.addEventListener('click', function () { if (said !== 'yes') { count.selectedIndex = 0; say('yes'); } else take(many() + 1); }); fan.appendChild(b); }
+  [].forEach.call(fan.children, function (b, i) { b.style.setProperty('--a', (i - (left - 1) / 2)); b.setAttribute('aria-label', T.t('Turn a card')); b.tabIndex = i === left - 1 ? 0 : -1; }); fan.hidden = !left; laid.className = 'laid n' + n;
+  if (!RM && from && from.width && laid.animate) for (k = have; k < n; k++) { var c = laid.children[k], r = c.getBoundingClientRect(); c.animate([{ transform: 'translate(' + (from.left - r.left + (from.width - r.width) / 2) + 'px,' + (from.top - r.top) + 'px) perspective(1000px) rotateY(180deg) rotate(6deg)' }, { transform: 'translate(0,-26px) perspective(1000px) rotateY(80deg)', offset: .55 }, { transform: 'perspective(1000px) rotate(var(--r))' }], { duration: 900, delay: (k - have) * 110, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' }); }
+  mine(); names(); form.classList.toggle('undecided', !said); form.classList.toggle('in-pot', said === 'yes'); form.classList.toggle('folded', said === 'no');
+  setText('betSay', T.t(said === 'no' ? 'With regret' : !n ? limit() > 1 ? 'Turn a card for each of you' : 'Turn your card to say yes' : ['An ace', 'A pair of aces', 'Three aces', 'Four aces', 'Five of you, all in', 'Six of you, all in'][n - 1]));
+  setText('hint', T.t(said === 'no' ? 'You fold. We’ll miss you at the table.' : !n ? 'Tap a card to say yes' : left ? 'Turn another if there are more of you' : 'Tap a corner to turn a card back'));
+  $('fold').textContent = T.t(said === 'no' ? 'Deal me back in' : 'I’ll have to fold'); $('sendLabel').textContent = T.t(said === 'no' ? 'Send my regrets' : 'Show our hand');
+}
+function mine() { var s = laid.querySelector('strong'); if (!s) return; s.textContent = $('rsvpName').value.trim().split(/\s+/)[0] || ''; s.style.fontSize = ''; var room = s.parentNode.clientWidth - 34; if (room > 0 && s.scrollWidth > room) s.style.fontSize = Math.max(14, 30 * room / s.scrollWidth) + 'px'; }
 function say(what) {
-  said = what; $('rsvpError').textContent = ''; pile.style.removeProperty('--y');
+  said = what; $('rsvpError').textContent = '';
   if (what) { var r = form.querySelector('[name="attending"][value="' + what + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
-  chips();
+  cards();
 }
-function take(n) { n = Math.max(1, Math.min(limit(), n)); if (n === many()) return; count.selectedIndex = n - 1; count.dispatchEvent(new Event('change', { bubbles: true })); chips(); }
-$('more').addEventListener('click', function () { take(many() + 1); }); $('fewer').addEventListener('click', function () { take(many() - 1); });
-var held = null, moved = false;
-pile.addEventListener('pointerdown', function (e) { held = { y: e.clientY, from: said === 'yes' ? -pile.offsetHeight * 1.72 : 0 }; moved = false; try { pile.setPointerCapture(e.pointerId); } catch (x) {} });
-pile.addEventListener('pointermove', function (e) {
-  if (!held) return; var by = e.clientY - held.y; if (Math.abs(by) > 5) moved = true; if (!moved) return;
-  held.at = Math.max(-pile.offsetHeight * 1.9, Math.min(18, held.from + by)); pile.classList.add('held'); pile.style.setProperty('--y', held.at + 'px'); pile.style.setProperty('--z', 1 - .07 * Math.min(1, -held.at / pile.offsetHeight));
-});
-['pointerup', 'pointercancel'].forEach(function (n) { pile.addEventListener(n, function () { if (held && moved) { var over_ = held.at < -pile.offsetHeight * .7; pile.classList.remove('held'); pile.style.removeProperty('--y'); pile.style.removeProperty('--z'); say(over_ ? 'yes' : ''); } held = null; }); });
-pile.addEventListener('click', function () { if (!moved) say(said === 'yes' ? '' : 'yes'); moved = false; });
+function take(n) { n = Math.max(1, Math.min(limit(), n)); if (n === many()) return; count.selectedIndex = n - 1; count.dispatchEvent(new Event('change', { bubbles: true })); cards(); }
 $('fold').addEventListener('click', function () { say(said === 'no' ? '' : 'no'); });
-count.addEventListener('change', chips); new MutationObserver(chips).observe(count, { childList: true });
-if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { chips(); if (es[0].isIntersecting && !said) $('bet').classList.add('nudge'); }, { threshold: .5 }).observe($('bet'));      // the core may choose a number without telling anyone
-$('rsvpName').addEventListener('input', function () { $('seat').classList.remove('bad'); $('rsvpError').textContent = ''; });
-chips();
+count.addEventListener('change', cards); new MutationObserver(cards).observe(count, { childList: true });
+if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!said) cards(); if (es[0].isIntersecting && !said) $('bet').classList.add('nudge'); }, { threshold: .5 }).observe($('bet'));      // the core may choose a number without telling anyone
+$('rsvpName').addEventListener('input', function () { $('seat').classList.remove('bad'); $('rsvpError').textContent = ''; mine(); });
+cards();
 
 form.addEventListener('submit', function (e) {
   e.preventDefault(); if (sent) return; var name = $('rsvpName').value.trim(), error = $('rsvpError');
   if (!name) { $('seat').classList.add('bad'); error.textContent = T.t('Please add your name so we know who is replying.'); $('rsvpName').focus(); return; }
-  if (!said) { error.textContent = T.t('Push your chips over the line first, or fold.'); return; }
+  if (!said) { error.textContent = T.t('Turn a card first, or fold.'); return; }
   sent = true; error.textContent = ''; names();
   /* LUMA: the reply goes to /api/rsvp (luma-bridge.js answers this POST): read
      the answers before the fields are disabled, and wait for it, so a guest is
      never told it was sent when it wasn't. */
   var answers = new URLSearchParams(new FormData(form)).toString(), yes = said === 'yes', fields = form.querySelectorAll('input, textarea, button, select');
   fields.forEach(function (el) { el.disabled = true; }); form.classList.add('sending');
-  function failed(m) { sent = false; form.classList.remove('sending'); fields.forEach(function (el) { el.disabled = false; }); chips(); error.textContent = m || T.t("That didn't send. Please try again."); }
+  function failed(m) { sent = false; form.classList.remove('sending'); fields.forEach(function (el) { el.disabled = false; }); cards(); error.textContent = m || T.t("That didn't send. Please try again."); }
   fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: answers })
     .then(function (res) { if (!res.ok) return res.json().then(function (b) { failed(b && b.error); }, function () { failed(); }); showdown(name, yes); })
     .catch(function () { failed(); });

@@ -318,7 +318,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
-  { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a hand-painted plate laid for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
+  { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a painted tile in your wall for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {
     id: "palm-springs", name: "Palm Springs", plan: "luxe", motif: "frame", heroPlaceholder: "design",

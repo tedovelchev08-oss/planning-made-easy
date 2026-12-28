@@ -31,7 +31,7 @@
      this design; wedding-design.css loads after it so The Picture House always wins,
      and wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=13">
-<link rel="stylesheet" href="wedding-design.css?v=21">
+<link rel="stylesheet" href="wedding-design.css?v=22">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=13">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -139,7 +139,7 @@
 
   <!-- the reply: tickets pulled from a brass slot -->
   <section id="rsvp" data-name="Your reply">
-    <h2 id="rsvpHead">Tickets, please</h2>
+    <h2 id="rsvpHead">Pull a ticket for each of you</h2>
     <p class="by"><span id="rsvpDeadlinePrefix">Kindly reply by</span> <span id="rsvpDeadlineText"></span></p>
     <form id="rsvp-form" name="rsvp" method="POST" novalidate>
       <input type="hidden" name="form-name" value="rsvp">
@@ -149,16 +149,14 @@
         <div class="slot" aria-hidden="true"></div>
         <div class="strip-window"><div class="strip" id="strip">
           <div class="tk tk-first" id="rowName">
-            <b class="tk-house">The Picture House</b>
-            <span class="tk-admit">Admit one</span>
+            <span class="tk-no" data-sync="date"></span>
             <label class="away" for="rsvpName" id="rsvpNameLabel">Your name</label>
             <input type="text" id="rsvpName" name="guest_names" autocomplete="name" placeholder="Your name">
-            <span class="tk-no" data-sync="date"></span>
+            <span class="tk-admit">Admit one</span>
             <i class="tk-rain" aria-hidden="true">Rain check</i>
           </div>
         </div></div>
-        <button class="pull" id="pull" type="button"><i aria-hidden="true"></i><span>Pull down a ticket for each of you</span></button>
-        <p class="count"><button type="button" id="fewer" aria-label="One ticket fewer">&minus;</button><output id="seats" aria-live="polite"></output><button type="button" id="more" aria-label="One more ticket">+</button></p>
+        <button class="pull" id="pull" type="button"><i aria-hidden="true"></i><span id="pullSay"></span></button>
       </div>
 
       <!-- the real fields: the tickets above set them -->
@@ -267,7 +265,7 @@ let invitationData = {
 <script src="../_shared/wedding-core.js?v=15"></script>
 <!-- This design only: the opening sequence, the reveal engine, the tear, and the
      seam onto the shared core. Loaded after the core so it can override by name. -->
-<script src="design.js?v=22"></script>
+<script src="design.js?v=23"></script>
 
 <!-- Luma: the after-render hook this design's own render needs, and what it
      leaves to its old builder. -->

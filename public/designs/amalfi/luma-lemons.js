@@ -3,8 +3,8 @@
    ------------------------------------------------------------
    The film starts up among the lemons and comes down to a painted plate with the
    couple's names on it. The day is the label of a bottle, the story a wall of
-   glazed tiles, the hours a menu under a lemon; and a guest's yes lays them a plate,
-   with their name painted on it. A street sign says where they are. Plumbing
+   glazed tiles, the hours a menu under a lemon; and a guest's yes turns a tile
+   in the wall, with their name painted on it. A street sign says where they are. Plumbing
    (details, calendar, sending) is _shared/kit.js.
    ============================================================ */
 (function () {
@@ -54,18 +54,27 @@ function follow() {
   $('top').classList.toggle('up', !!now); if (!now) return menu(false); if (now[1] === here) return; here = now[1]; $('plaqueSay').textContent = T.t(here); tile($('plaqueTile'), now[0].id); var p = $('plaque'); p.classList.remove('turn'); void p.offsetWidth; p.classList.add('turn');
 }
 
-/* ---------- the reply: a plate for each guest ---------- */
+/* ---------- the reply: a tile for each guest ----------
+   Six plain tiles in the wall. Tapping one turns it to its painted side with a guest's name;
+   tapping it again turns it back. */
+var wall = $('setting'), turned = [], FACES = [0, 1, 3, 6, 2, 7];
+[0, 1, 2, 3, 4, 5].forEach(function (i) {
+  var b = K.make('button', 'azulejo'), f = K.make('span', 'face'), w = K.make('span', 'name'), t = FACES[i]; b.type = 'button'; f.style.backgroundPosition = t % 4 * 100 / 3 + '% ' + (t > 3 ? 100 : 0) + '%'; f.appendChild(w); b.appendChild(K.make('span', 'plain')); b.appendChild(f); wall.appendChild(b);
+  b.addEventListener('click', function () { var at = turned.indexOf(i); if (at >= 0) turned.splice(at, 1); else turned.push(i); if (!turned.length) return R.answer(''); R.said = 'yes'; R.bring(turned.length); R.answer('yes'); });
+});
 function draw(R) {
-  var yes = R.said === 'yes', n = yes ? R.many() : 1, box = $('setting'), who = R.party(); $('lay').setAttribute('aria-pressed', String(yes)); $('cant').setAttribute('aria-pressed', String(R.said === 'no'));
-  while (box.children.length < n) (function (i) { var p = K.make('div', 'dish'), m = K.make('img'), s = K.make('span'); m.src = 'assets/dish-' + i % 4 + '.webp'; m.alt = ''; m.style.transform = 'rotate(' + [0, 25, 8, 40, 70, 12][i % 6] + 'deg)'; p.appendChild(m); p.appendChild(s); box.appendChild(p); })(box.children.length);
-  while (box.children.length > n) box.lastChild.remove(); box.className = 'setting n' + n;
-  [].forEach.call(box.children, function (p, i) { var s = p.lastChild, w = txt(who[i]); s.textContent = w.replace(/\s+/, '\n'); s.style.fontSize = ''; var room = p.clientWidth * .45; if (s.scrollWidth > room) s.style.fontSize = Math.max(12, parseFloat(getComputedStyle(s).fontSize) * room / s.scrollWidth) + 'px'; });
-  $('less').disabled = R.many() < 2; $('more').disabled = R.many() >= Math.min(6, R.most()); K.set('manySay', n === 1 ? T.t('A place for one') : T.t('Places for {n}', { n: n }));
-  K.set('say', T.t(yes ? 'Your place is laid' : R.said === 'no' ? 'Then take a lemon, with our love' : 'There’s a place for you here')); K.set('sendSay', T.t(R.said === 'no' ? 'Send our regrets' : 'Keep our places'));
+  var most = Math.min(6, R.most()), yes = R.said === 'yes', no = R.said === 'no', who = R.party(), k;
+  if (!yes) turned = []; else { while (turned.length > R.many()) turned.pop(); for (k = 0; turned.length < Math.min(R.many(), most) && k < 6; k++) if (turned.indexOf(k) < 0) turned.push(k); }
+  wall.className = 'setting of' + most;
+  [].forEach.call(wall.children, function (b, i) {
+    var at = turned.indexOf(i), t = at >= 0, w = b.querySelector('.name'); b.hidden = i >= most; b.classList.toggle('turned', t); b.setAttribute('aria-pressed', String(t)); b.setAttribute('aria-label', T.t('Tile {n}', { n: i + 1 })); b.disabled = R.form.classList.contains('sent');
+    w.textContent = t ? txt(who[at]).split(/\s+/)[0] : ''; w.style.fontSize = ''; var room = b.clientWidth * .74; if (room && w.scrollWidth > room) w.style.fontSize = Math.max(12, parseFloat(getComputedStyle(w).fontSize) * room / w.scrollWidth) + 'px';
+  });
+  $('cant').setAttribute('aria-pressed', String(no)); K.set('cant', T.t(no ? 'Change your reply' : 'I can’t come'));
+  K.set('say', T.t(no ? 'Then take a lemon, with our love' : !yes ? 'Tap a tile to say yes' : R.many() < most ? 'Turn another if there are more of you' : 'You’re on our wall')); K.set('sendSay', T.t(no ? 'Send our regrets' : R.many() > 1 ? 'Set them in the wall' : 'Set it in the wall'));
 }
-var R = K.reply({ undecided: 'Lay your place first, or tell us you can’t come.', change: draw, done: function (name, yes, r) { r.form.classList.add('sent'); K.set('goneSay', T.t(yes ? 'It’s yours. Come hungry.' : 'Thank you for telling us. We’ll raise a glass to you.')); $('gone').hidden = false; $('setting').scrollIntoView({ block: 'center', behavior: K.RM ? 'auto' : 'smooth' }); follow(); } });
-$('lay').addEventListener('click', function () { R.answer(R.said === 'yes' ? '' : 'yes'); }); $('cant').addEventListener('click', function () { R.answer(R.said === 'no' ? '' : 'no'); }); $('setting').addEventListener('click', function () { if (R.said !== 'yes' && !R.form.classList.contains('sent')) R.answer('yes'); });
-$('less').addEventListener('click', function () { R.bring(R.many() - 1); }); $('more').addEventListener('click', function () { R.bring(R.many() + 1); });
+var R = K.reply({ undecided: 'Turn a tile first, or tell us you can’t come.', change: draw, done: function (name, yes, r) { r.form.classList.add('sent'); draw(r); K.set('goneSay', T.t(yes ? 'You’re part of the wall now. Come hungry.' : 'Thank you for telling us. We’ll raise a glass to you.')); $('gone').hidden = false; wall.scrollIntoView({ block: 'center', behavior: K.RM ? 'auto' : 'smooth' }); follow(); } });
+$('cant').addEventListener('click', function () { R.answer(R.said === 'no' ? '' : 'no'); });
 
 /* ---------- start ---------- */
 function measure() { fit(); follow(); }
