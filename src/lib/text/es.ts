@@ -1014,6 +1014,7 @@ const text: Record<string, string> = {
   "ld.shelf.passage": "en barca bajo las glicinias",
   "ld.shelf.wildflower": "un día en un prado silvestre",
   "ld.shelf.rosewater": "una rosa se abre mientras amanece",
+  "ld.shelf.aegean": "un pueblo blanco, del mediodía a las ventanas encendidas",
   "ld.shelf.undersea": "vuestros nombres, en luz bajo el agua",
   "ld.shelf.shore-dinner": "vuestros nombres, bordados a la luz de las velas",
   "ld.shelf.tide": "vuestros nombres, dejados por una ola",
@@ -1296,6 +1297,9 @@ const text: Record<string, string> = {
   "sd.A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal": "Un capullo de rosa grande como una casa, solo en un lago bajo las estrellas: se enciende y se abre a medida que se baja por la página, mientras la noche se vuelve alba y luego mañana azul; vuestras horas brillan en el cielo y en el agua, y los invitados responden arrancando un pétalo",
   "sd.It opened slowly.": "Se abrió despacio.",
   "sd.Until then, with love.": "Hasta entonces, con amor.",
+  "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Una campana suena sobre un pueblo blanco junto al mar: los invitados bajan entre sus casas con vuestras palabras pintadas en las paredes, la luz pasa del mediodía al atardecer y a las ventanas encendidas con las horas de vuestro día, y responden tocando una campana por cada uno",
+  "sd.It began on a white terrace.": "Empezó en una terraza blanca.",
+  "sd.Until the bells ring.": "Hasta que suenen las campanas.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "¿Qué te gustaría beber?",
   "drink.sparkling": "Vino espumoso",

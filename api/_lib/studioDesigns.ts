@@ -414,6 +414,22 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
+  {
+    id: "aegean", name: "Aegean", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them",
+    placeholder: { from: "#1C6FD8", to: "#F4F4F0", ink: "#0C3F95" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It began on a white terrace." },
+        { key: "closingLine", label: "The last line", max: 60, placeholder: "Until the bells ring.", fallback: "Until the bells ring." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
   { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a painted tile in your wall for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
   { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {

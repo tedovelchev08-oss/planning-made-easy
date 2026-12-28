@@ -632,6 +632,9 @@ const text: Record<string, string> = {
   "sd.A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal": "A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal",
   "sd.It opened slowly.": "It opened slowly.",
   "sd.Until then, with love.": "Until then, with love.",
+  "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them",
+  "sd.It began on a white terrace.": "It began on a white terrace.",
+  "sd.Until the bells ring.": "Until the bells ring.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "What would you like to drink?",
   "drink.sparkling": "Sparkling wine",

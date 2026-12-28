@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { $, couple, renderDesign, sends, texts } from "../test/studioPage";
 
 /** Starlight, Sunrise, Paradise and Passage on Twofold: the real pages, their own scripts, _shared/kit.js and _shared/gate.js */
-const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"], ["wildflower", ".stem", "Send the bunch"], ["rosewater", ".pull", "Let it float"]] as const;
+const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"], ["wildflower", ".stem", "Send the bunch"], ["rosewater", ".pull", "Let it float"], ["aegean", ".bell", "Ring it out"]] as const;
 const render = (id: string, over: Record<string, unknown> = {}) => renderDesign(id, `luma-${id}.js`, { ...couple, ...over });
 const value = (id: string) => ($(id) as HTMLInputElement).value;
 const type = (e: HTMLInputElement, v: string) => { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
@@ -10,8 +10,8 @@ const type = (e: HTMLInputElement, v: string) => { e.value = v; e.dispatchEvent(
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe.each(GATES)("%s", (id, thing, send) => {
-  const one = (n: number) => document.querySelectorAll<HTMLButtonElement>(`#rsvp-form ${thing}`)[n - 1];
-  const open = () => [...document.querySelectorAll(`#rsvp-form ${thing}.open`)].map((b) => b.textContent);
+  const one = (n: number) => document.querySelectorAll<HTMLButtonElement>(`#rsvp ${thing}`)[n - 1];
+  const open = () => [...document.querySelectorAll(`#rsvp ${thing}.open`)].map((b) => b.textContent);
 
   it("puts their names over the gate, and their day and hours below it", async () => {
     await render(id);
@@ -20,7 +20,7 @@ describe.each(GATES)("%s", (id, thing, send) => {
     expect(texts("#dayVenue, #dayAddr")).toEqual(["Villa Lago", "Via Regina 40, Lake Como"]);
     expect(texts("#tlItems strong")).toEqual(["Ceremony", "Drinks", "Dinner"]);
     expect(texts("#tlItems b")).toEqual(["16:00", "17:30", "19:00"]);
-    expect(document.querySelectorAll("#tlItems .stood, #tlItems .afloat")).toHaveLength(1);
+    expect(document.querySelectorAll("#tlItems .stood, #tlItems .afloat, #tlItems .hung")).toHaveLength(1);
   });
 
   it("leaves out what the couple didn't write", async () => {
@@ -33,7 +33,7 @@ describe.each(GATES)("%s", (id, thing, send) => {
   it("is answered by touching one for each guest, and sends who is coming", async () => {
     await render(id);
     const post = sends();
-    expect(document.querySelectorAll(`#rsvp-form ${thing}`)).toHaveLength(6);
+    expect(document.querySelectorAll(`#rsvp ${thing}`)).toHaveLength(6);
     type($("rsvpName") as HTMLInputElement, "Mila Petrova");
     await post.submit();
     expect($("rsvp-error").textContent).toMatch(/first, or tell us/);

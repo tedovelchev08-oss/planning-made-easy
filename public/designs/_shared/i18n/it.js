@@ -821,5 +821,17 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Pull a petal to say yes": "Stacca un petalo per dire di sì",
   "We will miss you by the water": "Ci mancherai in riva all’acqua",
   "Let it float": "Lascialo galleggiare",
-  "Pull a petal first, or tell us you can’t be there.": "Stacca prima un petalo, oppure dicci che non potrai esserci."
+  "Pull a petal first, or tell us you can’t be there.": "Stacca prima un petalo, oppure dicci che non potrai esserci.",
+  // --- Aegean ---
+  "Until the bells ring.": "Finché non suoneranno le campane.",
+  "Down to the sea": "Giù fino al mare",
+  "On the terrace": "Sulla terrazza",
+  "Ring a bell": "Suona una campana",
+  "Bell {n}": "Campana {n}",
+  "Ring a bell for each of you who is coming": "Suona una campana per ognuno di voi che viene",
+  "Ring the bell to say yes": "Suona la campana per dire di sì",
+  "The bells will miss you": "Mancherai alle campane",
+  "Ring it out": "Falla suonare",
+  "We heard you. See you there.": "Vi abbiamo sentito. Ci vediamo lì.",
+  "Ring a bell first, or tell us you can’t be there.": "Suona prima una campana, oppure dicci che non potrai esserci."
 };

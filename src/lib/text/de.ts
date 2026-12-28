@@ -1014,6 +1014,7 @@ const text: Record<string, string> = {
   "ld.shelf.passage": "im Boot durch die Glyzinien",
   "ld.shelf.wildflower": "ein Tag auf der Blumenwiese",
   "ld.shelf.rosewater": "eine Rose öffnet sich, während es Morgen wird",
+  "ld.shelf.aegean": "ein weißes Dorf vom Mittag bis zu hellen Fenstern",
   "ld.shelf.undersea": "Ihre Namen, als Licht unter Wasser",
   "ld.shelf.shore-dinner": "Ihre Namen, bei Kerzenlicht gestickt",
   "ld.shelf.tide": "Ihre Namen, von einer Welle freigelegt",
@@ -1296,6 +1297,9 @@ const text: Record<string, string> = {
   "sd.A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal": "Eine Rosenknospe, groß wie ein Haus, allein auf einem See unter den Sternen: Sie leuchtet auf und öffnet sich beim Scrollen, während aus der Nacht die Dämmerung und dann ein blauer Morgen wird, Ihre Stunden leuchten am Himmel und im Wasser, und die Gäste antworten, indem sie ein Blütenblatt ziehen",
   "sd.It opened slowly.": "Es öffnete sich langsam.",
   "sd.Until then, with love.": "Bis dahin, in Liebe.",
+  "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Eine Glocke läutet über einem weißen Dorf am Meer: Die Gäste gehen zwischen den Häusern hinab, Ihre Worte stehen gemalt an den Wänden, das Licht wandert mit den Stunden Ihres Tages vom Mittag zum Sonnenuntergang und zu hellen Fenstern, und sie antworten, indem sie für jeden eine Glocke läuten",
+  "sd.It began on a white terrace.": "Es begann auf einer weißen Terrasse.",
+  "sd.Until the bells ring.": "Bis die Glocken läuten.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Was möchten Sie trinken?",
   "drink.sparkling": "Sekt",

@@ -73,9 +73,12 @@ As of 2026-12-28:
   then the page is 72 pictures of the way (`tall-NN`, `wide-NN`), noon to sunset, drawn on a fixed canvas: between two pictures the flowers swell
   and the boat (the `hull` outline in `VIEW`) stays put; it comes to rest on a whole picture. Words hang on a sign, linen and lanterns; reply = take an oar.
   To go down a way like this again: render at 24 samples with the light tree off (4 to 9 s a frame; 48 samples and 40 transparent bounces took 70 s).
-  Blender sometimes crashes on quitting or mid-run: scripts skip finished frames, so run again; start long queues with `Win32_Process.Create`.
+  Blender sometimes crashes on quitting or mid-run: scripts skip finished frames, so run again; start long queues as a background job of the chat (`Win32_Process.Create` queues were closed from outside twice).
   **Waiting for the owner's choice instead of the cliff** (`venue_ideas.py`, `choose-venue-2.jpg`): A balloons over rose fields, B a chateau with
-  fountains, C a glass house on an alpine lake. **Next to build:** white island (`aegean.py`), slot palace.
+  fountains, C a glass house on an alpine lake. **Next to build:** the slot palace (`jackpot.py`).
+  **Aegean is built** (the white island; `aegean`: `luma-aegean.js`, `aegean.py`, `pack_aegean.py`): a film draws back from a swinging bell to a village at noon; then the page goes
+  down between white houses to the sea, and sky, walls and flowers turn from noon to gold, dusk and night by the couple's own hours (`hourOf`). `--u` is one metre: a house is four pictures
+  (one an hour) over a strip of wall that stretches with the words. Reply = ring a bell per guest (they hang above the form, so tests look in `#rsvp`). `gate.css` owns the class `top`: don't reuse it.
   **Wildflower is built** (the meadow; `wildflower`: `luma-wildflower.js`, `meadow.py`, `meadow_parts.py`, `pack_wildflower.py`): a film rises out of the grass over
   a field at noon, then every hour has its own field and sky (`KINDS`: poppy, gold, cosmos, corn, daisy under the stars) crossfading on a fixed stage, its flowers
   growing up as the guest arrives; the day on a seed packet, the story on a herbarium sheet; corner = a dandelion the page blows away; reply = a flower per guest in a
@@ -83,7 +86,7 @@ As of 2026-12-28:
   **Rosewater is built** (the rose on the lake; `rosewater`: `luma-rosewater.js`, `rose.py`, `rosewater_parts.py`, `pack_rosewater.py`): a film flies low over the lake while floating roses
   light and a bud as big as a house opens; then 72 pictures from one place (like Passage) go from the stars to a blue morning as the rose opens. Hours stand in the sky and lie mirrored in the
   water (`reflect()`); the day and the story are written on petals (lip, stretched middle, foot); reply = pull a petal per guest, tap it again to put it back. The sky follows the rose, not the
-  clock. In an animated scene move the same mesh's points (`foreach_set`): swapping whole meshes crashed Blender. Dictionaries v=19, bridge v=35.
+  clock. In an animated scene move the same mesh's points (`foreach_set`): swapping whole meshes crashed Blender. Dictionaries v=20, bridge v=36.
   **The Windows laptop's memory (RAM) flips bits now and then** (2026-12-28: a file read back damaged while the copy on disk was fine). So a test, lint or Blender run that fails for no
   reason: run it again before looking for a bug, and check that files are whole before a commit.
   **Owner: "why is everything dark can't we have

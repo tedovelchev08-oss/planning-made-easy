@@ -1014,6 +1014,7 @@ const text: Record<string, string> = {
   "ld.shelf.passage": "in barca sotto il glicine",
   "ld.shelf.wildflower": "un giorno in un prato fiorito",
   "ld.shelf.rosewater": "una rosa si apre mentre si fa mattino",
+  "ld.shelf.aegean": "un villaggio bianco, da mezzogiorno alle finestre accese",
   "ld.shelf.undersea": "i vostri nomi, in luce sott’acqua",
   "ld.shelf.shore-dinner": "i vostri nomi, ricamati a lume di candela",
   "ld.shelf.tide": "i vostri nomi, lasciati da un’onda",
@@ -1296,6 +1297,9 @@ const text: Record<string, string> = {
   "sd.A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal": "Un bocciolo di rosa grande come una casa, solo su un lago sotto le stelle: si accende e si apre man mano che si scorre, mentre la notte diventa alba e poi mattino azzurro; le vostre ore brillano nel cielo e nell’acqua, e gli invitati rispondono staccando un petalo",
   "sd.It opened slowly.": "Si è aperto piano.",
   "sd.Until then, with love.": "A presto, con amore.",
+  "sd.A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them": "Una campana suona sopra un villaggio bianco sul mare: gli invitati scendono tra le case con le vostre parole dipinte sui muri, la luce passa da mezzogiorno al tramonto alle finestre accese con le ore del vostro giorno, e rispondono suonando una campana per ognuno di loro",
+  "sd.It began on a white terrace.": "Tutto è iniziato su una terrazza bianca.",
+  "sd.Until the bells ring.": "Finché non suoneranno le campane.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Cosa ti piacerebbe bere?",
   "drink.sparkling": "Bollicine",
