@@ -11,7 +11,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe.each(GATES)("%s", (id, thing, send) => {
   const one = (n: number) => document.querySelectorAll<HTMLButtonElement>(`#rsvp ${thing}`)[n - 1];
-  const open = () => [...document.querySelectorAll(`#rsvp ${thing}.open`)].map((b) => b.textContent);
+  const open = () => [...document.querySelectorAll(`#rsvp ${thing}[aria-pressed="true"]`)].map((b) => b.textContent);
 
   it("puts their names over the gate, and their day and hours below it", async () => {
     await render(id);
