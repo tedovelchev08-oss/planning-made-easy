@@ -629,6 +629,9 @@ const text: Record<string, string> = {
   "sd.It grew like a wildflower.": "It grew like a wildflower.",
   "sd.See you among the flowers.": "See you among the flowers.",
   "sd.The last line": "The last line",
+  "sd.A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal": "A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal",
+  "sd.It opened slowly.": "It opened slowly.",
+  "sd.Until then, with love.": "Until then, with love.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "What would you like to drink?",
   "drink.sparkling": "Sparkling wine",

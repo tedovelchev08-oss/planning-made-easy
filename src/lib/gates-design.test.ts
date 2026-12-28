@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { $, couple, renderDesign, sends, texts } from "../test/studioPage";
 
 /** Starlight, Sunrise, Paradise and Passage on Twofold: the real pages, their own scripts, _shared/kit.js and _shared/gate.js */
-const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"], ["wildflower", ".stem", "Send the bunch"]] as const;
+const GATES = [["starlight", ".star", "Send it up"], ["sunrise", ".bird", "Send it"], ["paradise", ".bud", "Send it on the wind"], ["passage", ".seat", "Cast off"], ["wildflower", ".stem", "Send the bunch"], ["rosewater", ".pull", "Let it float"]] as const;
 const render = (id: string, over: Record<string, unknown> = {}) => renderDesign(id, `luma-${id}.js`, { ...couple, ...over });
 const value = (id: string) => ($(id) as HTMLInputElement).value;
 const type = (e: HTMLInputElement, v: string) => { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
@@ -20,7 +20,7 @@ describe.each(GATES)("%s", (id, thing, send) => {
     expect(texts("#dayVenue, #dayAddr")).toEqual(["Villa Lago", "Via Regina 40, Lake Como"]);
     expect(texts("#tlItems strong")).toEqual(["Ceremony", "Drinks", "Dinner"]);
     expect(texts("#tlItems b")).toEqual(["16:00", "17:30", "19:00"]);
-    expect(document.querySelectorAll("#tlItems .stood")).toHaveLength(1);
+    expect(document.querySelectorAll("#tlItems .stood, #tlItems .afloat")).toHaveLength(1);
   });
 
   it("leaves out what the couple didn't write", async () => {

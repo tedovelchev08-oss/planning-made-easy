@@ -810,5 +810,16 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Pick a flower to say yes": "Coge una flor para decir que sí",
   "We will miss you in the meadow": "Te echaremos de menos en el prado",
   "Send the bunch": "Enviar el ramo",
-  "Pick a flower first, or tell us you can’t be there.": "Coge primero una flor, o dinos que no podrás venir."
+  "Pick a flower first, or tell us you can’t be there.": "Coge primero una flor, o dinos que no podrás venir.",
+  // --- Rosewater ---
+  "Until then, with love.": "Hasta entonces, con amor.",
+  "As the rose opens": "Mientras la rosa se abre",
+  "On the water": "Sobre el agua",
+  "Pull a petal": "Arranca un pétalo",
+  "Petal {n}": "Pétalo {n}",
+  "Pull a petal for each of you who is coming": "Arranca un pétalo por cada uno que venga",
+  "Pull a petal to say yes": "Arranca un pétalo para decir que sí",
+  "We will miss you by the water": "Te echaremos de menos junto al agua",
+  "Let it float": "Dejarlo flotar",
+  "Pull a petal first, or tell us you can’t be there.": "Arranca primero un pétalo, o dinos que no podrás venir."
 };

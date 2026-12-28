@@ -75,11 +75,17 @@ As of 2026-12-28:
   To go down a way like this again: render at 24 samples with the light tree off (4 to 9 s a frame; 48 samples and 40 transparent bounces took 70 s).
   Blender sometimes crashes on quitting or mid-run: scripts skip finished frames, so run again; start long queues with `Win32_Process.Create`.
   **Waiting for the owner's choice instead of the cliff** (`venue_ideas.py`, `choose-venue-2.jpg`): A balloons over rose fields, B a chateau with
-  fountains, C a glass house on an alpine lake. **Next to build:** rose on the lake, white island, slot palace.
+  fountains, C a glass house on an alpine lake. **Next to build:** white island (`aegean.py`), slot palace.
   **Wildflower is built** (the meadow; `wildflower`: `luma-wildflower.js`, `meadow.py`, `meadow_parts.py`, `pack_wildflower.py`): a film rises out of the grass over
   a field at noon, then every hour has its own field and sky (`KINDS`: poppy, gold, cosmos, corn, daisy under the stars) crossfading on a fixed stage, its flowers
   growing up as the guest arrives; the day on a seed packet, the story on a herbarium sheet; corner = a dandelion the page blows away; reply = a flower per guest in a
   jam jar. Never tilt (`rotate`) a paper that has a `drop-shadow` filter: Chrome leaves out its words. Percent padding counts from the parent: use `var(--w)`.
+  **Rosewater is built** (the rose on the lake; `rosewater`: `luma-rosewater.js`, `rose.py`, `rosewater_parts.py`, `pack_rosewater.py`): a film flies low over the lake while floating roses
+  light and a bud as big as a house opens; then 72 pictures from one place (like Passage) go from the stars to a blue morning as the rose opens. Hours stand in the sky and lie mirrored in the
+  water (`reflect()`); the day and the story are written on petals (lip, stretched middle, foot); reply = pull a petal per guest, tap it again to put it back. The sky follows the rose, not the
+  clock. In an animated scene move the same mesh's points (`foreach_set`): swapping whole meshes crashed Blender. Dictionaries v=19, bridge v=35.
+  **The Windows laptop's memory (RAM) flips bits now and then** (2026-12-28: a file read back damaged while the copy on disk was fine). So a test, lint or Blender run that fails for no
+  reason: run it again before looking for a bug, and check that files are whole before a commit.
   **Owner: "why is everything dark can't we have
   stuff thats in the day": always offer daylight too.** `day()` in `bold_ideas.py` turns a night scene to noon (deep blue sky, one sun, white clouds).
   Palm Springs' opening film (a drive down the

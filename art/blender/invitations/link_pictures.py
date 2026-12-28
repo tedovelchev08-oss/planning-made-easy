@@ -44,6 +44,9 @@ def passage():
 def wildflower():
     """the mixed field at noon, more of its sky than its flowers, the sky a little deeper behind the names"""
     o = Image.open(os.path.join(OUT, "../../designs/wildflower/assets/mixed-tall.webp")).convert("RGB"); w = o.width; o = o.crop((0, round(o.height * .5 - w * .3885), w, round(o.height * .5 - w * .3885) + round(w * .525))).resize((1200, 630), Image.LANCZOS); a = np.asarray(o, np.float32); y, x = np.mgrid[0:630, 0:1200]; g = (np.exp(-(((x - 600) / 520) ** 4) - ((y - 240) / 230) ** 4) * .55)[..., None]; return Image.fromarray((a * (1 - g) + np.array((16, 84, 178)) * g).astype(np.uint8))
-for f in (wildflower, passage, starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
+def rosewater():
+    """the lit rose under the stars, let down so that the names have the sky to themselves (its top, mirrored, fills the room above)"""
+    o = Image.open(os.path.join(OUT, "../../designs/rosewater/assets/wide-03.webp")).convert("RGB").resize((1200, 675), Image.LANCZOS); i = Image.new("RGB", (1200, 630)); i.paste(o, (0, 196)); i.paste(o.crop((0, 0, 1200, 196)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0)); return i
+for f in (rosewater, wildflower, passage, starlight, sunrise, paradise, palm_shadow, celestial, palm_springs, tide, shore_dinner, riviera, amalfi):
     n = f.__name__.replace("_", "-")
     if not ONLY or n in ONLY: f().save(os.path.join(OUT, n + ".jpg"), quality=88); print(n)

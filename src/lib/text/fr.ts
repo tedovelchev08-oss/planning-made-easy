@@ -1013,6 +1013,7 @@ const text: Record<string, string> = {
   "ld.shelf.paradise": "des roses qui s’ouvrent à votre passage",
   "ld.shelf.passage": "une barque sous la glycine",
   "ld.shelf.wildflower": "une journée dans une prairie",
+  "ld.shelf.rosewater": "une rose s’ouvre quand la nuit devient matin",
   "ld.shelf.undersea": "vos noms, en lumière sous l’eau",
   "ld.shelf.shore-dinner": "vos noms, brodés à la lueur des bougies",
   "ld.shelf.tide": "vos noms, laissés par une vague",
@@ -1292,6 +1293,9 @@ const text: Record<string, string> = {
   "sd.It grew like a wildflower.": "C’est venu comme une fleur sauvage.",
   "sd.See you among the flowers.": "On se retrouve parmi les fleurs.",
   "sd.The last line": "La dernière ligne",
+  "sd.A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal": "Un bouton de rose grand comme une maison, seul sur un lac sous les étoiles : il s’illumine, puis s’ouvre au fil de la page tandis que la nuit devient aube, puis matin bleu ; vos heures brillent dans le ciel et dans l’eau, et les invités répondent en tirant un pétale",
+  "sd.It opened slowly.": "Cela s’est ouvert doucement.",
+  "sd.Until then, with love.": "D’ici là, avec tout notre amour.",
   // ---------------- questions on the reply, and good to know ----------------
   "guest.drinks": "Qu’aimeriez-vous boire ?",
   "drink.sparkling": "Vin pétillant",

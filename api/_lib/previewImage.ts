@@ -84,6 +84,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   paradise: look({ ground: "#8d4a9c", image: "paradise", lift: 146, ink: "#ffffff", accent: "#fff1ea", names: { font: "Pinyon Script" }, label: { font: "EB Garamond" } }),
   passage: look({ ground: "#6a4bb0", image: "passage", ink: "#ffffff", accent: "#fbefff", names: { font: "Fraunces", italic: true, weight: 300 }, label: { font: "Karla", weight: 500 } }),
   wildflower: look({ ground: "#1f6fd0", image: "wildflower", ink: "#ffffff", accent: "#fff3b0", names: { font: "Prata" }, label: { font: "Outfit" } }),
+  rosewater: look({ ground: "#2a1466", image: "rosewater", lift: 90, ink: "#ffffff", accent: "#ffd9a6", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost" } }),
   undersea: look({ ground: "#1b7f92", image: "undersea", ink: "#fbffff", accent: "#e2fffb", names: { font: "Marcellus" }, label: { font: "Marcellus" } }),
   "shore-dinner": look({ ground: "#6b3f63", image: "shore-dinner", lift: 96, ink: "#fff4e4", accent: "#ffdba4", names: { font: "Libre Caslon Text", italic: true }, label: { font: "Karla", weight: 500 } }),
   amalfi: look({ ground: "#efe9dc", image: "amalfi", ink: "#143a78", accent: "#1f55a6", names: { font: "DM Serif Display" }, label: { font: "EB Garamond", italic: true } }),
