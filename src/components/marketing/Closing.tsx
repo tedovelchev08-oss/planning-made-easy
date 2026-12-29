@@ -27,9 +27,14 @@ export function FinalCta() {
   };
 
   return (
-    <section className="bg-cream px-5 py-24 text-center text-[#1c1a17] sm:px-8 sm:py-32">
-      <h2 className="mx-auto max-w-3xl font-display text-[clamp(38px,8vw,72px)] leading-[1.02]">
-        {t("ld.cta.a")} <em className="block text-gold-deep">{t("ld.cta.b")}</em>
+    <section className="relative isolate overflow-hidden bg-[#6b2f46] px-5 py-32 text-center text-white sm:px-8 sm:py-48">
+      <picture aria-hidden="true">
+        <source media="(min-width: 700px)" srcSet="/designs/paradise/assets/end-wide.webp" />
+        <img src="/designs/paradise/assets/end-tall.webp" alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+      </picture>
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(60_20_40/.35),rgb(60_20_40/.6))]" aria-hidden="true" />
+      <h2 className="text-center font-display !not-italic !font-light text-[clamp(38px,8vw,72px)] leading-[1.02] [text-shadow:0_2px_26px_rgb(60_20_40/.6)]">
+        {t("ld.cta.a")} <em className="block text-[#ffe9bd]">{t("ld.cta.b")}</em>
       </h2>
       <div className="mx-auto mt-10 max-w-lg" aria-live="polite">
         <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
@@ -50,11 +55,11 @@ export function FinalCta() {
           </button>
         </form>
         {error && (
-          <p id="cta-email-error" role="alert" className="mt-3 text-[14px] text-gold-deep">
+          <p id="cta-email-error" role="alert" className="mt-3 text-[15px] text-white">
             {error}
           </p>
         )}
-        <p className="mt-4 text-[14px] text-taupe">{t("ld.cta.note")}</p>
+        <p className="mt-4 text-[15px] text-white">{t("ld.cta.note")}</p>
       </div>
     </section>
   );

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { Check, ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { TESTIMONIALS } from "../../lib/data";
 import { FOUNDING, PLANS, PLAN_ORDER, formatPrice, foundingListOpen, type FoundingOffer, type Plan } from "../../lib/plans";
+import { GALLERY } from "../../lib/sampleInvitation";
 import { foundingOffer } from "../../lib/api";
 import { useCurrency } from "../../lib/currency";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,6 +13,13 @@ import { CurrencySelect, Reveal, Stars } from "../ui";
 import { useT } from "../../lib/i18n";
 
 /* ------------------------------ pricing ------------------------------ */
+
+/** what stands behind each door */
+const DOORS: Record<Plan, Record<string, string>> = {
+  essential: { "--pic": "url(/landing/suite.webp)", "--at": "26% 50%" },
+  celebration: { "--pic": "url(/designs/art-deco/assets/hall-tall.webp)", "--at": "50% 70%" },
+  luxe: { "--pic": "url(/designs/passage/assets/first-wide.webp)", "--at": "50% 60%" },
+};
 
 /**
  * Free to start, two one-time upgrades. Plans, prices and feature lists all
@@ -45,79 +53,72 @@ export function Pricing() {
     openCheckout(plan);
   };
 
+  const [open, setOpen] = useState<Plan>("luxe");
+  const wide = useMediaQuery("(min-width: 900px)");
+  const studio = (plan: string) => GALLERY.filter((d) => d.plan === plan).length;
+  const founding = foundingListOpen() || offer?.open;
+
   return (
-    <section id="pricing" className="scroll-mt-10 border-t border-[#3a342b] px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-6xl text-center">
-        <h2 className="font-display text-[clamp(36px,8vw,64px)] leading-[1.02] text-ivory">
-          {t("ld.price.a")} <em className="text-champagne">{t("ld.price.b")}</em>
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-ivory/70">
-          {t("ld.price.body", { free: PLANS.essential.name })}
-        </p>
-        {/* before payments open: the founding offer, said plainly, and where to ask for it */}
-        {foundingListOpen() && (
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/70">
-            {t("ld.price.founding", { n: FOUNDING.seats, celebration: formatPrice(FOUNDING.celebration, currency), luxe: formatPrice(FOUNDING.luxe, currency) })}{" "}
-            <Link to="/founding" className="text-champagne underline underline-offset-4">{t("ld.price.tell")}</Link>
-          </p>
-        )}
-        {!foundingListOpen() && offer?.open && (
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/70">
-            {t("ld.price.founding", { n: FOUNDING.seats, celebration: formatPrice(FOUNDING.celebration, currency), luxe: formatPrice(FOUNDING.luxe, currency) })}{" "}
-            <span className="text-champagne">{t("ld.price.left", { left: offer.left, n: FOUNDING.seats })}</span>
-          </p>
-        )}
+    <section id="pricing" className="tf-price" aria-labelledby="tf-price-h">
+      <div className="tf-price-top">
+        <div>
+          <h2 id="tf-price-h">{t("ld.price.a")} <em>{t("ld.price.b")}</em></h2>
+          <p>{t("ld.price.body", { free: PLANS.essential.name })}</p>
+          {/* the founding offer, said plainly: where to ask for it before payments open, how many are left after */}
+          {founding && (
+            <p>
+              {t("ld.price.founding", { n: FOUNDING.seats, celebration: formatPrice(FOUNDING.celebration, currency), luxe: formatPrice(FOUNDING.luxe, currency) })}{" "}
+              {foundingListOpen() ? <Link to="/founding">{t("ld.price.tell")}</Link> : offer && t("ld.price.left", { left: offer.left, n: FOUNDING.seats })}
+            </p>
+          )}
+        </div>
         <CurrencySelect value={currency} onChange={setCurrency} tone="dark" className="mt-6" />
+      </div>
 
-        {/* a menu card: three plans under one rule, set like a list of wines */}
-        <div className="relative mt-14 border border-champagne/40 p-2 text-left">
-          <div className="grid border border-champagne/20 lg:grid-cols-3">
-            {PLAN_ORDER.map((id) => {
-              const plan = PLANS[id];
-              const featured = !!plan.featured;
-              const free = plan.price === 0;
-              return (
-                <article
-                  key={id}
-                  aria-label={free ? t("ld.price.ariaFree", { plan: plan.name }) : t("ld.price.ariaPaid", { plan: plan.name, price: formatPrice(plan.price, currency) })}
-                  className="flex flex-col border-b border-champagne/20 p-7 last:border-b-0 sm:p-9 lg:border-b-0 lg:border-r lg:last:border-r-0"
-                >
-                  <h3 className="font-display text-[30px] leading-none tracking-[0.04em] text-ivory">{plan.name}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-ivory/65">{t(`pl.${id}.tagline`)}</p>
-
-                  <p className="mt-8 flex items-baseline gap-3">
-                    <span className="font-display text-[56px] leading-none text-champagne">{formatPrice(plan.price, currency)}</span>
-                    <span className="text-[12px] uppercase tracking-[0.2em] text-taupe">{free ? t("ld.price.free") : t("ld.price.once")}</span>
-                  </p>
-
-                  <p className="mt-6 text-[15px] leading-relaxed text-ivory/70">{t(`pl.${id}.value`)}</p>
-
-                  <ul className="mt-6 flex-1 space-y-2.5 border-t border-champagne/15 pt-6">
-                    {plan.features.map((f, k) => (
-                      <li key={f} className="flex items-start gap-3 text-[15px] text-ivory/85">
-                        <Check size={14} strokeWidth={1.6} className="mt-1 shrink-0 text-champagne" aria-hidden="true" />
-                        {t(`pl.${id}.f${k}`)}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <button
-                    onClick={() => choose(id)}
-                    className={`mt-9 w-full cursor-pointer rounded-[2px] py-4 text-[12px] font-medium uppercase tracking-[0.2em] transition-colors duration-300 ${
-                      featured
-                        ? "bg-champagne text-onyx hover:bg-[#d8b97c]"
-                        : "text-ivory shadow-[inset_0_0_0_1px_rgb(237_227_207/0.35)] hover:shadow-[inset_0_0_0_1px_rgb(237_227_207/1)]"
-                    }`}
-                  >
+      {/* three doors, each a room of its own. On a phone one stands open and the others are a strip to tap */}
+      <div className="tf-doors">
+        {PLAN_ORDER.map((id) => {
+          const plan = PLANS[id];
+          const free = plan.price === 0;
+          const isOpen = open === id;
+          const face = (
+            <>
+              <h3>{plan.name}</h3>
+              <span className="tf-door-say">{t(`ld.price.${id}`)}</span>
+              <span className="tf-door-price">{formatPrice(plan.price, currency)}</span>
+            </>
+          );
+          return (
+            <article key={id} className={`tf-door ${id === "luxe" ? "lux" : ""} ${isOpen ? "open" : ""}`} style={DOORS[id] as React.CSSProperties}
+              aria-label={free ? t("ld.price.ariaFree", { plan: plan.name }) : t("ld.price.ariaPaid", { plan: plan.name, price: formatPrice(plan.price, currency) })}>
+              {wide ? <div className="tf-door-face">{face}</div>
+                : <button type="button" className="tf-door-face" aria-expanded={isOpen} aria-controls={`tf-door-${id}`} onClick={() => setOpen(id)}>{face}</button>}
+              <div className="tf-door-in" id={`tf-door-${id}`}>
+                <div>
+                  <ul>{[1, 2, 3].map((k) => <li key={k}>{t(`ld.price.${id}.${k}`, { n: studio(id) })}</li>)}</ul>
+                  <button type="button" onClick={() => choose(id)} className={`tf-btn ${id === "luxe" ? "gold" : "glass"}`}>
                     {free ? t("ld.price.startFree") : t("ld.price.choose", { plan: plan.name })}
                   </button>
-                </article>
-              );
-            })}
-          </div>
-        </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
 
-        <p className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[13px] text-taupe">
+      <div className="tf-price-foot">
+        <details className="tf-all">
+          <summary>{t("ld.price.all")}</summary>
+          <div>
+            {PLAN_ORDER.map((id) => (
+              <div key={id}>
+                <h4>{PLANS[id].name}</h4>
+                <ul>{PLANS[id].features.map((f, k) => <li key={f}>{t(`pl.${id}.f${k}`)}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </details>
+        <p className="flex flex-wrap items-center justify-center gap-2">
           <Lock size={13} className="text-champagne" aria-hidden="true" />
           {t("ld.price.secure")}
         </p>

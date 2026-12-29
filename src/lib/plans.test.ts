@@ -3,6 +3,7 @@ import {
   CURRENCIES, CURRENCY_ORDER, FEATURES, FREE_DESIGN_ID, FREE_GUEST_LIMIT, PLANS, PLAN_ORDER,
   can, currencyForCountry, designOnPlan, formatPrice, guestLimit, planRank, type Feature,
 } from "./plans";
+import { STUDIO_DESIGNS } from "../../api/_lib/studioDesigns";
 import { seedTemplates, TABLE_SKINS } from "./data";
 
 describe("plans", () => {
@@ -32,6 +33,9 @@ describe("plans", () => {
     expect(seedTemplates.filter((t) => !t.luxe)).toHaveLength(18);
     expect(seedTemplates.filter((t) => t.luxe)).toHaveLength(6);
     expect(seedTemplates.some((t) => t.id === FREE_DESIGN_ID && !t.luxe)).toBe(true);
+    const studio = STUDIO_DESIGNS.filter((d) => !d.retired);
+    expect(PLANS.celebration.features.join()).toContain(`18 classic and ${studio.filter((d) => d.plan === "celebration").length} studio`);
+    expect(PLANS.luxe.features.join()).toContain(`All ${studio.length} studio designs and 6`);
   });
 
   it("gate the premium table finishes behind Luxe", () => {

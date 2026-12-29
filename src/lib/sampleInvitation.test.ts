@@ -14,6 +14,7 @@ describe("the home page's designs", () => {
 
   it("has a picture and a line for every design (a new design needs public/landing/inv-<id>.jpg and ld.shelf.<id>)", () => {
     const missing = GALLERY.flatMap((d) => [
+      ...["wide", "thumb"].map((k) => `${k}-${d.id}.jpg`).filter((f) => !existsSync(resolve(__dirname, `../../public/landing/${f}`))),
       existsSync(resolve(__dirname, `../../public/landing/inv-${d.id}.jpg`)) ? [] : [`inv-${d.id}.jpg`],
       en[`ld.shelf.${d.id}`] ? [] : [`ld.shelf.${d.id}`],
     ].flat());

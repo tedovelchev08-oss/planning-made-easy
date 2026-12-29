@@ -1,8 +1,9 @@
 /**
  * The home page's pictures of the invitations: each design on offer, opened
- * at a phone's size with the sample couple, saved to public/landing/inv-<id>.jpg.
+ * at a phone's size with the sample couple, saved to public/landing/inv-<id>.jpg,
+ * and with "wide" at a laptop's size, saved to public/landing/wide-<id>.jpg.
  *
- *   node scripts/landing-shots.mjs [http://localhost:5180] [id ...]
+ *   node scripts/landing-shots.mjs [http://localhost:5180] [wide] [id ...]
  *
  * Needs the site running locally and Chrome installed. Run it again after a
  * design's first screen changes.
@@ -18,6 +19,8 @@ import { chromium } from "@playwright/test";
 const args = process.argv.slice(2);
 const base = args[0]?.startsWith("http") ? args.shift() : "http://localhost:5180";
 
+const wide = args[0] === "wide" && !!args.shift();
+
 const dir = join(tmpdir(), `landing-shots-${process.pid}`);
 mkdirSync(dir, { recursive: true });
 const out = join(dir, "designs.mjs");
@@ -29,7 +32,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 let failed = 0;
 
 async function shoot(design) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.6, isMobile: true, hasTouch: true });
+  const context = await browser.newContext(wide ? { viewport: { width: 1440, height: 860 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.6, isMobile: true, hasTouch: true });
   try {
     const page = await context.newPage();
     await page.addInitScript((v) => localStorage.setItem("luma.designPreview", v), JSON.stringify({ design: design.id, invitation: sampleInvitation(design) }));
@@ -44,7 +47,7 @@ async function shoot(design) {
       last = now;
       await page.waitForTimeout(1000);
     }
-    await page.screenshot({ path: `public/landing/inv-${design.id}.jpg`, type: "jpeg", quality: 78 });
+    await page.screenshot({ path: `public/landing/${wide ? "wide" : "inv"}-${design.id}.jpg`, type: "jpeg", quality: wide ? 74 : 78 });
     console.log("saved", design.id);
   } catch (e) {
     failed++;
