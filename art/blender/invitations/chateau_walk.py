@@ -1,6 +1,6 @@
 """The walk through the château: from its front door at noon, room after room, out to the garden at night.
-  blender -b --python-use-system-env -P chateau_walk.py -- <room>-<tall|wide> <out dir> [test] [every<n>] [frame ...]
-  python chateau_walk.py join <tall|wide> <out dir> [test]    the two layers laid together and graded: walk-<shape>/NNN.jpg, and walk.json
+  blender -b --python-use-system-env -P chateau_walk.py -- <room>-<tall|wide> <out dir> [test] [half] [every<n>] [frame ...]
+  python chateau_walk.py join <tall|wide> <out dir> [test] [half]    the two layers laid together and graded: walk-<shape>/NNN.jpg, and walk.json
 Every room keeps its own light and sky. While a pair of doors opens, the next room is taken from the same spot (layer b, only the doorway) and shows
 through the hole that the first one (layer a) leaves there. Finished frames are skipped, so a run that stopped can simply be started again."""
 import json, math, os, sys
@@ -9,12 +9,12 @@ END = {"porch": (-9.0, 0), "hall": (0, 15), "gallery": (15, 30), "suite": (30, 4
 STEPS = {"porch": 16, "hall": 30, "gallery": 28, "suite": 28, "chapel": 34, "orangery": 28, "banquet": 34, "ballroom": 34, "garden": 16}; OFF = 116.8; DOOR = (5.4, 1.7)
 smooth = lambda t: (lambda t: t * t * t * (t * (6 * t - 15) + 10))(max(0.0, min(1.0, t)))
 def knots(K, y): return next((a[1] + (b[1] - a[1]) * smooth((y - a[0]) / (b[0] - a[0])) for a, b in zip(K, K[1:]) if y < b[0]), K[-1][1]) if y > K[0][0] else K[0][1]
-def way():
-    """[(room, y)] for every picture; slower where there is something to read"""
+def way(half=False):
+    """[(room, y)] for every picture; slower where there is something to read. half: the pictures halfway between them (picture n stands between n and n + 1)"""
     W = []
     for r in ORDER:
         a, b = END[r]; a, b = (a if r == "porch" else a - .3), (b if r == "garden" else b - .3); n = STEPS[r]; u = np.linspace(0, 1, 2001); v = 1 - .62 * np.exp(-((u - {"porch": .1, "ballroom": .40, "garden": 1}.get(r, .30)) / .15) ** 2); c = np.r_[0, np.cumsum((v[1:] + v[:-1]) / 2)]; c /= c[-1]; W += [(r, float(a + (b - a) * np.interp(i / n, c, u) if False else a + (b - a) * np.interp(i / n, u, c))) for i in range(n)]
-    return W + [("garden", END["garden"][1])]
+    W += [("garden", END["garden"][1])]; return [(r, (y + W[i + 1][1]) / 2) for i, (r, y) in enumerate(W[:-1])] if half else W
 def eye(y, wide):
     """where the camera stands (x, z), how far it turns to the left (degrees: after the dancing pair) and how far up it looks (metres over ten)"""
     x = knots([(93.6, 0), (100.2, 1.15), (102.6, 1.15), (107.0, 0)], y) if y > 60 else knots([(33, 0), (37, -.03), (41, 0)], y); z = knots([(75.0, 1.72), (81.2, 2.86), (84.4, 2.86), (90.4, 1.72)], y); p = knots([(74.8, 0), (79.0, 1), (84.5, 1), (90.4, 0)], y); w = knots([(93.4, 0), (100.6, 25), (102.0, 25), (106.4, 0)], y); g = knots([(106.6, 0), (111.2, 1)], y); return x, z, w, (1.55 - 1.45 * p + .22 * g) if not wide else (.9 - 1.15 * p + .65 * g)
@@ -26,7 +26,7 @@ def render():
     from bpy_extras.object_utils import world_to_camera_view as seen
     import chateau as H
     from chateau import bpy, scanned, grade, scrolls, Mats, Riches, doors, swing, camera, mesh, box, glow, principled, column, baluster, window, far, left, right, back, sweep, OGEE, BEAD, CORNICE, cornice, fix, garland, climber, orange_tree, again, lantern, panes, C, V3, _P, DW, DH, FIELD, Cloths, Silks, wedded, suit, bridal, glow_at, reset, shown, block, panel, flowers, rect, opened, quads
-    room, shape = H.WHAT.split("-"); wide = shape == "wide"; TEST = "test" in H.ARGS; every = next((int(a[5:]) for a in H.ARGS if a.startswith("every")), 1); W = way(); base = os.path.join(H.OUT, "layers-" + shape + ("-test" if TEST else "")); os.makedirs(base, exist_ok=True); prev = ORDER[ORDER.index(room) - 1] if room != "porch" else None
+    room, shape = H.WHAT.split("-"); wide = shape == "wide"; TEST = "test" in H.ARGS; HALF = "half" in H.ARGS; every = next((int(a[5:]) for a in H.ARGS if a.startswith("every")), 1); W = way(HALF); base = os.path.join(H.OUT, "layers-" + shape + ("-half" if HALF else "") + ("-test" if TEST else "")); os.makedirs(base, exist_ok=True); prev = ORDER[ORDER.index(room) - 1] if room != "porch" else None
     jobs = [(i, "b", y) for i, (r, y) in enumerate(W) if r == prev and doork(y, prev) > .002] + [(i, "a", y) for i, (r, y) in enumerate(W) if r == room]; jobs = [j for j in jobs if (j[0] in H.NUMS if H.NUMS else j[0] % every == 0)]; f_ = lambda i, l: os.path.join(base, "%03d%s.png" % (i, l)); jobs = [j for j in jobs if TEST or not os.path.exists(f_(*j[:2]))]
     if not jobs: return print("nothing left", room, shape)
     size = (1536, 864) if wide else (810, 1440); reset(*((size[0] // 2, size[1] // 2, 24) if TEST else (*size, 64))); sc = bpy.context.scene; c_ = sc.cycles; c_.max_bounces = 10 if room == "orangery" else 6; c_.diffuse_bounces = 3; c_.glossy_bounces = 4; c_.transmission_bounces = 10 if room == "orangery" else 5; c_.adaptive_threshold = .045; c_.use_light_tree = True; c_.sample_clamp_indirect = 6; c_.caustics_reflective = c_.caustics_refractive = False
@@ -47,7 +47,7 @@ def render():
         t = time.time(); x, z, w, p = eye(y, wide); o = OFF if room == "garden" else 0; cam.location = (x, y - o, z); cam.rotation_euler = (math.pi / 2 + math.atan2(p, 10), 0, math.radians(w)); sc.render.use_border = False
         if D: swing(D, doork(y, room) if layer == "a" else 0)
         if spin: spin.rotation_euler = (0, 0, math.radians(turn(y)))
-        if room == "garden": bursts(i, W)
+        if room == "garden": bursts(i + .5 * HALF, way())
         bpy.context.view_layer.update(); uv = lambda q: (lambda s: (round(s.x, 5), round(1 - s.y, 5), round(s.z, 3)))(seen(sc, cam, V3(q)))
         if layer == "b":
             yw = END[prev][1] - .3 - o; c = [uv((a, yw, b)) for a in (-DW - .1, DW + .1) for b in (-.1, DH + .1)]; sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x = max(0, min(q[0] for q in c)), min(1, max(q[0] for q in c)); sc.render.border_min_y, sc.render.border_max_y = max(0, 1 - max(q[1] for q in c)), min(1, 1 - min(q[1] for q in c))
@@ -86,9 +86,9 @@ def lathe_urn(M, g, at, q):
     from chateau import lathe, rounded, flowers; lathe("urn", rounded([(0, 0), (.20, 0), (.20, .08), (.09, .14), (.12, .20), (.32, .42), (.35, .56), (0, .54)], .012), M.white, 48).location = at; flowers(M, q, [(at[0], at[1], at[2] + .72, .34)])
 
 
-def join(shape, out, test):
+def join(shape, out, test, half=False):
     from PIL import Image, ImageFilter
-    base = os.path.join(out, "layers-" + shape + ("-test" if test else "")); to = os.path.join(out, "walk-" + shape + ("-test" if test else "")); os.makedirs(to, exist_ok=True); W = way(); J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
+    tail = ("-half" if half else "") + ("-test" if test else ""); base = os.path.join(out, "layers-" + shape + tail); to = os.path.join(out, "walk-" + shape + tail); os.makedirs(to, exist_ok=True); W = way(half); J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
     for f in os.listdir(base):
         if f.startswith("cam-"): J.update(json.load(open(os.path.join(base, f))))
     def bloom(a, k, lo=.72, r=.012):
@@ -103,9 +103,9 @@ def join(shape, out, test):
         A = np.asarray(Image.open(pa).convert("RGBA"), np.float32) / 255; a, c = A[..., 3:], A[..., :3]
         if doork(y, r) > .002: B = np.asarray(Image.open(pb).convert("RGBA"), np.float32) / 255; c = c * a + B[..., :3] * (1 - a)
         nx = ORDER[min(len(ORDER) - 1, ORDER.index(r) + 1)]; pv = ORDER[max(0, ORDER.index(r) - 1)]; e0, e1 = END[r]; k = GL.get(r, 0); k = k + (GL.get(nx, 0) - k) * .5 * smooth(1 - (e1 - .3 - y) / 3) + (GL.get(pv, 0) - k) * .5 * smooth(1 - (y - e0 + .3) / 3); g = c.mean(-1, keepdims=True); c = np.clip(g + (c - g) * 1.12, 0, 1); q = c * c * (3 - 2 * c); c = np.clip(c + (q - c) * .24, 0, 1); c = bloom(c, .55 * k) if k > .01 else c; Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).save(fo, quality=95)
-    json.dump({"rooms": {r: [i for i, w in enumerate(W) if w[0] == r][0] for r in ORDER}, "frames": J}, open(os.path.join(out, "walk-%s%s.json" % (shape, "-test" if test else "")), "w")); print("joined", len(W) - len(lack), "of", len(W), "missing", lack[:40])
+    json.dump({"rooms": {r: [i for i, w in enumerate(W) if w[0] == r][0] for r in ORDER}, "frames": J}, open(os.path.join(out, "walk-%s%s.json" % (shape, tail)), "w")); print("joined", len(W) - len(lack), "of", len(W), "missing", lack[:40])
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv)
+    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, "half" in sys.argv)
     else: sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); render()
