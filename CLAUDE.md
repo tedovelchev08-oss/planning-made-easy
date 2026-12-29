@@ -89,6 +89,11 @@ As of 2026-12-28:
   **The walk is `chateau_walk.py`**: 249 pictures a shape from the front door to the fireworks (`way()`, `eye()`), every room with its own light; while doors open, the next room is taken from the same
   spot (layer b) and laid into the hole of the first (layer a); `join` lays them together, grades them and writes `walk-<shape>.json` (where the door leaves and fountains stand in each picture, for words and taps).
   The pair turns as you pass (`turn`), the fireworks open one by one (`bursts`). Output `renders\chateau\walk-<shape>`; finished pictures are skipped, so just start it again. Full size about 10 to 15 s a picture.
+  **The walk is rendered whole (2026-12-29), both shapes, 249 pictures each**, joined in `renders\chateau\walk-<shape>`; films `renders\previews\chateau-walk-<tall|wide>.mp4`. Never render two orangeries
+  at once (fills the 8 GB card). Next: the gates film (three pictures first), then the page.
+  **Home page below the opening picture, being redone (pictures only so far, nothing built):** the owner likes full-screen worlds, but sharing ONE screen (swipe or tap, "too much scrolling" one below
+  another), the planner shown in the castle's morning suite, and price cards with pictures; not three phones for the guest part. Three other ideas were sent (every way to say yes; reply yourself; three
+  moments): wait for the choice. The plan texts on it are out of date (they say 18 designs; there are 25, 18 of them Luxe).
   Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are the finished designs' own pictures (`public/designs`). A scan of patterned silk can have a nearly black colour map: dye it by its
   roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
