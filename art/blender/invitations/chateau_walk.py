@@ -3,6 +3,7 @@
   python chateau_walk.py join <tall|wide> <out dir> [test] [q1|half|q3]    the two layers laid together and graded: walk-<shape>/NNN.jpg, and walk.json
   ... film [test] [every<n>]    the ballroom as a real film instead: every one of its 30 pictures a second is a render, timed in seconds (REEL), into layers-film-<shape>
   ... front [test] [every<n>]   the same for the seven rooms before it (STOPS, legs()), from the front door to the ballroom's threshold, where film begins: layers-front-<shape>
+  ... p<width of a tall picture> s<samples>   a phone shows about 1400 across, so films are p1296 s32 (a third slower than 810 at 64, and much crisper): layers-...-p1296; join takes p1296 too
 Every room keeps its own light and sky. While a pair of doors opens, the next room is taken from the same spot (layer b, only the doorway) and shows
 through the hole that the first one (layer a) leaves there. Finished frames are skipped, so a run that stopped can simply be started again."""
 import json, math, os, sys
@@ -53,10 +54,10 @@ def render():
     from bpy_extras.object_utils import world_to_camera_view as seen
     import chateau as H
     from chateau import bpy, scanned, grade, scrolls, Mats, Riches, doors, swing, camera, mesh, box, glow, principled, column, baluster, window, far, left, right, back, sweep, OGEE, BEAD, CORNICE, cornice, fix, garland, climber, orange_tree, again, lantern, panes, C, V3, _P, DW, DH, FIELD, Cloths, Silks, wedded, suit, bridal, glow_at, reset, shown, block, panel, flowers, rect, opened, quads
-    room, shape = H.WHAT.split("-"); wide = shape == "wide"; TEST = "test" in H.ARGS; SUB = part(H.ARGS); AT = PART.get(SUB, 0); FRONT = "front" in H.ARGS; FILM = FRONT or "film" in H.ARGS; every = next((int(a[5:]) for a in H.ARGS if a.startswith("every")), 1); F = reel(FRONT) if FILM else []; W = [f[:2] for f in F] or way(AT); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; base = os.path.join(H.OUT, "layers-" + ("front-" if FRONT else "film-" if FILM else "") + shape + ("-" + SUB if SUB else "") + ("-test" if TEST else "")); os.makedirs(base, exist_ok=True); prev = ORDER[ORDER.index(room) - 1] if room != "porch" else None
+    P = next((int(a[1:]) for a in H.ARGS if a[0] == "p" and a[1:].isdigit()), 0); N_ = next((int(a[1:]) for a in H.ARGS if a[0] == "s" and a[1:].isdigit()), 64); room, shape = H.WHAT.split("-"); wide = shape == "wide"; TEST = "test" in H.ARGS; SUB = part(H.ARGS); AT = PART.get(SUB, 0); FRONT = "front" in H.ARGS; FILM = FRONT or "film" in H.ARGS; every = next((int(a[5:]) for a in H.ARGS if a.startswith("every")), 1); F = reel(FRONT) if FILM else []; W = [f[:2] for f in F] or way(AT); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; base = os.path.join(H.OUT, "layers-" + ("front-" if FRONT else "film-" if FILM else "") + shape + ("-" + SUB if SUB else "") + ("-p%d" % P if P else "") + ("-s%d" % N_ if "try" in H.ARGS else "") + ("-test" if TEST else "")); os.makedirs(base, exist_ok=True); prev = ORDER[ORDER.index(room) - 1] if room != "porch" else None
     jobs = [(i, "b", y) for i, (r, y) in enumerate(W) if r == prev and K[i] > .002] + [(i, "a", y) for i, (r, y) in enumerate(W) if r == room]; jobs = [j for j in jobs if (j[0] in H.NUMS if H.NUMS else j[0] % every == 0)]; f_ = lambda i, l: os.path.join(base, ("%04d%s.png" if FRONT else "%03d%s.png") % (i, l)); jobs = [j for j in jobs if TEST or not os.path.exists(f_(*j[:2]))]
     if not jobs: return print("nothing left", room, shape)
-    size = (1536, 864) if wide else (810, 1440); reset(*((size[0] // 2, size[1] // 2, 24) if TEST else (*size, 64))); sc = bpy.context.scene; c_ = sc.cycles; c_.max_bounces = 10 if room == "orangery" else 6; c_.diffuse_bounces = 3; c_.glossy_bounces = 4; c_.transmission_bounces = 10 if room == "orangery" else 5; c_.adaptive_threshold = .045; c_.use_light_tree = True; c_.sample_clamp_indirect = 6; c_.caustics_reflective = c_.caustics_refractive = False
+    size = ((P * 16 // 9, P) if wide else (P, P * 16 // 9)) if P else (1536, 864) if wide else (810, 1440); reset(*((size[0] // 2, size[1] // 2, 24) if TEST else (*size, N_))); sc = bpy.context.scene; c_ = sc.cycles; c_.max_bounces = 10 if room == "orangery" else 6; c_.diffuse_bounces = 3; c_.glossy_bounces = 4; c_.transmission_bounces = 10 if room == "orangery" else 5; c_.adaptive_threshold = .045; c_.use_light_tree = True; c_.sample_clamp_indirect = 6; c_.caustics_reflective = c_.caustics_refractive = False
     grade(*(H.SKY_[room] if room != "porch" else (H.NOON, 1.2))); M = Mats(); S = scrolls(M); _P["S"] = S; _P["St"] = principled("stone_", (1, .98, .95), .04, .85)[0]; R = _P["R"] = Riches(M, H.OUT); H.BUILD.get(room, porch_(locals()))(M, S); c_.transparent_max_bounces = 40 if room in ("suite", "chapel", "ballroom", "garden") else 16; spin = None
     if room == "hall": [glow_at((s * 3.7, 12.9, 3.0), 55, (1, .86, .66), .25) for s in (-1, 1)]
     if room == "chapel": L = Silks(M, H.OUT); bridal(M, L, 1, (1.10, 55.9, .012), -78, False, 1.0, "altar"); suit(M, Cloths(M), (-.98, 55.95, .012), 72)
@@ -115,9 +116,9 @@ def lathe_urn(M, g, at, q):
     from chateau import lathe, rounded, flowers; lathe("urn", rounded([(0, 0), (.20, 0), (.20, .08), (.09, .14), (.12, .20), (.32, .42), (.35, .56), (0, .54)], .012), M.white, 48).location = at; flowers(M, q, [(at[0], at[1], at[2] + .72, .34)])
 
 
-def join(shape, out, test, sub="", film=False, front=False):
+def join(shape, out, test, sub="", film=False, front=False, wide_=""):
     from PIL import Image, ImageFilter
-    tail = ("-" + sub if sub else "") + ("-test" if test else ""); shape = "front-" + shape if front else "film-" + shape if film else shape; base = os.path.join(out, "layers-" + shape + tail); to = os.path.join(out, "walk-" + shape + tail); os.makedirs(to, exist_ok=True); F = reel(front) if film or front else []; W = [f[:2] for f in F] or way(PART.get(sub, 0)); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
+    tail = ("-" + sub if sub else "") + ("-" + wide_ if wide_ else "") + ("-test" if test else ""); shape = "front-" + shape if front else "film-" + shape if film else shape; base = os.path.join(out, "layers-" + shape + tail); to = os.path.join(out, "walk-" + shape + tail); os.makedirs(to, exist_ok=True); F = reel(front) if film or front else []; W = [f[:2] for f in F] or way(PART.get(sub, 0)); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
     for f in os.listdir(base):
         if f.startswith("cam-"): J.update(json.load(open(os.path.join(base, f))))
     def bloom(a, k, lo=.72, r=.012):
@@ -136,5 +137,5 @@ def join(shape, out, test, sub="", film=False, front=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, part(sys.argv), "film" in sys.argv, "front" in sys.argv)
+    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, part(sys.argv), "film" in sys.argv, "front" in sys.argv, next((a for a in sys.argv if a[0] == "p" and a[1:].isdigit()), ""))
     else: sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); render()
