@@ -91,11 +91,14 @@ As of 2026-12-28:
   The pair turns as you pass (`turn`), the fireworks open one by one (`bursts`). Output `renders\chateau\walk-<shape>`; finished pictures are skipped, so just start it again. Full size about 10 to 15 s a picture.
   **The walk is rendered whole (2026-12-29), both shapes, 249 pictures each**, joined in `renders\chateau\walk-<shape>`; films `renders\previews\chateau-walk-<tall|wide>.mp4`. Never render two orangeries
   at once (fills the 8 GB card). Next: the gates film (three pictures first), then the page.
-  **Smooth or not (2026-12-30):** the films looked jumpy (12 pictures a second). Test page for the ballroom, `https://claude.ai/artifact/5jXKKNdwn35Fem428fnWs2` (source `renders\ballroom-test`): as it was, blended, or twice as many
-  (`chateau_walk.py -- <room>-<shape> <out> half`, then `join ... half`). It blends by finding every point again on a plain box the size of the room, so walls stay sharp; only the dancers and chandeliers double. Waiting for the owner's choice.
-  **Home page below the opening picture, being redone (pictures only so far, nothing built):** the owner likes full-screen worlds, but sharing ONE screen (swipe or tap, "too much scrolling" one below
-  another), the planner shown in the castle's morning suite, and price cards with pictures; not three phones for the guest part. Three other ideas were sent (every way to say yes; reply yourself; three
-  moments), and the flower one was refused ("weird", "the box kinda slop"), as were the phone layout and the price cards. New pictures, three of each, in `renders\previews\home2-<phone|guests|prices>.jpg`: wait for the choice. The plan texts on it are out of date (they say 18 designs; there are 25, 18 of them Luxe).
+  **The lag, found and fixed in a test (2026-12-31):** the first ballroom test froze for 2.3 s on a slowed processor, because its pictures were unpacked on the thread that draws. The same address,
+  `https://claude.ai/artifact/5jXKKNdwn35Fem428fnWs2` (source `renders\ballroom-test\v2`: `pack.py`, `film.mjs`, `test.mjs`), now has two ways: **1. It carries you** (a swipe plays a real film, 60 pictures a second,
+  to the next stop and back; 5 MB each way, none dropped) and **2. You lead** (scroll; a worker unpacks, one picture a frame goes to the graphics chip). Both need four times the pictures
+  (`chateau_walk.py -- <room>-<shape> <out> q1|half|q3`, then `join ... q1|half|q3`): only the ballroom, tall, has them; the other rooms are hours of rendering. **Wait for the owner's choice before that**
+  (recommended: 1). Never measure smoothness while Blender renders. The last picture of a room has no q3 (`Image too small`): not needed.
+  **Home page below the opening, rebuilt (2026-12-31):** `DesignGallery` = one world over the whole screen (arrows, swipe or thumbnails, the live page with the visitor's names over its picture), `Together` = the planner and
+  a phone rendered in Blender (`art/blender/home/phone.py`) in the castle's morning suite, `Pricing` = three doors (on a phone one stands open). The guest section and `ld.guests.*` are gone. A new design needs
+  `inv-`, `wide-` and `thumb-<id>.jpg` in `public/landing` (`scripts/landing-shots.mjs [wide]`; the thumb is a 128x176 crop of `inv-`) and a place in `FIRST`; planner pictures: `scripts/plan-shots.mjs` (five languages).
   Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are the finished designs' own pictures (`public/designs`). A scan of patterned silk can have a nearly black colour map: dye it by its
   roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
