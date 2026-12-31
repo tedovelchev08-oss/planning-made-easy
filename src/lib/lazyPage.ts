@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from "react";
+import { busy, ready } from "./loading";
 
 const RELOADED = "twofold.chunkReload";
 
@@ -14,14 +15,16 @@ const RELOADED = "twofold.chunkReload";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any props: the route passes them through
 export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   return lazy(async () => {
+    busy(); // after half a second the loading screen shows
     try {
       const page = await load();
       try { sessionStorage.removeItem(RELOADED); } catch { /* storage blocked */ }
+      ready();
       return page;
     } catch (err) {
       let already = true;
       try { already = sessionStorage.getItem(RELOADED) === "1"; sessionStorage.setItem(RELOADED, "1"); } catch { /* storage blocked: don't loop */ }
-      if (already) throw err;
+      if (already) { ready(); throw err; }
       window.location.reload();
       return new Promise<{ default: T }>(() => {}); // the reload takes over
     }

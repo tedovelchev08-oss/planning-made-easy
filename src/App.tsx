@@ -6,6 +6,7 @@ import { I18nProvider, browserLocale, loadLocale, useT } from "./lib/i18n";
 import Home from "./pages/Home";
 import { arrivedFromResetLink, arrivedFromSignupLink, arrivedWithLinkError } from "./lib/supabase";
 import AuthLinks from "./components/AuthLinks";
+import { ready } from "./lib/loading";
 import CookieNotice from "./components/CookieNotice";
 import { lazyPage } from "./lib/lazyPage";
 import { foundingListOpen } from "./lib/plans";
@@ -125,6 +126,8 @@ function Localised({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // the loading screen in index.html has been up since the first byte: the app has arrived
+  useEffect(ready, []);
   return (
     <AppProvider>
       {/* the landing page's animations use m.* with only the features they need (about 15 KB less than motion.*); planner pages may still use motion.* */}
@@ -140,7 +143,7 @@ export default function App() {
             a blank document — and is reported, never swallowed */}
         <ErrorBoundary>
           <Localised>
-            {/* while a screen's code arrives the page ground shows, for a moment */}
+            {/* a slow one brings the loading screen (lazyPage, lib/loading.ts) */}
             <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Visitor><Home /></Visitor>} />
