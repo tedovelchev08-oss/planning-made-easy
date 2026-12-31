@@ -126,6 +126,12 @@ As of 2026-12-28:
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
+- **2026-12-31 (Windows, evening): merged, and the whole castle walk as a film.** The owner asked Claude to **merge finished pull requests itself from now on** (green, no conflicts,
+  a merge commit; never a push to main, never the drafts #131, #170, #199). #207 (with #206) and #205 (In Bloom, 26 studio designs now) are merged. Work goes on in `feat/chateau-film` (#208).
+  `chateau_walk.py -- <room>-tall <out> front p1296 s20`: the seven rooms before the ballroom, 2,204 pictures, one stop a room (`STOPS`, `legs()`), ending where `film` begins.
+  The ballroom film looked soft on a phone: it was 810 across and a phone shows about 1,400. Films are now `p1296 s20` (`layers-film-tall-p1296`, `layers-front-tall-p1296`; `join tall <out> front p1296`).
+  One Blender at a time at this size: two are no faster and fill the memory. If the run stopped, start the same commands again; finished pictures are skipped.
+
 - **2026-12-31 (Windows, later): the seating room grows with the wedding.** `src/lib/floor.ts` owns sizes and places: `roomSize` (the floor at 100%, from what
   stands on it, the same on every screen, never under 1200x860), `objectIn` (a stage keeps its size as the room grows), `freeSpot`/`newTables` (rows of the couple's own first; never on a
   table, stage or bar). Places are still saved in % of the floor. `SeatingRoom.tsx` is the window on it: scroll, drag the empty floor (`data-floor`), buttons, two fingers, Ctrl+wheel, "Whole room".
