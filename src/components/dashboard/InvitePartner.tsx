@@ -118,7 +118,7 @@ export default function InvitePartner({ weddingId }: { weddingId: string }) {
                     <div className="mt-1.5 flex gap-2">
                       <button
                         type="button" disabled={busy} onClick={() => void takeOff(address)}
-                        className="min-h-11 flex-1 rounded-[2px] bg-ink px-3 text-[13px] font-medium text-cream transition hover:bg-ink/85 disabled:opacity-50 cursor-pointer"
+                        className="min-h-11 flex-1 rounded-[2px] bg-act px-3 text-[13px] font-medium text-cream transition hover:bg-act/85 disabled:opacity-50 cursor-pointer"
                       >
                         {t("pl.partner.confirmYes")}
                       </button>
@@ -158,7 +158,7 @@ export default function InvitePartner({ weddingId }: { weddingId: string }) {
           <p className="mt-2.5 break-words border-l border-ink/20 pl-3 text-[13px] leading-snug text-ink">{message}</p>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"
-            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-[2px] bg-ink px-3 text-[13px] font-medium text-cream transition hover:bg-ink/85"
+            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-[2px] bg-act px-3 text-[13px] font-medium text-cream transition hover:bg-act/85"
           >
             <MessageCircle size={15} aria-hidden="true" /> {t("pl.invite.whatsapp")}
           </a>
@@ -180,11 +180,11 @@ export default function InvitePartner({ weddingId }: { weddingId: string }) {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("pl.invite.ph")}
             aria-label={t("pl.invite.email")}
-            className="w-full min-w-0 rounded-xl border border-ink/12 bg-white/80 px-3 py-2 text-[0.78rem] placeholder:text-ink-mute/60 focus:border-gold/60 focus:outline-none"
+            className="w-full min-w-0 rounded-xl border border-ink/12 bg-lit/80 px-3 py-2 text-[0.78rem] placeholder:text-ink-mute/60 focus:border-gold/60 focus:outline-none"
           />
           <button
             type="submit" disabled={busy}
-            className="shrink-0 rounded-full bg-ink px-3.5 py-2 text-[0.72rem] font-medium text-cream transition hover:bg-ink/85 disabled:opacity-50 cursor-pointer"
+            className="shrink-0 rounded-full bg-act px-3.5 py-2 text-[0.72rem] font-medium text-cream transition hover:bg-act/85 disabled:opacity-50 cursor-pointer"
           >
             {busy ? "…" : t("pl.invite.send")}
           </button>

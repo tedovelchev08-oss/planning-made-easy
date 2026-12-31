@@ -124,7 +124,7 @@ export function useFloorView(room: Size, phone: boolean, open: boolean) {
 /** closer, further, and the whole room */
 export function FloorControls({ view, floating }: { view: ReturnType<typeof useFloorView>; floating: boolean }) {
   const { t } = useT();
-  const round = "flex h-11 w-11 items-center justify-center rounded-full transition enabled:hover:bg-[rgb(28_26_23/.06)] disabled:opacity-35 enabled:cursor-pointer";
+  const round = "flex h-11 w-11 items-center justify-center rounded-full transition enabled:hover:bg-tint/6 disabled:opacity-35 enabled:cursor-pointer";
   const el = view.frameRef;
   const step = (by: number) => view.zoomTo(view.zoom * by, (el.current?.clientWidth ?? 0) / 2, (el.current?.clientHeight ?? 0) / 2);
   return (
@@ -132,7 +132,7 @@ export function FloorControls({ view, floating }: { view: ReturnType<typeof useF
       <button type="button" className={round} onClick={() => step(1 / 1.25)} disabled={view.atLeast} aria-label={t("se.zoom.out")}><Minus size={16} strokeWidth={1.6} /></button>
       <span className="w-11 text-center text-[13px] tabular-nums" aria-live="polite">{Math.round(view.zoom * 100)}%</span>
       <button type="button" className={round} onClick={() => step(1.25)} disabled={view.atMost} aria-label={t("se.zoom.in")}><Plus size={16} strokeWidth={1.6} /></button>
-      <button type="button" onClick={() => view.zoomTo("fit")} disabled={view.whole} className="ml-0.5 flex h-11 items-center gap-2 rounded-full border-l border-[var(--pl-line)] pl-3 pr-4 text-[13.5px] transition enabled:hover:bg-[rgb(28_26_23/.06)] disabled:opacity-35 enabled:cursor-pointer">
+      <button type="button" onClick={() => view.zoomTo("fit")} disabled={view.whole} className="ml-0.5 flex h-11 items-center gap-2 rounded-full border-l border-[var(--pl-line)] pl-3 pr-4 text-[13.5px] transition enabled:hover:bg-tint/6 disabled:opacity-35 enabled:cursor-pointer">
         <Maximize2 size={14} strokeWidth={1.6} aria-hidden="true" /> {t("se.zoom.fit")}
       </button>
     </div>

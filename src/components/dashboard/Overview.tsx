@@ -89,7 +89,7 @@ export default function Overview() {
             </div>
             {weekTasks.length === 0 ? (
               <p className="px-6 py-6 text-[15px] text-[var(--pl-ink-2)]">
-                {t("ov.week.emptyA")} <Link to="/planner/timeline" className="text-[var(--pl-bronze)] underline underline-offset-4">{t("ov.week.emptyLink")}</Link>{t("ov.week.emptyB")}
+                {t("ov.week.emptyA")} <Link to="/planner/timeline" className="text-bronze underline underline-offset-4">{t("ov.week.emptyLink")}</Link>{t("ov.week.emptyB")}
               </p>
             ) : (
               <ul>
@@ -97,11 +97,11 @@ export default function Overview() {
                   <li key={x.id} className="pl-row">
                     <button
                       onClick={() => toggleWeek(x.id)} aria-pressed={x.done}
-                      className="flex w-full items-center gap-4 px-6 py-4 text-left transition hover:bg-[rgb(28_26_23/.025)] cursor-pointer"
+                      className="flex w-full items-center gap-4 px-6 py-4 text-left transition hover:bg-tint/[2.5%] cursor-pointer"
                     >
                       <span className={`pl-ring${x.done ? " is-done" : ""}`} aria-hidden="true" />
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-[15.5px] ${x.done ? "text-[var(--pl-ink-2)] line-through decoration-[rgb(28_26_23/.3)]" : ""}`}>{x.title}</span>
+                        <span className={`block text-[15.5px] ${x.done ? "text-[var(--pl-ink-2)] line-through decoration-tint/30" : ""}`}>{x.title}</span>
                         {x.due && <span className="block text-[12.5px] text-[var(--pl-ink-2)]">{x.done ? t("ov.taskDone") : t("ov.due", { date: fmtDate(x.due, { weekday: "long", day: "numeric", month: "short" }) })}</span>}
                       </span>
                       <span className="pl-who">{who(x.assignee)}</span>
@@ -111,7 +111,7 @@ export default function Overview() {
               </ul>
             )}
             <div className="border-t border-[var(--pl-line)] px-6 py-3.5">
-              <Link to="/planner/timeline" className="text-[13.5px] text-[var(--pl-bronze)] underline underline-offset-4">{t("ov.timeline")}</Link>
+              <Link to="/planner/timeline" className="text-[13.5px] text-bronze underline underline-offset-4">{t("ov.timeline")}</Link>
             </div>
           </section>
 
@@ -124,7 +124,7 @@ export default function Overview() {
             <div className="pl-card-h"><h2 id="stand-h">{t("ov.stand")}</h2></div>
             <div className="px-6 pb-2">
               <Stat ofWord={t("pl.of")} label={t("ov.yes")} value={String(stats.confirmed)} of={String(stats.total)}>
-                <span className="bg-[#7aa06a]" style={{ width: share(stats.confirmed, stats.total) }} />
+                <span className="bg-yes-dot" style={{ width: share(stats.confirmed, stats.total) }} />
                 <span className="bg-[var(--pl-gold)]" style={{ width: share(stats.pending, stats.total) }} />
               </Stat>
               <Stat ofWord={t("pl.of")} label={t("ov.left")} value={fmtMoney(stats.remaining)} of={fmtMoney(stats.totalBudget)}>
@@ -132,7 +132,7 @@ export default function Overview() {
                 <span className="bg-[var(--pl-gold)]" style={{ width: share(stats.committed - stats.paid, stats.totalBudget) }} />
               </Stat>
               <Stat ofWord={t("pl.of")} label={t("ov.arranged")} value={String(stats.tasksDone)} of={String(stats.tasksTotal)}>
-                <span className="bg-[var(--pl-bronze)]" style={{ width: `${stats.progressPct}%` }} />
+                <span className="bg-bronze" style={{ width: `${stats.progressPct}%` }} />
               </Stat>
             </div>
             <p className="border-t border-[var(--pl-line)] px-6 py-3.5 text-[13px] text-[var(--pl-ink-2)]">
@@ -159,11 +159,11 @@ export default function Overview() {
                           : t("ov.booked.noBudget"),
                       );
                     }}
-                    className="h-11 flex-1 rounded-[2px] bg-[var(--pl-onyx)] text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer"
+                    className="h-11 flex-1 rounded-[2px] bg-act text-[12px] font-medium uppercase tracking-[0.16em] text-on-act transition hover:bg-act-2 cursor-pointer"
                   >
                     {t("ov.book")}
                   </button>
-                  <Link to="/planner/vendors" className="flex h-11 items-center rounded-[2px] border border-[var(--pl-line)] px-4 text-[13.5px] transition hover:border-[rgb(28_26_23/.35)]">
+                  <Link to="/planner/vendors" className="flex h-11 items-center rounded-[2px] border border-[var(--pl-line)] px-4 text-[13.5px] transition hover:border-tint/35">
                     {t("ov.later")}
                   </Link>
                 </div>
@@ -176,12 +176,12 @@ export default function Overview() {
             <section className="pl-card" aria-labelledby="replies-h">
               <div className="pl-card-h">
                 <h2 id="replies-h">{t("ov.replies")}</h2>
-                <Link to="/planner/invitation?tab=replies" className="text-[13px] text-[var(--pl-bronze)] underline underline-offset-4">{t("ov.allReplies")}</Link>
+                <Link to="/planner/invitation?tab=replies" className="text-[13px] text-bronze underline underline-offset-4">{t("ov.allReplies")}</Link>
               </div>
               <ul className="px-6 pb-2">
                 {db.rsvpLog.slice(0, 4).map((e) => (
                   <li key={e.id} className="pl-row flex items-baseline gap-3 py-3 text-[14.5px]">
-                    <span className={`h-2 w-2 shrink-0 translate-y-[-1px] rounded-full ${e.answer === "yes" ? "bg-[#7aa06a]" : "bg-[#b55a45]"}`} aria-hidden="true" />
+                    <span className={`h-2 w-2 shrink-0 translate-y-[-1px] rounded-full ${e.answer === "yes" ? "bg-yes-dot" : "bg-no-dot"}`} aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate">{e.name} <span className="text-[var(--pl-ink-2)]">{e.answer === "yes" ? t("ov.coming") : t("ov.cantCome")}</span></span>
                     <span className="shrink-0 text-[12.5px] text-[var(--pl-ink-2)]">{timeAgo(e.at)}</span>
                   </li>

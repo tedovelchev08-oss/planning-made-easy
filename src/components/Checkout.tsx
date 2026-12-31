@@ -75,7 +75,7 @@ export function UpgradeModal() {
                 const current = db.plan === id;
                 const owned = planRank(id) <= planRank(db.plan);
                 return (
-                  <li key={id} className={`flex items-center gap-4 rounded-2xl border px-4 py-3.5 ${p.featured ? "border-blush-deep/50 bg-blush-soft/40" : "border-ink/10 bg-white/70"}`}>
+                  <li key={id} className={`flex items-center gap-4 rounded-2xl border px-4 py-3.5 ${p.featured ? "border-blush-deep/50 bg-blush-soft/40" : "border-ink/10 bg-lit/70"}`}>
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-lg text-ink">
                         {p.name}{" "}
@@ -88,7 +88,7 @@ export function UpgradeModal() {
                     {current ? (
                       <span className="shrink-0 text-[0.72rem] font-medium uppercase tracking-[0.12em] text-sage-deep">{t("up.yours")}</span>
                     ) : owned ? null : (
-                      <button className={`${btn.sm} shrink-0 bg-ink text-cream hover:bg-ink/85`} onClick={() => go(id)}>{t("up.choose")}</button>
+                      <button className={`${btn.sm} shrink-0 bg-act text-cream hover:bg-act/85`} onClick={() => go(id)}>{t("up.choose")}</button>
                     )}
                   </li>
                 );
@@ -198,7 +198,7 @@ export function CheckoutModal() {
           <h2 className="mt-2 font-display text-3xl text-ink">{tier.name}</h2>
           <p className="mt-1 text-sm text-ink-2">{t(`plan.${tier.id}`)}</p>
 
-          <div className="mt-6 rounded-2xl border border-ink/10 bg-white/70 p-5">
+          <div className="mt-6 rounded-2xl border border-ink/10 bg-lit/70 p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium text-ink-2">{t("co.once")}</span>
               <span className="font-display text-3xl text-ink">{priceKnown ? formatPrice(charge, currency) : "…"}</span>
@@ -369,7 +369,7 @@ export function CheckoutReturnGate() {
 
   return createPortal(
     <motion.div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/60 px-6 backdrop-blur-md"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-onyx/60 px-6 backdrop-blur-md"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }}
       role="dialog" aria-modal="true" aria-label={t("co.status")}
     >

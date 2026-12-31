@@ -122,14 +122,14 @@ function OnboardingForm({
         initial={{ opacity: 0 }} animate={{ opacity: 1 }}
         role="dialog" aria-modal="true" aria-label={t("ob.label")}
       >
-        <div className="absolute inset-0 bg-ink/55 backdrop-blur-sm" aria-hidden="true" />
+        <div className="absolute inset-0 bg-onyx/55 backdrop-blur-sm" aria-hidden="true" />
         <motion.div
           initial={reduced ? false : { y: 40, opacity: 0, scale: 0.97 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ type: "spring", stiffness: 280, damping: 26 }}
           className="relative my-auto w-full max-w-md overflow-hidden rounded-[1.8rem] bg-cream shadow-glass"
         >
-          <div className="relative overflow-hidden bg-ink px-8 py-8 text-cream">
+          <div className="tf-keep relative overflow-hidden bg-ink px-8 py-8 text-cream">
             <div className="pointer-events-none absolute -left-14 -top-16 h-48 w-48 rounded-full bg-blush/25 blur-3xl" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-20 -right-8 h-52 w-52 rounded-full bg-lav/20 blur-3xl" aria-hidden="true" />
             {[20, 55, 82].map((left, i) => (
@@ -163,9 +163,9 @@ function OnboardingForm({
             </Field>
             <Field label={t("onboard.currency")}>
               <div className="flex gap-3">
-                <select className={`${inputCls} w-32 cursor-pointer`} value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label={t("onboard.currency")}>
+                <span className="w-28 shrink-0"><select className={`${inputCls} cursor-pointer`} value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label={t("onboard.currency")}>
                   {[...new Set(LOCALES.map((l) => l.currency))].map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+                </select></span>
                 {(sampleDate || sampleMoney) && (
                   <p className="flex min-w-0 flex-1 flex-col justify-center text-[0.72rem] font-medium text-ink-mute" aria-live="polite">
                     {sampleDate && <span className="truncate">{sampleDate}</span>}
@@ -179,7 +179,7 @@ function OnboardingForm({
                 {error}
               </p>
             )}
-            <button type="submit" disabled={busy} className="btn3d btn3d-gold w-full rounded-2xl py-4 text-[0.95rem] font-medium disabled:pointer-events-none disabled:opacity-60 cursor-pointer">
+            <button type="submit" disabled={busy} className="w-full rounded-[2px] bg-act py-4 text-[0.95rem] font-medium text-on-act transition hover:bg-act-2 disabled:pointer-events-none disabled:opacity-60 cursor-pointer">
               {busy ? <Loader2 size={17} className="mx-auto animate-spin" /> : `${t("onboard.submit")} →`}
             </button>
             <p className="text-center text-[0.68rem] font-medium text-ink-mute">

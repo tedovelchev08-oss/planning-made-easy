@@ -81,7 +81,7 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[85] overflow-y-auto bg-ink/80 backdrop-blur-md"
+      className="tf-keep fixed inset-0 z-[85] overflow-y-auto bg-ink/80 backdrop-blur-md"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
       role="dialog" aria-modal="true" aria-label={t("inv.live")}
     >

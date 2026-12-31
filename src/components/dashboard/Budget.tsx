@@ -86,7 +86,7 @@ export default function Budget() {
             {t("bu.sub", { total: fmtMoney(total) })}
           </p>
         </div>
-        <button onClick={() => setAdding(true)} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
+        <button onClick={() => setAdding(true)} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-on-act transition hover:bg-act-2 cursor-pointer">
           <Plus size={15} strokeWidth={1.8} /> {t("bu.add")}
         </button>
       </header>
@@ -97,19 +97,19 @@ export default function Budget() {
           {[
             [t("bu.paid"), shownPaid, "bg-[var(--pl-ink)]"],
             [t("bu.toPay"), shownCommitted - shownPaid, "bg-[var(--pl-gold)]"],
-            [t("bu.toCommit"), shownRemaining, "bg-[rgb(28_26_23/.12)]"],
+            [t("bu.toCommit"), shownRemaining, "bg-tint/12"],
           ].map(([label, value, dot]) => (
             <div key={label as string}>
               <p className="flex items-center gap-2 text-[13px] text-[var(--pl-ink-2)]"><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{label}</p>
-              <p className={`mt-1.5 font-display text-[24px] leading-none tabular-nums sm:text-[34px] ${(value as number) < 0 ? "text-[#a53d28]" : ""}`}>{fmtMoney(value as number)}</p>
+              <p className={`mt-1.5 font-display text-[24px] leading-none tabular-nums sm:text-[34px] ${(value as number) < 0 ? "text-no" : ""}`}>{fmtMoney(value as number)}</p>
             </div>
           ))}
         </div>
-        <div className="mt-6 flex h-[6px] overflow-hidden rounded-full bg-[rgb(28_26_23/.1)]" aria-hidden="true">
+        <div className="mt-6 flex h-[6px] overflow-hidden rounded-full bg-tint/10" aria-hidden="true">
           <motion.span initial={{ width: 0 }} animate={{ width: share(paid) }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="bg-[var(--pl-ink)]" />
           <motion.span initial={{ width: 0 }} animate={{ width: share(committed - paid) }} transition={{ duration: 1.2, delay: 0.15, ease: [0.22, 1, 0.36, 1] }} className="bg-[var(--pl-gold)]" />
         </div>
-        {remaining < 0 && <p className="mt-3 text-[14px] text-[#a53d28]">{t("bu.over", { amount: fmtMoney(-remaining) })}</p>}
+        {remaining < 0 && <p className="mt-3 text-[14px] text-no">{t("bu.over", { amount: fmtMoney(-remaining) })}</p>}
       </section>
 
       {/* categories */}
@@ -136,24 +136,24 @@ export default function Budget() {
                 <li key={c.id} className="pl-row group px-6 py-4">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-5 gap-y-2 md:grid-cols-[200px_minmax(0,1fr)_170px_120px_76px]">
                     <div className="flex min-w-0 items-baseline gap-3">
-                      <span className="h-2.5 w-2.5 shrink-0 translate-y-[-1px] rounded-full" style={{ background: c.color }} aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 shrink-0 translate-y-[-1px] rounded-full ring-1 ring-dot" style={{ background: c.color }} aria-hidden="true" />
                       <span className="truncate text-[15.5px]">{c.name}</span>
                     </div>
                     <div className="order-last col-span-3 md:order-none md:col-span-1">
-                      <div className="flex h-[5px] overflow-hidden rounded-full bg-[rgb(28_26_23/.1)]" aria-hidden="true">
+                      <div className="flex h-[5px] overflow-hidden rounded-full bg-tint/10" aria-hidden="true">
                         <span className="bg-[var(--pl-ink)]" style={{ width: of(cPaid) }} />
-                        <span className={over ? "bg-[#b55a45]" : "bg-[var(--pl-gold)]"} style={{ width: of(Math.max(0, cCommitted - cPaid)) }} />
+                        <span className={over ? "bg-no-dot" : "bg-[var(--pl-gold)]"} style={{ width: of(Math.max(0, cCommitted - cPaid)) }} />
                       </div>
                     </div>
                     <span className="hidden text-right text-[14px] tabular-nums text-[var(--pl-ink-2)] md:block">{fmtMoney(cCommitted)} <span className="text-[13px]">{t("pl.of")}</span> {fmtMoney(c.budget)}</span>
-                    <span className={`text-right text-[14px] tabular-nums ${over ? "text-[#a53d28]" : ""}`}>
+                    <span className={`text-right text-[14px] tabular-nums ${over ? "text-no" : ""}`}>
                       {over ? t("bu.overBy", { amount: fmtMoney(cCommitted - c.budget) }) : t("bu.leftAmt", { amount: fmtMoney(c.budget - cCommitted) })}
                     </span>
                     <span className="flex justify-end gap-0.5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-within:opacity-100">
-                      <button onClick={() => setEditing({ ...c })} aria-label={t("bu.adjustX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
+                      <button onClick={() => setEditing({ ...c })} aria-label={t("bu.adjustX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
                       <button
                         onClick={() => removeCategory(c)}
-                        aria-label={t("bu.removeX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] cursor-pointer"
+                        aria-label={t("bu.removeX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-no-dot/12 hover:text-no cursor-pointer"
                       >
                         <Trash2 size={15} strokeWidth={1.6} />
                       </button>

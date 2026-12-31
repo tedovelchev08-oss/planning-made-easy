@@ -9,6 +9,7 @@ import AuthLinks from "./components/AuthLinks";
 import CookieNotice from "./components/CookieNotice";
 import { lazyPage } from "./lib/lazyPage";
 import { foundingListOpen } from "./lib/plans";
+import { useApplyTheme } from "./lib/theme";
 import { ErrorBoundary, ToastHost } from "./components/ui";
 
 /*
@@ -111,6 +112,12 @@ function Onboarding() {
   return needsOnboarding ? <Suspense fallback={null}><OnboardingModal /></Suspense> : null;
 }
 
+/** The planner's light or dark look, off again on every other page. */
+function PlannerLook() {
+  useApplyTheme(useLocation().pathname);
+  return null;
+}
+
 /** Binds the i18n dictionary to the wedding record's locale. */
 function Localised({ children }: { children: React.ReactNode }) {
   const { db } = useApp();
@@ -124,6 +131,7 @@ export default function App() {
       <LazyMotion features={domAnimation}>
       <BrowserRouter>
         <ScrollToTop />
+        <PlannerLook />
         <AuthLinks reset={arrivedFromResetLink} signup={arrivedFromSignupLink} linkError={arrivedWithLinkError} />
         <Localised><SkipLink /></Localised>
         <div className="ambient-mesh" aria-hidden="true" />

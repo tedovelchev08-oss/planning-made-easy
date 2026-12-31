@@ -23,16 +23,16 @@ export function GuestInfo({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: (p: 
       <div className="space-y-4">
         <p className="text-[13px] text-[var(--pl-ink-2)]">{t("inv.k.help")}</p>
         <div className="space-y-3" role="group" aria-label={t("guest.know.stays")}>
-          <p className="text-[13px] text-[rgb(28_26_23/.7)]">{t("guest.know.stays")}</p>
+          <p className="text-[13px] text-tint/70">{t("guest.know.stays")}</p>
           {stays.map((s, i) => (
             <div key={i} className="space-y-2 border-t border-[var(--pl-line)] pt-3 first-of-type:border-t-0 first-of-type:pt-0">
               <div className="grid grid-cols-[1fr_auto] gap-2">
                 <input className={small} maxLength={L.stayName} placeholder={t("inv.k.stay.ph")} aria-label={t("inv.k.stay", { n: i + 1 })} value={s.name ?? ""} onChange={(e) => setStay(i, { name: e.target.value })} />
-                <button onClick={() => set({ stays: stays.filter((_, j) => j !== i) })} aria-label={t("inv.k.stay.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
+                <button onClick={() => set({ stays: stays.filter((_, j) => j !== i) })} aria-label={t("inv.k.stay.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/5 hover:text-no cursor-pointer"><Trash2 size={14} /></button>
               </div>
               <input className={small} maxLength={L.stayNote} placeholder={t("inv.k.stayNote.ph")} aria-label={t("inv.k.stayNote", { n: i + 1 })} value={s.note ?? ""} onChange={(e) => setStay(i, { note: e.target.value })} />
               <input className={small} inputMode="url" autoCapitalize="none" maxLength={L.url} placeholder={t("inv.k.stayUrl.ph")} aria-label={t("inv.k.stayUrl", { n: i + 1 })} value={s.url ?? ""} onChange={(e) => setStay(i, { url: e.target.value })} />
-              {s.url?.trim() && !webLink(s.url) && <p role="status" className="text-[12.5px] text-[#a53d28]">{t("inv.k.stayUrl.bad")}</p>}
+              {s.url?.trim() && !webLink(s.url) && <p role="status" className="text-[12.5px] text-no">{t("inv.k.stayUrl.bad")}</p>}
             </div>
           ))}
           {stays.length < L.stays && (

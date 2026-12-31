@@ -113,13 +113,13 @@ export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: 
           const locked = !planAllows(db.plan, d);
           return (
             <button key={d.id} onClick={() => choose(d)} aria-pressed={active} title={studioText(t, d.blurb)}
-              className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-[rgb(28_26_23/.3)]"}`}>
+              className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-tint/30"}`}>
               <span className="block"><StudioCard design={d} initials={initials} /></span>
 
               <span className="flex items-center justify-between gap-2 px-2.5 py-2">
                 <span className="truncate text-[13px]">{d.name}</span>
-                {active ? <Check size={13} strokeWidth={2} className="shrink-0 text-[var(--pl-bronze)]" aria-label={t("inv.chosen")} />
-                  : locked ? <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--pl-bronze)]">{PLANS[d.plan].name}</span> : null}
+                {active ? <Check size={13} strokeWidth={2} className="shrink-0 text-bronze" aria-label={t("inv.chosen")} />
+                  : locked ? <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-bronze">{PLANS[d.plan].name}</span> : null}
               </span>
             </button>
           );
@@ -206,7 +206,7 @@ export function StudioDetails({ cfg, setCfg, design }: {
             <div className="grid grid-cols-[84px_1fr_auto] gap-2">
               <input className={small} maxLength={L.time} placeholder="16:00" aria-label={t("inv.s.m.time", { n: i + 1 })} value={s.time ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { time: e.target.value }) })} />
               <input className={small} maxLength={L.title} placeholder={t("inv.s.m.what.ph")} aria-label={t("inv.s.m.what", { n: i + 1 })} value={s.title ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { title: e.target.value }) })} />
-              <button onClick={() => { forgetPhoto(s.photo); set({ schedule: schedule.filter((_, j) => j !== i) }); }} aria-label={t("inv.s.m.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
+              <button onClick={() => { forgetPhoto(s.photo); set({ schedule: schedule.filter((_, j) => j !== i) }); }} aria-label={t("inv.s.m.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/5 hover:text-no cursor-pointer"><Trash2 size={14} /></button>
             </div>
             <div className="grid grid-cols-[1fr_110px] gap-2">
               <input className={small} maxLength={L.venue} placeholder={t("inv.s.m.where.ph")} aria-label={t("inv.s.m.where", { n: i + 1 })} value={s.venue ?? ""} onChange={(e) => set({ schedule: setItem(schedule, i, { venue: e.target.value }) })} />
@@ -234,7 +234,7 @@ export function StudioDetails({ cfg, setCfg, design }: {
           <div key={i} className={item}>
             <div className="grid grid-cols-[1fr_auto] gap-2">
               <input className={small} maxLength={L.question} placeholder={t("inv.s.q.ph")} aria-label={t("inv.s.q", { n: i + 1 })} value={f.question ?? ""} onChange={(e) => set({ faq: setItem(faq, i, { question: e.target.value }) })} />
-              <button onClick={() => set({ faq: faq.filter((_, j) => j !== i) })} aria-label={t("inv.s.q.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={14} /></button>
+              <button onClick={() => set({ faq: faq.filter((_, j) => j !== i) })} aria-label={t("inv.s.q.remove", { n: i + 1 })} className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/5 hover:text-no cursor-pointer"><Trash2 size={14} /></button>
             </div>
             <textarea className={small} rows={2} maxLength={L.answer} placeholder={t("inv.s.a.ph")} aria-label={t("inv.s.a", { n: i + 1 })} value={f.answer ?? ""} onChange={(e) => set({ faq: setItem(faq, i, { answer: e.target.value }) })} />
           </div>
@@ -248,19 +248,19 @@ export function StudioDetails({ cfg, setCfg, design }: {
       </Panel>
 
       {tracksOf(design).length > 0 && (
-      <Panel title={t("inv.tool.music")} aside={uploaded ? <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-bronze)]"><Music size={13} strokeWidth={1.6} aria-hidden="true" /> {t("inv.s.yourSong")}</span> : undefined}>
+      <Panel title={t("inv.tool.music")} aside={uploaded ? <span className="inline-flex items-center gap-1.5 text-[13px] text-bronze"><Music size={13} strokeWidth={1.6} aria-hidden="true" /> {t("inv.s.yourSong")}</span> : undefined}>
         <div className="space-y-2">
         {uploaded && (
           <p className="text-[13.5px] text-[var(--pl-ink-2)]">{t("inv.s.songPlays", { name: cfg.music.uploadName ?? "" })}</p>
         )}
         {[{ id: "none", name: t("inv.s.noMusic"), composer: t("inv.s.quiet") }, ...tracksOf(design)].map((tr) => (
           <button key={tr.id} onClick={() => pickTrack(tr.id)} aria-pressed={track === tr.id}
-            className={`flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition cursor-pointer ${track === tr.id ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-[rgb(28_26_23/.3)]"}`}>
+            className={`flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition cursor-pointer ${track === tr.id ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-tint/30"}`}>
             <span className="min-w-0 flex-1">
               <span className="block text-[14.5px]">{studioText(t, tr.name)}</span>
               <span className="block font-accent text-[15px] italic text-[var(--pl-ink-2)]">{tr.composer}</span>
             </span>
-            {track === tr.id && <Check size={14} strokeWidth={2} className="text-[var(--pl-bronze)]" aria-hidden="true" />}
+            {track === tr.id && <Check size={14} strokeWidth={2} className="text-bronze" aria-hidden="true" />}
           </button>
         ))}
         </div>

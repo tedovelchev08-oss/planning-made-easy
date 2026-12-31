@@ -16,10 +16,10 @@ export const SHAPES: TableShape[] = ["round", "rect", "head", "sweetheart"];
  * tables and they cost nothing to download.
  */
 export const SKIN: Record<TableSkin, { surface: string; ring: string; ink: string; sub: string }> = {
-  linen: { surface: "linear-gradient(145deg,#FFFDFA 0%,#FBF4EA 55%,#F4E9D8 100%)", ring: "rgb(122 92 40 / 0.32)", ink: "#1c1a17", sub: "#6b5d48" },
-  marble: { surface: "linear-gradient(140deg,#FDFDFC 0%,#F2F1EE 40%,#FAFAF8 62%,#ECEBE7 100%)", ring: "rgb(120 120 130 / 0.3)", ink: "#2E2E33", sub: "#5f5f68" },
-  oak: { surface: "linear-gradient(135deg,#C89B6A 0%,#B98A58 30%,#C49466 52%,#AE7E4D 100%)", ring: "rgb(90 58 28 / 0.4)", ink: "#2c1c0e", sub: "#4f3a22" },
-  noir: { surface: "linear-gradient(145deg,#2A2621 0%,#1A1815 55%,#0F0E0D 100%)", ring: "rgb(201 168 106 / 0.5)", ink: "#f7f2e8", sub: "rgb(247 242 232 / 0.72)" },
+  linen: { surface: "var(--linen)", ring: "var(--linen-ring)", ink: "var(--linen-ink)", sub: "var(--linen-sub)" },
+  marble: { surface: "var(--marble)", ring: "var(--marble-ring)", ink: "var(--marble-ink)", sub: "var(--marble-sub)" },
+  oak: { surface: "var(--oak)", ring: "var(--oak-ring)", ink: "var(--oak-ink)", sub: "var(--oak-sub)" },
+  noir: { surface: "var(--noir)", ring: "var(--noir-ring)", ink: "var(--noir-ink)", sub: "var(--noir-sub)" },
 };
 
 export const skinOf = (t: SeatTable): TableSkin => t.skin ?? "linen";
@@ -141,16 +141,16 @@ export function VenueNode({ obj, size, zoom, pinching, canvasRef, onMove, onOpen
       {...drop} drag dragMomentum={false} dragElastic={0.06} onDrag={() => { if (pinching.current) { x.set(0); y.set(0); } }} onDragEnd={commit} onKeyDown={onKeyDown}
       tabIndex={0} role="group" aria-label={t("se.moveHint", { name })}
       style={{ left: `${obj.x}%`, top: `${obj.y}%`, width: `${size.w}%`, height: `${size.h}%`, x, y }}
-      className="absolute z-0 cursor-grab focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pl-bronze)] active:cursor-grabbing"
+      className="absolute z-0 cursor-grab focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze active:cursor-grabbing"
     >
       <div ref={ref} className="h-full w-full -translate-x-1/2 -translate-y-1/2">
         <button
           onClick={onOpen}
           aria-label={t("se.editOrRemove", { name })}
-          className={`flex h-full w-full items-center justify-center rounded-[3px] border text-center transition hover:bg-white/40 ${obj.kind === "entrance" ? "border-dashed" : ""} ${obj.kind === "dance" ? "bg-[repeating-linear-gradient(45deg,rgb(122_92_40/.06)_0_12px,transparent_12px_24px)]" : "bg-white/25"}`}
-          style={{ borderColor: "rgb(122 92 40 / 0.4)" }}
+          className={`flex h-full w-full items-center justify-center rounded-[3px] border text-center transition hover:bg-lit/40 ${obj.kind === "entrance" ? "border-dashed" : ""} ${obj.kind === "dance" ? "bg-[repeating-linear-gradient(45deg,rgb(122_92_40/.06)_0_12px,transparent_12px_24px)]" : "bg-lit/25"}`}
+          style={{ borderColor: "color-mix(in srgb, var(--color-bronze) 40%, transparent)" }}
         >
-          <span className="px-2 font-accent italic text-[#5c4a2e]" style={{ fontSize: Math.max(12, Math.min(20, 19 * zoom)) }}>{name}</span>
+          <span className="px-2 font-accent italic text-patch-ink" style={{ fontSize: Math.max(12, Math.min(20, 19 * zoom)) }}>{name}</span>
         </button>
       </div>
     </motion.div>
@@ -208,7 +208,7 @@ export function TableNode({ table, pinching, canvasRef, onMove, announce, childr
       {...drop} drag dragMomentum={false} dragElastic={0.08} onDrag={() => { if (pinching.current) { x.set(0); y.set(0); } }} onDragEnd={commit} onKeyDown={onKeyDown}
       tabIndex={0} role="group" aria-label={t("se.moveHint", { name: table.name })}
       style={{ left: `${table.x}%`, top: `${table.y}%`, x, y }}
-      className="absolute z-10 cursor-grab rounded-full focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--pl-bronze)] active:z-30 active:cursor-grabbing"
+      className="absolute z-10 cursor-grab rounded-full focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-bronze active:z-30 active:cursor-grabbing"
     >
       <div ref={ref} className="-translate-x-1/2 -translate-y-1/2">{children}</div>
     </motion.div>

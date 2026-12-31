@@ -83,7 +83,7 @@ export default function CookieNotice() {
           </p>
           <button
             type="button" onClick={dismiss}
-            className="mt-4 w-full rounded-xl bg-ink lg:mt-0 lg:w-auto lg:shrink-0 lg:px-12 py-2.5 text-[0.86rem] font-medium text-cream transition hover:bg-ink/90 cursor-pointer"
+            className="mt-4 w-full rounded-xl bg-act lg:mt-0 lg:w-auto lg:shrink-0 lg:px-12 py-2.5 text-[0.86rem] font-medium text-cream transition hover:bg-act/90 cursor-pointer"
           >
             {t("cn.ok")}
           </button>
