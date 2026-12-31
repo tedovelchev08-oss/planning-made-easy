@@ -69,7 +69,7 @@ Rules: real product only, no invented couples or reviews, AI-made pictures and v
 | What | Price | When | Why |
 |---|---|---|---|
 | Domain | see the registrar | 8 January | Emails and trust depend on it |
-| Vercel Pro (the site) | about $20 a month | Before selling | The free plan is for non-commercial use |
+| Vercel Pro (the site) | about $20 a month | **By the launch at the latest** | The free plan is for non-commercial use, and its 10 GB for old versions of the site ran full on 2026-12-31: over it, Vercel can refuse new versions |
 | Supabase Pro (accounts, weddings, photos) | $25 a month | Before real couples | Free projects pause after a quiet week and have no daily backups |
 | Emails (Resend, for example) | free to 3,000 a month and 100 a day; then about $20 a month | 8 January | Real couples get no sign-up email without it |
 | Stripe | nothing monthly; roughly 1.5% + €0.25 of a European card payment | When the business is registered | Taking money |
