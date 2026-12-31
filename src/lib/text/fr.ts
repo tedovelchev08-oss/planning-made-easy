@@ -1110,12 +1110,11 @@ const text: Record<string, string> = {
   "ld.foot.rights": "© 2026 Twofold. Tous droits réservés.",
   "ld.foot.slow": "Fait lentement, pour deux à la fois.",
   "nf.title": "Page introuvable — Twofold",
-  "nf.kicker": "Hors du plan de table",
-  "nf.line": "Cette page n’était pas sur la liste des invités.",
-  "nf.body": "L’adresse a peut-être changé, ou le lien a perdu une lettre en route. Dans tous les cas, l’essentiel est à un geste.",
+  "nf.card": "place introuvable",
+  "nf.line": "Aucun couvert ici",
+  "nf.body": "L’adresse a peut-être changé, ou perdu une lettre en route. Vous cherchez une invitation ? Demandez au couple de vous renvoyer le lien.",
   "nf.back": "Retour à Twofold",
   "nf.planner": "Vers le planificateur",
-  "nf.foot": "twofold · deux personnes, un seul plan",
 
   // ---------------- the error screen ----------------
   "er.kicker": "Un accroc inattendu",
