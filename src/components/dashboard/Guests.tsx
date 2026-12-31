@@ -252,15 +252,15 @@ export default function Guests() {
 
   // the answer, in the words a couple uses
   const ANSWER: Record<Rsvp, { word: string; dot: string }> = {
-    confirmed: { word: t("gu.coming"), dot: "bg-[#7aa06a]" },
+    confirmed: { word: t("gu.coming"), dot: "bg-yes-dot" },
     pending: { word: t("gu.waiting"), dot: "bg-[var(--pl-gold)]" },
-    declined: { word: t("gu.cantCome"), dot: "bg-[#b55a45]" },
+    declined: { word: t("gu.cantCome"), dot: "bg-no-dot" },
   };
   const side = (g: Guest) => (g.party === "A" ? t("gu.sideOf", { name: db.wedding.partnerA }) : g.party === "B" ? t("gu.sideOf", { name: db.wedding.partnerB }) : t("gu.both"));
   const answerChip = (g: Guest) => (
     // the three answers to choose from: a tap used to step to the next one, so
     // brushing the list while scrolling could turn a yes into a waiting
-    <span className="relative inline-flex min-h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-[rgb(28_26_23/.3)] focus-within:ring-2 focus-within:ring-[var(--pl-bronze)]">
+    <span className="relative inline-flex min-h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-tint/30 focus-within:ring-2 focus-within:ring-bronze">
       <span className={`h-[7px] w-[7px] rounded-full ${ANSWER[g.rsvp].dot}`} aria-hidden="true" />
       <span aria-hidden="true">{ANSWER[g.rsvp].word}</span>
       <select
@@ -273,8 +273,8 @@ export default function Guests() {
       </select>
     </span>
   );
-  const plSelect = "h-9 w-full max-w-[190px] rounded-[2px] border border-[var(--pl-line)] bg-transparent px-2 text-[13.5px] text-[var(--pl-ink)] outline-none transition hover:border-[rgb(28_26_23/.3)] focus-visible:border-[var(--pl-bronze)] cursor-pointer";
-  const quiet = "inline-flex h-10 items-center gap-2 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3.5 text-[13.5px] transition hover:border-[rgb(28_26_23/.3)] cursor-pointer";
+  const plSelect = "h-9 w-full max-w-[190px] rounded-[2px] border border-[var(--pl-line)] bg-transparent px-2 text-[13.5px] text-[var(--pl-ink)] outline-none transition hover:border-tint/30 focus-visible:border-bronze cursor-pointer";
+  const quiet = "inline-flex h-10 items-center gap-2 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3.5 text-[13.5px] transition hover:border-tint/30 cursor-pointer";
 
   return (
     <div className="space-y-5">
@@ -287,7 +287,7 @@ export default function Guests() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => (room > 0 ? openEdit(emptyForm(), true) : openUpgrade("unlimitedGuests"))} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
+          <button onClick={() => (room > 0 ? openEdit(emptyForm(), true) : openUpgrade("unlimitedGuests"))} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-on-act transition hover:bg-act-2 cursor-pointer">
             <Plus size={15} strokeWidth={1.8} /> {t("gu.add")}
           </button>
           <button onClick={() => (can(db.plan, "exports") ? exportCsv() : openUpgrade("exports"))} className={quiet} aria-label={t("gu.export.label")}><Download size={15} strokeWidth={1.6} /><span className="hidden sm:inline">{t("gu.export")}</span></button>
@@ -299,7 +299,7 @@ export default function Guests() {
 
       {/* the free plan's guest limit, mentioned kindly before it's reached */}
       {limit !== Infinity && db.guests.length >= FREE_GUEST_WARN_AT && (
-        <div role="status" className="pl-card flex flex-wrap items-center gap-3 px-5 py-4" style={{ boxShadow: `inset 3px 0 0 ${room > 0 ? "#c9a86a" : "#b55a45"}` }}>
+        <div role="status" className="pl-card flex flex-wrap items-center gap-3 px-5 py-4" style={{ boxShadow: `inset 3px 0 0 ${room > 0 ? "#c9a86a" : "var(--color-no-dot)"}` }}>
           <p className="min-w-0 flex-1 text-[14.5px] text-[var(--pl-ink-2)]">
             {room > 0 ? (
               <><span className="text-[var(--pl-ink)]">{t("gu.growing")}</span> {room === 1 ? t("gu.roomOne", { plan: PLANS.essential.name, limit }) : t("gu.room", { plan: PLANS.essential.name, limit, n: room })}</>
@@ -307,7 +307,7 @@ export default function Guests() {
               <><span className="text-[var(--pl-ink)]">{t("gu.limit", { plan: PLANS.essential.name })}</span> {t("gu.limit.body")}</>
             )}
           </p>
-          <button onClick={() => openUpgrade("unlimitedGuests")} className={room > 0 ? quiet : "inline-flex h-10 items-center rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[13.5px] text-[var(--pl-ivory)] cursor-pointer"}>
+          <button onClick={() => openUpgrade("unlimitedGuests")} className={room > 0 ? quiet : "inline-flex h-10 items-center rounded-[2px] bg-act px-4 text-[13.5px] text-on-act cursor-pointer"}>
             {room > 0 ? t("gu.about", { plan: PLANS.celebration.name }) : t("gu.upgrade", { plan: PLANS.celebration.name, price: formatPrice(PLANS.celebration.price, currency) })}
           </button>
         </div>
@@ -318,13 +318,13 @@ export default function Guests() {
         <div className="relative w-full sm:w-72">
           <Search size={16} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--pl-ink-2)]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("gu.search.ph")} aria-label={t("gu.search")}
-            className="h-10 w-full rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] pl-9 pr-3 text-[14px] outline-none placeholder:text-[rgb(28_26_23/.42)] focus-visible:border-[var(--pl-bronze)]" />
+            className="h-10 w-full rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] pl-9 pr-3 text-[14px] outline-none placeholder:text-tint/42 focus-visible:border-bronze" />
         </div>
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label={t("gu.filter")}>
           {([["all", t("gu.everyone")], ["confirmed", t("gu.coming")], ["pending", t("gu.waiting")], ["declined", t("gu.cantCome")]] as const).map(([k, label]) => (
             <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-              className={`h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13.5px] transition cursor-pointer ${filter === k ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-[rgb(28_26_23/.3)]"}`}>
-              {label} <span className={`tabular-nums ${filter === k ? "text-[var(--pl-gold)]" : "text-[var(--pl-ink-2)]"}`}>{counts[k]}</span>
+              className={`h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13.5px] transition cursor-pointer ${filter === k ? "bg-act text-on-act" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-tint/30"}`}>
+              {label} <span className={`tabular-nums ${filter === k ? "text-count" : "text-[var(--pl-ink-2)]"}`}>{counts[k]}</span>
             </button>
           ))}
         </div>
@@ -356,7 +356,7 @@ export default function Guests() {
               {tableOptions(null)}
             </select>
             <button disabled={!bulkTable} onClick={() => { if (!seat(chosen, bulkTable)) toast(t("gu.seated"), t("gu.updatedN", { n: chosen.length })); setSelected([]); setBulkTable(""); }} className={`${quiet} disabled:opacity-40`}>{t("gu.seat")}</button>
-            <button onClick={() => remove(chosen)} className={`${quiet} text-[#a53d28]`}>{t("gu.remove")}</button>
+            <button onClick={() => remove(chosen)} className={`${quiet} text-no`}>{t("gu.remove")}</button>
             <button onClick={() => setSelected([])} aria-label={t("gu.clear")} className="ml-auto rounded-full p-2 text-[var(--pl-ink-2)] hover:text-[var(--pl-ink)] cursor-pointer"><X size={16} /></button>
           </motion.div>
         )}
@@ -397,7 +397,7 @@ export default function Guests() {
             <thead>
               <tr className="border-b border-[var(--pl-line)] text-[12.5px] text-[var(--pl-ink-2)]">
                 <th className="w-12 px-5 py-3.5 font-normal">
-                  <input type="checkbox" aria-label={t("gu.selectAll")} className="h-4 w-4 accent-[#0f0e0d]"
+                  <input type="checkbox" aria-label={t("gu.selectAll")} className="h-4 w-4 accent-act"
                     checked={chosen.length > 0 && rows.every((r) => selected.includes(r.id))}
                     onChange={(e) => setSelected(e.target.checked ? rows.map((r) => r.id) : [])} />
                 </th>
@@ -414,9 +414,9 @@ export default function Guests() {
                 const isPlusOne = !!g.plusOneOf;
                 const host = hostOf(g);
                 return (
-                  <tr key={g.id} className={`group border-b border-[var(--pl-line)] last:border-0 transition-colors ${selected.includes(g.id) ? "bg-[rgb(201_168_106/.12)]" : "hover:bg-[rgb(28_26_23/.025)]"}`}>
+                  <tr key={g.id} className={`group border-b border-[var(--pl-line)] last:border-0 transition-colors ${selected.includes(g.id) ? "bg-[rgb(201_168_106/.12)]" : "hover:bg-tint/[2.5%]"}`}>
                     <td className="px-5 py-3">
-                      <input type="checkbox" aria-label={t("gu.select", { name: g.name })} className="h-4 w-4 accent-[#0f0e0d]" checked={selected.includes(g.id)} onChange={() => toggleSelect(g.id)} />
+                      <input type="checkbox" aria-label={t("gu.select", { name: g.name })} className="h-4 w-4 accent-act" checked={selected.includes(g.id)} onChange={() => toggleSelect(g.id)} />
                     </td>
                     <td className={`px-3 py-3 ${isPlusOne ? "pl-8" : ""}`}>
                       <span className="block">{g.name}</span>
@@ -440,9 +440,9 @@ export default function Guests() {
                     <td className="max-w-[200px] truncate px-3 py-3 text-[13.5px] text-[var(--pl-ink-2)]">{g.notes || "—"}</td>
                     <td className="px-3 py-3">
                       <div className="flex justify-end gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                        <button onClick={() => { setMessaging(g); setMsgBody(""); }} aria-label={t("gu.message", { name: g.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] cursor-pointer"><MessageSquare size={15} strokeWidth={1.6} /></button>
-                        <button onClick={() => openEdit(g, false)} aria-label={t("gu.edit", { name: g.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
-                        <button onClick={() => remove([g.id])} aria-label={t("gu.removeX", { name: g.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /></button>
+                        <button onClick={() => { setMessaging(g); setMsgBody(""); }} aria-label={t("gu.message", { name: g.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)] cursor-pointer"><MessageSquare size={15} strokeWidth={1.6} /></button>
+                        <button onClick={() => openEdit(g, false)} aria-label={t("gu.edit", { name: g.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
+                        <button onClick={() => remove([g.id])} aria-label={t("gu.removeX", { name: g.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-no-dot/12 hover:text-no cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /></button>
                       </div>
                     </td>
                   </tr>
@@ -510,8 +510,8 @@ export default function Guests() {
             {/* a phone has no row of buttons beside the name: writing to a guest and removing them live here */}
             {!isNew && (
               <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
-                <button onClick={() => { setMessaging(editing); setMsgBody(""); setEditing(null); }} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer"><MessageSquare size={15} strokeWidth={1.6} /> {t("gu.write")}</button>
-                <button onClick={() => { remove([editing.id]); setEditing(null); }} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] text-[#a53d28] underline underline-offset-4 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("gu.takeOff")}</button>
+                <button onClick={() => { setMessaging(editing); setMsgBody(""); setEditing(null); }} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] text-bronze underline underline-offset-4 cursor-pointer"><MessageSquare size={15} strokeWidth={1.6} /> {t("gu.write")}</button>
+                <button onClick={() => { remove([editing.id]); setEditing(null); }} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] text-no underline underline-offset-4 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("gu.takeOff")}</button>
               </div>
             )}
             <div className="mt-7 flex justify-end gap-3">

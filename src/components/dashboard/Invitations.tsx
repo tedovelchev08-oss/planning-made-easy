@@ -270,14 +270,14 @@ export default function Invitations() {
           <Panel title={tr("inv.colours.title")} aside={!can(db.plan, "customize") ? <PlanTag plan="celebration" /> : undefined}>
             <div className="flex flex-wrap gap-3">
               <button onClick={() => setCfg({ colors: null })} aria-label={tr("inv.colours.own")} aria-pressed={cfg.colors === null}
-                className={`h-9 w-9 rounded-full transition cursor-pointer ${cfg.colors === null ? "ring-2 ring-[var(--pl-bronze)] ring-offset-2 ring-offset-[var(--pl-card)]" : "ring-1 ring-[var(--pl-line)] hover:ring-[rgb(28_26_23/.35)]"}`}
+                className={`h-9 w-9 rounded-full transition cursor-pointer ${cfg.colors === null ? "ring-2 ring-bronze ring-offset-2 ring-offset-[var(--pl-card)]" : "ring-1 ring-[var(--pl-line)] hover:ring-tint/35"}`}
                 style={{ background: `linear-gradient(135deg, ${template.bg} 50%, ${template.accent} 50%)` }} />
               {PALETTES.map(({ id, colors: p }) => {
                 const on = !!cfg.colors && cfg.colors.bg === p.bg && cfg.colors.accent === p.accent;
                 const name = tr(`inv.pal.${id}`);
                 return (
                   <button key={id} onClick={() => setCfg({ colors: p })} aria-label={tr("inv.colours.named", { name })} aria-pressed={on} title={name}
-                    className={`h-9 w-9 rounded-full transition cursor-pointer ${on ? "ring-2 ring-[var(--pl-bronze)] ring-offset-2 ring-offset-[var(--pl-card)]" : "ring-1 ring-[var(--pl-line)] hover:ring-[rgb(28_26_23/.35)]"}`}
+                    className={`h-9 w-9 rounded-full transition cursor-pointer ${on ? "ring-2 ring-bronze ring-offset-2 ring-offset-[var(--pl-card)]" : "ring-1 ring-[var(--pl-line)] hover:ring-tint/35"}`}
                     style={{ background: `linear-gradient(135deg, ${p.bg} 45%, ${p.accent} 45%)` }} />
                 );
               })}
@@ -389,13 +389,13 @@ export default function Invitations() {
                         )}
                         {locked && (
                           <span className="absolute inset-0 flex items-center justify-center bg-[rgb(15_14_13/.25)]">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--pl-card)] text-[var(--pl-bronze)]"><Lock size={13} strokeWidth={1.8} /></span>
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--pl-card)] text-bronze"><Lock size={13} strokeWidth={1.8} /></span>
                           </span>
                         )}
                       </span>
                       <span className="flex items-center justify-between gap-2 px-2.5 py-2">
                         <span className="truncate text-[13px]">{c.name}</span>
-                        {active && <Check size={13} strokeWidth={2} className="shrink-0 text-[var(--pl-bronze)]" aria-label={tr("inv.chosen")} />}
+                        {active && <Check size={13} strokeWidth={2} className="shrink-0 text-bronze" aria-label={tr("inv.chosen")} />}
                       </span>
                     </button>
                     <button
@@ -406,7 +406,7 @@ export default function Invitations() {
                         toast(tr("inv.removed", { name: c.name }), undefined, "info");
                       }}
                       aria-label={tr("inv.remove", { name: c.name })}
-                      className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(15_14_13/.8)] text-[var(--pl-ivory)] opacity-0 transition group-hover:opacity-100 focus:opacity-100 hover:bg-[#a53d28] cursor-pointer"
+                      className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(15_14_13/.8)] text-[var(--pl-ivory)] opacity-0 transition group-hover:opacity-100 focus:opacity-100 hover:bg-no cursor-pointer"
                     >
                       <Trash2 size={13} strokeWidth={1.6} />
                     </button>
@@ -424,7 +424,7 @@ export default function Invitations() {
           <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={tr("inv.showDesigns")}>
             {["all", ...TEMPLATE_CATS].map((c) => (
               <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
-                className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] capitalize transition cursor-pointer ${cat === c ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-[rgb(28_26_23/.3)]"}`}>
+                className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] capitalize transition cursor-pointer ${cat === c ? "bg-act text-on-act" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-tint/30"}`}>
                 {tr(`inv.cat.${c}`)}
               </button>
             ))}
@@ -440,7 +440,7 @@ export default function Invitations() {
                   key={t.id}
                   onClick={() => choose(t)}
                   aria-pressed={active}
-                  className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition sm:w-auto cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-[rgb(28_26_23/.3)]"}`}
+                  className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition sm:w-auto cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-tint/30"}`}
                 >
                   <div className="aspect-[4/5] w-full overflow-hidden" style={{ background: c.bg, color: c.ink }}>
                     {t.photo ? (
@@ -456,9 +456,9 @@ export default function Invitations() {
                   <div className="flex items-center justify-between gap-2 px-3 py-2.5">
                     <span className="truncate text-[13px]">{t.name}</span>
                     {active ? (
-                      <Check size={13} strokeWidth={2} className="shrink-0 text-[var(--pl-bronze)]" aria-label={tr("inv.chosen")} />
+                      <Check size={13} strokeWidth={2} className="shrink-0 text-bronze" aria-label={tr("inv.chosen")} />
                     ) : locked ? (
-                      <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--pl-bronze)]">{t.luxe ? PLANS.luxe.name : PLANS.celebration.name}</span>
+                      <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-bronze">{t.luxe ? PLANS.luxe.name : PLANS.celebration.name}</span>
                     ) : null}
                   </div>
                 </button>
@@ -481,7 +481,7 @@ export default function Invitations() {
     <div className="space-y-6">
       {gate && (
         <div role="note" className="pl-card flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 shadow-[inset_3px_0_0_var(--pl-gold),0_18px_40px_-30px_rgb(60_40_15/.55)]">
-          <Sparkles size={15} strokeWidth={1.6} className="shrink-0 text-[var(--pl-bronze)]" aria-hidden="true" />
+          <Sparkles size={15} strokeWidth={1.6} className="shrink-0 text-bronze" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-[14.5px]">{tr("inv.gate.trying", { what: gateWhat, plan: gatePlanName(gate) })}</p>
           <button onClick={() => openUpgrade(gate.feature)} className="pl-quiet">{tr("inv.gate.see", { plan: gatePlanName(gate) })}</button>
         </div>
@@ -491,9 +491,9 @@ export default function Invitations() {
         <div className="flex flex-wrap items-baseline justify-between gap-3 px-1 pb-3">
           <h2 className="min-w-0 font-display text-[26px] leading-none">
             <Lining text={studio ? studio.name : activeCustom ? activeCustom.name : template.name} />{" "}
-            <span className="font-accent text-[18px] italic text-[var(--pl-bronze)]">{studio ? tr("inv.kind.studio") : activeCustom ? tr("inv.kind.own") : tr(`inv.cat.${template.cat}`)}</span>
+            <span className="font-accent text-[18px] italic text-bronze">{studio ? tr("inv.kind.studio") : activeCustom ? tr("inv.kind.own") : tr(`inv.cat.${template.cat}`)}</span>
           </h2>
-          {animated && !gate && <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-ink-2)]"><Sparkles size={13} strokeWidth={1.6} className="text-[var(--pl-bronze)]" /> {tr("inv.animated")}</span>}
+          {animated && !gate && <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-ink-2)]"><Sparkles size={13} strokeWidth={1.6} className="text-bronze" /> {tr("inv.animated")}</span>}
         </div>
 
         {!studio && !activeCustom && (
@@ -508,7 +508,7 @@ export default function Invitations() {
           <InviteGuide steps={guideSteps} onPoint={point} onClose={closeGuide} onShare={() => { closeGuide(); setSheet("share"); }} />
         )}
         <div ref={stageFloor} className="pl-stage-floor">
-          <div className={`mx-auto overflow-hidden rounded-[3px] bg-white shadow-[0_30px_60px_-34px_rgb(0_0_0/.55)] ring-1 ring-[var(--pl-line)] transition-[max-width] duration-500 ${device === "mobile" ? "max-w-[390px]" : device === "tablet" ? "max-w-[768px]" : "max-w-full"}`}>
+          <div className={`mx-auto overflow-hidden rounded-[3px] tf-keep bg-white shadow-[0_30px_60px_-34px_rgb(0_0_0/.55)] ring-1 ring-[var(--pl-line)] transition-[max-width] duration-500 ${device === "mobile" ? "max-w-[390px]" : device === "tablet" ? "max-w-[768px]" : "max-w-full"}`}>
             {studio ? (
               <iframe
                 ref={stageFrame}

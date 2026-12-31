@@ -55,7 +55,7 @@ export default function PageHub() {
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => changeTab(id)}>
               {t(`inv.tab.${id}`)}
               {id === "replies" && unsynced > 0 && (
-                <span className={`ml-1.5 tabular-nums ${tab === id ? "text-[var(--pl-gold)]" : "text-[var(--pl-bronze)]"}`}>{t("inv.tab.new", { n: unsynced })}</span>
+                <span className={`ml-1.5 tabular-nums ${tab === id ? "text-count" : "text-bronze"}`}>{t("inv.tab.new", { n: unsynced })}</span>
               )}
             </button>
           ))}

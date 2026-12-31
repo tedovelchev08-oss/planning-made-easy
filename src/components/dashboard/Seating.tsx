@@ -267,7 +267,7 @@ export default function Seating() {
   };
 
   const print = () => (can(db.plan, "exports") ? window.print() : openUpgrade("exports"));
-  const quiet = "inline-flex h-10 items-center gap-2 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3.5 text-[13.5px] transition hover:border-[rgb(28_26_23/.3)] cursor-pointer";
+  const quiet = "inline-flex h-10 items-center gap-2 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3.5 text-[13.5px] transition hover:border-tint/30 cursor-pointer";
   const sideName = (p: Guest["party"]) => (p === "A" ? t("se.side", { name: partnerA }) : p === "B" ? t("se.side", { name: partnerB }) : t("se.bothSides"));
   const sideOf = (g: Guest) => sideName(g.party);
   const mealName = (m: string | null | undefined) => (m && MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m ?? "");
@@ -287,16 +287,16 @@ export default function Seating() {
         onClick={() => setPicked(on ? null : g.id)}
         aria-pressed={on}
         className={`flex shrink-0 items-center gap-2.5 text-left transition cursor-pointer ${compact ? "h-11 rounded-full px-4 text-[14px]" : "w-full px-5 py-2.5 text-[14.5px]"} ${
-          on ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : compact ? "bg-[var(--pl-card)] ring-1 ring-[var(--pl-line)] hover:ring-[rgb(28_26_23/.3)]" : "hover:bg-[rgb(28_26_23/.04)]"
+          on ? "bg-act text-on-act" : compact ? "bg-[var(--pl-card)] ring-1 ring-[var(--pl-line)] hover:ring-tint/30" : "hover:bg-tint/4"
         }`}
       >
         {!compact && (
-          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${on ? "bg-[var(--pl-gold)] text-[var(--pl-onyx)]" : "bg-[#e4d6bb] text-[#5c4a2e]"}`} aria-hidden="true">
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${on ? "bg-[var(--pl-gold)] text-[var(--pl-onyx)]" : "bg-patch text-patch-ink"}`} aria-hidden="true">
             {g.plusOneOf ? "+1" : initials(g.name)}
           </span>
         )}
         <span className="min-w-0 flex-1 truncate">{g.name}</span>
-        {!compact && g.dietary && <span className={`shrink-0 font-accent text-[14px] italic ${on ? "text-[var(--pl-gold)]" : "text-[#6b5d48]"}`}>{g.dietary.toLowerCase()}</span>}
+        {!compact && g.dietary && <span className={`shrink-0 font-accent text-[14px] italic ${on ? "text-count" : "text-patch-ink-2"}`}>{g.dietary.toLowerCase()}</span>}
       </button>
     );
   };
@@ -311,7 +311,7 @@ export default function Seating() {
         <div className="relative mt-3">
           <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--pl-ink-2)]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("se.find")} aria-label={t("se.find.aria")}
-            className="h-11 w-full rounded-[2px] border border-[var(--pl-line)] bg-transparent pl-9 pr-3 text-[14px] outline-none placeholder:text-[rgb(28_26_23/.5)] focus-visible:border-[var(--pl-bronze)]" />
+            className="h-11 w-full rounded-[2px] border border-[var(--pl-line)] bg-transparent pl-9 pr-3 text-[14px] outline-none placeholder:text-tint/50 focus-visible:border-bronze" />
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-3">
@@ -360,7 +360,7 @@ export default function Seating() {
             style={{
               width: size.w, height: size.h,
               background: sweet ? "linear-gradient(145deg,#1c1a17,#0f0e0d)" : skin.surface,
-              boxShadow: `0 0 0 ${hot ? 2 : 1}px ${hot ? "#c9a86a" : over ? "#b55a45" : sweet ? "rgb(201 168 106 / .55)" : skin.ring}, 0 16px 26px -18px rgb(60 40 15 / .55), inset 0 1px 0 rgb(255 255 255 / .5)`,
+              boxShadow: `0 0 0 ${hot ? 2 : 1}px ${hot ? "#c9a86a" : over ? "var(--color-no-dot)" : sweet ? "rgb(201 168 106 / .55)" : skin.ring}, 0 16px 26px -18px rgb(60 40 15 / .55), inset 0 1px 0 var(--table-shine)`,
             }}
           >
             <button
@@ -377,7 +377,7 @@ export default function Seating() {
               ) : (
                 <>
                   <span className="max-w-full truncate font-display leading-tight" style={{ color: skin.ink, fontSize: far ? 27 : 19 }}><TableName name={t.name} /></span>
-                  <span className="mt-0.5 flex items-center gap-1 tabular-nums" style={{ color: over ? "#a53d28" : skin.sub, fontSize: far ? 22 : Math.max(12, Math.min(16, 12 / scale)) }}>
+                  <span className="mt-0.5 flex items-center gap-1 tabular-nums" style={{ color: over ? "var(--color-no)" : skin.sub, fontSize: far ? 22 : Math.max(12, Math.min(16, 12 / scale)) }}>
                     {over && <AlertTriangle size={11} aria-hidden="true" />}
                     {tr("se.nOf", { n: at.length, cap: t.capacity })}{over && <span> · {tr("se.tooMany")}</span>}
                   </span>
@@ -393,14 +393,14 @@ export default function Seating() {
                   onClick={() => onSeat(t, i, g)}
                   aria-label={g ? `${tr("se.seat.taken", { i: i + 1, table: t.name, name: g.name })}${g.plusOneOf ? ` ${tr("se.seat.plusOne")}` : ""}${g.dietary ? `, ${g.dietary}` : ""}` : pickedGuest ? tr("se.seat.pick", { guest: pickedGuest.name, i: i + 1, table: t.name }) : tr("se.seat.empty", { i: i + 1, table: t.name })}
                   title={g ? `${g.name}${g.dietary ? ` · ${g.dietary}` : ""}` : undefined}
-                  className={`absolute z-10 flex items-center justify-center rounded-full text-[11.5px] font-medium transition-transform hover:scale-110 ${g && g.id === justSeated ? "pl-seat-in" : ""} ${phone ? "before:absolute before:-inset-[5px] before:content-['']" : ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pl-bronze)] cursor-pointer ${
+                  className={`absolute z-10 flex items-center justify-center rounded-full text-[11.5px] font-medium transition-transform hover:scale-110 ${g && g.id === justSeated ? "pl-seat-in" : ""} ${phone ? "before:absolute before:-inset-[5px] before:content-['']" : ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze cursor-pointer ${
                     g
-                      ? `${extra ? "bg-[#7c2f22] text-[#f6e3dc]" : "bg-[var(--pl-onyx)] text-[var(--pl-gold)]"} ${g.plusOneOf ? "ring-2 ring-[var(--pl-gold)]" : ""}`
-                      : hot ? "bg-[rgb(201_168_106/.2)] ring-2 ring-[var(--pl-gold)]" : "bg-[rgb(255_255_255/.45)] ring-[1.4px] ring-[rgb(122_92_40/.6)]"
+                      ? `${extra ? "bg-[#7c2f22] text-[#f6e3dc]" : "bg-seat text-on-seat"} ${g.plusOneOf ? "ring-2 ring-plus-one" : ""}`
+                      : hot ? "bg-[rgb(201_168_106/.2)] ring-2 ring-[var(--pl-gold)]" : "bg-seat-free ring-[1.4px] ring-bronze/60"
                   }`}
                   style={{ left: pos.x, top: pos.y, width: SEAT, height: SEAT }}
                 >
-                  {far ? null : g ? (g.plusOneOf ? "+1" : initials(g.name)) : <Plus size={12} className="text-[#7a5c28]" aria-hidden="true" />}
+                  {far ? null : g ? (g.plusOneOf ? "+1" : initials(g.name)) : <Plus size={12} className="text-bronze" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -417,12 +417,12 @@ export default function Seating() {
       <div className="flex min-h-0 min-w-0 flex-col gap-3">
         <div className={`pl-card relative min-h-0 overflow-hidden ${phone ? "h-[calc(100svh-448px)] min-h-[300px] flex-none" : "flex-1"}`}>
         <div ref={win.frameRef} data-floor="" onPointerDown={win.onPointerDown} tabIndex={win.larger ? 0 : -1} role="region" aria-label={t("se.room")}
-          className={`no-scrollbar flex h-full w-full overflow-auto overscroll-contain bg-[#ece2cd] ${win.larger ? "cursor-grab active:cursor-grabbing" : ""}`}>
+          className={`no-scrollbar flex h-full w-full overflow-auto overscroll-contain bg-floor-edge ${win.larger ? "cursor-grab active:cursor-grabbing" : ""}`}>
           <div
             ref={canvasRef}
             data-floor=""
             className={`relative shrink-0 ${phone ? "mx-auto mb-auto" : "m-auto"}`}
-            style={{ width: floor.w * zoom, height: floor.h * zoom, background: "radial-gradient(120% 90% at 50% 0%, #fbf6ec, #f1e8d6)", backgroundImage: "radial-gradient(rgb(122 92 40 / .12) 1px, transparent 1.2px), radial-gradient(120% 90% at 50% 0%, #fbf6ec, #f1e8d6)", backgroundSize: "22px 22px, auto" }}
+            style={{ width: floor.w * zoom, height: floor.h * zoom, background: "var(--floor)", backgroundImage: "radial-gradient(rgb(122 92 40 / .12) 1px, transparent 1.2px), var(--floor)", backgroundSize: "22px 22px, auto" }}
           >
             <p className="sr-only" role="status" aria-live="polite">{liveMsg}</p>
             {(db.venueObjects ?? []).map((o) => (
@@ -435,9 +435,9 @@ export default function Seating() {
         </div>
         <div className="flex items-center justify-between gap-5">
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--pl-ink-2)]">
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-[var(--pl-onyx)]" aria-hidden="true" /> {t("se.legend.seated")}</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-[rgb(122_92_40/.6)]" aria-hidden="true" /> {t("se.legend.empty")}</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-[var(--pl-onyx)] ring-2 ring-[var(--pl-gold)]" aria-hidden="true" /> {t("se.plusOne")}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat" aria-hidden="true" /> {t("se.legend.seated")}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-bronze/60" aria-hidden="true" /> {t("se.legend.empty")}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat ring-2 ring-plus-one" aria-hidden="true" /> {t("se.plusOne")}</span>
           <span>{phone ? t("se.hint.phone") : t("se.hint.laptop")}{!phone && win.larger && <> {t("se.hint.floor")}</>}</span>
         </p>
         {!phone && <FloorControls view={win} floating={false} />}
@@ -458,19 +458,19 @@ export default function Seating() {
           const canTake = !!pickedGuest && !sweet && room > 0;
           return (
             <section
-              key={t.id} className={`pl-card flex flex-col transition-shadow ${canTake ? "shadow-[0_0_0_2px_#c9a86a]" : over ? "shadow-[0_0_0_1.5px_#b55a45]" : ""}`}
+              key={t.id} className={`pl-card flex flex-col transition-shadow ${canTake ? "shadow-[0_0_0_2px_#c9a86a]" : over ? "shadow-[0_0_0_1.5px_var(--color-no-dot)]" : ""}`}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) assign(id, t.id); }}
               aria-label={t.name}
             >
               <div className="flex items-baseline justify-between gap-3 px-5 pt-5">
                 <h3 className="truncate font-display text-[26px] leading-none"><TableName name={t.name} /></h3>
-                <span className={`shrink-0 text-[13px] tabular-nums ${over ? "text-[#a53d28]" : "text-[var(--pl-ink-2)]"}`}>{sweet ? tr("se.twoOfYou") : tr("se.nOf", { n: at.length, cap: t.capacity })}</span>
+                <span className={`shrink-0 text-[13px] tabular-nums ${over ? "text-no" : "text-[var(--pl-ink-2)]"}`}>{sweet ? tr("se.twoOfYou") : tr("se.nOf", { n: at.length, cap: t.capacity })}</span>
               </div>
               {!sweet && (
                 <div className="mx-5 mt-3 flex gap-[3px]" aria-hidden="true">
                   {Array.from({ length: Math.max(t.capacity, at.length) }, (_, i) => (
-                    <span key={i} className={`h-[4px] flex-1 rounded-full ${i < at.length ? (i >= t.capacity ? "bg-[#b55a45]" : "bg-[var(--pl-bronze)]") : "bg-[rgb(28_26_23/.1)]"}`} />
+                    <span key={i} className={`h-[4px] flex-1 rounded-full ${i < at.length ? (i >= t.capacity ? "bg-no-dot" : "bg-bronze") : "bg-tint/10"}`} />
                   ))}
                 </div>
               )}
@@ -478,10 +478,10 @@ export default function Seating() {
                 {sweet ? (
                   <li className="flex items-center gap-3 px-3 py-2"><CoupleRings a={partnerA} b={partnerB} /><span className="font-accent text-[16px] italic text-[var(--pl-ink-2)]">{partnerA} &amp; {partnerB}</span></li>
                 ) : at.map((g) => (
-                  <li key={g.id} className={`group flex items-center gap-2 rounded-[2px] px-3 py-1.5 hover:bg-[rgb(28_26_23/.03)] ${g.id === justSeated ? "pl-row-in" : ""}`}>
+                  <li key={g.id} className={`group flex items-center gap-2 rounded-[2px] px-3 py-1.5 hover:bg-tint/3 ${g.id === justSeated ? "pl-row-in" : ""}`}>
                     <span className="min-w-0 flex-1 truncate text-[14.5px]">{g.name}</span>
-                    {g.dietary && <span className="shrink-0 font-accent text-[14px] italic text-[#6b5d48]">{g.dietary.toLowerCase()}</span>}
-                    <button type="button" onClick={() => unassign(g.id)} aria-label={tr("se.takeOffAt", { guest: g.name, table: t.name })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
+                    {g.dietary && <span className="shrink-0 font-accent text-[14px] italic text-patch-ink-2">{g.dietary.toLowerCase()}</span>}
+                    <button type="button" onClick={() => unassign(g.id)} aria-label={tr("se.takeOffAt", { guest: g.name, table: t.name })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
                       <X size={15} strokeWidth={1.6} />
                     </button>
                   </li>
@@ -490,13 +490,13 @@ export default function Seating() {
               {!sweet && (
                 <div className="flex items-center gap-2 border-t border-[var(--pl-line)] px-3 py-2">
                   {canTake ? (
-                    <button type="button" onClick={() => assign(pickedGuest!.id, t.id)} className="h-11 flex-1 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[14px] text-[var(--pl-ivory)] cursor-pointer">
+                    <button type="button" onClick={() => assign(pickedGuest!.id, t.id)} className="h-11 flex-1 rounded-[2px] bg-act px-4 text-[14px] text-on-act cursor-pointer">
                       {tr("se.seatHere", { name: firstName(pickedGuest!.name) })}
                     </button>
                   ) : (
                     <span className="flex-1 px-2 text-[13px] text-[var(--pl-ink-2)]">{over ? tr("se.over", { n: at.length - t.capacity }) : room ? tr("se.roomFor", { n: room }) : tr("se.isFull")}</span>
                   )}
-                  <button type="button" onClick={() => setSettings({ ...t })} className="h-11 rounded-[2px] px-3 text-[13.5px] text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer">{tr("se.edit")}</button>
+                  <button type="button" onClick={() => setSettings({ ...t })} className="h-11 rounded-[2px] px-3 text-[13.5px] text-bronze underline underline-offset-4 cursor-pointer">{tr("se.edit")}</button>
                 </div>
               )}
             </section>
@@ -516,13 +516,13 @@ export default function Seating() {
     }
     return (
       <section className="pl-card relative px-5 py-7 sm:px-10" aria-label={t("se.board")}>
-        <span className="pointer-events-none absolute inset-2.5 border border-[rgb(122_92_40/.3)]" aria-hidden="true" />
-        <h2 className="text-center font-display text-[34px] leading-none">{t("se.board.a")} <i className="font-accent text-[0.62em] text-[var(--pl-bronze)]">{t("se.board.b")}</i> {t("se.board.c")}</h2>
+        <span className="pointer-events-none absolute inset-2.5 border border-bronze/30" aria-hidden="true" />
+        <h2 className="text-center font-display text-[34px] leading-none">{t("se.board.a")} <i className="font-accent text-[0.62em] text-bronze">{t("se.board.b")}</i> {t("se.board.c")}</h2>
         <p className="mt-2 text-center font-accent text-[17px] italic text-[var(--pl-ink-2)]">{db.wedding.names}</p>
         <div className="mt-7 gap-10 sm:columns-2 xl:columns-3">
           {[...letters.entries()].map(([L, list]) => (
             <div key={L} className="mb-4 break-inside-avoid">
-              <p className="font-display text-[26px] leading-none text-[var(--pl-bronze)]">{L}</p>
+              <p className="font-display text-[26px] leading-none text-bronze">{L}</p>
               <ul className="mt-1">
                 {list.map((g) => {
                   const surname = g.name.split(" ").slice(-1)[0];
@@ -530,11 +530,11 @@ export default function Seating() {
                   return (
                     <li key={g.id} className="flex items-center gap-2 py-1 text-[14.5px]">
                       <span className="shrink-0">{given ? `${surname}, ${given}` : g.name}</span>
-                      <span className="min-w-[10px] flex-1 translate-y-[3px] border-b border-dotted border-[rgb(122_92_40/.5)]" aria-hidden="true" />
+                      <span className="min-w-[10px] flex-1 translate-y-[3px] border-b border-dotted border-bronze/50" aria-hidden="true" />
                       <select
                         value={g.table ?? ""} aria-label={t("se.board.tableFor", { name: g.name })}
                         onChange={(e) => (e.target.value ? assign(g.id, e.target.value) : unassign(g.id))}
-                        className={`max-w-[150px] shrink-0 cursor-pointer appearance-none rounded-full bg-transparent py-1 text-right outline-none focus-visible:ring-2 focus-visible:ring-[var(--pl-bronze)] ${g.table ? "pr-1 font-accent text-[16px] italic text-[var(--pl-bronze)]" : "border border-dashed border-[rgb(122_92_40/.6)] px-3 text-[13px] text-[#6b4a14]"}`}
+                        className={`max-w-[150px] shrink-0 cursor-pointer appearance-none rounded-full bg-transparent py-1 text-right outline-none focus-visible:ring-2 focus-visible:ring-bronze ${g.table ? "pr-1 font-accent text-[16px] italic text-bronze" : "border border-dashed border-bronze/60 px-3 text-[13px] text-patch-ink-3"}`}
                       >
                         <option value="">{t("se.board.choose")}</option>
                         {db.tables.filter((x) => !isSweet(x)).map((x) => {
@@ -563,9 +563,9 @@ export default function Seating() {
             {toPlace.length > 0 && <> · {t("se.sub.left", { n: toPlace.length })}</>}
           </p>
           {short > 0 && (
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[15px] text-[#8a3f2b]">
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[15px] text-no-2">
               {t(short === 1 ? "se.short1" : "se.short", { n: short })}
-              <button type="button" onClick={addMissing} className="min-h-11 text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer sm:min-h-8">{missing === 1 ? t("se.short.add1") : t("se.short.add", { n: missing })}</button>
+              <button type="button" onClick={addMissing} className="min-h-11 text-bronze underline underline-offset-4 cursor-pointer sm:min-h-8">{missing === 1 ? t("se.short.add1") : t("se.short.add", { n: missing })}</button>
             </p>
           )}
         </div>
@@ -573,14 +573,14 @@ export default function Seating() {
           <div className="inline-flex rounded-full bg-[var(--pl-card)] p-1 ring-1 ring-[var(--pl-line)]" role="tablist" aria-label={t("se.view")}>
             {(["room", "tables", "board"] as const).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
-                className={`h-9 rounded-full px-3 text-[13.5px] sm:px-4 transition cursor-pointer ${view === v ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "hover:bg-[rgb(28_26_23/.05)]"}`}>
+                className={`h-9 rounded-full px-3 text-[13.5px] sm:px-4 transition cursor-pointer ${view === v ? "bg-act text-on-act" : "hover:bg-tint/5"}`}>
                 {t(`se.view.${v}`)}
               </button>
             ))}
           </div>
           <button onClick={print} aria-label={t("se.print")} className={quiet}><Printer size={15} strokeWidth={1.6} /> <span className="hidden sm:inline">{t("se.print")}</span></button>
           <div className="relative">
-            <button onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
+            <button onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-on-act transition hover:bg-act-2 cursor-pointer">
               <Plus size={15} strokeWidth={1.8} /> {t("se.add")} <ChevronDown size={14} strokeWidth={1.6} />
             </button>
             <AnimatePresence>
@@ -590,9 +590,9 @@ export default function Seating() {
                   <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                     className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-[3px] bg-[var(--pl-card)] py-1.5 shadow-[0_18px_40px_-16px_rgb(0_0_0/.45)] ring-1 ring-[var(--pl-line)]">
                     <p className="px-4 pb-1 pt-1.5 text-[12.5px] text-[var(--pl-ink-2)]">{t("se.add.table")}</p>
-                    {SHAPES.map((s) => <button key={s} onClick={() => addTable(s)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-[rgb(28_26_23/.05)] cursor-pointer">{t(`se.shape.${s}`)}</button>)}
+                    {SHAPES.map((s) => <button key={s} onClick={() => addTable(s)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-tint/5 cursor-pointer">{t(`se.shape.${s}`)}</button>)}
                     <p className="mt-1 border-t border-[var(--pl-line)] px-4 pb-1 pt-2.5 text-[12.5px] text-[var(--pl-ink-2)]">{t("se.add.object")}</p>
-                    {VENUE_KINDS.map((v) => <button key={v.id} onClick={() => addVenueObject(v.id)} title={t(`se.obj.${v.id}.hint`)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-[rgb(28_26_23/.05)] cursor-pointer">{t(`se.obj.${v.id}`)}</button>)}
+                    {VENUE_KINDS.map((v) => <button key={v.id} onClick={() => addVenueObject(v.id)} title={t(`se.obj.${v.id}.hint`)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-tint/5 cursor-pointer">{t(`se.obj.${v.id}`)}</button>)}
                   </motion.div>
                 </>
               )}
@@ -606,7 +606,7 @@ export default function Seating() {
         <section className="pl-card flex flex-wrap items-center gap-5 px-6 py-5" aria-live="polite">
           <svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true" className="shrink-0">
             <circle cx="24" cy="20" r="15" fill="none" stroke="#c9a86a" strokeWidth="1.6" />
-            <circle cx="40" cy="20" r="15" fill="none" stroke="#7a5c28" strokeWidth="1.6" className="pl-rings-close" />
+            <circle cx="40" cy="20" r="15" fill="none" stroke="var(--color-bronze)" strokeWidth="1.6" className="pl-rings-close" />
           </svg>
           <div className="min-w-0 flex-1">
             <p className="font-display text-[28px] leading-none">{t("se.done.title")}</p>
@@ -614,7 +614,7 @@ export default function Seating() {
           </div>
           <div className="flex gap-2">
             <button onClick={() => setView("board")} className={quiet}>{t("se.done.board")}</button>
-            <button onClick={print} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[13.5px] text-[var(--pl-ivory)] cursor-pointer"><Printer size={15} strokeWidth={1.6} /> {t("se.print")}</button>
+            <button onClick={print} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[13.5px] text-on-act cursor-pointer"><Printer size={15} strokeWidth={1.6} /> {t("se.print")}</button>
           </div>
         </section>
       )}
@@ -622,7 +622,7 @@ export default function Seating() {
       {undo && (
         <div className="pl-card flex items-center gap-3 px-5 py-3 text-[14.5px]" role="status">
           <span className="flex-1">{t(undo.seats.length === 0 ? "se.undo.removed" : undo.seats.length === 1 ? "se.undo.removed1" : "se.undo.removedN", { table: undo.table.name, n: undo.seats.length })}</span>
-          <button onClick={restoreTable} className="h-10 rounded-[2px] px-3 text-[14px] text-[var(--pl-bronze)] underline underline-offset-4 cursor-pointer">{t("se.undo")}</button>
+          <button onClick={restoreTable} className="h-10 rounded-[2px] px-3 text-[14px] text-bronze underline underline-offset-4 cursor-pointer">{t("se.undo")}</button>
         </div>
       )}
 
@@ -632,13 +632,13 @@ export default function Seating() {
       {phone && view !== "board" && toPlace.length > 0 && (
         <div className="fixed inset-x-0 bottom-[68px] z-30 border-t border-[var(--pl-line)] bg-[var(--pl-card)] shadow-[0_-12px_30px_-18px_rgb(0_0_0/.45)]" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
           <p className="px-4 pt-2.5 text-[13px] text-[var(--pl-ink-2)]">
-            {pickedGuest ? <>{t(view === "room" ? "se.tray.seat" : "se.tray.table", { name: pickedGuest.name })} <button onClick={() => setPicked(null)} className="text-[var(--pl-bronze)] underline underline-offset-4">{t("pl.cancel")}</button></> : t("se.tray.idle", { n: toPlace.length })}
+            {pickedGuest ? <>{t(view === "room" ? "se.tray.seat" : "se.tray.table", { name: pickedGuest.name })} <button onClick={() => setPicked(null)} className="text-bronze underline underline-offset-4">{t("pl.cancel")}</button></> : t("se.tray.idle", { n: toPlace.length })}
           </p>
           <div className="flex items-center gap-2 px-4 pt-2">
             <div className="relative min-w-0 flex-1">
               <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--pl-ink-2)]" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("se.find")} aria-label={t("se.find.aria")}
-                className="h-11 w-full rounded-full border border-[var(--pl-line)] bg-transparent pl-9 pr-3 text-[15px] outline-none placeholder:text-[rgb(28_26_23/.5)] focus-visible:border-[var(--pl-bronze)]" />
+                className="h-11 w-full rounded-full border border-[var(--pl-line)] bg-transparent pl-9 pr-3 text-[15px] outline-none placeholder:text-tint/50 focus-visible:border-bronze" />
             </div>
           </div>
           <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3 pt-2">
@@ -667,16 +667,16 @@ export default function Seating() {
                   {at.map((g) => (
                     <li key={g.id} className="flex items-center gap-3 py-2.5">
                       <span className="min-w-0 flex-1"><span className="block text-[15px]">{g.name}</span><span className="block text-[12.5px] text-ink-2">{[g.plusOneOf ? t("se.plusOne") : sideOf(g), mealName(g.meal), g.dietary].filter(Boolean).join(" · ")}</span></span>
-                      <button onClick={() => unassign(g.id)} className="h-10 rounded-[2px] px-3 text-[13.5px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("se.takeOff")}</button>
+                      <button onClick={() => unassign(g.id)} className="h-10 rounded-[2px] px-3 text-[13.5px] text-bronze underline underline-offset-4 cursor-pointer">{t("se.takeOff")}</button>
                     </li>
                   ))}
                 </ul>
               )}
               <div className="mt-6 flex flex-wrap justify-between gap-3">
-                <button onClick={() => removeTable(openTable)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
+                <button onClick={() => removeTable(openTable)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-no hover:bg-no-dot/10 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
                 <div className="flex gap-2">
                   <button onClick={() => { setSettings({ ...openTable }); setTableOpen(null); }} className="inline-flex h-11 items-center rounded-[2px] border border-ink/15 px-4 text-[14px] transition hover:border-ink/35 cursor-pointer">{t("se.editTable")}</button>
-                  <button onClick={() => setTableOpen(null)} className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer">{t("se.doneBtn")}</button>
+                  <button onClick={() => setTableOpen(null)} className="inline-flex h-11 items-center rounded-[2px] bg-act px-5 text-[14px] text-on-act transition hover:bg-act-2 cursor-pointer">{t("se.doneBtn")}</button>
                 </div>
               </div>
             </div>
@@ -694,7 +694,7 @@ export default function Seating() {
               <h2 className="font-display text-[28px] leading-none text-ink"><TableName name={t("se.picker.title", { table: pickerTable.name, n: seatPicker.seat + 1 })} /></h2>
               <p className="mt-2 text-[14px] text-ink-2">{occupant ? t("se.picker.sits", { name: occupant.name }) : t("se.picker.nobody")}</p>
               {occupant && (
-                <button onClick={() => { unassign(occupant.id); setSeatPicker(null); }} className="mt-3 h-10 rounded-[2px] px-0 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("se.picker.takeOff", { name: firstName(occupant.name) })}</button>
+                <button onClick={() => { unassign(occupant.id); setSeatPicker(null); }} className="mt-3 h-10 rounded-[2px] px-0 text-[14px] text-bronze underline underline-offset-4 cursor-pointer">{t("se.picker.takeOff", { name: firstName(occupant.name) })}</button>
               )}
               <input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder={t("se.picker.find")} className={`${inputCls} mt-4`} aria-label={t("se.picker.find.aria")} autoFocus />
               <div className="mt-3 max-h-72 overflow-y-auto">
@@ -743,9 +743,9 @@ export default function Seating() {
                   return (
                     <button key={sk.id} type="button" aria-pressed={active} title={locked ? t("se.skinLocked", { skin: t(`se.skin.${sk.id}`), plan: PLANS.luxe.name }) : t(`se.skin.${sk.id}.note`)}
                       onClick={() => (locked ? openUpgrade("premiumSkins") : setSettings({ ...settings, skin: sk.id }))}
-                      className={`relative overflow-hidden rounded-[3px] p-1.5 text-left transition ${active ? "ring-2 ring-[#7a5c28]" : "ring-1 ring-ink/10 hover:ring-ink/30"} cursor-pointer`}>
+                      className={`relative overflow-hidden rounded-[3px] p-1.5 text-left transition ${active ? "ring-2 ring-bronze" : "ring-1 ring-ink/10 hover:ring-ink/30"} cursor-pointer`}>
                       <span className="block h-12 w-full rounded-[2px]" style={{ background: SKIN[sk.id].surface, boxShadow: `inset 0 0 0 1px ${SKIN[sk.id].ring}` }} />
-                      <span className="mt-1.5 flex items-center gap-1 px-0.5 text-[12.5px] text-ink-2">{locked && <Lock size={10} className="shrink-0 text-[#7a5c28]" aria-hidden="true" />}{t(`se.skin.${sk.id}`)}</span>
+                      <span className="mt-1.5 flex items-center gap-1 px-0.5 text-[12.5px] text-ink-2">{locked && <Lock size={10} className="shrink-0 text-bronze" aria-hidden="true" />}{t(`se.skin.${sk.id}`)}</span>
                       {locked && <span className="sr-only">{t("se.partOf", { plan: PLANS.luxe.name })}</span>}
                     </button>
                   );
@@ -754,9 +754,9 @@ export default function Seating() {
               {!can(db.plan, "premiumSkins") && <p className="mt-2.5 text-[13px] text-ink-2">{t("se.luxeSkins", { plan: PLANS.luxe.name })}</p>}
             </div>
             <div className="mt-7 flex justify-between">
-              <button onClick={() => removeTable(settings)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
+              <button onClick={() => removeTable(settings)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-no hover:bg-no-dot/10 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
               <div className="flex gap-3">
-                <button onClick={() => setSettings(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
+                <button onClick={() => setSettings(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-bronze underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
                 <button
                   onClick={() => {
                     // shrinking a table must not strand guests beyond its last seat
@@ -769,7 +769,7 @@ export default function Seating() {
                     toast(t("se.saved"), stranded > 0 ? t(stranded > 1 ? "se.saved.backN" : "se.saved.back1", { n: stranded }) : undefined);
                     setSettings(null);
                   }}
-                  className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer"
+                  className="inline-flex h-11 items-center rounded-[2px] bg-act px-5 text-[14px] text-on-act transition hover:bg-act-2 cursor-pointer"
                 >
                   {t("se.save")}
                 </button>
@@ -787,8 +787,8 @@ export default function Seating() {
             <p className="mt-2 text-[14px] text-ink-2">{t(`se.obj.${venueEdit.kind}.hint`)}</p>
             <div className="mt-6"><Field label={t("se.f.name")}><input className={inputCls} placeholder={t(`se.obj.${venueEdit.kind}`)} value={venueEdit.label} onChange={(e) => setVenueEdit({ ...venueEdit, label: e.target.value })} /></Field></div>
             <div className="mt-5 grid grid-cols-2 gap-4">
-              <Field label={t("se.f.width")}><input type="range" min={6} max={60} step={1} className="w-full accent-[#7a5c28]" value={venueEdit.w} onChange={(e) => setVenueEdit({ ...venueEdit, w: Number(e.target.value) })} /></Field>
-              <Field label={t("se.f.depth")}><input type="range" min={5} max={50} step={1} className="w-full accent-[#7a5c28]" value={venueEdit.h} onChange={(e) => setVenueEdit({ ...venueEdit, h: Number(e.target.value) })} /></Field>
+              <Field label={t("se.f.width")}><input type="range" min={6} max={60} step={1} className="w-full accent-bronze" value={venueEdit.w} onChange={(e) => setVenueEdit({ ...venueEdit, w: Number(e.target.value) })} /></Field>
+              <Field label={t("se.f.depth")}><input type="range" min={5} max={50} step={1} className="w-full accent-bronze" value={venueEdit.h} onChange={(e) => setVenueEdit({ ...venueEdit, h: Number(e.target.value) })} /></Field>
             </div>
             <div className="mt-7 flex justify-between">
               <button
@@ -801,13 +801,13 @@ export default function Seating() {
                   });
                   setVenueEdit(null);
                 }}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-no hover:bg-no-dot/10 cursor-pointer"
               >
                 <Trash2 size={15} strokeWidth={1.6} /> {t("se.remove")}
               </button>
               <div className="flex gap-3">
-                <button onClick={() => setVenueEdit(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-[#7a5c28] underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
-                <button onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === venueEdit.id ? venueEdit : o)) })); setVenueEdit(null); }} className="inline-flex h-11 items-center rounded-[2px] bg-[#0f0e0d] px-5 text-[14px] text-[#ede3cf] transition hover:bg-[#2a2622] cursor-pointer">{t("se.save")}</button>
+                <button onClick={() => setVenueEdit(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-bronze underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
+                <button onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === venueEdit.id ? venueEdit : o)) })); setVenueEdit(null); }} className="inline-flex h-11 items-center rounded-[2px] bg-act px-5 text-[14px] text-on-act transition hover:bg-act-2 cursor-pointer">{t("se.save")}</button>
               </div>
             </div>
           </div>

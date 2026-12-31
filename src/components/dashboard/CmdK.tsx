@@ -149,11 +149,11 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[85]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}>
-          <button className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-[3px]" onClick={onClose} aria-label={t("ck.close")} />
+          <button className="absolute inset-0 cursor-default bg-onyx/40 backdrop-blur-[3px]" onClick={onClose} aria-label={t("ck.close")} />
           <motion.div
             initial={{ opacity: 0, y: -18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="absolute left-1/2 top-[12vh] w-[min(94vw,620px)] -translate-x-1/2 overflow-hidden rounded-[1.4rem] border border-white/70 bg-cream/95 shadow-glass backdrop-blur-2xl"
+            className="absolute left-1/2 top-[12vh] w-[min(94vw,620px)] -translate-x-1/2 overflow-hidden rounded-[1.4rem] border border-lit/70 bg-cream/95 shadow-glass backdrop-blur-2xl"
             role="dialog" aria-modal="true" aria-label={t("ck.label")}
           >
             <div className="flex items-center gap-3 border-b border-ink/8 px-5 py-4">
@@ -188,7 +188,7 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
                       data-idx={i}
                       onClick={it.run}
                       onMouseEnter={() => setActive(i)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${i === active ? "bg-ink text-cream" : "text-ink hover:bg-ink/5"}`}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${i === active ? "bg-act text-cream" : "text-ink hover:bg-ink/5"}`}
                     >
                       <span className={i === active ? "text-gold" : "text-gold-deep"}>{it.icon}</span>
                       <span className="min-w-0 flex-1">

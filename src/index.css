@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme.css";
 
 /* ---------- brand typefaces (Twofold) ----------
    Cormorant Garamond for display: Light upright for page titles, italic for
@@ -263,30 +264,6 @@ body {
   background-clip: text;
   color: transparent;
   animation: shimmer 5s linear infinite;
-}
-
-/* ---------- 3D auth buttons ---------- */
-.btn3d {
-  box-shadow: 0 6px 0 0 rgb(15 14 13 / 0.9), 0 14px 30px -10px rgb(15 14 13 / 0.45);
-  transform: translateY(0);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
-}
-.btn3d:hover { filter: brightness(1.06); }
-.btn3d:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 0 rgb(15 14 13 / 0.9), 0 6px 14px -8px rgb(15 14 13 / 0.4);
-}
-.btn3d-gold {
-  box-shadow: 0 6px 0 0 var(--color-gold-deep), 0 14px 30px -10px rgb(154 122 63 / 0.5);
-}
-.btn3d-gold:active {
-  box-shadow: 0 1px 0 0 var(--color-gold-deep), 0 6px 14px -8px rgb(154 122 63 / 0.45);
-}
-.btn3d-light {
-  box-shadow: 0 6px 0 0 rgb(15 14 13 / 0.18), 0 14px 30px -12px rgb(15 14 13 / 0.25);
-}
-.btn3d-light:active {
-  box-shadow: 0 1px 0 0 rgb(15 14 13 / 0.18), 0 6px 14px -10px rgb(15 14 13 / 0.2);
 }
 
 /* Decorative loops are parked while their section is off screen; see

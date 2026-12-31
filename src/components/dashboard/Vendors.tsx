@@ -70,7 +70,7 @@ export default function Vendors() {
   const ORDER: Record<VendorStatus, number> = { Proposal: 0, Booked: 1, Inquiry: 2, Declined: 3 };
   const sorted = [...rows].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
   const STATUS_DOT: Record<VendorStatus, string> = {
-    Proposal: "bg-[var(--pl-gold)]", Booked: "bg-[#7aa06a]", Inquiry: "bg-[rgb(28_26_23/.3)]", Declined: "bg-[#b55a45]",
+    Proposal: "bg-[var(--pl-gold)]", Booked: "bg-yes-dot", Inquiry: "bg-tint/30", Declined: "bg-no-dot",
   };
   const fmtDue = (d: string) => fmtDate(d, { day: "numeric", month: "short", year: "numeric" });
 
@@ -83,7 +83,7 @@ export default function Vendors() {
             {t("vn.sub", { amount: fmtMoney(bookedSpend) })}{proposals > 0 && <> · {proposals === 1 ? t("vn.waitOne") : t("vn.wait", { n: proposals })}</>}
           </p>
         </div>
-        <button onClick={() => { setIsNew(true); setEditing(blank()); }} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
+        <button onClick={() => { setIsNew(true); setEditing(blank()); }} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-on-act transition hover:bg-act-2 cursor-pointer">
           <Plus size={15} strokeWidth={1.8} /> {t("vn.add")}
         </button>
       </header>
@@ -92,7 +92,7 @@ export default function Vendors() {
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label={t("vn.filter")}>
           {(["all", ...STATUSES] as const).map((st) => (
             <button key={st} role="tab" aria-selected={statusFilter === st} onClick={() => setStatusFilter(st)}
-              className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] transition cursor-pointer ${statusFilter === st ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-[rgb(28_26_23/.3)]"}`}>
+              className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] transition cursor-pointer ${statusFilter === st ? "bg-act text-on-act" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-tint/30"}`}>
               {st === "all" ? t("vn.everyone") : st === "Proposal" ? t("vn.st.Proposals") : statusName(st)}
             </button>
           ))}
@@ -104,7 +104,7 @@ export default function Vendors() {
       </div>
 
       {sorted.length === 0 ? (
-        <div className="rounded-[3px] border border-dashed border-[rgb(28_26_23/.2)] px-8 py-14 text-center">
+        <div className="rounded-[3px] border border-dashed border-tint/20 px-8 py-14 text-center">
           <p className="font-display text-[24px]">{t("vn.none")}</p>
           <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">{t("vn.none.body")}</p>
         </div>
@@ -118,7 +118,7 @@ export default function Vendors() {
                 <div className="grid gap-x-6 gap-y-2 md:grid-cols-[minmax(0,1.5fr)_150px_minmax(0,1.4fr)_220px] md:items-center">
                   {/* who */}
                   <div className="min-w-0">
-                    <button onClick={() => { setIsNew(false); setEditing({ ...v }); }} className="block max-w-full truncate text-left font-display text-[22px] leading-tight hover:underline hover:decoration-[rgb(28_26_23/.3)] hover:underline-offset-4 cursor-pointer" aria-label={t("vn.edit", { name: v.company })}>
+                    <button onClick={() => { setIsNew(false); setEditing({ ...v }); }} className="block max-w-full truncate text-left font-display text-[22px] leading-tight hover:underline hover:decoration-tint/30 hover:underline-offset-4 cursor-pointer" aria-label={t("vn.edit", { name: v.company })}>
                       {v.company}
                     </button>
                     <p className="mt-0.5 truncate text-[13px] text-[var(--pl-ink-2)]">{[catName(v.category), v.contact].filter(Boolean).join(" · ")}</p>
@@ -127,7 +127,7 @@ export default function Vendors() {
                   {/* where it stands */}
                   <div className="relative">
                     <button onClick={() => setMenuFor(menuFor === v.id ? null : v.id)} aria-label={t("vn.status", { name: v.company })} aria-expanded={menuFor === v.id}
-                      className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-[rgb(28_26_23/.3)] cursor-pointer">
+                      className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-tint/30 cursor-pointer">
                       <span className={`h-[7px] w-[7px] rounded-full ${STATUS_DOT[v.status]}`} aria-hidden="true" />
                       {statusName(v.status)}
                       <ChevronDown size={13} strokeWidth={1.6} className="text-[var(--pl-ink-2)]" />
@@ -140,7 +140,7 @@ export default function Vendors() {
                             className="absolute left-0 z-30 mt-1.5 w-40 overflow-hidden rounded-[3px] bg-[var(--pl-card)] shadow-[0_18px_40px_-16px_rgb(0_0_0/.45)] ring-1 ring-[var(--pl-line)]">
                             {STATUSES.map((st) => (
                               <button key={st} onClick={() => { update({ ...v, status: st }); setMenuFor(null); toast(t("vn.statusSet", { name: v.company, status: statusName(st) })); }}
-                                className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[14px] transition hover:bg-[rgb(28_26_23/.05)] cursor-pointer ${v.status === st ? "text-[var(--pl-bronze)]" : ""}`}>
+                                className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[14px] transition hover:bg-tint/5 cursor-pointer ${v.status === st ? "text-bronze" : ""}`}>
                                 <span className={`h-[7px] w-[7px] rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
                                 {statusName(st)}
                               </button>
@@ -162,7 +162,7 @@ export default function Vendors() {
                           : t("vn.paidFull")}
                     </p>
                     {v.payments.length > 0 && (
-                      <div className="mt-2 flex h-[3px] max-w-[260px] overflow-hidden rounded-full bg-[rgb(28_26_23/.1)]" aria-hidden="true">
+                      <div className="mt-2 flex h-[3px] max-w-[260px] overflow-hidden rounded-full bg-tint/10" aria-hidden="true">
                         <span className="bg-[var(--pl-ink)]" style={{ width: `${v.price ? Math.min(100, (paidSum / v.price) * 100) : 0}%` }} />
                       </div>
                     )}
@@ -173,13 +173,13 @@ export default function Vendors() {
                     <button
                       onClick={() => { update({ ...v, contract: !v.contract }); toast(v.contract ? t("vn.unsigned") : t("vn.signed"), v.contract ? undefined : t("vn.signed.body")); }}
                       aria-pressed={v.contract}
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] transition cursor-pointer ${v.contract ? "text-[#4f7a43]" : "border border-dashed border-[rgb(28_26_23/.25)] text-[var(--pl-ink-2)] hover:border-[var(--pl-bronze)]"}`}
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] transition cursor-pointer ${v.contract ? "text-yes" : "border border-dashed border-tint/25 text-[var(--pl-ink-2)] hover:border-bronze"}`}
                     >
                       {v.contract ? <Check size={14} strokeWidth={2} /> : <FileText size={14} strokeWidth={1.6} />}
                       {v.contract ? t("vn.signedShort") : t("vn.noContract")}
                     </button>
-                    {v.email && <a href={`mailto:${v.email}`} aria-label={t("vn.email", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)]"><Mail size={15} strokeWidth={1.6} /></a>}
-                    {v.phone && <a href={`tel:${v.phone}`} aria-label={t("vn.call", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)]"><Phone size={15} strokeWidth={1.6} /></a>}
+                    {v.email && <a href={`mailto:${v.email}`} aria-label={t("vn.email", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)]"><Mail size={15} strokeWidth={1.6} /></a>}
+                    {v.phone && <a href={`tel:${v.phone}`} aria-label={t("vn.call", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)]"><Phone size={15} strokeWidth={1.6} /></a>}
                   </div>
                 </div>
               </li>
@@ -247,13 +247,13 @@ export default function Vendors() {
                       const set = (patchP: Partial<typeof p>) =>
                         setEditing({ ...editing, payments: editing.payments.map((x, xi) => (xi === i ? { ...x, ...patchP } : x)) });
                       return (
-                        <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-ink/10 bg-white/70 p-2.5">
+                        <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-ink/10 bg-lit/70 p-2.5">
                           <button
                             onClick={() => set({ paid: !p.paid })}
                             aria-pressed={p.paid}
                             aria-label={t(p.paid ? "vn.markUnpaid" : "vn.markPaid", { name: p.label })}
                             title={p.paid ? t("vn.paidUndo") : t("vn.markPaidShort")}
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition cursor-pointer ${p.paid ? "border-sage-deep bg-sage-deep text-cream" : "border-ink/25 bg-white text-transparent hover:border-gold"}`}
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition cursor-pointer ${p.paid ? "border-sage-deep bg-sage-deep text-cream" : "border-ink/25 bg-lit text-transparent hover:border-gold"}`}
                           >
                             <Check size={13} strokeWidth={3.5} />
                           </button>

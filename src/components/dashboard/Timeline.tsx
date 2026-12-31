@@ -16,7 +16,7 @@ function Step({ task, handle, children }: { task: Task; handle: string; children
   const controls = useDragControls();
   return (
     <Reorder.Item value={task} dragListener={false} dragControls={controls} style={{ touchAction: "auto" }} className="pl-row group flex items-center gap-2 bg-[var(--pl-card)] px-2 py-3 sm:gap-3 sm:px-5">
-      <span title={handle} onPointerDown={(e) => controls.start(e)} style={{ touchAction: "none" }} className="flex h-10 w-7 shrink-0 cursor-grab items-center justify-center text-[rgb(28_26_23/.3)] transition group-hover:text-[var(--pl-ink-2)] active:cursor-grabbing sm:w-5" aria-hidden="true"><GripVertical size={15} /></span>
+      <span title={handle} onPointerDown={(e) => controls.start(e)} style={{ touchAction: "none" }} className="flex h-10 w-7 shrink-0 cursor-grab items-center justify-center text-tint/30 transition group-hover:text-[var(--pl-ink-2)] active:cursor-grabbing sm:w-5" aria-hidden="true"><GripVertical size={15} /></span>
       {children}
     </Reorder.Item>
   );
@@ -97,8 +97,8 @@ export default function Timeline() {
         <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">
           {tr("tl.sub", { done: stats.tasksDone, n: stats.tasksTotal })}{nextUp && <> · {tr("tl.next")} <span className="text-[var(--pl-ink)]">{nextUp.title}</span>, {tr("tl.by", { date: fmtDateShort(nextUp.due!) })}</>}
         </p>
-        <div className="mt-4 flex h-[3px] max-w-md overflow-hidden rounded-full bg-[rgb(28_26_23/.1)]" aria-hidden="true">
-          <motion.span initial={{ width: 0 }} animate={{ width: `${stats.progressPct}%` }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="bg-[var(--pl-bronze)]" />
+        <div className="mt-4 flex h-[3px] max-w-md overflow-hidden rounded-full bg-tint/10" aria-hidden="true">
+          <motion.span initial={{ width: 0 }} animate={{ width: `${stats.progressPct}%` }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="bg-bronze" />
         </div>
       </header>
 
@@ -112,18 +112,18 @@ export default function Timeline() {
             <button
               onClick={() => togglePhase(phase.id)}
               aria-expanded={openNow}
-              className="flex w-full items-center gap-4 px-6 py-5 text-left transition hover:bg-[rgb(28_26_23/.025)] cursor-pointer"
+              className="flex w-full items-center gap-4 px-6 py-5 text-left transition hover:bg-tint/[2.5%] cursor-pointer"
             >
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline gap-x-3">
                   <span className="font-display text-[26px] leading-none">{tr(`tl.${phase.id}`)}</span>
-                  {phase.id === now && <span className="text-[13px] text-[var(--pl-bronze)]">{tr("tl.here")}</span>}
+                  {phase.id === now && <span className="text-[13px] text-bronze">{tr("tl.here")}</span>}
                 </span>
                 <span className="mt-1 block font-accent text-[16px] italic text-[var(--pl-ink-2)]">{tr(`tl.${phase.id}.hint`)}, {byWhen(phase.id)}</span>
               </span>
               <span className="hidden items-center gap-3 sm:flex">
-                <span className="flex h-[3px] w-24 overflow-hidden rounded-full bg-[rgb(28_26_23/.1)]" aria-hidden="true">
-                  <span className="bg-[var(--pl-bronze)]" style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
+                <span className="flex h-[3px] w-24 overflow-hidden rounded-full bg-tint/10" aria-hidden="true">
+                  <span className="bg-bronze" style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} />
                 </span>
                 <span className="w-14 text-right text-[13.5px] tabular-nums text-[var(--pl-ink-2)]">{done} {tr("pl.of")} {tasks.length}</span>
               </span>
@@ -145,7 +145,7 @@ export default function Timeline() {
                             <span className={`pl-ring${t.done ? " is-done" : ""}`} aria-hidden="true" />
                           </button>
                           <button onClick={() => setEditing({ ...t })} aria-label={tr("tl.edit", { task: t.title })} className="min-w-0 flex-1 text-left cursor-pointer">
-                            <span className={`block text-[15px] ${t.done ? "text-[var(--pl-ink-2)] line-through decoration-[rgb(28_26_23/.3)]" : ""}`}>{t.title}</span>
+                            <span className={`block text-[15px] ${t.done ? "text-[var(--pl-ink-2)] line-through decoration-tint/30" : ""}`}>{t.title}</span>
                             <span className="block text-[12.5px] text-[var(--pl-ink-2)]">
                                 {t.due && tr("tl.by", { date: fmtDateShort(t.due) })}
                                 <span className="sm:hidden">{t.due ? " · " : ""}{t.assignee === "A" ? names.A : t.assignee === "T" ? names.B : tr("pl.together")}</span>
@@ -154,13 +154,13 @@ export default function Timeline() {
                           <button
                             onClick={() => toggleWeek(t)} aria-pressed={!!t.week}
                             aria-label={tr(t.week ? "tl.weekOff" : "tl.weekOn", { task: t.title })}
-                            className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] transition sm:px-3 cursor-pointer ${t.week ? "bg-[var(--pl-onyx)] text-[var(--pl-ivory)]" : "text-[var(--pl-ink-2)] hover:bg-[rgb(28_26_23/.06)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"}`}
+                            className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] transition sm:px-3 cursor-pointer ${t.week ? "bg-act text-on-act" : "text-[var(--pl-ink-2)] hover:bg-tint/6 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"}`}
                           >
                             <CalendarCheck size={15} strokeWidth={1.6} className="sm:hidden" aria-hidden="true" />
                             <span className="hidden sm:inline">{tr("tl.week")}</span>
                           </button>
                           <span className="pl-who hidden w-20 text-right sm:block">{t.assignee === "A" ? names.A : t.assignee === "T" ? names.B : tr("pl.together")}</span>
-                          <button onClick={() => removeTask(t.id)} aria-label={tr("tl.delete", { task: t.title })} className="hidden rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
+                          <button onClick={() => removeTask(t.id)} aria-label={tr("tl.delete", { task: t.title })} className="hidden rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-no-dot/12 hover:text-no sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
                             <Trash2 size={15} strokeWidth={1.6} />
                           </button>
                         </Step>
@@ -178,7 +178,7 @@ export default function Timeline() {
                         onKeyDown={(e) => e.key === "Enter" && addTask(phase.id)}
                         placeholder={tr("tl.add.ph")}
                         aria-label={tr("tl.add.label", { stage: tr(`tl.${phase.id}`) })}
-                        className="h-10 min-w-[180px] flex-1 rounded-[2px] border border-[var(--pl-line)] bg-transparent px-3 text-[14.5px] outline-none placeholder:text-[rgb(28_26_23/.42)] focus-visible:border-[var(--pl-bronze)]"
+                        className="h-10 min-w-[180px] flex-1 rounded-[2px] border border-[var(--pl-line)] bg-transparent px-3 text-[14.5px] outline-none placeholder:text-tint/42 focus-visible:border-bronze"
                       />
                       <select
                         value={draft.assignee} aria-label={tr("tl.who")}
@@ -194,7 +194,7 @@ export default function Timeline() {
                         onChange={(e) => setDrafts((prev) => ({ ...prev, [phase.id]: { ...draft, due: e.target.value } }))}
                         className="h-10 rounded-[2px] border border-[var(--pl-line)] bg-transparent px-2 text-[13.5px] text-[var(--pl-ink-2)] cursor-pointer"
                       />
-                      <button onClick={() => addTask(phase.id)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[13.5px] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
+                      <button onClick={() => addTask(phase.id)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] bg-act px-4 text-[13.5px] text-on-act transition hover:bg-act-2 cursor-pointer">
                         <Plus size={15} strokeWidth={1.8} /> {tr("pl.add")}
                       </button>
                     </div>
@@ -228,7 +228,7 @@ export default function Timeline() {
                 </select>
               </Field>
             </div>
-            <button onClick={() => { removeTask(editing.id); setEditing(null); }} className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14px] text-[#a53d28] underline underline-offset-4 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {tr("tl.remove")}</button>
+            <button onClick={() => { removeTask(editing.id); setEditing(null); }} className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14px] text-no underline underline-offset-4 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {tr("tl.remove")}</button>
             <div className="mt-5 flex justify-end gap-3">
               <button onClick={() => setEditing(null)} className={btn.ghost}>{tr("pl.cancel")}</button>
               <button onClick={saveTask} className={btn.ink}>{tr("gu.save")}</button>

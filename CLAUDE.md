@@ -126,6 +126,11 @@ As of 2026-12-28:
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
+- **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
+  `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
+  `theme.test.tsx` checks, and measures contrast. See the end of DESIGN.md. The light planner was compared dot by dot, before and after. Fixed on the way: "Let's set the date" had a button with no fill and a cut-off
+  currency line. The cookie policy lists the saved choice (one new line: show the lawyer). Not checked on a real phone or in Safari.
+
 - **2026-12-31 (Windows, night): the plan to the launch is `docs/LAUNCH-PLAN.md`** (the owner's list: help for customers, cookies and privacy, emails, loading screen, 404,
   dark mode, last fixes, marketing with agents; what to buy; how many people the site takes). Domain around 8 January. The cookie note is a bar across a computer's screen and says nothing about tracking.
   Stripe prices make themselves at the first checkout: nobody types them in.

@@ -68,7 +68,7 @@ export default function Registry() {
       </header>
 
       {db.registry.length === 0 ? (
-        <div className="rounded-[3px] border border-dashed border-[rgb(28_26_23/.2)] px-8 py-14 text-center">
+        <div className="rounded-[3px] border border-dashed border-tint/20 px-8 py-14 text-center">
           <p className="font-display text-[24px]">{t("rg.none")}</p>
           <p className="mx-auto mt-2 max-w-sm text-[15px] text-[var(--pl-ink-2)]">{t("rg.none.body")}</p>
           <button onClick={() => openForm()} className="pl-quiet mt-6"><Plus size={14} strokeWidth={1.8} /> {t("rg.addFirst")}</button>
@@ -82,7 +82,7 @@ export default function Registry() {
                   onClick={() => toggle(r.id)}
                   aria-pressed={r.purchased}
                   aria-label={r.purchased ? t("rg.unmark", { name: r.name }) : t("rg.markGiven", { name: r.name })}
-                  className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:bg-[rgb(28_26_23/.05)] cursor-pointer"
+                  className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition hover:bg-tint/5 cursor-pointer"
                 >
                   <span className={`pl-ring${r.purchased ? " is-done" : ""}`} aria-hidden="true" />
                 </button>
@@ -95,14 +95,14 @@ export default function Registry() {
                 </button>
                 {isWeb(r.url) && (
                   <a href={r.url} target="_blank" rel="noreferrer" aria-label={t("rg.open", { name: r.name, store: r.store })}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] text-[var(--pl-bronze)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[var(--pl-ink)]">
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] text-bronze transition hover:bg-tint/5 hover:text-[var(--pl-ink)]">
                     <ExternalLink size={14} strokeWidth={1.6} /><span className="hidden sm:inline">{t("rg.shop")}</span>
                   </a>
                 )}
                 <button
                   onClick={() => remove(r)}
                   aria-label={t("rg.remove", { name: r.name })}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.05)] hover:text-[#a53d28] cursor-pointer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/5 hover:text-no cursor-pointer"
                 >
                   <X size={15} strokeWidth={1.6} />
                 </button>

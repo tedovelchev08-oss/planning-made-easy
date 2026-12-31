@@ -108,6 +108,7 @@ const text: Record<string, string> = {
   "pl.account.notSignedIn": "Not signed in", "pl.account.signInToSync": "Sign in to sync your plan", "pl.account.demo": "demo couple session",
   "pl.invite.title": "Invite your partner",
   "pl.invite.email": "Partner email address", "pl.invite.ph": "their@email.com", "pl.invite.send": "Invite",
+  "pl.look": "Appearance", "pl.look.light": "Light", "pl.look.dark": "Dark", "pl.look.auto": "Same as this device",
   "pl.export": "Export my data", "pl.delete": "Delete my account",
   "pl.del.title": "Delete your account", "pl.del.warn": "This can't be undone. Your account is deleted straight away.",
   "pl.del.ownerLead": "If you created this wedding",

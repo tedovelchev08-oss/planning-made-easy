@@ -88,9 +88,9 @@ export function ImportDesignsModal({ open, onClose }: { open: boolean; onClose: 
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); void importFiles(e.dataTransfer.files); }}
-          className={`mt-6 flex w-full cursor-pointer flex-col items-center gap-2.5 rounded-[3px] border border-dashed px-6 py-10 text-center transition ${dragOver ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.14)]" : "border-[rgb(28_26_23/.25)] hover:border-[var(--pl-bronze)]"}`}
+          className={`mt-6 flex w-full cursor-pointer flex-col items-center gap-2.5 rounded-[3px] border border-dashed px-6 py-10 text-center transition ${dragOver ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.14)]" : "border-tint/25 hover:border-bronze"}`}
         >
-          <UploadCloud size={22} strokeWidth={1.4} className="text-[var(--pl-bronze)]" aria-hidden="true" />
+          <UploadCloud size={22} strokeWidth={1.4} className="text-bronze" aria-hidden="true" />
           <span className="text-[15px]">{busy ? t("inv.i.reading") : dragOver ? t("inv.i.letGo") : t("inv.i.drop")}</span>
           <span className="text-[12.5px] text-[var(--pl-ink-2)]">{t("inv.i.types")}</span>
         </button>

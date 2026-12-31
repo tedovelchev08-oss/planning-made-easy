@@ -1,20 +1,8 @@
 /* The planner in the Twofold world ("Silk desk"): an onyx rail with the
    black silk and the two rings at its foot, pages on beige paper, finished
-   tasks closing into two linked rings. Pages move into it one by one; the
-   tokens below are what they share. They sit on :root as well, so a dialog
-   (portalled to <body>) can use the same controls. */
+   tasks closing into two linked rings. Its colours are in src/theme.css, light
+   and dark; no colour is written by hand in the planner (theme.test.ts). */
 
-:root, .pl {
-  --pl-onyx: #0f0e0d;
-  --pl-paper: #ece3d1;
-  --pl-card: #f6f0e4;
-  --pl-line: rgb(28 26 23 / .12);
-  --pl-ink: #1c1a17;
-  --pl-ink-2: rgb(28 26 23 / .78);
-  --pl-gold: #c9a86a;
-  --pl-bronze: #7a5c28;
-  --pl-ivory: #ede3cf;
-}
 .pl {
   background: var(--pl-paper);
   color: var(--pl-ink);
@@ -59,7 +47,7 @@
 .pl-card {
   background: var(--pl-card);
   border-radius: 3px;
-  box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 18px 40px -30px rgb(60 40 15 / .55);
+  box-shadow: var(--pl-card-shadow);
 }
 .pl-card-h {
   display: flex;
@@ -83,7 +71,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1.4px solid rgb(28 26 23 / .35);
+  border: 1.4px solid var(--pl-ring);
   transition: left .45s cubic-bezier(.16, 1, .3, 1), opacity .3s, border-color .3s;
 }
 .pl-ring::after { opacity: 0; }
@@ -91,7 +79,7 @@
 .pl-ring.is-done::after { left: 8px; opacity: 1; border-color: var(--pl-bronze); }
 button:hover > .pl-ring:not(.is-done)::before { border-color: var(--pl-bronze); }
 
-.pl-meter { display: flex; height: 3px; margin-top: 10px; overflow: hidden; border-radius: 2px; background: rgb(28 26 23 / .1); }
+.pl-meter { display: flex; height: 3px; margin-top: 10px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--color-tint) 10%, transparent); }
 .pl-meter > * { height: 100%; }
 
 .pl-who { font: italic 400 16px/1 var(--font-accent); color: var(--pl-bronze); white-space: nowrap; }
@@ -117,11 +105,11 @@ button:hover > .pl-ring:not(.is-done)::before { border-color: var(--pl-bronze); 
 .pl-act {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 40px; padding: 0 16px; border-radius: 2px;
-  background: var(--pl-onyx); color: var(--pl-ivory);
+  background: var(--color-act); color: var(--color-on-act);
   font: 500 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
   transition: background-color .2s; cursor: pointer;
 }
-.pl-act:hover { background: #2a2622; }
+.pl-act:hover { background: var(--color-act-2); }
 .pl-act:disabled { opacity: .4; cursor: not-allowed; }
 /* everything else */
 .pl-quiet {
@@ -130,20 +118,20 @@ button:hover > .pl-ring:not(.is-done)::before { border-color: var(--pl-bronze); 
   background: var(--pl-card); border: 1px solid var(--pl-line); color: var(--pl-ink);
   font-size: 13.5px; transition: border-color .2s; cursor: pointer;
 }
-.pl-quiet:hover { border-color: rgb(28 26 23 / .3); }
+.pl-quiet:hover { border-color: color-mix(in srgb, var(--color-tint) 30%, transparent); }
 .pl-quiet:disabled { opacity: .45; cursor: not-allowed; }
 .pl-link { color: var(--pl-bronze); font-size: 13.5px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .pl-link:hover { color: var(--pl-ink); }
 /* a choice of two or three: card track, onyx pill when chosen */
 .pl-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 9999px; background: var(--pl-card); box-shadow: 0 0 0 1px var(--pl-line); }
 .pl-seg > button { height: 36px; padding: 0 16px; border-radius: 9999px; font-size: 13.5px; color: var(--pl-ink); transition: background-color .2s, color .2s; cursor: pointer; }
-.pl-seg > button:hover { background: rgb(28 26 23 / .05); }
-.pl-seg > button[aria-selected="true"], .pl-seg > button[aria-pressed="true"] { background: var(--pl-onyx); color: var(--pl-ivory); }
+.pl-seg > button:hover { background: color-mix(in srgb, var(--color-tint) 5%, transparent); }
+.pl-seg > button[aria-selected="true"], .pl-seg > button[aria-pressed="true"] { background: var(--color-act); color: var(--color-on-act); }
 /* on / off */
-.pl-switch { position: relative; flex: none; width: 40px; height: 22px; border-radius: 9999px; background: rgb(28 26 23 / .18); transition: background-color .25s; }
-.pl-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--pl-card); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
-[aria-checked="true"] > .pl-switch, [aria-pressed="true"] > .pl-switch, .pl-switch.is-on { background: var(--pl-onyx); }
-[aria-checked="true"] > .pl-switch::after, [aria-pressed="true"] > .pl-switch::after, .pl-switch.is-on::after { transform: translateX(18px); background: var(--pl-gold); }
+.pl-switch { position: relative; flex: none; width: 40px; height: 22px; border-radius: 9999px; background: color-mix(in srgb, var(--color-tint) 18%, transparent); transition: background-color .25s; }
+.pl-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--pl-knob); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+[aria-checked="true"] > .pl-switch, [aria-pressed="true"] > .pl-switch, .pl-switch.is-on { background: var(--color-act); }
+[aria-checked="true"] > .pl-switch::after, [aria-pressed="true"] > .pl-switch::after, .pl-switch.is-on::after { transform: translateX(18px); background: var(--pl-knob-on); }
 .pl-act:focus-visible, .pl-quiet:focus-visible, .pl-link:focus-visible, .pl-seg > button:focus-visible { outline: 2px solid var(--pl-bronze); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pl-switch, .pl-switch::after { transition: none; } }
 /* the switch on onyx (the share card) */
@@ -174,7 +162,7 @@ button:hover > .pl-ring:not(.is-done)::before { border-color: var(--pl-bronze); 
    sheet (from the right on a laptop, from the bottom on a phone). */
 .pl-stage { position: relative; }
 .pl-stage-floor {
-  background: rgb(28 26 23 / .045);
+  background: color-mix(in srgb, var(--color-tint) 4.5%, transparent);
   border: 1px solid var(--pl-line);
   border-radius: 6px;
   padding: clamp(12px, 2.4vw, 32px) clamp(8px, 2.4vw, 32px) 96px;
@@ -322,7 +310,7 @@ textarea.pl-guide-input { resize: vertical; min-height: 110px; }
   color: var(--pl-ink); background: var(--pl-card); border: 1px solid var(--pl-line);
   cursor: pointer;
 }
-.pl-sheet-close:hover { border-color: rgb(28 26 23 / .3); }
+.pl-sheet-close:hover { border-color: color-mix(in srgb, var(--color-tint) 30%, transparent); }
 .pl-sheet-close:focus-visible { outline: 2px solid var(--pl-bronze); outline-offset: 2px; }
 /* on a phone the bar is wider than the screen: Share comes first, the screen sizes
    (it is a phone already) go, and the far end fades to say there is more */
