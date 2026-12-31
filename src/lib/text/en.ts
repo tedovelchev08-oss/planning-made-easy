@@ -497,8 +497,8 @@ const text: Record<string, string> = {
   // ---------------- the cookie note, and the link past the menu ----------------
   "ui.skip": "Skip to content",
   "cn.label": "About cookies",
-  "cn.lead": "No tracking here.",
-  "cn.body": "Twofold doesn't use cookies. It only keeps what it needs on your device, like your sign-in and your planner, so it works.",
+  "cn.lead": "Twofold doesn't use cookies.",
+  "cn.body": "It keeps a few things on your device, like your sign-in and your planner, so it works.",
   "cn.policy": "Cookie policy",
   "cn.ok": "Got it",
 
@@ -573,8 +573,8 @@ const text: Record<string, string> = {
   "ld.notes.label": "What you can count on",
   "ld.notes.payB": "One payment, if you upgrade at all.",
   "ld.notes.pay": "No subscription, nothing to cancel.",
-  "ld.notes.trackB": "No tracking.",
-  "ld.notes.track": "No cookies, no ads, no selling your guest list.",
+  "ld.notes.trackB": "No ads.",
+  "ld.notes.track": "No cookies, and we never sell your guest list.",
   "ld.notes.yoursB": "Yours to take.",
   "ld.notes.yours": "Export everything, or delete it all, whenever you like.",
   "ld.price.a": "Start free.",
