@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Compass, Eye, Image as ImageIcon, LayoutTemplate, Lock, MessageCircle, Monitor, Music, Palette, Share2, Smartphone, Sparkles, Tablet, Trash2, Type, UploadCloud, X } from "lucide-react";
-import { TEMPLATE_CATS, Template, seedTemplates } from "../../lib/data";
+import { Check, Compass, Eye, Image as ImageIcon, LayoutTemplate, Lock, MessageCircle, Monitor, Music, Palette, Share2, Smartphone, Sparkles, Tablet, Trash2, Type, X } from "lucide-react";
+import { seedTemplates } from "../../lib/data";
 import { IMAGES } from "../../lib/images";
 import { useApp } from "../../lib/store";
 import { usePrefersReducedMotion } from "../../lib/hooks";
-import { FEATURES, PLANS, can, designOnPlan, type Feature } from "../../lib/plans";
+import { FEATURES, PLANS, can, type Feature } from "../../lib/plans";
 import { deleteDesign, deletePhoto, isUploadedPhoto } from "../../lib/api";
 import { PhotoUpload } from "./PhotoUpload";
 import { Lining, Panel } from "./Panel";
@@ -15,8 +15,8 @@ import { gatePlanName, sendGate } from "../../lib/sendGate";
 import { GuideField, GuideSwitch, InviteGuide, guideSeen, markGuideSeen, type GuideStep } from "./InviteGuide";
 import { playChime } from "../../lib/sound";
 import { DesignFrame, Field, PlanTag, inputCls } from "../ui";
-import { designPath, designsFor, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
-import { StudioDetails, StudioGallery, openStudioPreview, writePreview } from "./StudioDesigns";
+import { FREE_STUDIO, designPath, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
+import { StudioDetails, openStudioPreview, writePreview } from "./StudioDesigns";
 import { useT } from "../../lib/i18n";
 import type { GuestQuestions } from "../../../api/_lib/guestDetails";
 import { GuestInfo } from "./GuestInfo";
@@ -24,6 +24,7 @@ import { InviteArt, resolveColors, type InviteEdit } from "./InviteArt";
 import { LivePreview } from "./LivePreview";
 import { ShareCard } from "./ShareCard";
 import { LuxeStudio } from "./LuxeStudio";
+import { DesignWall } from "./DesignWall";
 import { ImportDesignsModal } from "./ImportDesigns";
 
 /* ------------------------------ palette & font presets ------------------------------ */
@@ -53,7 +54,6 @@ export default function Invitations() {
   const { db, patch, toast, openUpgrade, mode, weddingId } = useApp();
   /** t names a template here, so translation is tr */
   const { t: tr } = useT();
-  const [cat, setCat] = useState<string>("all");
   const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [live, setLive] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -74,8 +74,6 @@ export default function Invitations() {
   const luxeUnlocked = can(db.plan, "premiumDesigns");
   // every design can be tried, moving, with the couple's own details; guests see it once it's on their plan
   const animated = isLuxeTemplate;
-  /** a design that isn't on this plan yet: it can be tried, not sent */
-  const designLocked = (t: Template) => !designOnPlan(db.plan, t);
   /** what's on the invitation that the plan doesn't send yet (a design, own colours or photo) */
   const gate = sendGate(db);
   const gateWhat = gate ? (gate.design ? tr("inv.gate.design", { name: gate.design }) : tr("inv.gate.look")) : "";
@@ -84,17 +82,8 @@ export default function Invitations() {
   /** a change only paid plans make: applies it, or explains the upgrade */
   const setPaid = (feature: Feature, p: Partial<typeof cfg>) => (can(db.plan, feature) ? setCfg(p) : openUpgrade(feature));
 
-  const templates = useMemo(() => seedTemplates.filter((t) => cat === "all" || t.cat === cat), [cat]);
-
-  const choose = (t: Template) => {
-    // an uploaded photo is kept across designs (its file would otherwise be orphaned)
-    const own = isUploadedPhoto(cfg.photo) ? cfg.photo : null;
-    setCfg({ templateId: t.id, colors: null, fontSerif: null, photo: t.photo ? cfg.photo ?? t.photo : own });
-    toast(tr("inv.toast.design", { name: t.name }), designLocked(t) ? tr("inv.toast.tryIt", { plan: t.luxe ? PLANS.luxe.name : PLANS.celebration.name }) : tr("inv.toast.clickWords"));
-  };
-
-
   const [sheet, setSheet] = useState<string | null>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
 
   /* a studio design on the stage is edited on the design itself: luma-bridge.js
      posts each change here, from this page's own frame only */
@@ -345,22 +334,9 @@ export default function Invitations() {
               </div>
             </Panel>
   ) : null;
-  const designsBody = (
-      <section aria-label={tr("inv.designs.aria")} className="space-y-5 pt-2">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-[32px] leading-none">{tr("inv.designs")}</h2>
-            <p className="mt-2 text-[14px] text-[var(--pl-ink-2)]">{tr("inv.designs.count", { n: seedTemplates.length + designsFor(cfg.templateId).length + db.customTemplates.length })}</p>
-          </div>
-          <button onClick={() => (can(db.plan, "customDesigns") ? setImportOpen(true) : openUpgrade("customDesigns"))} className="pl-quiet">
-            <UploadCloud size={14} strokeWidth={1.6} /> {tr("inv.useOwn")}
-          </button>
-        </div>
-
-        <StudioGallery cfg={cfg} setCfg={setCfg} />
-
-        {db.customTemplates.length > 0 && (
-          <div>
+  /** the designs the couple brought, on the wall */
+  const ownBody = db.customTemplates.length > 0 && (
+          <div className="mt-6">
             <h3 className="font-display text-[22px] leading-none">{tr("inv.ownDesigns")}</h3>
             <p className="mt-1.5 text-[13px] text-[var(--pl-ink-2)]">{tr(can(db.plan, "customDesigns") ? "inv.ownDesigns.part" : "inv.ownDesigns.partLocked", { plan: PLANS[FEATURES.customDesigns.plan].name })}</p>
             <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:px-0">
@@ -402,7 +378,7 @@ export default function Invitations() {
                       onClick={() => {
                         const remaining = db.customTemplates.filter((x) => x.id !== c.id);
                         if (mode === "cloud" && weddingId) void deleteDesign(weddingId, c.dataUrl).catch(() => {});
-                        patch({ customTemplates: remaining, invitation: cfg.templateId === c.id ? { ...cfg, templateId: seedTemplates[0].id } : cfg });
+                        patch({ customTemplates: remaining, invitation: cfg.templateId === c.id ? { ...cfg, templateId: FREE_STUDIO } : cfg });
                         toast(tr("inv.removed", { name: c.name }), undefined, "info");
                       }}
                       aria-label={tr("inv.remove", { name: c.name })}
@@ -415,61 +391,9 @@ export default function Invitations() {
               })}
             </div>
           </div>
-        )}
-
-        <div>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h3 className="font-display text-[22px] leading-none">{tr("inv.classic")}</h3>
-          </div>
-          <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={tr("inv.showDesigns")}>
-            {["all", ...TEMPLATE_CATS].map((c) => (
-              <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
-                className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] capitalize transition cursor-pointer ${cat === c ? "bg-act text-on-act" : "border border-[var(--pl-line)] bg-[var(--pl-card)] hover:border-tint/30"}`}>
-                {tr(`inv.cat.${c}`)}
-              </button>
-            ))}
-          </div>
-
-          <div className="no-scrollbar -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 xl:grid-cols-6">
-            {templates.map((t) => {
-              const c = resolveColors(t, null);
-              const active = t.id === cfg.templateId;
-              const locked = designLocked(t);
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => choose(t)}
-                  aria-pressed={active}
-                  className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition sm:w-auto cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-tint/30"}`}
-                >
-                  <div className="aspect-[4/5] w-full overflow-hidden" style={{ background: c.bg, color: c.ink }}>
-                    {t.photo ? (
-                      <img src={t.photo} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
-                    ) : (
-                      <div className="flex h-full flex-col items-center justify-center gap-1.5 p-4 text-center">
-                        <span className="h-6 w-10 rounded-t-full border-t-2" style={{ borderColor: c.accent }} aria-hidden="true" />
-                        <span className="text-lg leading-tight" style={{ fontFamily: t.serif ? "'Playfair Display', serif" : "'Nunito Sans', sans-serif", fontWeight: t.serif ? 600 : 800 }}>M <em style={{ color: c.accent }}>&</em> T</span>
-                        <span className="text-[0.5rem] uppercase tracking-[0.3em]" style={{ color: c.accent }}>{tr("inv.card.saveDate")}</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                    <span className="truncate text-[13px]">{t.name}</span>
-                    {active ? (
-                      <Check size={13} strokeWidth={2} className="shrink-0 text-bronze" aria-label={tr("inv.chosen")} />
-                    ) : locked ? (
-                      <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-bronze">{t.luxe ? PLANS.luxe.name : PLANS.celebration.name}</span>
-                    ) : null}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-  );
+        );
   const tools = [
-    { id: "design", label: tr("inv.tool.design"), icon: LayoutTemplate, body: designsBody },
+    { id: "design", label: tr("inv.tool.design"), icon: LayoutTemplate, body: "wall" /* opens DesignWall, not a sheet */ },
     { id: "words", label: studio ? tr("inv.tool.details") : tr("inv.wording"), icon: Type, body: wordingBody },
     { id: "colours", label: tr("inv.tool.colours"), icon: Palette, body: coloursBody },
     { id: "photo", label: tr("inv.photo"), icon: ImageIcon, body: photoBody },
@@ -568,8 +492,12 @@ export default function Invitations() {
       </section>
 
       <AnimatePresence>
-        {sheet && (
-          <Sheet key={sheet} wide={sheet === "design"} label={sheet === "share" ? tr("inv.share") : tools.find((t) => t.id === sheet)?.label ?? ""} onClose={() => setSheet(null)} reduced={reduced}>
+        {sheet === "design" && (
+          <DesignWall key="design" cfg={cfg} setCfg={setCfg} onClose={closeSheet} reduced={reduced} own={ownBody}
+            onOwn={() => (can(db.plan, "customDesigns") ? setImportOpen(true) : openUpgrade("customDesigns"))} />
+        )}
+        {sheet && sheet !== "design" && (
+          <Sheet key={sheet} label={sheet === "share" ? tr("inv.share") : tools.find((t) => t.id === sheet)?.label ?? ""} onClose={closeSheet} reduced={reduced}>
             {sheet === "share" ? <ShareCard /> : tools.find((t) => t.id === sheet)?.body}
           </Sheet>
         )}
@@ -583,9 +511,9 @@ export default function Invitations() {
 
 /* ------------------------------ a sheet beside the stage ------------------------------ */
 
-/** a tool's settings: a panel from the right on a laptop, from the bottom on a phone; "wide" spans the screen */
-function Sheet({ wide, label, onClose, reduced, children }: {
-  wide?: boolean; label: string; onClose: () => void; reduced: boolean; children: React.ReactNode;
+/** a tool's settings: a panel from the right on a laptop, from the bottom on a phone */
+function Sheet({ label, onClose, reduced, children }: {
+  label: string; onClose: () => void; reduced: boolean; children: React.ReactNode;
 }) {
   const { t } = useT();
   const panel = useRef<HTMLDivElement>(null);
@@ -601,10 +529,10 @@ function Sheet({ wide, label, onClose, reduced, children }: {
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
       <motion.div
         ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label}
-        className={`pl-sheet ${wide ? "pl-sheet-wide" : ""}`}
-        initial={reduced ? { opacity: 0 } : wide ? { y: 40, opacity: 0 } : { x: 40, opacity: 0 }}
-        animate={{ x: 0, y: 0, opacity: 1 }}
-        exit={reduced ? { opacity: 0 } : wide ? { y: 40, opacity: 0 } : { x: 40, opacity: 0 }}
+        className="pl-sheet"
+        initial={reduced ? { opacity: 0 } : { x: 40, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={reduced ? { opacity: 0 } : { x: 40, opacity: 0 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
         <button type="button" onClick={onClose} aria-label={t("inv.closeX", { name: label })} className="pl-sheet-close"><X size={16} strokeWidth={1.6} /></button>

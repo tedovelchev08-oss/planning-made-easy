@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import React, { useState } from "react";
 import type { Db, InvitationConfig } from "../../lib/store";
 import { invitationToRow } from "../../lib/api";
@@ -16,7 +16,8 @@ vi.mock("../../lib/store", async () => ({
 vi.mock("../../lib/sound", () => ({ playChime: vi.fn() }));
 
 const { emptyDb } = await import("../../lib/store");
-const { StudioDetails, StudioGallery, previewData, openStudioPreview } = await import("./StudioDesigns");
+const { StudioDetails, previewData, openStudioPreview } = await import("./StudioDesigns");
+const { DesignWall } = await import("./DesignWall");
 const { STUDIO_DESIGNS } = await import("../../../api/_lib/studioDesigns");
 const celestial = STUDIO_DESIGNS[0];
 
@@ -38,48 +39,84 @@ let latest: InvitationConfig;
 
 beforeEach(() => { app.openUpgrade.mockClear(); app.toast.mockClear(); localStorage.clear(); });
 
-describe("StudioGallery", () => {
-  it("on Luxe, choosing Celestial selects it and drops any template's stock photo", () => {
-    app.db = makeDb("luxe", { photo: "/photos/stock.jpg" });
-    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
-    fireEvent.click(screen.getByRole("button", { name: /Celestial/ }));
+describe("DesignWall", () => {
+  const onClose = vi.fn();
+  const mount = (plan: Db["plan"], invitation: Partial<InvitationConfig> = {}) => {
+    onClose.mockClear();
+    app.db = makeDb(plan, invitation);
+    render(<Harness initial={app.db.invitation}>{(cfg, set) => <DesignWall cfg={cfg} setCfg={set} onClose={onClose} onOwn={vi.fn()} own={null} reduced />}</Harness>);
+  };
+  const pictures = () => document.querySelectorAll("[data-id]");
+  const open = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+  const use = () => fireEvent.click(screen.getByRole("button", { name: "Make it our invitation" }));
+
+  it("a picture opens the showroom, and only its button chooses: the stock photo goes", () => {
+    mount("luxe", { photo: "/photos/stock.jpg" });
+    open(/^Celestial/);
+    expect(latest.templateId).toBe("studio:red-thread");
+    use();
     expect(latest.templateId).toBe("studio:celestial");
     expect(latest.photo).toBeNull();
-    expect(screen.getByRole("button", { name: /Celestial/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("keeps a photo the couple uploaded", () => {
     const own = "https://abc.supabase.co/storage/v1/object/public/media/w1/photos/p.jpg";
-    app.db = makeDb("luxe", { photo: own });
-    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
-    fireEvent.click(screen.getByRole("button", { name: /Celestial/ }));
+    mount("luxe", { photo: own });
+    open(/^Celestial/); use();
     expect(latest.photo).toBe(own);
   });
 
   it("on a smaller plan, it can still be tried, and says when guests will see it", () => {
-    app.db = makeDb("celebration");
-    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
-    expect(screen.getByRole("button", { name: /Celestial/ }).textContent).toContain("Luxe");
-    fireEvent.click(screen.getByRole("button", { name: /Celestial/ }));
+    mount("celebration");
+    expect(screen.getByRole("button", { name: /^Celestial/ }).textContent).toContain("Luxe");
+    expect(screen.getByRole("button", { name: /The Red Thread/ }).textContent).toContain("Free");
+    open(/^Celestial/);
+    expect(screen.getByText("Free to try. Guests see it once you're on Luxe.")).toBeTruthy();
+    use();
     expect(latest.templateId).toBe("studio:celestial");
     expect(app.openUpgrade).not.toHaveBeenCalled();
     expect(app.toast).toHaveBeenCalledWith("Design: Celestial", expect.stringContaining("once you're on Luxe"));
   });
 
-  it("no longer offers the retired designs", () => {
-    app.db = makeDb("luxe");
-    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
-    expect(screen.queryByRole("button", { name: /The Glasshouse|Plaster/ })).toBeNull();
-    expect(screen.getAllByRole("button")).toHaveLength(STUDIO_DESIGNS.filter((d) => !d.retired).length);
+  it("shows every design on offer, no retired or classic one, and sorts them by mood", () => {
+    mount("luxe");
+    expect(pictures()).toHaveLength(STUDIO_DESIGNS.filter((d) => !d.retired).length);
+    expect(screen.queryByText(/no longer offered/)).toBeNull();
+    open(/^By the sea/);
+    expect(pictures()).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: /^Celestial/ })).toBeNull();
   });
 
-  it("keeps The Glasshouse for a couple who already chose it, also while they try another", () => {
-    app.db = makeDb("luxe", { templateId: "studio:glasshouse" });
-    render(<Harness initial={app.db.invitation}>{(cfg, set) => <StudioGallery cfg={cfg} setCfg={set} />}</Harness>);
-    expect(screen.getByRole("button", { name: /The Glasshouse/ }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: /Celestial/ }));
-    fireEvent.click(screen.getByRole("button", { name: /The Glasshouse/ }));
-    expect(latest.templateId).toBe("studio:glasshouse");
+  it("keeps The Glasshouse for a couple who already chose it", () => {
+    mount("luxe", { templateId: "studio:glasshouse" });
+    expect(screen.getByRole("button", { name: /The Glasshouse/ }).getAttribute("aria-current")).toBe("true");
+  });
+
+  it("keeps a classic design for the couple who has one, colours and all, also after they tried another", () => {
+    const colors = { bg: "#ffffff", ink: "#111111", accent: "#c98a9a" };
+    mount("celebration", { templateId: "tp2", colors });
+    open(/^The Tide/); use();
+    expect(latest).toMatchObject({ templateId: "studio:tide", colors: null });
+    fireEvent.click(screen.getByText(/no longer offered/));
+    expect(latest).toMatchObject({ templateId: "tp2", colors });
+  });
+
+  it("Escape goes back to the wall first, then leaves; the design on the planner's stage is left alone", () => {
+    vi.useFakeTimers();
+    localStorage.setItem("luma.designPreview", "mine");
+    mount("luxe");
+    open(/^Celestial/);
+    act(() => { vi.advanceTimersByTime(400); });
+    vi.useRealTimers();
+    expect(localStorage.getItem("luma.designPreview")).toBe("mine");
+    expect(JSON.parse(localStorage.getItem("luma.designTry")!)).toMatchObject({ design: "celestial", invitation: { partner1: "Ana" } });
+    expect(document.querySelector("iframe")!.getAttribute("src")).toContain("/designs/celestial/index.html?preview=1&try=1");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute("data-id")).toBe("celestial");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalled();
   });
 });
 

@@ -47,10 +47,11 @@ describe("studio designs: the catalogue", () => {
     expect(planAllows("essential", deco)).toBe(false);
   });
 
-  it("The Red Thread is part of Celebration, with its two tracks and its own opening lines", () => {
+  it("The Red Thread is on every plan, the free one too, with its two tracks and its own opening lines", () => {
     const rt = studioDesignOf("studio:red-thread")!;
     expect(planAllows("celebration", rt)).toBe(true);
-    expect(planAllows("essential", rt)).toBe(false);
+    expect(planAllows("essential", rt)).toBe(true);
+    expect(planAllows(null, rt)).toBe(true);
     const d = toInvitationData({ slug: "a", names: "A & B", date: "2027-06-12T14:00:00Z", invitation: { template_id: "studio:red-thread", design_data: { musicTrack: "clairdelune" } } }, rt);
     expect(d.music).toEqual({ enabled: true, track: "clairdelune" });
     expect(d.heroQuote).toMatch(/^An old story says a red thread/);
@@ -264,11 +265,29 @@ describe("api/invitation", () => {
     expect((await call({ token: TOKEN })).statusCode).toBe(404);
   });
 
-  it("is 409 when the wedding uses a Twofold design, or its plan doesn't include this one", async () => {
+  it("is 409 when the wedding uses a Twofold design, or another design than the page that asks", async () => {
     supabase({ get_public_wedding: { ...wedding({ invitation: { template_id: "tp3" } }), live: true } });
     expect((await call({ slug: "ana-boris" })).body).toEqual({ status: "other-design" });
     supabase({ get_public_wedding: { ...wedding({ plan: "celebration" }), live: true } });
-    expect((await call({ slug: "ana-boris" })).statusCode).toBe(409);
+    expect((await call({ slug: "ana-boris", design: "celestial" })).statusCode).toBe(409);
+    supabase({ get_public_wedding: { ...wedding({}), live: true } });
+    expect((await call({ slug: "ana-boris", design: "celestial" })).statusCode).toBe(200);
+  });
+
+  it("on the free plan guests get The Red Thread, without what the couple hasn't paid for", async () => {
+    const photo = "https://x/p.jpg";
+    supabase({ get_public_wedding: { ...wedding({
+      plan: "essential",
+      invitation: { template_id: "studio:celestial", photo, collect_rsvp: true, music: { track: "upload", url: "https://x/song.mp3" },
+        design_data: { story1: "We met", gallery: [{ photo, caption: "" }], photos: { venue: photo }, questions: { drinks: true }, schedule: [{ time: "16:00", title: "Vows", photo }] } },
+    } as never), live: true } });
+    const r = await call({ slug: "ana-boris", design: "red-thread" });
+    expect(r.statusCode).toBe(200);
+    const said = JSON.stringify(r.body);
+    expect(said).toContain("We met");
+    expect(said).toContain("Vows");
+    expect(said).not.toContain("https://x/");
+    expect((r.body as { invitation: object }).invitation).toMatchObject({ notes: false, questions: null });
   });
 
   it("rejects bad links and other methods without calling Supabase", async () => {

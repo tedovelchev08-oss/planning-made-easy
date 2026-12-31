@@ -131,6 +131,12 @@ As of 2026-12-28:
   `chateau_walk.py -- <room>-tall <out> front p1296 s20`: the seven rooms before the ballroom, 2,204 pictures, one stop a room (`STOPS`, `legs()`), ending where `film` begins.
   The ballroom film looked soft on a phone: it was 810 across and a phone shows about 1,400. Films are now `p1296 s20` (`layers-film-tall-p1296`, `layers-front-tall-p1296`; `join tall <out> front p1296`).
   One Blender at a time at this size: two are no faster and fill the memory. If the run stopped, start the same commands again; finished pictures are skipped.
+- **2026-12-31 (Windows, last): the invitation's design page is a wall and a showroom** (owner's choice of three). `DesignWall.tsx`: every design as a picture under five moods (`src/lib/designMoods.ts`), a tap
+  opens it live over the whole screen with the couple's own names; it has its own preview copy (`?preview=1&try=1`, `luma.designTry`), so the planner's stage is left alone. **The 24 classic designs are no longer offered**;
+  a couple who has one keeps it (`seedTemplates` and `tp13` stay for them). **The Red Thread is free** (`FREE_STUDIO`, plan "essential") and every new wedding starts on it; the demo shows Art Deco. Guests of a couple trying
+  a design their plan lacks get The Red Thread (`guestDesign`), without photos, own song, questions or the note field on the free plan (`asSent`). A design's page says which one it is (`&design=`); a mismatch sends the guest to `/invite`.
+  A new design also needs `wall-<id>.webp` in `public/landing` (480x800, the top of `inv-`) and a place in `designMoods.ts`. Bridge v=39.
+
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
   `theme.test.tsx` checks, and measures contrast. See the end of DESIGN.md. The light planner was compared dot by dot, before and after. Fixed on the way: "Let's set the date" had a button with no fill and a cut-off

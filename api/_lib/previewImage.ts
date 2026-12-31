@@ -9,7 +9,7 @@
  * design's own artwork in public/og/bg. Both are fetched from the site itself.
  */
 import { longDate, langOf } from "../invite-page";
-import { planAllows, studioDesignOf } from "./studioDesigns";
+import { guestDesign } from "./studioDesigns";
 
 type Face = { file: string; weight: 300 | 400 | 500; style: "normal" | "italic" };
 /** font name -> its faces. Every face has a latin file and, where the design has one, a latin-ext file. */
@@ -133,8 +133,7 @@ const RANK: Record<string, number> = { essential: 0, celebration: 1, luxe: 2 };
 export function lookFor(templateId: string | null | undefined, plan: string | null | undefined): Look {
   const rank = RANK[plan ?? "essential"] ?? 0;
   const id = templateId ?? FREE;
-  const studio = studioDesignOf(id);
-  if (id.startsWith("studio:")) return studio && STUDIO_LOOKS[studio.id] && planAllows(plan, studio) ? STUDIO_LOOKS[studio.id] : classicLook(FREE);
+  if (id.startsWith("studio:")) return STUDIO_LOOKS[guestDesign(id, plan)?.id ?? ""] ?? classicLook(FREE);
   const c = CLASSIC[id];
   if (!c) return classicLook(FREE);
   const onPlan = c[4] ? rank >= RANK.luxe : id === FREE || rank >= RANK.celebration;

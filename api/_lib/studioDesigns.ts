@@ -12,7 +12,8 @@
 
 import { goodToKnowOf, questionsOf, type GoodToKnow, type GuestQuestions } from "./guestDetails";
 
-export type StudioPlan = "celebration" | "luxe";
+/** "essential" is the free plan: one design is on it (FREE_STUDIO) */
+export type StudioPlan = "essential" | "celebration" | "luxe";
 
 export interface StudioDesign {
   /** stored as invitation_config.template_id = "studio:<id>" */
@@ -83,7 +84,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
     },
   },
   {
-    id: "red-thread", name: "The Red Thread", plan: "celebration", motif: "frame",
+    id: "red-thread", name: "The Red Thread", plan: "essential", motif: "frame",
     blurb: "A red thread draws itself down the page and ties the two of you together",
     placeholder: { from: "#F6EFE1", to: "#E3D7BF", ink: "#9E2B3A" },
     tracks: [
@@ -514,6 +515,32 @@ const RANK: Record<string, number> = { essential: 0, celebration: 1, luxe: 2 };
 /** whether a wedding on `plan` may show `design` to its guests */
 export const planAllows = (plan: string | null | undefined, design: StudioDesign) => (RANK[plan ?? "essential"] ?? 0) >= RANK[design.plan];
 
+/** the design every plan includes (owner, 2026-12-31), and the one a new wedding starts on */
+export const FREE_STUDIO = `${STUDIO_PREFIX}red-thread`;
+
+/**
+ * The studio design guests get: the couple's, or the free one while theirs
+ * isn't on their plan yet. Null for a classic design or their own upload,
+ * which Twofold's own invitation page shows.
+ */
+export function guestDesign(templateId: string | null | undefined, plan: string | null | undefined): StudioDesign | null {
+  const chosen = studioDesignOf(templateId);
+  return !chosen || planAllows(plan, chosen) ? chosen : studioDesignOf(FREE_STUDIO);
+}
+
+/** The wedding as its plan sends it: photos and an uploaded song start on Celebration. The planner's own preview shows everything. */
+export function asSent(w: PublicWedding): PublicWedding {
+  if (w.plan !== "essential" || !w.invitation) return w;
+  const dd = w.invitation.design_data ?? {};
+  return {
+    ...w,
+    invitation: {
+      ...w.invitation, photo: null, music: {},
+      design_data: { ...dd, photos: {}, gallery: [], schedule: (dd.schedule ?? []).map((s) => ({ ...s, photo: undefined })) },
+    },
+  };
+}
+
 /** the page itself, named in full: Vercel's SPA rewrite must never get a say */
 export const designPath = (design: StudioDesign) => `/designs/${design.id}/index.html`;
 
@@ -683,7 +710,9 @@ export function toInvitationData(w: PublicWedding, design: StudioDesign): Record
       given: !!r.purchased,
     })),
     // asked on the reply form and shown under it by luma-bridge.js
-    questions: questionsOf(dd.questions),
+    questions: w.plan === "essential" ? null : questionsOf(dd.questions),
+    // a note with the reply is part of Celebration: luma-bridge.js puts the field away
+    notes: w.plan !== "essential",
     goodToKnow: goodToKnowOf(dd.goodToKnow),
     isGuestView: true,
     // the invitation's language: luma-bridge.js translates the design's own words and dates

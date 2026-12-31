@@ -35,7 +35,7 @@ describe("each design's look", () => {
   it("draws what guests will see: a design the plan lacks shows as the free one", () => {
     const free = lookFor("tp13", "essential");
     expect(lookFor("studio:celestial", "luxe")).toBe(STUDIO_LOOKS.celestial);
-    expect(lookFor("studio:celestial", "celebration")).toEqual(free);
+    expect(lookFor("studio:celestial", "celebration")).toBe(STUDIO_LOOKS["red-thread"]);
     expect(lookFor("studio:tide", "celebration")).toBe(STUDIO_LOOKS.tide);
     expect(lookFor("tp12", "celebration")).toEqual(free); // a Luxe classic
     expect(lookFor("tp2", "essential")).toEqual(free);
