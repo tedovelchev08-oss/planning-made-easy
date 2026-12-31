@@ -1,0 +1,27 @@
+IN BLOOM
+========
+
+Every picture in this design comes from one work:
+
+  Pierre-Joseph Redouté, Choix des plus belles fleurs et de quelques
+  branches des plus beaux fruits, Paris, Panckoucke, 1827-1833.
+  Copy in the Missouri Botanical Garden (Peter H. Raven Library),
+  digitised by the Biodiversity Heritage Library and served by the
+  Internet Archive (mobot31753000795820). Public domain.
+
+wrapper.jpg       the printed pink wrapper of a livraison (the part in
+                  which the plates were sold), its title cleared and the
+                  library's stamp taken out; its own border is kept
+wrapper-in.jpg,
+paper.jpg         the bare paper of that wrapper and of a plate
+orn.png           the scroll and rosette from the wrapper's border
+layers/pink-*     plate 39, Pivoine de la Chine
+layers/red-*      plate 124, Pivoine officinale à fleurs simples
+layers/white-*    plate 22, Pivoine odorante
+                  each plate as its line (the printed proof) and its
+                  colours, separated by Twofold into washes that are
+                  printed in one at a time; the engraved captions cleared
+
+Everything else (the lettering of the couple's words, the sheets'
+movement, the sounds, which are synthesised in the browser) is
+Twofold's own.
