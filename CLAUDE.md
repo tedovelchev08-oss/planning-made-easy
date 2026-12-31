@@ -126,6 +126,13 @@ As of 2026-12-28:
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
+- **2026-12-31 (Windows, later): the seating room grows with the wedding.** `src/lib/floor.ts` owns sizes and places: `roomSize` (the floor at 100%, from what
+  stands on it, the same on every screen, never under 1200x860), `objectIn` (a stage keeps its size as the room grows), `freeSpot`/`newTables` (rows of the couple's own first; never on a
+  table, stage or bar). Places are still saved in % of the floor. `SeatingRoom.tsx` is the window on it: scroll, drag the empty floor (`data-floor`), buttons, two fingers, Ctrl+wheel, "Whole room".
+  Zoom changes the floor's drawn size, never a CSS transform on it, or dropped tables land wrong. Below `FAR` chairs are dots. "19 chairs short · Add 3 tables" sits under the title.
+  The demo has 14 tables (104 guest chairs for 101 coming). Tested to 234 chairs, laptop and phone sizes in Chrome; not on a real phone. After a change here retake `plan-shots.mjs`.
+  **The garden is rendered again** with the veil that ends round on the train; the ballroom film at the same address has it. Never hide the invitation's toolbar while its guide is open (Share must stay in reach).
+
 - **2026-12-31 (Windows): the ballroom as a film, sharper home pictures, the whole planner tried and fixed.**
   **Ballroom:** the owner picked "it carries you" but still saw stutters, so the walk from the ballroom to the fireworks is now one real film with its own
   picture for every 60th of a second (`chateau_walk.py`: `REEL`, `reel()`, `join <shape> <out> film`), played by a swipe, and a reversed copy to go back (13 MB each).

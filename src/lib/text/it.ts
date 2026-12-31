@@ -367,7 +367,7 @@ const text: Record<string, string> = {
   "se.title": "Pianta dei tavoli",
   "se.sub": "{seated} su {total} sistemati · {tables} tavoli", "se.sub.left": "{n} ancora da sistemare",
   "se.view": "Vista", "se.view.room": "Sala", "se.view.tables": "Tavoli", "se.view.board": "Tableau",
-  "se.print": "Stampa per la location", "se.print.short": "Stampa", "se.add": "Aggiungi", "se.close": "Chiudi",
+  "se.print": "Stampa per la location", "se.add": "Aggiungi", "se.close": "Chiudi",
   "se.add.table": "Un tavolo", "se.add.object": "Qualcosa nella sala",
   "se.shape.round": "Tavolo rotondo", "se.shape.rect": "Tavolo lungo", "se.shape.head": "Tavolo d’onore", "se.shape.sweetheart": "Tavolo degli sposi",
   "se.obj.dance": "Pista da ballo", "se.obj.dance.hint": "Dove la serata succede davvero",
@@ -1375,6 +1375,16 @@ const text: Record<string, string> = {
   "tl.f.stage": "Fase",
   "rg.edit": "Modifica {name}",
   "rg.updated": "Regalo aggiornato",
+  "se.zoom": "Zoom",
+  "se.zoom.in": "Più vicino",
+  "se.zoom.out": "Più lontano",
+  "se.zoom.fit": "Tutta la sala",
+  "se.hint.floor": "Trascinate il pavimento per guardarvi intorno.",
+  "se.short": "Mancano {n} sedie",
+  "se.short1": "Manca 1 sedia",
+  "se.short.add": "Aggiungi {n} tavoli",
+  "se.short.add1": "Aggiungi un tavolo",
+  "se.added.n": "{n} tavoli aggiunti",
 };
 
 export default text;

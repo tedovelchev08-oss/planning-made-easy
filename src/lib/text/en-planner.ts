@@ -11,7 +11,7 @@ const text: Record<string, string> = {
   "se.title": "Seating",
   "se.sub": "{seated} of {total} seated · {tables} tables", "se.sub.left": "{n} still to place",
   "se.view": "View", "se.view.room": "Room", "se.view.tables": "Tables", "se.view.board": "Board",
-  "se.print": "Print for the venue", "se.print.short": "Print", "se.add": "Add", "se.close": "Close",
+  "se.print": "Print for the venue", "se.add": "Add", "se.close": "Close",
   "se.add.table": "A table", "se.add.object": "Something in the room",
   "se.shape.round": "Round table", "se.shape.rect": "Long table", "se.shape.head": "Head table", "se.shape.sweetheart": "Sweetheart table",
   "se.obj.dance": "Dance floor", "se.obj.dance.hint": "Where the night actually happens",
@@ -694,6 +694,16 @@ const text: Record<string, string> = {
   "tl.f.stage": "Stage",
   "rg.edit": "Change {name}",
   "rg.updated": "Gift updated",
+  "se.zoom": "Zoom",
+  "se.zoom.in": "Closer",
+  "se.zoom.out": "Further away",
+  "se.zoom.fit": "Whole room",
+  "se.hint.floor": "Drag the floor to look around.",
+  "se.short": "{n} chairs short",
+  "se.short1": "1 chair short",
+  "se.short.add": "Add {n} tables",
+  "se.short.add1": "Add a table",
+  "se.added.n": "{n} tables added",
 };
 
 export default text;

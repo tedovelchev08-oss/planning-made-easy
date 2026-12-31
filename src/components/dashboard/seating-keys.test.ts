@@ -54,14 +54,15 @@ describe("snapPct", () => {
   });
 });
 
-import { freeSpot, layoutTables, roomLayout } from "./SeatingParts";
-import { seedGuests, seedTables } from "../../lib/data";
+import { layoutTables, roomLayout } from "./SeatingParts";
+import { ROOM, freeSpot, newTables, objectIn, roomSize, tableReach } from "../../lib/floor";
+import { seedGuests, seedTables, seedVenueObjects, type SeatTable } from "../../lib/data";
 
 describe("freeSpot", () => {
   it("never drops a new table on a room object or on another table", () => {
     const stage = { id: "s", kind: "stage" as const, label: "", x: 14, y: 22, w: 24, h: 11 };
     const t1 = { id: "t1", name: "Table 1", shape: "round" as const, capacity: 8, x: 32, y: 22 };
-    const spot = freeSpot({ w: 17, h: 24 }, [t1], [stage]);
+    const spot = freeSpot({ w: 212, h: 212 }, [t1], [stage]);
     expect(spot).not.toEqual({ x: 14, y: 22 });
     expect(spot).not.toEqual({ x: 32, y: 22 });
   });
@@ -70,7 +71,7 @@ describe("freeSpot", () => {
 describe("freeSpot on a full floor", () => {
   it("still avoids sitting exactly on an existing table", () => {
     const tables = Array.from({ length: 25 }, (_, i) => ({ id: `t${i}`, name: `T${i}`, shape: "round" as const, capacity: 8, x: 14 + (i % 5) * 18, y: 22 + Math.floor(i / 5) * 18 }));
-    const spot = freeSpot({ w: 17, h: 24 }, tables, []);
+    const spot = freeSpot({ w: 212, h: 212 }, tables, []);
     expect(tables.some((t) => t.x === spot.x && t.y === spot.y)).toBe(false);
   });
 });
@@ -133,5 +134,50 @@ describe("a table just put down", () => {
     const { at } = roomLayout(boxes, { w: 900, h: 500 }, 1, 0.62, "a");
     const again = roomLayout((sc) => boxes(sc).map((b) => ({ ...b, ...at.get(b.id)! })), { w: 900, h: 500 }, 1, 0.62);
     for (const id of ["a", "b"]) expect(again.at.get(id)!.x).toBeCloseTo(at.get(id)!.x, 5);
+  });
+});
+
+describe("a room that grows with the wedding", () => {
+  const name = (n: number) => `Table ${n}`;
+  /** nothing touches: neither tables with their chairs, nor a table and the stage */
+  const touching = (tables: SeatTable[]) => {
+    const room = roomSize(tables, seedVenueObjects), px = (v: number, of: number) => (v / 100) * of;
+    const bad: string[] = [];
+    tables.forEach((a, i) => {
+      const ra = tableReach(a);
+      for (const b of tables.slice(i + 1)) {
+        const rb = tableReach(b), dx = Math.abs(px(a.x - b.x, room.w)), dy = Math.abs(px(a.y - b.y, room.h));
+        const apart = a.shape === "round" && b.shape === "round" ? Math.hypot(dx, dy) >= ra.hw + rb.hw : dx >= ra.hw + rb.hw || dy >= ra.hh + rb.hh;
+        if (!apart) bad.push(`${a.name} and ${b.name}`);
+      }
+      for (const o of seedVenueObjects) {
+        const s = objectIn(o, room);
+        if (Math.abs(px(a.x - o.x, room.w)) < ra.hw + px(s.w, room.w) / 2 && Math.abs(px(a.y - o.y, room.h)) < ra.hh + px(s.h, room.h) / 2) bad.push(`${a.name} on the ${o.kind}`);
+      }
+    });
+    return bad;
+  };
+
+  it("the demo has a chair for everyone coming, and nothing in it touches", () => {
+    const chairs = seedTables.filter((t) => t.shape !== "sweetheart").reduce((n, t) => n + t.capacity, 0);
+    expect(chairs).toBeGreaterThanOrEqual(seedGuests.filter((g) => g.rsvp === "confirmed").length);
+    expect(touching(seedTables)).toEqual([]);
+  });
+
+  it.each([[5, 1], [30, 1], [20, 10], [40, 40]])("%i more tables, %i at a time, each find a clear place", (count, at) => {
+    let tables = [...seedTables];
+    for (let i = 0; i < count; i += at) {
+      const more = newTables(at, "round", tables, seedVenueObjects, name);
+      expect(touching([...tables, ...more]).filter((x) => more.some((m) => x.startsWith(m.name) || x.endsWith(`and ${m.name}`)))).toEqual([]);
+      tables = [...tables, ...more];
+    }
+  });
+
+  it("is never smaller than the smallest room, and a stage keeps its size as it grows", () => {
+    expect(roomSize([], [])).toEqual(ROOM);
+    const big = roomSize(newTables(40, "round", [], [], name), []);
+    expect(big.w).toBeGreaterThan(ROOM.w * 1.5);
+    const stage = objectIn({ w: 22, h: 10 }, big);
+    expect((stage.w / 100) * big.w).toBeCloseTo(0.22 * ROOM.w);
   });
 });

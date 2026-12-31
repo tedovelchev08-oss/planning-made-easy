@@ -367,7 +367,7 @@ const text: Record<string, string> = {
   "se.title": "Sitzplan",
   "se.sub": "{seated} von {total} platziert · {tables} Tische", "se.sub.left": "noch {n} zu platzieren",
   "se.view": "Ansicht", "se.view.room": "Raum", "se.view.tables": "Tische", "se.view.board": "Tafel",
-  "se.print": "Für die Location drucken", "se.print.short": "Drucken", "se.add": "Hinzufügen", "se.close": "Schließen",
+  "se.print": "Für die Location drucken", "se.add": "Hinzufügen", "se.close": "Schließen",
   "se.add.table": "Ein Tisch", "se.add.object": "Etwas im Raum",
   "se.shape.round": "Runder Tisch", "se.shape.rect": "Langer Tisch", "se.shape.head": "Ehrentisch", "se.shape.sweetheart": "Brautpaartisch",
   "se.obj.dance": "Tanzfläche", "se.obj.dance.hint": "Wo der Abend wirklich stattfindet",
@@ -1375,6 +1375,16 @@ const text: Record<string, string> = {
   "tl.f.stage": "Phase",
   "rg.edit": "{name} ändern",
   "rg.updated": "Geschenk aktualisiert",
+  "se.zoom": "Zoom",
+  "se.zoom.in": "Näher",
+  "se.zoom.out": "Weiter weg",
+  "se.zoom.fit": "Ganzer Raum",
+  "se.hint.floor": "Ziehen Sie den Boden, um sich umzusehen.",
+  "se.short": "Es fehlen {n} Stühle",
+  "se.short1": "Es fehlt 1 Stuhl",
+  "se.short.add": "{n} Tische hinzufügen",
+  "se.short.add1": "Einen Tisch hinzufügen",
+  "se.added.n": "{n} Tische hinzugefügt",
 };
 
 export default text;

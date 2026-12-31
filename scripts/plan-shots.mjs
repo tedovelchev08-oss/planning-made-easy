@@ -41,6 +41,8 @@ async function shoot(lang, phone) {
   for (const p of PAGES) {
     await link(p).evaluate((a) => a.click());
     await page.waitForTimeout(1800);
+    // one step back in the seating room, so several tables are in the picture
+    if (p === "seating" && !phone) { await page.locator("main button:has(svg.lucide-minus)").first().evaluate((b) => b.click()); await page.waitForTimeout(400); }
     const shot = (await page.screenshot({ type: "png" })).toString("base64");
     // a phone also has its status bar, and the line you swipe up from
     const data = await page.evaluate(async ([src, phone]) => {
