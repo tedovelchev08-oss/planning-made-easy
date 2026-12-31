@@ -60,10 +60,39 @@
       html[data-theme="dark"] body {
         background-color: #0d0c0b;
       }
+
+      /* The loading screen: the name, its two O's filling with gold, then the diamond shines.
+         Nothing shows for the first half second, so a fast page never flashes it.
+         Started and ended by src/lib/loading.ts; guests never see it, and it is black before the black home page (theme.js marks both). */
+      @property --gold { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+      .tfl { display: none; }
+      .tfl.on { display: grid; place-items: center; position: fixed; inset: 0; z-index: 9999; pointer-events: none; color: #0f0e0d; opacity: 0; animation: tfl-in .3s .5s ease-out forwards; }
+      .tfl.on::before { content: ""; position: absolute; inset: 0; background: #f7f2e8; }
+      html[data-theme="dark"] .tfl, html[data-night] .tfl { color: #ede3cf; }
+      html[data-theme="dark"] .tfl::before, html[data-night] .tfl::before, html[data-night]:has(#boot.on), html[data-night]:has(#boot.on) body { background: #0d0c0b; }
+      html[data-guest] #boot { display: none; }
+      .tfl-logo { position: relative; width: min(74vw, 540px); aspect-ratio: 6005 / 935; animation: tfl-gold 1s .55s cubic-bezier(.5, 0, .3, 1) forwards, tfl-wait 9s 1.55s ease-out forwards; }
+      .tfl-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .tfl-logo img { position: absolute; left: 29.466%; top: .23%; width: 16.205%; height: auto; -webkit-mask: conic-gradient(from 0deg at 50% 54.14%, #000 var(--gold), transparent 0); mask: conic-gradient(from 0deg at 50% 54.14%, #000 var(--gold), transparent 0); }
+      .tfl-logo img + img { left: 58.474%; top: 1.95%; width: 15.709%; }
+      .tfl-logo .tfl-star { left: 31.9%; right: auto; top: -26%; bottom: auto; width: 11.6%; height: auto; overflow: visible; opacity: 0; fill: #fffefa; filter: drop-shadow(0 0 3px #c48c32) drop-shadow(0 0 10px #ffdf9a); }
+      .tfl.end { opacity: 1; animation: tfl-out .35s .55s ease-in-out forwards; }
+      .tfl.end .tfl-logo { --gold: 360deg; animation: none; transition: --gold .2s ease-out; }
+      .tfl.end .tfl-star { animation: tfl-shine .6s .12s ease-out; }
+      @keyframes tfl-in { to { opacity: 1; } }
+      @keyframes tfl-out { to { opacity: 0; } }
+      @keyframes tfl-gold { from { --gold: 0deg; } to { --gold: 318deg; } }
+      @keyframes tfl-wait { from { --gold: 318deg; } to { --gold: 350deg; } }
+      @keyframes tfl-shine { 0% { opacity: 0; transform: scale(.35) rotate(-18deg); } 40% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(.4) rotate(18deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .tfl-logo { --gold: 360deg; animation: none; }
+        .tfl.end .tfl-star { animation: none; }
+      }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" class="tfl on" aria-hidden="true"><div class="tfl-logo"><svg viewBox="-56 -179 6005 935" fill="currentColor"><path d="M286 700H203V10H30V0H460V10H286ZM1539.0 0Q1558.0 19 1558.0 49Q1558.0 74 1547.0 100L1311.0 700L1300.0 705L1168.0 286L1005.0 700L994.0 705L772.0 0H857.0L1036.0 592L1163.0 270L1078.0 0H1163.0L1342.0 592L1535.0 100Q1546.0 75 1546.0 48.0Q1546.0 21 1531.0 6ZM3280.0 0V10H2965.0V330H3257.0V340H2965.0V700H2882.0V0ZM4989.0 700H4609.0V0H4692.0V690H4989.0ZM5421.0 1Q5465.0 -1 5507.5 -1.0Q5550.0 -1 5597.5 8.0Q5645.0 17 5691.5 41.5Q5738.0 66 5770.5 104.5Q5803.0 143 5823.0 206.0Q5843.0 269 5843.0 359.0Q5843.0 449 5813.5 520.5Q5784.0 592 5733.0 630Q5634.0 704 5494.0 704Q5445.0 704 5391.0 700H5341.0V1ZM5424.0 692Q5445.0 694 5477.0 694.0Q5509.0 694 5525.0 693.0Q5541.0 692 5569.0 684.5Q5597.0 677 5621.0 664.0Q5645.0 651 5671.5 625.5Q5698.0 600 5717.0 565Q5760.0 483 5760.0 351Q5760.0 257 5737.0 188.5Q5714.0 120 5684.5 87.0Q5655.0 54 5613.0 34.5Q5571.0 15 5546.0 12.0Q5521.0 9 5488.0 9.0Q5455.0 9 5424.0 12Z" /></svg><img src="/brand/ring-hers.webp" alt="" width="280" height="280" /><img src="/brand/ring-his.webp" alt="" width="280" height="280" /><svg class="tfl-star" viewBox="-50 -50 100 100"><path d="M0-50Q1.6-1.6 50 0 1.6 1.6 0 50-1.6 1.6-50 0-1.6-1.6 0-50Z" /><path d="M0-20Q1.5-1.5 20 0 1.5 1.5 0 20-1.5 1.5-20 0-1.5-1.5 0-20Z" transform="rotate(45)" /></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
