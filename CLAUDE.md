@@ -126,6 +126,10 @@ As of 2026-12-28:
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
+- **2026-12-31 (Windows, night): the plan to the launch is `docs/LAUNCH-PLAN.md`** (the owner's list: help for customers, cookies and privacy, emails, loading screen, 404,
+  dark mode, last fixes, marketing with agents; what to buy; how many people the site takes). Domain around 8 January. The cookie note is a bar across a computer's screen and says nothing about tracking.
+  Stripe prices make themselves at the first checkout: nobody types them in.
+
 - **2026-12-31 (Windows, later): the seating room grows with the wedding.** `src/lib/floor.ts` owns sizes and places: `roomSize` (the floor at 100%, from what
   stands on it, the same on every screen, never under 1200x860), `objectIn` (a stage keeps its size as the room grows), `freeSpot`/`newTables` (rows of the couple's own first; never on a
   table, stage or bar). Places are still saved in % of the floor. `SeatingRoom.tsx` is the window on it: scroll, drag the empty floor (`data-floor`), buttons, two fingers, Ctrl+wheel, "Whole room".

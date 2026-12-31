@@ -84,6 +84,8 @@
 
 /* ---------- the worlds: one invitation over the whole screen ---------- */
 .tf-worlds { position: relative; height: clamp(620px, 100svh, 960px); overflow: hidden; background: #0f0e0d; touch-action: pan-y; isolation: isolate; }
+/* the cookie note is a bar across the foot of a computer's screen: leave it its room */
+@media (min-width: 1024px) { .tf-worlds { height: clamp(560px, calc(100svh - var(--notice-h, 0px)), 960px); } }
 /* it starts under the bar at the top, which would cover the names */
 .tf-world { position: absolute; inset: 62px 0 96px; }
 .tf-world-pic, .tf-world picture, .tf-world img, .tf-world iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
