@@ -140,6 +140,8 @@ As of 2026-12-28:
 - **2026-12-31 (Windows, last): the 404 page is an empty place at a set table** (owner's choice of three; on a phone the buttons stand on the card, in the middle). `NotFound.tsx` + `not-found.css`: `--sw`/`--sh` are the
   picture's drawn size, so the card's words and buttons stay on the card at any size. Pictures `public/images/empty-place-*.webp`, from Dinner on the Shore's renders. **The three loading screens shown (rings, knot, castle
   doors) were turned down: build none of them.**
+  Three new ones are pictured, moving, in daylight (`art/blender/home/loading.py`, output `renders\loading`): the logo's own rings spin and settle as its two O's, two glasses
+  fill and touch, a cake builds itself. **Wait for the owner's choice.**
 
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
