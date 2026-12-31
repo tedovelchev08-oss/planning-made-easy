@@ -246,8 +246,8 @@ button:hover > .pl-ring:not(.is-done)::before { border-color: var(--pl-bronze); 
   .pl-guide {
     position: fixed;
     left: 8px; right: 8px;
-    /* it takes the floating bar's place, so a whole question fits above the keyboard */
-    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    /* above the floating bar, which stays in reach (Share is on it) while the walk-through is open */
+    bottom: calc(5.75rem + 80px + env(safe-area-inset-bottom, 0px));
     z-index: 40;
     max-height: 56vh;
     overflow-y: auto;
@@ -257,7 +257,6 @@ button:hover > .pl-ring:not(.is-done)::before { border-color: var(--pl-bronze); 
   .pl-guide h2 { font-size: 24px; }
   /* Next is always in sight, however long the question */
   .pl-guide > div:last-child { position: sticky; bottom: -18px; margin: 0 -16px -18px; padding: 10px 16px 16px; background: var(--pl-onyx); }
-  .pl-bar-wrap.is-guiding { display: none; }
   .pl-guide-layout.is-on .pl-stage-floor { padding-bottom: 54vh; }
 }
 .pl-guide-tick { flex: 1; height: 3px; border-radius: 2px; background: rgb(237 227 207 / .2); transition: background-color .3s; }
