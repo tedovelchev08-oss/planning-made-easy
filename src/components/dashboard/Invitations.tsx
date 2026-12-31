@@ -155,6 +155,9 @@ export default function Invitations() {
     const target = isStudio ? floor : firstHere;
     if (target && keys.length) {
       const narrow = window.innerWidth < 1024;
+      // already in full view under the top bar: leave the page where it is
+      const at = (target as HTMLElement).getBoundingClientRect();
+      if (!narrow && at.top > 72 && at.bottom < window.innerHeight - 90) return;
       (target as HTMLElement).scrollIntoView({ block: narrow || isStudio ? "start" : "center", behavior: smooth && !reduced ? "smooth" : "auto" });
     }
   }, [reduced]);
@@ -541,9 +544,10 @@ export default function Invitations() {
                 <t.icon size={15} strokeWidth={1.6} aria-hidden="true" /> {t.label}
               </button>
             ))}
-            <span className="pl-bar-sep" aria-hidden="true" />
-            {([["desktop", Monitor], ["tablet", Tablet], ["mobile", Smartphone]] as const).map(([d, Icon]) => (
-              <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} aria-label={tr(`inv.size.${d}`)} className="pl-bar-icon">
+            {/* beside the walk-through there is no room for the sizes, and Share must stay in sight */}
+            {!(guiding && guidable) && <span className="pl-bar-sep pl-bar-size" aria-hidden="true" />}
+            {!(guiding && guidable) && ([["desktop", Monitor], ["tablet", Tablet], ["mobile", Smartphone]] as const).map(([d, Icon]) => (
+              <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} aria-label={tr(`inv.size.${d}`)} className="pl-bar-icon pl-bar-size">
                 <Icon size={15} strokeWidth={1.6} />
               </button>
             ))}

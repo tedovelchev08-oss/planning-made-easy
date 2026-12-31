@@ -10,11 +10,11 @@
 
 <!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
 <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-<link rel="stylesheet" href="stone.css?v=8">
-<link rel="stylesheet" href="page.css?v=3">
+<link rel="stylesheet" href="stone.css?v=10">
+<link rel="stylesheet" href="page.css?v=5">
 <!-- Luma: the couple's own words and photographs, and the page held back
      until they are in -->
-<link rel="stylesheet" href="luma-ins.css?v=3">
+<link rel="stylesheet" href="luma-ins.css?v=4">
 <style>
   html.luma-loading { background: #ddded9; }
   html.luma-loading body { visibility: hidden; }
@@ -27,12 +27,12 @@
 </head>
 <body>
 
-<!-- THE SLAB. A photograph of real white marble, cropped and graded
-     at file level. Fixed, so the whole page happens on one stone. -->
+<!-- THE SLAB. White marble rendered in Blender, and the shadow of a
+     laurel in the sun. Fixed, so the whole page happens on one stone. -->
 <div class="slab" aria-hidden="true">
-  <img src="assets/stone.jpg" alt="">
-  <div class="rake"></div>
+  <picture><source media="(min-aspect-ratio: 1/1)" srcset="assets/slab-wide.webp"><img src="assets/slab-tall.webp" alt=""></picture>
   <div class="fall"></div>
+  <div class="leaves"><img src="assets/shade.webp" alt=""></div>
 </div>
 
 <!-- ============================================================
@@ -63,9 +63,6 @@
 
     <p class="below cut"></p>
 
-    <!-- the marble's own veining, carried over the letters, so the
-         stone runs through the inscription rather than stopping at it -->
-    <span class="vein" aria-hidden="true"><img src="assets/stone.jpg" alt=""></span>
   </div>
 
 </section>
@@ -83,6 +80,7 @@
       <img class="couple" alt="The two of you" hidden>
     </figure>
     <div class="words" data-reveal>
+      <div class="relief" data-relief="olive" aria-hidden="true"></div>
       <p class="eyebrow">How it started</p>
       <h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline"></h2>
       <p class="body" id="storyP1" data-edit="story1"></p>
@@ -99,6 +97,7 @@
 <section class="sec tight" id="us">
   <div class="wrap">
     <div class="tablet" data-tablet>
+      <div class="wreath" aria-hidden="true"><img src="assets/wreath.webp" alt="" width="1050" height="1050" loading="lazy"><p class="mark" id="mark"></p></div>
       <div class="pair">
         <p class="who cut" id="whoOne" data-follow="partner1"></p>
         <p class="join">and</p>
@@ -108,6 +107,8 @@
     </div>
   </div>
 </section>
+
+<div class="garland" aria-hidden="true"><img src="assets/garland.webp" alt="" width="1700" height="479" loading="lazy"></div>
 
 <!-- ============================================================
      03 — THE DAY
@@ -119,7 +120,9 @@
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">The day itself</p>
+      <div class="relief" data-relief="birds" aria-hidden="true"></div>
       <h2 id="dayTitle"></h2>
+      <p class="roman cut" id="roman" aria-hidden="true" hidden></p>
     </div>
     <dl class="facts off-l" data-reveal></dl>
     <p class="links off-l">
@@ -145,6 +148,7 @@
     <div class="hours off-r" id="tlItems" data-hours>
       <span class="channel" aria-hidden="true"></span>
     </div>
+    <div class="relief" data-relief="garland" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -186,6 +190,7 @@
   <div class="wrap">
     <div class="head r">
       <p class="eyebrow">Reply</p>
+      <div class="relief" data-relief="rings" aria-hidden="true"></div>
       <h2>Have your name cut with ours</h2>
     </div>
 
@@ -248,6 +253,8 @@
   </div>
 </section>
 
+<div class="garland low" aria-hidden="true"><img src="assets/garland.webp" alt="" width="1700" height="479" loading="lazy"></div>
+
 <footer>
   <span id="footNames"></span>
   <span data-tf-place></span>
@@ -256,7 +263,9 @@
 
 <p class="hint" id="hint">Tap to bring the light</p>
 
-<script src="../_shared/luma-bridge.js?v=28"></script>
-<script src="luma-ins.js?v=3"></script>
+<script src="../_shared/luma-bridge.js?v=37"></script>
+<script src="../_shared/carve.js?v=4"></script>
+<script src="../_shared/motifs.js?v=2"></script>
+<script src="luma-ins.js?v=5"></script>
 </body>
 </html>

@@ -1,13 +1,10 @@
-ART DECO — the photographs
-==========================
+ART DECO: the doors, the hall and the brass
+===========================================
 
-sunburst.jpg  the brass sunburst the opening gates are made of, and the
-              panel behind the names
-marble.jpg    Nero Marquina marble: the order of the day and the close
-gilt.jpg      gold leaf on black lacquer: the rules and the medallion
+doors-tall.mp4, doors-wide.mp4   the opening: two brass lift doors and the stepped hall behind them
+shut-*.webp, hall-*.webp         the films' first and last pictures
+marble.webp, rule.webp, medal.webp   black marble, a brass moulding, a brass medallion
 
-All generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
-plan's commercial licence, from Twofold's own art direction) and graded at
-file level: no third-party artwork, no people, owned by Twofold. (The earlier
-palm illustration by rawpixel.com / Freepik is no longer used, so its
-credit is no longer shown.)
+All modelled and rendered in Blender by Twofold (art/blender/invitations/deco_doors.py and
+deco_parts.py). Plaster001 and Marble016 are scans from ambientCG and the studio light is from
+Poly Haven, all CC0. Owned by Twofold.

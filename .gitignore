@@ -18,3 +18,6 @@ founder/
 
 # ad recordings: raw screencast frames and work-in-progress encodes (finished clips live in marketing/recordings/clips/)
 marketing/recordings/out/
+
+# Python bytecode (Blender scripts)
+__pycache__/

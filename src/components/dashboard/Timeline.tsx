@@ -1,10 +1,26 @@
 import { useState } from "react";
-import { AnimatePresence, motion, Reorder } from "framer-motion";
+import { AnimatePresence, motion, Reorder, useDragControls } from "framer-motion";
 import { CalendarCheck, ChevronDown, GripVertical, Plus, Trash2 } from "lucide-react";
 import { Assignee, PHASES, PhaseId, Task, fmtDate, fmtDateShort } from "../../lib/data";
 import { useApp, useStats } from "../../lib/store";
 import { playChime } from "../../lib/sound";
 import { useT } from "../../lib/i18n";
+import { putBack } from "../../lib/storeData";
+import { Field, Modal, btn, inputCls, selectCls } from "../ui";
+
+/**
+ * One step, moved by its handle only. The whole row used to drag, which on a
+ * phone meant a finger on the list moved a step instead of scrolling the page.
+ */
+function Step({ task, handle, children }: { task: Task; handle: string; children: React.ReactNode }) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item value={task} dragListener={false} dragControls={controls} style={{ touchAction: "auto" }} className="pl-row group flex items-center gap-2 bg-[var(--pl-card)] px-2 py-3 sm:gap-3 sm:px-5">
+      <span title={handle} onPointerDown={(e) => controls.start(e)} style={{ touchAction: "none" }} className="flex h-10 w-7 shrink-0 cursor-grab items-center justify-center text-[rgb(28_26_23/.3)] transition group-hover:text-[var(--pl-ink-2)] active:cursor-grabbing sm:w-5" aria-hidden="true"><GripVertical size={15} /></span>
+      {children}
+    </Reorder.Item>
+  );
+}
 
 export default function Timeline() {
   const { db, setDb, toast } = useApp();
@@ -13,7 +29,8 @@ export default function Timeline() {
   // the stage you're in opens by itself; the rest wait folded
   const now: PhaseId = stats.days > 365 ? "p12" : stats.days > 270 ? "p9" : stats.days > 180 ? "p6" : stats.days > 90 ? "p3" : stats.days > 7 ? "p1" : stats.days > 0 ? "fw" : "wd";
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [drafts, setDrafts] = useState<Record<string, { title: string; assignee: Assignee }>>({});
+  const [drafts, setDrafts] = useState<Record<string, { title: string; assignee: Assignee; due?: string }>>({});
+  const [editing, setEditing] = useState<Task | null>(null);
 
   const byPhase = (p: PhaseId) => db.tasks.filter((t) => t.phase === p);
 
@@ -34,8 +51,18 @@ export default function Timeline() {
   };
 
   const removeTask = (id: string) => {
+    const before = db.tasks;
     setDb((d) => ({ ...d, tasks: d.tasks.filter((x) => x.id !== id) }));
-    toast(tr("tl.removed"), undefined, "info");
+    toast(tr("tl.removed"), before.find((x) => x.id === id)?.title, "info", { label: tr("se.undo"), run: () => setDb((d) => ({ ...d, tasks: putBack(d.tasks, before, new Set([id])) })) });
+  };
+
+  const saveTask = () => {
+    if (!editing?.title.trim()) return;
+    const next = { ...editing, title: editing.title.trim(), due: editing.due || undefined };
+    setDb((d) => ({ ...d, tasks: d.tasks.map((x) => (x.id === next.id ? next : x)) }));
+    setOpen((o) => ({ ...o, [next.phase]: true }));
+    toast(tr("tl.updated"));
+    setEditing(null);
   };
 
   const addTask = (phase: PhaseId) => {
@@ -43,7 +70,7 @@ export default function Timeline() {
     if (!d?.title.trim()) return;
     setDb((prev) => ({
       ...prev,
-      tasks: [...prev.tasks, { id: `t-${Date.now()}`, title: d.title.trim(), phase, done: false, assignee: d.assignee } as Task],
+      tasks: [...prev.tasks, { id: `t-${Date.now()}`, title: d.title.trim(), phase, done: false, assignee: d.assignee, ...(d.due ? { due: d.due } : {}) } as Task],
     }));
     setDrafts((prev) => ({ ...prev, [phase]: { title: "", assignee: "B" } }));
     toast(tr("tl.added"));
@@ -113,18 +140,17 @@ export default function Timeline() {
                   <div className="border-t border-[var(--pl-line)]">
                     <Reorder.Group axis="y" values={tasks} onReorder={(next) => reorder(phase.id, next)}>
                       {tasks.map((t) => (
-                        <Reorder.Item key={t.id} value={t} className="pl-row group flex items-center gap-3 bg-[var(--pl-card)] px-4 py-3 sm:px-5">
-                          <span className="hidden cursor-grab text-[rgb(28_26_23/.25)] transition group-hover:text-[var(--pl-ink-2)] active:cursor-grabbing sm:block" aria-hidden="true"><GripVertical size={15} /></span>
+                        <Step key={t.id} task={t} handle={tr("tl.drag")}>
                           <button onClick={() => toggleTask(t.id)} aria-pressed={t.done} aria-label={tr(t.done ? "tl.markUndone" : "tl.markDone", { task: t.title })} className="flex h-10 w-9 shrink-0 items-center justify-center cursor-pointer">
                             <span className={`pl-ring${t.done ? " is-done" : ""}`} aria-hidden="true" />
                           </button>
-                          <span className="min-w-0 flex-1">
+                          <button onClick={() => setEditing({ ...t })} aria-label={tr("tl.edit", { task: t.title })} className="min-w-0 flex-1 text-left cursor-pointer">
                             <span className={`block text-[15px] ${t.done ? "text-[var(--pl-ink-2)] line-through decoration-[rgb(28_26_23/.3)]" : ""}`}>{t.title}</span>
-                                                          <span className="block text-[12.5px] text-[var(--pl-ink-2)]">
+                            <span className="block text-[12.5px] text-[var(--pl-ink-2)]">
                                 {t.due && tr("tl.by", { date: fmtDateShort(t.due) })}
                                 <span className="sm:hidden">{t.due ? " · " : ""}{t.assignee === "A" ? names.A : t.assignee === "T" ? names.B : tr("pl.together")}</span>
                               </span>
-                          </span>
+                          </button>
                           <button
                             onClick={() => toggleWeek(t)} aria-pressed={!!t.week}
                             aria-label={tr(t.week ? "tl.weekOff" : "tl.weekOn", { task: t.title })}
@@ -134,10 +160,10 @@ export default function Timeline() {
                             <span className="hidden sm:inline">{tr("tl.week")}</span>
                           </button>
                           <span className="pl-who hidden w-20 text-right sm:block">{t.assignee === "A" ? names.A : t.assignee === "T" ? names.B : tr("pl.together")}</span>
-                          <button onClick={() => removeTask(t.id)} aria-label={tr("tl.delete", { task: t.title })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
+                          <button onClick={() => removeTask(t.id)} aria-label={tr("tl.delete", { task: t.title })} className="hidden rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] sm:block sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 cursor-pointer">
                             <Trash2 size={15} strokeWidth={1.6} />
                           </button>
-                        </Reorder.Item>
+                        </Step>
                       ))}
                     </Reorder.Group>
 
@@ -163,6 +189,11 @@ export default function Timeline() {
                         <option value="A">{names.A}</option>
                         <option value="T">{names.B}</option>
                       </select>
+                      <input
+                        type="date" value={draft.due ?? ""} aria-label={tr("tl.f.due")}
+                        onChange={(e) => setDrafts((prev) => ({ ...prev, [phase.id]: { ...draft, due: e.target.value } }))}
+                        className="h-10 rounded-[2px] border border-[var(--pl-line)] bg-transparent px-2 text-[13.5px] text-[var(--pl-ink-2)] cursor-pointer"
+                      />
                       <button onClick={() => addTask(phase.id)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] bg-[var(--pl-onyx)] px-4 text-[13.5px] text-[var(--pl-ivory)] transition hover:bg-[#2a2622] cursor-pointer">
                         <Plus size={15} strokeWidth={1.8} /> {tr("pl.add")}
                       </button>
@@ -176,6 +207,35 @@ export default function Timeline() {
       })}
 
       <p className="text-[13px] text-[var(--pl-ink-2)]">{tr("tl.help")}</p>
+
+      <Modal open={!!editing} onClose={() => setEditing(null)} onEnter={saveTask} label={editing ? tr("tl.edit", { task: editing.title }) : ""}>
+        {editing && (
+          <div className="p-7 sm:p-8">
+            <h2 className="pr-8 font-display text-2xl text-ink">{tr("tl.modal")}</h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2"><Field label={tr("tl.f.step")}><input className={inputCls} value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} /></Field></div>
+              <Field label={tr("tl.f.due")}><input type="date" className={inputCls} value={editing.due ?? ""} onChange={(e) => setEditing({ ...editing, due: e.target.value })} /></Field>
+              <Field label={tr("tl.who")}>
+                <select className={`${selectCls} w-full`} value={editing.assignee} onChange={(e) => setEditing({ ...editing, assignee: e.target.value as Assignee })}>
+                  <option value="B">{tr("pl.together")}</option>
+                  <option value="A">{names.A}</option>
+                  <option value="T">{names.B}</option>
+                </select>
+              </Field>
+              <Field label={tr("tl.f.stage")}>
+                <select className={`${selectCls} w-full`} value={editing.phase} onChange={(e) => setEditing({ ...editing, phase: e.target.value as PhaseId })}>
+                  {PHASES.map((p) => <option key={p.id} value={p.id}>{tr(`tl.${p.id}`)}</option>)}
+                </select>
+              </Field>
+            </div>
+            <button onClick={() => { removeTask(editing.id); setEditing(null); }} className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14px] text-[#a53d28] underline underline-offset-4 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {tr("tl.remove")}</button>
+            <div className="mt-5 flex justify-end gap-3">
+              <button onClick={() => setEditing(null)} className={btn.ghost}>{tr("pl.cancel")}</button>
+              <button onClick={saveTask} className={btn.ink}>{tr("gu.save")}</button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

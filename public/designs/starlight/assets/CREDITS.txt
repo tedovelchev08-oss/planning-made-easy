@@ -1,0 +1,12 @@
+STARLIGHT: what the pictures are made of
+========================================
+
+gate-*, start-*, end-*   the flight up the steps, and the stills it begins and ends on
+near-*                  the open gate, from the top step
+leaf                    one leaf of the gate
+step-*, lantern-*       a marble step and its lantern, dark and lit
+cloud-*, stars          clouds and the night sky
+
+All modelled and rendered for Twofold in Blender (art/blender/invitations/gates.py and
+gate_parts.py). The marble is a CC0 scan from ambientCG. The twinkle and the falling stars are drawn
+live by the page. No photograph of anyone, and nothing made by an image generator.

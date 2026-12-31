@@ -475,6 +475,15 @@ describe("luma-bridge", () => {
       expect(know.querySelectorAll("a")).toHaveLength(1);
       expect(Array.from(know.querySelectorAll("h3")).map((h) => h.textContent)).toEqual(["Where to stay", "Getting there"]);
     });
+
+    it("shows the couple's own questions there, unless the design has a place for them", async () => {
+      const faq = [{ question: "Is there parking?", answer: "Yes, by the gate." }, { question: "Unanswered?", answer: "" }];
+      await open({ faq });
+      expect(Array.from(document.querySelectorAll("#tf-know h3, #tf-know p")).map((e) => e.textContent)).toEqual(["Is there parking?", "Yes, by the gate."]);
+      document.body.insertAdjacentHTML("beforeend", '<section id="faq"></section>');
+      w.lumaAfterRender({ ...(await w.lumaBoot), faq });
+      expect(document.getElementById("tf-know")).toBeNull();
+    });
   });
 
   it("a decline sends no plus-one or party size", async () => {
@@ -581,5 +590,52 @@ describe("luma-bridge: never leaves an invitation hidden", () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect(document.documentElement.classList.contains("luma-loading")).toBe(false);
     vi.useRealTimers();
+  });
+});
+
+describe("luma-bridge: a full invitation without photos", () => {
+  const know = { stays: [], travel: "Take the boat.", children: "", gifts: "" };
+  const draw = async (live: Record<string, unknown>, page?: () => void) => {
+    boot(`?token=${TOKEN}`, live);
+    page?.();
+    w.lumaAfterRender(await w.lumaBoot);
+  };
+  const frame = () => {
+    const grid = document.querySelector("#our-story .grid")!;
+    const figure = document.createElement("figure");
+    figure.append(grid.querySelector("img")!);
+    grid.prepend(figure);
+  };
+  const figure = () => document.querySelector("#our-story figure") as HTMLElement;
+
+  it("tells the story without a tile of initials, and with the couple's photo once there is one", async () => {
+    await draw({ story1: "We met." }, frame);
+    expect(figure().style.display).toBe("none");
+    await draw({ story1: "We met.", heroPhoto: "https://x.supabase.co/p.jpg" }, frame);
+    expect(figure().style.display).toBe("");
+  });
+
+  it("finds the reply by its form when the design names the section its own way", async () => {
+    const rename = () => { document.getElementById("rsvp")!.id = "s-rsvp"; };
+    await draw({ goodToKnow: know }, rename);
+    expect(document.getElementById("s-rsvp")!.nextElementSibling!.id).toBe("tf-know");
+    await draw({ rsvpOpen: false }, rename);
+    expect(document.getElementById("s-rsvp")!.style.display).toBe("none");
+  });
+
+  it("never sets its own lines in ink the ground swallows", async () => {
+    const paint = (ground: string, ink: string) => () => {
+      document.body.style.cssText = `background-color:${ground};color:${ink}`;
+      document.getElementById("rsvp")!.style.color = ink;
+      document.body.insertAdjacentHTML("beforeend", '<footer style="color:rgb(250, 246, 238)"></footer>');
+    };
+    const colour = (id: string) => document.getElementById(id)!.style.color;
+    // The Crossing: navy on brown wood
+    await draw({ goodToKnow: know }, paint("rgb(112, 102, 86)", "rgb(20, 48, 79)"));
+    expect(colour("tf-know")).toBe("rgb(244, 240, 232)");
+    // Art Deco: a dark footer's pale type, on the pale page under it
+    await draw({}, paint("rgb(245, 241, 232)", "rgb(23, 19, 15)"));
+    expect(colour("tf-credit")).toBe("rgb(23, 19, 15)");
+    document.body.removeAttribute("style");
   });
 });

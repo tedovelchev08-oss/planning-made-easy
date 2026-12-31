@@ -52,6 +52,7 @@ export interface Toast {
   title: string;
   desc?: string;
   tone: "success" | "info" | "warn";
+  action?: { label: string; run: () => void };
 }
 
 export interface User { name: string; email: string }
@@ -187,4 +188,16 @@ export function writeCache(uid: string, db: Db) {
 
 export function clearCache(uid: string) {
   try { localStorage.removeItem(cacheKey(uid)); } catch { /* nothing to clear */ }
+}
+
+/** Put removed rows back where they stood, leaving every change made since alone. */
+export function putBack<T extends { id: string }>(now: T[], before: T[], ids: Set<string>): T[] {
+  const out = [...now];
+  before.forEach((row, i) => {
+    if (!ids.has(row.id) || out.some((x) => x.id === row.id)) return;
+    let at = 0;
+    for (let k = i - 1; k >= 0 && !at; k--) at = out.findIndex((x) => x.id === before[k].id) + 1;
+    out.splice(at, 0, row);
+  });
+  return out;
 }

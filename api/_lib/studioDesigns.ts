@@ -101,8 +101,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "riviera", name: "Riviera", plan: "luxe", motif: "frame",
-    blurb: "A 1960s postcard from the coast: guests turn it over to find your note, stamped and postmarked with your date",
-    placeholder: { from: "#2F5D6A", to: "#9FB7B0", ink: "#F3EEE2" },
+    blurb: "A hand-made case opens on the deck of a boat, your names on the travel poster in its lid; then clear blue water, a lifebuoy with your date, a launch that sails your guests from hour to hour, and a leather label tied on for each guest who says yes",
+    placeholder: { from: "#7FB4CC", to: "#C4703F", ink: "#FFF3DA" },
     tracks: [
       { id: "gnossienne", name: "Gnossienne No. 1", composer: "Satie" },
       { id: "clairdelune", name: "Clair de lune", composer: "Debussy" },
@@ -177,7 +177,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       gallery: 5,
       texts: [
         { key: "heroQuote", label: "Opening line", max: 80, placeholder: "Two lives. One promise." },
-        { key: "storyStatements", label: "The rising lines, one per line", max: 200, multiline: true, placeholder: "Left empty: your names, then the month you marry" },
+        { key: "storyStatements", label: "The rising lines, one per line", max: 200, multiline: true, placeholder: "Left empty, this part isn't shown" },
         { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
       ],
     },
@@ -205,7 +205,7 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "map", name: "The Crossing", plan: "celebration", motif: "frame", heroPlaceholder: "design",
-    blurb: "A folded sea chart, opened: your day plotted as a passage, each moment its own piece of the chart",
+    blurb: "A captain's desk by lamplight: your names written across the sea chart, your day as a passage, and replies sealed with wax",
     placeholder: { from: "#DFE9E6", to: "#C7DCD6", ink: "#14304F" },
     tracks: [],
     extras: {
@@ -270,8 +270,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "tide", name: "The Tide", plan: "celebration", motif: "frame", heroPlaceholder: "design",
-    blurb: "Your invitation lies half buried on the sand until a wave comes in and washes it clean",
-    placeholder: { from: "#EFE4CF", to: "#BFE6E2", ink: "#0B3A55" },
+    blurb: "A wave runs up the beach at sunset and draws back, and there are your names, written in the sand; your guests write theirs at the water’s edge",
+    placeholder: { from: "#D9B8AE", to: "#8A5F49", ink: "#2A120A" },
     tracks: [],
     extras: {
       photos: [],
@@ -286,12 +286,172 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
       ],
     },
   },
-  { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Green shutters open onto the sea; your names are painted on a glazed plaque in a limewashed wall, framed in majolica", motif: "frame", placeholder: { from: "#F7F2EA", to: "#CFE5EC", ink: "#2A6491" } },
-  { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass gates part on a lacquer plaque: ivory card stock, marble and gold leaf, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
+  {
+    id: "undersea", name: "Under the Surface", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "The water closes over the lens and there are your names, written in light; a shoal of fish swims into the shape of your day, a manta crosses the hours as the blue grows deep, and shells on the sea bed open on a pearl for every guest who says yes",
+    placeholder: { from: "#5AA5B2", to: "#063247", ink: "#F4FFFD" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started on a beach in the wrong season." },
+        { key: "closingLine", label: "The last line, back above the water", max: 60, placeholder: "Come up for air. We’ll be there.", fallback: "Come up for air. We’ll be there." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "shore-dinner", name: "Dinner on the Shore", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A long table by the sea at dusk: the candles catch one after another and there are your names, sewn into the linen; the day is a menu on a plate, a candle burns down through the hours, and every guest who takes a seat lights a candle",
+    placeholder: { from: "#C46E7C", to: "#1B1C36", ink: "#FFF2E0" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started on a beach in the wrong season." },
+        { key: "closingLine", label: "The last line, over the late table", max: 60, placeholder: "Come hungry. Stay late.", fallback: "Come hungry. Stay late." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "starlight", name: "Starlight", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "Marble steps climb through the night to a golden gate; it opens, the light runs down the steps and your names shine above it, every hour is a step whose lantern catches as you reach it, and guests reply by lighting a star",
+    placeholder: { from: "#0C1536", to: "#C98A3C", ink: "#FFE3A6" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It began under a sky like this one." },
+        { key: "closingLine", label: "The last line, at the open gate", max: 60, placeholder: "The gate is open. Come in.", fallback: "The gate is open. Come in." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "sunrise", name: "Sunrise", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "The sun comes up behind a golden gate and white doves fly out over your names; the sky goes through your whole day, from first light to the stars, and guests reply by letting a dove fly",
+    placeholder: { from: "#A32140", to: "#F08A2A", ink: "#FFF6E8" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It dawned on both of us at once." },
+        { key: "closingLine", label: "The last line, at the open gate", max: 60, placeholder: "Come and stand in the light with us.", fallback: "Come and stand in the light with us." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "paradise", name: "Paradise", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "Roses grow up the steps and over a golden gate as it opens under your names; there is a rose for every hour that opens as you come to it, and guests reply by touching a bud into bloom",
+    placeholder: { from: "#8D4A9C", to: "#E0686C", ink: "#FFF4F2" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started with one rose." },
+        { key: "closingLine", label: "The last line, at the open gate", max: 60, placeholder: "Come in. Everything is in bloom.", fallback: "Come in. Everything is in bloom." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "passage", name: "Passage", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A rowing boat slips under a curtain of wisteria, and every scroll takes it further down the tunnel, from noon to sunset and out on to the lake; a lantern lights for every hour, and guests reply by taking an oar",
+    placeholder: { from: "#6A4BB0", to: "#E07A9A", ink: "#FBF6FF" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It started on the water." },
+        { key: "closingLine", label: "The last line, out on the lake", max: 60, placeholder: "Out into the evening, together.", fallback: "Out into the evening, together." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "wildflower", name: "Wildflower", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "Up out of the grass into a meadow at noon: every hour of your day is a field of its own, from red poppies to daisies under the stars, your story is pressed on paper, and guests reply by picking a flower into a jar",
+    placeholder: { from: "#1F6FD0", to: "#E8477E", ink: "#FFFFFF" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It grew like a wildflower." },
+        { key: "closingLine", label: "The last line", max: 60, placeholder: "See you among the flowers.", fallback: "See you among the flowers." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "rosewater", name: "Rosewater", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A rosebud as big as a house, alone on a lake under the stars: it lights up, and as guests scroll it opens while the night turns to dawn and then to a blue morning, your hours shine in the sky and in the water, and guests reply by pulling a petal",
+    placeholder: { from: "#1B1450", to: "#D31F3C", ink: "#FFFFFF" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It opened slowly." },
+        { key: "closingLine", label: "The last line", max: 60, placeholder: "Until then, with love.", fallback: "Until then, with love." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "aegean", name: "Aegean", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A bell rings over a white village by the sea: guests walk down through its houses with your words painted on the walls, the light turns from noon to sunset to lit windows with the hours of your day, and they reply by ringing a bell for each of them",
+    placeholder: { from: "#1C6FD8", to: "#F4F4F0", ink: "#0C3F95" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "It began on a white terrace." },
+        { key: "closingLine", label: "The last line", max: 60, placeholder: "Until the bells ring.", fallback: "Until the bells ring." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  {
+    id: "jackpot", name: "Jackpot", plan: "luxe", motif: "frame", heroPlaceholder: "design",
+    blurb: "A neon heart lights, the reels of a great slot machine fly and land on your names: scrolling spins them on to every hour of your day while the room changes colour, and guests reply by turning a coin for each of them and pulling the lever",
+    placeholder: { from: "#C4101F", to: "#F3E8CE", ink: "#8E0A18" },
+    tracks: [],
+    extras: {
+      photos: [],
+      gallery: 6,
+      texts: [
+        { key: "cardAbove", label: "Above your names", max: 40, placeholder: "Together with their families", fallback: "Together with their families" },
+        { key: "storyHeadline", label: "Story headline", max: 100, placeholder: "What were the odds?" },
+        { key: "closingLine", label: "The last line", max: 60, placeholder: "Luck had nothing to do with it.", fallback: "Luck had nothing to do with it." },
+        { key: "rsvpEmailText", label: "Contact for questions", max: 80, placeholder: "An email or phone number, if you'd like" },
+      ],
+    },
+  },
+  { id: "amalfi", name: "Amalfi", plan: "celebration", blurb: "Lunch under the lemon trees: down through the branches to a painted plate with your names on it, the day on the label of a bottle, the hours as a menu, and a painted tile in your wall for every guest who says yes", motif: "frame", placeholder: { from: "#EFE9DC", to: "#7FB2CC", ink: "#1F55A6" } },
+  { id: "art-deco", name: "Art Deco", plan: "celebration", blurb: "Brass doors slide apart onto an ivory hall: your names inlaid in gold, black marble and a brass sun, in the spirit of 1925", motif: "frame", placeholder: { from: "#F5F1E8", to: "#C9A15A", ink: "#17130F" } },
   {
     id: "palm-springs", name: "Palm Springs", plan: "luxe", motif: "frame", heroPlaceholder: "design",
-    blurb: "A desert hotel at golden hour: your initials in gold-leaf mosaic on the pool floor, light off the water on the walls, and a cabana card that is stamped and sealed",
-    placeholder: { from: "#F3ECE0", to: "#CFE3DC", ink: "#22344F" },
+    blurb: "An ocean drive at sundown: your names catch in neon over the wet road, a pink convertible cruises past a hotel for every hour of the day, and guests reply by taking a seat in it",
+    placeholder: { from: "#D83C86", to: "#2A0B4A", ink: "#FFE9F2" },
     tracks: [],
     extras: {
       photos: [],
@@ -308,8 +468,8 @@ export const STUDIO_DESIGNS: StudioDesign[] = [
   },
   {
     id: "palm-shadow", name: "Palm Shadow", plan: "celebration", motif: "frame", heroPlaceholder: "design",
-    blurb: "Late sun on a limestone wall and the shadow of a palm that drifts across the page as your guests read",
-    placeholder: { from: "#EFE4D2", to: "#E1B979", ink: "#3B2C20" },
+    blurb: "Your names fall as shadow in a window of late sun, the hours are read off a sundial, and guests reply by opening the shutters",
+    placeholder: { from: "#D9B083", to: "#705C49", ink: "#38230F" },
     tracks: [],
     extras: {
       photos: [],

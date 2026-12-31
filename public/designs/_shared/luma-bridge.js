@@ -63,7 +63,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=11', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=21', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -372,6 +372,12 @@
     return false;
   }
 
+  /* the reply: #rsvp, or the section the form is in (Liquid Gold calls it s-rsvp) */
+  function replySection() {
+    var form = document.getElementById('rsvp-form');
+    return document.getElementById('rsvp') || (form && form.closest('section'));
+  }
+
   window.lumaAfterRender = function (d) {
     // date and place without a dangling bullet when the address is empty
     var place = d.venueAddress || d.venueName;
@@ -410,6 +416,16 @@
     } else {
       if (blank(d.story1)) hide(document.getElementById('story-text-1'));
       if (blank(d.story2)) hide(document.getElementById('story-text-2'));
+      // words but no photo: the frame steps aside and the words stand in the
+      // middle, instead of beside a big tile of initials
+      var ours = document.getElementById('our-story');
+      var print = ours && ours.querySelector('.grid > figure');
+      if (print) {
+        var bare = blank(d.heroPhoto) || d.heroPhoto.indexOf('data:image/svg') === 0;
+        print.style.display = bare ? 'none' : '';
+        print.parentElement.style.gridTemplateColumns = bare ? 'minmax(0, 36rem)' : '';
+        print.parentElement.style.justifyContent = bare ? 'center' : '';
+      }
     }
 
     // the dress code column of the banner
@@ -434,14 +450,15 @@
     if (blank(d.rsvpDeadline)) hide(document.getElementById('rsvp-deadline-text'));
 
     renderRegistry(d.registry);
-    renderGoodToKnow(d.goodToKnow);
+    renderGoodToKnow(d.goodToKnow, d.faq);
     renderQuestions(d.questions);
     renderPlace(d);
     renderCredit();
 
     if (d.rsvpOpen === false) {
-      hide(document.getElementById('rsvp'));
-      hideLinksTo('#rsvp');
+      var reply = replySection();
+      hide(reply);
+      if (reply && reply.id) hideLinksTo('#' + reply.id);
     } else if (state.guest && state.guest.name) {
       var nameInput = document.querySelector('#rsvp-form input[name="guest_names"]');
       if (nameInput && !nameInput.value) nameInput.value = state.guest.name;
@@ -661,14 +678,42 @@
     document.querySelectorAll('[data-tf-place]').forEach(function (el) { el.textContent = place; });
   }
 
+  function rgb(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ''); return m ? m[1].split(/[ ,\/]+/).map(Number) : null; }
+  function light(c) {
+    var v = c.slice(0, 3).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  /* `ink` if it can be read on `ground`, else the page's own text colour, else
+     near-black or ivory. A ground we don't know (a picture) keeps the ink. */
+  function readable(ink, ground) {
+    var g = rgb(ground);
+    if (!g || g.length < 3 || g[3] === 0) return ink;
+    var reads = function (c) {
+      c = rgb(c);
+      if (!c) return true;
+      var a = light(c), b = light(g);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5;
+    };
+    if (reads(ink)) return ink;
+    var body = window.getComputedStyle(document.body).color;
+    return reads(body) ? body : light(g) > 0.18 ? '#1a1a1a' : '#f4f0e8';
+  }
+  /* The credit sits under the footer, on the page's own ground. A footer with
+     a dark band of its own has pale type, which vanished on a pale page. */
+  function creditInk() {
+    var ink = window.getComputedStyle(document.querySelector('footer') || document.body).color;
+    var ground = [document.body, document.documentElement].map(function (el) { return window.getComputedStyle(el).backgroundColor; })
+      .filter(function (c) { return c && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)'; })[0];
+    return readable(ink, ground);
+  }
+
   function renderCredit() {
     if (document.getElementById('tf-credit')) return;
     var p = document.createElement('p');
     p.id = 'tf-credit';
-    var look = window.getComputedStyle(document.querySelector('footer') || document.body);
     p.style.cssText = 'position:relative;z-index:5;margin:0;padding:1.6rem 1rem calc(1.6rem + env(safe-area-inset-bottom,0px));' +
-      'text-align:center;font:500 12px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.5';
-    p.style.color = look.color;
+      'text-align:center;font:500 12px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.7';
+    p.style.color = creditInk();
     var a = document.createElement('a');
     a.href = window.location.origin + '/';
     a.target = '_blank';
@@ -685,10 +730,10 @@
   function afterReply(id, title, css) {
     var old = document.getElementById(id);
     if (old) old.parentNode.removeChild(old);
-    var anchor = document.getElementById('rsvp');
+    var anchor = replySection();
     var host = anchor && anchor.style.display !== 'none' ? anchor : document.querySelector('footer');
     var look = window.getComputedStyle(host || document.body);
-    var heading = document.querySelector('#rsvp h2, h2');
+    var heading = (anchor && anchor.querySelector('h2')) || document.querySelector('h2');
 
     if (!document.getElementById(id + '-style')) {
       var sheet = document.createElement('style');
@@ -706,7 +751,7 @@
     var ground = [host, document.body, document.documentElement].map(function (el) {
       return el ? window.getComputedStyle(el).backgroundColor : '';
     }).filter(function (c) { return c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'; })[0];
-    sec.style.color = look.color;
+    sec.style.color = readable(look.color, ground);
     if (ground) sec.style.backgroundColor = ground;
     var h = document.createElement('h2');
     h.textContent = t(title);
@@ -729,11 +774,14 @@
   }
 
   /* Where to stay, getting there, children, gifts: only what the couple wrote
-     (toInvitationData has already dropped empty lines and unsafe links). */
-  function renderGoodToKnow(info) {
+     (toInvitationData has already dropped empty lines and unsafe links). Their own
+     questions and answers go here too, unless the design has a place for them (#faq). */
+  function renderGoodToKnow(info, faq) {
     var old = document.getElementById('tf-know');
     if (old) old.parentNode.removeChild(old);
-    if (!info) return;
+    faq = document.querySelector('#faq, #faq-section') ? [] : (faq || []).filter(function (f) { return f && !blank(f.question) && !blank(f.answer); });
+    if (!info && !faq.length) return;
+    info = info || {};
     var sec = afterReply('tf-know', 'Good to know',
       '#tf-know .tk-list{margin:2.2rem auto 0;max-width:34rem;text-align:left}' +
       '#tf-know .tk-part{padding:1.1rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}' +
@@ -781,6 +829,14 @@
       p.setAttribute('data-tf-own', '');
       p.textContent = info[x[0]];
       part(x[1]).appendChild(p);
+    });
+    faq.forEach(function (f) {
+      var p = document.createElement('p'), box = part('');
+      p.setAttribute('data-tf-own', '');
+      p.textContent = f.answer;
+      box.firstChild.setAttribute('data-tf-own', '');
+      box.firstChild.textContent = f.question;
+      box.appendChild(p);
     });
     sec.appendChild(list);
   }

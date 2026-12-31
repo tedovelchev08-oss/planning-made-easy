@@ -214,14 +214,8 @@ function buildWedding(){
     story:{
       title:      T.t(txt(d.storyTitle,'Our Story')).toUpperCase(),
       opener:     T.t(txt(d.storyOpener,'How it began')).toUpperCase(),
-      /* LUMA: by default the rising lines are theirs (their names, then the
-         month they marry) instead of "Two lives / One unexpected moment" */
-      /* Luma sends "" for a field the couple left empty, so empty means
-         unset here and their names are written instead. */
-      statements: listOf(d.storyStatements || undefined,
-                    [txt(d.partner1,''), T.t('and'), txt(d.partner2,''),
-                     (function(){ var iso = txt(d.date,''); return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? T.t('One day in {month}', { month: T.date(iso, { month: 'long' }) }) : ''; })(),
-                     T.t('Us')].filter(Boolean).join(','))
+      /* only the couple's own lines rise: their names already stand on the first screen */
+      statements: listOf(d.storyStatements || undefined, '')
                     .map(s => T.t(s).toUpperCase())
     },
     ceremony:{
@@ -282,10 +276,13 @@ function buildContent(){
 
   set('srTitle', `${T.t('The wedding of {a} and {b}', { a: w.couple.personOne, b: w.couple.personTwo })} — ${w.date.display}. ${w.hero.statement}`);
   html('brand', esc(w.couple.initials));
-  /* The opening's engraved mark is the couple's own initials, not the
-     sample ones sitting in the markup. */
-  set('introMarkA', w.couple.personOne.charAt(0).toUpperCase());
-  set('introMarkB', String.fromCharCode(38) + ' ' + w.couple.personTwo.charAt(0).toUpperCase());
+  /* Their initials in gold: on the first screen, or in the opening when a photograph has that place. */
+  const hasPhoto = !!txt(d.heroPhoto, '');
+  const cast = LGCast.mark(document.getElementById(hasPhoto ? 'introCast' : 'heroCast'), w.couple.personOne, w.couple.personTwo);
+  document.body.classList.toggle('has-photo', hasPhoto);
+  if (LGCast.mark(document.getElementById('endCast'), w.couple.personOne, w.couple.personTwo)) LGCast.rest(document.getElementById('endCast'));
+  document.getElementById('s-close').classList.toggle('has-cast-end', cast);
+  document.body.classList.toggle('has-cast', cast && !hasPhoto);
   set('heroEyebrow', w.hero.eyebrow);
   /* each name in its own span, capitals from CSS: the planner types on them, and keeps their own case */
   html('heroNames', `<span class="hn" data-edit="partner1">${esc(w.couple.personOne)}</span><span class="amp">&amp;</span><span class="hn" data-edit="partner2">${esc(w.couple.personTwo)}</span>`);
@@ -324,10 +321,9 @@ function buildContent(){
   set('rsvpDeadlineText', w.rsvp.deadline);
   set('rsvpEmailText', w.rsvp.email);
 
-  html('dateStack', w.date.parts.map(p => `<div class="date-num goldtext">${esc(p)}</div>`).join(''));
+  html('dateStack', w.date.parts.map(p => `<div class="date-num" role="img" aria-label="${esc(p)}">${LGCast.figures(p) || esc(p)}</div>`).join(''));
 
-  html('wordTwo', 'TWO'.split('').map((ch,i) => `<span class="lt" style="--i:${i}">${ch}</span>`).join(''));
-  html('wordOne', 'ONE'.split('').map((ch,i) => `<span class="lt" style="--i:${i}">${ch}</span>`).join(''));
+  LGCast.merge(document.getElementById('mergeGold'));
 
   html('statements', w.story.statements.map((s,i) => {
     const last = i === w.story.statements.length - 1;
@@ -338,10 +334,9 @@ function buildContent(){
   /* Photographs. The hero and the story frame take the couple's own when
      they have uploaded one. */
   const heroImg = document.getElementById('heroImg');
-  /* Until the couple adds a photograph the hero is poured gold
-     (assets/pour.jpg, photographed for this design), not a painted one. */
-  if (heroImg) heroImg.src = txt(d.heroPhoto, '') || 'assets/pour.jpg';
-  if (heroImg) heroImg.classList.toggle('is-pour', !txt(d.heroPhoto, ''));
+  /* Without a photograph the first screen is the poured gold (#heroFlow). */
+  if (heroImg) { if (hasPhoto) heroImg.src = txt(d.heroPhoto, ''); else heroImg.removeAttribute('src'); }
+  if (heroImg) heroImg.classList.toggle('is-pour', !hasPhoto);
   if (heroImg) heroImg.alt = T.t("{a} and {b}", { a: w.couple.personOne, b: w.couple.personTwo });
 
   buildGallery();
@@ -584,6 +579,7 @@ function finishIntro(){
   state = 'journey';
   document.body.classList.add('ready','reveal');
   document.documentElement.classList.remove('lock');
+  document.body.classList.remove('casting','poured');
   if (introEl) introEl.classList.add('gone');
   lgObserveAll();
 }
@@ -592,23 +588,16 @@ function finishIntro(){
    the finished state without playing anything". */
 function fastForward(){
   if (introEl) introEl.classList.add('instant');
+  LGCast.rest(castHost());
+  LGCast.pools(document.getElementById('heroFlow'));
   finishIntro();
 }
 function skipIntro(){ if (state === 'intro') fastForward(); }
 
-/* The opening runs 6.2s. Every beat is a CSS animation-delay in
-   wedding-design.css - this only starts the timeline and clears up after
-   it. If you retune the delays there, move these three to match:
-
-     OPENING_MS  the parting begins; body.opening starts the hero's
-                 push-in, so the photograph travels while the gold
-                 withdraws instead of sitting still behind it
-     REVEAL_MS   the halves are far enough apart that the photograph
-                 behind them should be fading up
-     INTRO_MS    the last beat ends. The right half now releases 120ms
-                 after the left and runs 2.15s, so this must clear
-                 4.72 + 2.15 or the parting is cut off mid-travel. */
-const OPENING_MS = 3270, REVEAL_MS = 3870, INTRO_MS = 6620;
+/* The longest the opening may take (letters that load late included) before
+   the failsafe below opens the page whatever happened. */
+const INTRO_MS = 9000;
+const castHost = () => document.getElementById(document.body.classList.contains('has-photo') ? 'introCast' : 'heroCast');
 
 function playIntro(){
   if (!introEl) return finishIntro();
@@ -625,34 +614,25 @@ function playIntro(){
      opening immediately, so the first flick both skips the sequence and
      scrolls, which is exactly what the person doing it wanted. Those who
      wait still get every beat. */
-  introEl.classList.remove('gone','instant','play');
-  /* Force a reflow with .play OFF before turning it back on. On a REPLAY the
-     child animations (the gold drop, the parting halves) sit at their filled
-     end state; without a committed style flush between the remove and the
-     re-add, the browser can coalesce the two and never restart them - so the
-     body-class timeline below still runs on its timers and reveals the hero
-     while no gold ever animates. That is exactly the "replay jumps to the
-     hero with no opening" report. The reflow makes the restart reliable. */
-  void introEl.offsetWidth;
-  /* setTimeout, deliberately, not requestAnimationFrame. rAF does not run
-     in a backgrounded tab, and an opening that never opens leaves the page
-     locked behind a closed door - the worst possible failure for the first
-     six seconds of the product. Timers still fire. */
-  setTimeout(() => {
-    introEl.classList.add('play');
-    /* Depth: three rates of travel. The gold withdraws, the light spills
-       through the gap, and the photograph pushes in - all at once, none of
-       them at the same speed. */
-    setTimeout(() => document.body.classList.add('opening'), OPENING_MS);
-    /* The hero fades up WHILE the doors are still moving, so the
-       photograph is already there to be revealed rather than appearing
-       after the fact. */
-    setTimeout(() => {
-      document.body.classList.add('ready','reveal');
-      document.documentElement.classList.remove('lock');
-    }, REVEAL_MS);
-    setTimeout(finishIntro, INTRO_MS);
-  }, 60);
+  introEl.classList.remove('gone','instant','fade');
+  const photo = document.body.classList.contains('has-photo');
+  const host = castHost();
+  if (!photo) introEl.classList.add('gone');
+  document.body.classList.add('casting');
+  LGCast.rest(host); /* load them while the gold runs; hidden until they are poured */
+  /* the gold covers the screen and tears open; their letters rise in the opening */
+  LGCast.flood(document.getElementById(photo ? 'introFlow' : 'heroFlow')).then(() => {
+    if (introDone) return;
+    document.body.classList.add('poured');
+    return LGCast.pour(host);
+  }).then(() => {
+    if (introDone) return;
+    if (!photo) return finishIntro();
+    /* the photograph comes up behind the gold as the black lets go */
+    document.body.classList.add('ready','reveal');
+    introEl.classList.add('fade');
+    setTimeout(finishIntro, 1100);
+  });
 }
 
 /* ================================================================
@@ -1141,7 +1121,7 @@ window.photoFallback = function(img){
 window.resetEnvelopeIntro = function(){
   try{
     scrollTo(0,0);
-    document.body.classList.remove('ready','reveal','opening');
+    document.body.classList.remove('ready','reveal');
     document.querySelectorAll('.in').forEach(el => el.classList.remove('in'));
     const cue = document.getElementById('scrollCue');
     if (cue) cue.style.opacity = 0;

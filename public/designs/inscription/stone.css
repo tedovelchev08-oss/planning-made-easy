@@ -1,34 +1,22 @@
 /* ============================================================
-   THE INSCRIPTION  —  white marble, red ochre
+   THE INSCRIPTION: white marble, red ochre
    ------------------------------------------------------------
-   There is no card, no envelope and no ribbon here. The names are
-   cut INTO the stone, and the only object on the page is the
-   surface itself.
+   There is no card, no envelope and no ribbon here. The names are cut
+   INTO the stone, and the only object on the page is the slab itself.
 
-   Two things are true of real incised lettering, and this design
-   is built on both:
+   A V-cut is legible because of the light: one wall of each stroke is
+   lit, the other is in shadow. carve.js cuts the names, the initials and
+   the guest's own name that way, from the real letters. Smaller lines
+   (.cut) get the same two walls from text-shadow, and so does everything
+   when WebGL is missing.
 
-     1  A V-cut is only legible under raking light. One wall of
-        each stroke is lit and the other is in shadow; light the
-        stone flat-on and the letters nearly disappear. So the
-        reveal is a light crossing the slab, and the letters
-        emerge from their own shadow as it passes. The shading is
-        driven by the light's position, not painted on.
-
-     2  Roman inscriptions had their incisions filled with red
-        ochre. That is where the oxblood comes from; it is the
-        paint in the cut, not an accent colour chosen to look
-        expensive.
-
-   The interlock: a vein of the marble runs ACROSS the letters,
-   because the letters are inside the material rather than on top
-   of it. That is one more copy of the same photograph, multiplied
-   over the type.
+   Roman inscriptions had their cuts filled with red ochre: that is where
+   the red comes from.
    ============================================================ */
 
 :root{
-  /* sampled from the marble photograph */
-  --stone:      #ddded9;
+  /* sampled from the marble */
+  --stone:      #e4dfd7;
   --stone-lit:  #f4f5f1;
   --stone-deep: #b0aea6;
 
@@ -53,11 +41,11 @@
   /* the inscription's measure. A floor, because min() alone has no
      lower bound and collapses to nothing where viewport units
      resolve to zero. */
-  --slab: max(280px, min(88vw, 560px));
+  --slab: max(280px, min(88vw, 560px, 62dvh));
 }
 
 *{ box-sizing:border-box; margin:0; padding:0 }
-html{ -webkit-text-size-adjust:100%; background:#c9cac4 }
+html{ -webkit-text-size-adjust:100%; background:#e4dfd7 }
 body{
   font-family:var(--util);
   color:var(--ink);
@@ -74,31 +62,6 @@ body{
 }
 .slab img{ width:100%; height:100%; object-fit:cover; display:block }
 
-/* THE RAKING LIGHT.
-   Low and hard, the way light has to fall for a cut to read. It
-   crosses once on arrival and then holds, off to one side. */
-/* A hard, narrow band with a dark leading edge. The first pass was a
-   wide soft wash moving over pale stone for three and a half
-   seconds, which is invisible: low contrast, slow, and larger than
-   the screen, so nothing appeared to move at all. This is the light
-   you would actually rake across a carved surface. */
-.slab .rake{
-  position:absolute; inset:-40%;
-  background:linear-gradient(99deg,
-    rgba(58,54,46,.03) 0%,
-    rgba(58,54,46,.22) 30%,
-    rgba(58,54,46,.26) 36%,
-    rgba(255,255,250,.88) 44%,
-    rgba(255,255,250,.96) 47%,
-    rgba(255,255,250,.62) 52%,
-    rgba(58,54,46,.10) 62%,
-    rgba(58,54,46,.03) 100%);
-  transform:translate3d(-58%,0,0);
-  transition:transform 1500ms cubic-bezier(.22,.72,.26,1);
-}
-/* it crosses, then settles just past the inscription and stays there,
-   because a cut has to keep its light to stay legible */
-body.lit .slab .rake{ transform:translate3d(14%,0,0) }
 /* and the stone's own edges fall away from the light */
 .slab .fall{
   position:absolute; inset:0;
@@ -112,7 +75,7 @@ body.lit .slab .rake{ transform:translate3d(14%,0,0) }
   min-height:100dvh;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  padding:clamp(28px,7dvh,72px) clamp(18px,5vw,44px);
+  padding:max(66px,7dvh) clamp(18px,5vw,44px) clamp(28px,7dvh,72px);
   text-align:center;
 }
 
@@ -172,19 +135,18 @@ body.lit .cut{
   margin-bottom:clamp(20px,4.6vw,34px);
 }
 .inscription h1{
-  font-family:var(--display); font-weight:400;
-  font-size:calc(var(--slab) * .155);
-  line-height:1.22; letter-spacing:.06em;
+  font-family:var(--display); font-weight:600;
+  font-size:calc(var(--slab) * .25); /* stone.js steps a long name down until it fits */
+  line-height:1.12; letter-spacing:.035em;
   text-transform:uppercase;
   /* Cinzel is capitals only, and inscriptional capitals are set
      with wide letterspacing and no word spaces to speak of. */
-  overflow-wrap:break-word;
+  overflow-wrap:normal; /* a long name gets smaller, it never breaks */
 }
 .inscription h1 .amp{
   display:block;
-  font-size:calc(var(--slab) * .085);
-  line-height:1.6; letter-spacing:.14em;
-  opacity:.82;
+  font-size:calc(var(--slab) * .085); font-weight:500;
+  line-height:1.7; letter-spacing:.14em;
 }
 .inscription .rule{
   width:calc(var(--slab) * .16); height:2px; margin:clamp(22px,5vw,36px) auto;
@@ -195,45 +157,9 @@ body.lit .cut{
     0  1px 0 rgba(255,255,252,.7);
 }
 .inscription .below{
-  font-family:var(--display); font-weight:400;
+  font-family:var(--display); font-weight:600;
   font-size:calc(var(--slab) * .054);
   line-height:1.7; letter-spacing:.2em; text-transform:uppercase;
-}
-
-/* THE VEIN ACROSS THE LETTERS.
-   One more copy of the same stone, multiplied over the type. The
-   marble's veining then runs through the inscription instead of
-   stopping at its edge, which is the whole claim of the design:
-   the letters are in the material, not on it. */
-/* No clipping here, and the overlay is exactly the size of this box.
-
-   Two bugs got traded for each other before this landed. The overlay
-   started larger than the block so its mask could fade out beyond
-   the edges, which pushed a 360px page 23px wide. Clipping it with
-   overflow:hidden fixed that and re-broke the first problem: the
-   mask fades to nothing OUTSIDE the box, so clipping to the box left
-   the still-opaque middle showing as a visible darker rectangle
-   around the whole inscription.
-
-   Sized to the box, the fade finishes inside it and there is no edge
-   to see. overflow stays visible so the strike's shadow flare is not
-   clipped off the outermost letters either. */
-.inscription{ position:relative; isolation:isolate }
-.inscription .vein{
-  position:absolute; inset:0;
-  z-index:2; pointer-events:none;
-  mix-blend-mode:multiply; opacity:0;
-  transition:opacity 2000ms ease-out 700ms;
-  /* Masked to nothing at its edges. Unmasked, a multiply layer over
-     a rectangle darkens that rectangle and draws a visible panel
-     around the inscription — which reads as a rendering fault, not
-     as stone. The mask is what makes it a vein rather than a box. */
-  -webkit-mask-image:radial-gradient(58% 46% at 50% 48%, #000 0%, rgba(0,0,0,.5) 52%, transparent 84%);
-          mask-image:radial-gradient(58% 46% at 50% 48%, #000 0%, rgba(0,0,0,.5) 52%, transparent 84%);
-}
-body.lit .inscription .vein{ opacity:.5 }
-.inscription .vein img{
-  width:100%; height:100%; object-fit:cover; display:block;
 }
 
 /* ---------- THE PROMPT ---------- */
@@ -252,97 +178,38 @@ body.lit .hint{ opacity:0; pointer-events:none; animation:none }
 /* ---------- REDUCED MOTION ----------
    The light has already crossed and the cut is already reading. */
 @media (prefers-reduced-motion:reduce){
-  .slab .rake, .cut, .inscription .vein{ transition:none !important }
+  .cut, .slab .fall, .slab .leaves{ transition:none !important }
+  .slab .leaves img{ animation:none !important }
   .hint{ animation:none }
 }
 
-/* ============================================================
-   THE STRIKE
 
-   The entry used to be a cross-fade: the whole inscription got
-   its shadow at once, over 2.6 seconds, while a soft gradient
-   drifted. Nothing had a front edge, so nothing appeared to
-   happen.
+/* ---------- THE SUN ----------
+   The slab waits in the shade; body.sun brings the light and the leaves. */
+.slab .fall{ background:linear-gradient(160deg, rgba(58,48,40,.46), rgba(58,48,40,.62)); transition:opacity 1800ms cubic-bezier(.3,.1,.2,1) }
+body.sun .slab .fall{ opacity:0 }
+.slab .leaves{ position:absolute; inset:-6% -12% auto -10%; opacity:0; transform:translate3d(-9%,-7%,0); transition:opacity 1800ms ease-out, transform 3200ms cubic-bezier(.2,.7,.2,1) }
+.slab .leaves img{ height:auto; object-fit:fill;
+  -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent); mask-image:linear-gradient(90deg,#000 82%,transparent); transform-origin:0 0; animation:sway 11s ease-in-out infinite alternate }
+body.sun .slab .leaves{ opacity:.62; transform:none }
+body.reading .slab .leaves{ opacity:.26; transition-duration:900ms }
+@keyframes sway{ 0%{ transform:rotate(-1.1deg) translate3d(-.6%,0,0) } 45%{ transform:rotate(.5deg) translate3d(.5%,.4%,0) } 100%{ transform:rotate(1.5deg) translate3d(.9%,-.3%,0) } }
+@media (min-width:900px){ .slab .leaves{ inset:-14% auto auto -3%; width:62% } }
 
-   Now the light does the revealing spatially. Each character is
-   its own element with an index, and it is struck as the band
-   reaches it: a bright flare on the lit wall of the cut, then a
-   settle into its resting incision. Left to right, top to
-   bottom, in step with the band crossing the slab.
-
-   That is also what a raking light genuinely does to carved
-   stone. The letters nearest the source wake first.
-   ============================================================ */
-
-/* Before the light: the walls have almost no shading and the
-   pigment is dulled by flat light, which is what an inscription
-   looks like at midday. */
-.ch{
-  display:inline-block;
-  color:var(--cut);
-  opacity:.34;
-  text-shadow:
-    -1px -1px 0 rgba(86,80,70,.14),
-     1px  1px 0 rgba(255,255,252,.2);
-}
-
-/* The resting state is declared plainly as well as animated, so a
-   still with animations disabled still lands on a cut inscription
-   rather than a blank slab. */
-body.lit .ch{
-  opacity:1;
-  text-shadow:
-    -.034em -.034em .008em rgba(78,54,44,.68),
-    -.058em -.058em .05em  rgba(78,54,44,.36),
-     .032em  .032em 0      rgba(255,255,252,.95),
-     .056em  .056em .055em rgba(255,255,252,.5),
-     0 0 .085em rgba(122,64,44,.34),
-     0 0 .22em  rgba(163,48,31,.28);
-}
-
-@keyframes strike{
-  0%{
-    opacity:.34;
-    text-shadow:
-      -1px -1px 0 rgba(86,80,70,.14),
-       1px  1px 0 rgba(255,255,252,.2);
-  }
-  /* the band arrives: the far wall of the cut flares, the near lip
-     goes hard dark, and the pigment saturates */
-  34%{
-    opacity:1;
-    text-shadow:
-      -.05em -.05em .01em rgba(66,44,34,.9),
-      -.08em -.08em .06em rgba(66,44,34,.5),
-       .05em  .05em 0     rgba(255,255,255,1),
-       .085em .085em .07em rgba(255,255,255,.8),
-       0 0 .1em  rgba(192,68,41,.6),
-       0 0 .34em rgba(192,68,41,.4);
-  }
-  /* and settles as the band moves past */
-  100%{
-    opacity:1;
-    text-shadow:
-      -.034em -.034em .008em rgba(78,54,44,.68),
-      -.058em -.058em .05em  rgba(78,54,44,.36),
-       .032em  .032em 0      rgba(255,255,252,.95),
-       .056em  .056em .055em rgba(255,255,252,.5),
-       0 0 .085em rgba(122,64,44,.34),
-       0 0 .22em  rgba(163,48,31,.28);
-  }
-}
-
-@media (prefers-reduced-motion:no-preference){
-  body.lit .ch{
-    animation:strike 660ms cubic-bezier(.2,.78,.3,1) both;
-    /* --i is the character's position, set in stone.js. 30ms apart
-       is fast enough to read as one sweep and slow enough that you
-       can see it travel. */
-    animation-delay:calc(var(--i, 0) * 22ms);
-  }
-}
-
-/* A word is one unbreakable unit. The per-character spans are only
-   there so the light can reach them in turn; they must not become
-   line-break opportunities. */
-.wd{ display:inline-block; white-space:nowrap }
+/* ---------- THE CUTS (carve.js) ---------- */
+.inscription h1 > span{ position:relative; display:block }
+.inscription .below, .tablet .mark, .struck .name{ position:relative }
+.carved{ position:absolute; pointer-events:none; max-width:none }
+.is-carved{ color:transparent !important; text-shadow:none !important }
+/* nothing is on the stone until it is cut there */
+.inscription .cut, .inscription .above, .inscription .rule{ transition:opacity 900ms ease-out }
+.inscription .cut{ opacity:0 }
+body.set .inscription .cut:not(:has(.is-carved)):not(.is-carved){ opacity:0 }
+body.set .inscription .cut:has(.is-carved), body.set .inscription .cut.is-carved{ opacity:1 }
+body.lit .inscription .cut{ opacity:1 !important }
+.inscription .above, .inscription .rule{ opacity:0 }
+body.lit .inscription .above{ opacity:1 }
+body.lit .inscription .rule{ opacity:.34 }
+.chips{ position:fixed; inset:0; width:100%; height:100%; z-index:8; pointer-events:none }
+/* while a line is being typed on it stays plain text, with a lighter cut */
+.tf-editable{ text-shadow:-1px -1px 1px rgba(60,24,16,.55), 1px 1px 0 rgba(255,255,252,.9) !important }

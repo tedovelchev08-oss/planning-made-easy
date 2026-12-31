@@ -60,6 +60,7 @@ vi.mock("./api", async () => {
   };
 });
 
+const { versionKey } = await import("./api");
 const { AppProvider, useApp, useSync, useToasts } = await import("./store");
 type Db = import("./store").Db;
 
@@ -221,5 +222,38 @@ describe("saveNow — what sign-out checks before clearing unsaved edits", () =>
     let left = -1;
     await act(async () => { left = await result.current.saveNow(); });
     expect(left).toBe(1);
+  });
+});
+
+describe("what a real account is sent", () => {
+  type Row = { id: string; name: string; plus_one_of: string | null; updated_at: string | null };
+  const extra = (id: string, plusOneOf: string | null): Db["guests"][number] => ({ id, name: id, party: "A", rsvp: "pending", meal: null, table: null, seat: null, plusOneOf, dietary: null, notes: "" });
+
+  it("a guest added together with a plus-one: the plus-one points at the id that was saved", async () => {
+    const { result } = await boot();
+    act(() => result.current.setDb((d) => ({ ...d, guests: [...d.guests, extra("g-1", null), extra("g-1-po", "g-1")] })));
+    await waitFor(() => expect(sentRows("guests")).toHaveLength(2), { timeout: 3000 });
+    const [host, plusOne] = sentRows("guests") as unknown as Row[];
+    expect(host.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(plusOne.plus_one_of).toBe(host.id);
+  });
+
+  it("undoing a removal that was already saved sends the guest as new, so the database takes them back", async () => {
+    fetchWorkspace.mockImplementation(async (_w: string, _u: string, versions: Map<string, string>) => { versions.set(versionKey("guests", G1), "2026-12-31T00:00:00Z"); return workspace(); });
+    const { result } = await boot();
+    const before = result.current.db.guests;
+    act(() => result.current.setDb((d) => ({ ...d, guests: [] })));
+    await waitFor(() => expect(syncEntity.mock.calls.some((c) => c[3].includes(G1))).toBe(true), { timeout: 3000 });
+    act(() => result.current.setDb((d) => ({ ...d, guests: before })));
+    await waitFor(() => expect(sentRows("guests")).toHaveLength(1), { timeout: 3000 });
+    expect((sentRows("guests")[0] as unknown as Row).updated_at).toBeNull();
+  });
+
+  it("a guest changed and then removed at once stays removed", async () => {
+    const { result } = await boot();
+    act(() => result.current.setDb(rename("Someone")));
+    act(() => result.current.setDb((d) => ({ ...d, guests: [] })));
+    await waitFor(() => expect(syncEntity.mock.calls.some((c) => c[3].includes(G1))).toBe(true), { timeout: 3000 });
+    expect(sentRows("guests")).toHaveLength(0);
   });
 });

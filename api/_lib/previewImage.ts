@@ -31,6 +31,8 @@ export const FACES: Record<string, Face[]> = {
   "Playfair Display": [{ file: "playfair-display-500-normal", weight: 500, style: "normal" }, { file: "playfair-display-400-italic", weight: 400, style: "italic" }],
   "Azeret Mono": [{ file: "azeret-mono-400-normal", weight: 400, style: "normal" }],
   Inter: [{ file: "inter-400-normal", weight: 400, style: "normal" }],
+  "Pinyon Script": [{ file: "pinyon-script-400-normal", weight: 400, style: "normal" }],
+  Fraunces: [{ file: "fraunces-300-italic", weight: 300, style: "italic" }],
   Prata: [{ file: "prata-400-normal", weight: 400, style: "normal" }],
   "Schibsted Grotesk": [{ file: "schibsted-grotesk-500-normal", weight: 500, style: "normal" }],
   Newsreader: [{ file: "newsreader-italic", weight: 300, style: "italic" }],
@@ -42,7 +44,7 @@ export const FACES: Record<string, Face[]> = {
   "Libre Caslon Text": [{ file: "libre-caslon-text-400-italic", weight: 400, style: "italic" }],
 };
 /** faces with no latin-ext file among the designs' fonts (Inter, always loaded, covers those letters) */
-export const NO_EXT = new Set(["cormorant-garamond-300-normal", "cormorant-garamond-400-italic", "jost-400-normal", "prata-400-normal"]);
+export const NO_EXT = new Set(["cormorant-garamond-300-normal", "cormorant-garamond-400-italic", "jost-400-normal", "pinyon-script-400-normal", "prata-400-normal"]);
 
 interface Type { font: keyof typeof FACES; weight?: number; italic?: boolean; caps?: boolean; tracking?: number }
 export interface Look {
@@ -56,6 +58,10 @@ export interface Look {
   accent: string;
   /** "The wedding of" in the ink, when the accent is too pale to read on the ground */
   quietEyebrow?: boolean;
+  /** how far above the middle the words sit, for a picture whose calm part is its upper half */
+  lift?: number;
+  /** how wide the words may run, when the picture has something at its sides */
+  room?: number;
   names: Type;
   label: Type;
 }
@@ -66,20 +72,30 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   celestial: look({ ground: "#0B1026", image: "celestial", ink: "#F3EAD3", accent: "#E8C87E", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.32 } }),
   "mirror-palace": look({ ground: "#0a0a0a", image: "mirror-palace", ink: "#f4f0e8", accent: "#d9c08a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Inter", caps: true, tracking: 0.34 } }),
   "red-thread": look({ ground: "#f6efe1", image: "red-thread", ink: "#2f1219", accent: "#a8323a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Outfit", caps: true, tracking: 0.3 } }),
-  riviera: look({ ground: "#22332c", image: "riviera", card: { paper: "#f2eee3", edge: "#c39a45" }, ink: "#22332c", accent: "#8a6a26", names: { font: "Gloock" }, label: { font: "Albert Sans", caps: true, tracking: 0.28 } }),
+  riviera: look({ ground: "#5b86a8", image: "riviera", lift: 84, ink: "#fff3da", accent: "#fcce5e", names: { font: "Gloock" }, label: { font: "Josefin Sans" } }),
   "all-in": look({ ground: "#0f3b2a", image: "all-in", ink: "#f3f0e8", accent: "#ecd391", names: { font: "DM Serif Display" }, label: { font: "Work Sans", caps: true, tracking: 0.3 } }),
   glasshouse: look({ ground: "linear-gradient(160deg, #f1f4ee 0%, #dfe8dc 100%)", ink: "#17251b", accent: "#2f5741", names: { font: "Sora", weight: 300 }, label: { font: "Archivo", caps: true, tracking: 0.3 } }),
   "liquid-gold": look({ ground: "#050403", image: "liquid-gold", ink: "#efe6d4", accent: "#d6b36a", names: { font: "Bodoni Moda" }, label: { font: "Manrope", caps: true, tracking: 0.34 } }),
-  cinema: look({ ground: "radial-gradient(circle at 50% 30%, #2a1f12 0%, #0b0908 70%)", ink: "#f2ead9", accent: "#c99b4c", names: { font: "Bodoni Moda" }, label: { font: "Space Mono", caps: true, tracking: 0.3 } }),
-  map: look({ ground: "#3b2c20", image: "map", card: { paper: "#eef0e7", edge: "#14304f" }, ink: "#14304f", accent: "#a8323a", names: { font: "Playfair Display", caps: true, tracking: 0.04 }, label: { font: "Azeret Mono", caps: true, tracking: 0.24 } }),
+  cinema: look({ ground: "#2a0d08", image: "cinema", ink: "#fff1d2", accent: "#ffd592", names: { font: "Bodoni Moda" }, label: { font: "Jost", caps: true, tracking: 0.2 } }),
+  map: look({ ground: "#dcc296", image: "map", ink: "#2b190d", accent: "#8e1a1c", names: { font: "EB Garamond", italic: true }, label: { font: "EB Garamond", caps: true, tracking: 0.2 } }),
   inscription: look({ ground: "#ddded9", image: "inscription", ink: "#3d3831", accent: "#a3301f", names: { font: "Cinzel", caps: true, tracking: 0.08 }, label: { font: "Libre Franklin", caps: true, tracking: 0.3 } }),
   plaster: look({ ground: "#e9dccb", image: "plaster", card: { paper: "#f7efe2", edge: "#c9a9a0" }, ink: "#33202a", accent: "#8e4d3c", names: { font: "Prata" }, label: { font: "Schibsted Grotesk", caps: true, tracking: 0.26 } }),
-  tide: look({ ground: "#d9c7a8", image: "tide", card: { paper: "#fbf7ef" }, ink: "#0b3a55", accent: "#4f6f80", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
-  amalfi: look({ ground: "#e8dcc6", image: "amalfi", card: { paper: "#faf5ea", edge: "#c7a25a" }, ink: "#2c2a27", accent: "#1f5a8a", names: { font: "Marcellus" }, label: { font: "Karla", caps: true, tracking: 0.28 } }),
+  tide: look({ ground: "#8a5f49", image: "tide", lift: -110, ink: "#fff1e2", accent: "#ffd9b8", names: { font: "Cormorant Garamond", italic: true, weight: 400 }, label: { font: "Cormorant Garamond", italic: true, weight: 400 } }),
+  starlight: look({ ground: "#0c1536", image: "starlight", lift: 146, ink: "#ffe3a6", accent: "#fff3d8", names: { font: "Cinzel", caps: true, tracking: 0.05 }, label: { font: "EB Garamond" } }),
+  sunrise: look({ ground: "#b32a45", image: "sunrise", lift: 146, ink: "#fff7ea", accent: "#fff1dd", names: { font: "Playfair Display", italic: true, weight: 400 }, label: { font: "Jost" } }),
+  paradise: look({ ground: "#8d4a9c", image: "paradise", lift: 146, ink: "#ffffff", accent: "#fff1ea", names: { font: "Pinyon Script" }, label: { font: "EB Garamond" } }),
+  passage: look({ ground: "#6a4bb0", image: "passage", ink: "#ffffff", accent: "#fbefff", names: { font: "Fraunces", italic: true, weight: 300 }, label: { font: "Karla", weight: 500 } }),
+  wildflower: look({ ground: "#1f6fd0", image: "wildflower", ink: "#ffffff", accent: "#fff3b0", names: { font: "Prata" }, label: { font: "Outfit" } }),
+  rosewater: look({ ground: "#2a1466", image: "rosewater", lift: 90, ink: "#ffffff", accent: "#ffd9a6", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost" } }),
+  aegean: look({ ground: "#0b5fc4", image: "aegean", lift: 90, ink: "#ffffff", accent: "#ffffff", names: { font: "Marcellus" }, label: { font: "Albert Sans" } }),
+  jackpot: look({ ground: "#8e0a18", image: "jackpot", room: 860, ink: "#a80d1c", accent: "#a66a12", names: { font: "Gloock" }, label: { font: "Outfit" } }),
+  undersea: look({ ground: "#1b7f92", image: "undersea", ink: "#fbffff", accent: "#e2fffb", names: { font: "Marcellus" }, label: { font: "Marcellus" } }),
+  "shore-dinner": look({ ground: "#6b3f63", image: "shore-dinner", lift: 96, ink: "#fff4e4", accent: "#ffdba4", names: { font: "Libre Caslon Text", italic: true }, label: { font: "Karla", weight: 500 } }),
+  amalfi: look({ ground: "#efe9dc", image: "amalfi", ink: "#143a78", accent: "#1f55a6", names: { font: "DM Serif Display" }, label: { font: "EB Garamond", italic: true } }),
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
-  "palm-springs": look({ ground: "#22344f", image: "palm-springs", card: { paper: "#f7f1e7", edge: "#e8a598" }, ink: "#22344f", accent: "#d9776a", names: { font: "Bodoni Moda", italic: true }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  "palm-springs": look({ ground: "#3a0f58", image: "palm-springs", ink: "#fff0f6", accent: "#ffc46a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
   "orange-grove": look({ ground: "#2a1a10", image: "orange-grove", ink: "#f1e2c4", accent: "#e3c787", names: { font: "EB Garamond", caps: true, tracking: 0.1 }, label: { font: "EB Garamond", caps: true, tracking: 0.3 } }),
-  "palm-shadow": look({ ground: "#efe4d2", image: "palm-shadow", ink: "#3b2c20", accent: "#8a6a46", names: { font: "Cormorant Garamond", weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.3 } }),
+  "palm-shadow": look({ ground: "#d9b083", image: "palm-shadow", ink: "#4a3322", accent: "#5f4630", names: { font: "Cormorant Garamond", italic: true }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
 };
 
 /** the built-in designs' colours, as in src/lib/data.ts (a test keeps them in step): bg, ink, accent, serif, luxe */
@@ -170,7 +186,7 @@ export function nameSizes(words: Pick<Words, "first" | "second">, width: number,
 
 /** the element tree Satori draws (positioned layers paint over the rest, as in a browser: the words are positioned too); `image` is the background as a data: address, when the design has one */
 export function previewTree(lk: Look, words: Words, image?: string): Node {
-  const width = lk.card ? 720 : 1000;
+  const width = lk.card ? 720 : (lk.room ?? 1000);
   const sizes = nameSizes(words, width, !!lk.names.caps);
   const names = typeStyle(lk.names);
   const label = typeStyle(lk.label);
@@ -182,7 +198,7 @@ export function previewTree(lk: Look, words: Words, image?: string): Node {
 
   const content = el(
     "div",
-    { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: lk.ink, position: "relative" },
+    { display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: lk.ink, position: "relative", marginTop: lk.lift ? -2 * lk.lift : undefined },
     [
       el("div", { display: "flex", ...label, fontSize: 24, color: lk.quietEyebrow ? lk.ink : lk.accent, opacity: lk.quietEyebrow ? 0.72 : 1, marginBottom: 22 }, words.eyebrow),
       el("div", { display: "flex", flexDirection: "column", alignItems: "center", ...names, fontSize: sizes.size, lineHeight: 1.04 }, nameLines),

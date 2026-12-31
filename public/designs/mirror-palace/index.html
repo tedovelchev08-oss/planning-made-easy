@@ -33,7 +33,7 @@
      loads after it so the Mirror Palace styling always wins the tie, and
      wedding-ui.css last because it only dresses the builder drawer. -->
 <link rel="stylesheet" href="../_shared/tailwind.css?v=33">
-<link rel="stylesheet" href="wedding-design.css?v=38">
+<link rel="stylesheet" href="wedding-design.css?v=40">
 <link rel="stylesheet" href="../_shared/wedding-ui.css?v=34">
 <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
 <style>
@@ -60,15 +60,9 @@
 <div id="intro" role="presentation">
   <button class="skip-btn" id="skipBtn" aria-label="Skip intro animation">Skip Intro</button>
 
-  <div class="intro-point" id="introPoint" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div>
-  <div class="intro-line" id="introLine" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div>
-
-  <div class="mirror-surface" id="mirrorSurface">
-    <div class="mirror-noise"></div>
-  </div>
-
-  <div class="light-src light-left" id="lightLeft"></div>
-  <div class="light-src light-right" id="lightRight"></div>
+  <!-- Two mirrored doors, and the candlelit hall behind them (art/blender/invitations/mirror_hall.py).
+       design.js gives the video its source: tall for a phone, wide for a laptop. -->
+  <video class="hall-film" id="hallFilm" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
 
   <div style="position:relative; z-index:2; text-align:center;">
     <div class="intro-names" id="introNames">
@@ -82,8 +76,6 @@
     </div>
   </div>
 
-  <div class="mirror-door left" id="doorLeft"></div>
-  <div class="mirror-door right" id="doorRight"></div>
 </div>
 
 <!-- ================= CURSOR LIGHT ================= -->
@@ -465,7 +457,7 @@ let invitationData = {
 </script>
 
 <!-- Luma first: the core awaits window.lumaBoot -->
-<script src="../_shared/luma-bridge.js?v=28"></script>
+<script src="../_shared/luma-bridge.js?v=37"></script>
 
 <!-- Shared behaviour for every design: builder, save and share, countdown,
      calendar, gallery, FAQ, RSVP, music, export. Fix something here and every
@@ -474,10 +466,10 @@ let invitationData = {
 
 <!-- This design only: opening sequence, mirror hall, Two Become One, scroll.
      Loaded after the core so it can override the core's gallery renderer. -->
-<script src="design.js?v=39"></script>
+<script src="design.js?v=40"></script>
 
 <!-- Luma: what this design shows beyond the shared engine (its extra photos,
      the story text) and hiding what the couple left empty. -->
-<script src="luma.js?v=1"></script>
+<script src="luma.js?v=2"></script>
 </body>
 </html>

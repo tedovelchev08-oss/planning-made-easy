@@ -428,7 +428,7 @@ body.lit .index{ transform:translate(-50%,0) }
   font-family:var(--display); font-weight:400;
   font-size:clamp(26px,7.4vw,46px); line-height:1.2;
   letter-spacing:.07em; text-transform:uppercase;
-  overflow-wrap:break-word;
+  overflow-wrap:normal;
 }
 .struck .after{
   margin-top:clamp(16px,3.6vw,24px);
@@ -589,3 +589,63 @@ footer{
 /* and the index at the head of the page is cut into the same stone */
 .index{ box-shadow:0 1px 0 rgba(163,48,31,.3), 0 10px 20px -16px rgba(60,56,48,.4) }
 .index .mono{ border-right-color:rgba(163,48,31,.34) }
+
+/* ============================================================
+   THE RELIEFS, AND PANELS LET INTO THE STONE
+   Rendered in Blender (art/blender/invitations/marble.py) as light and
+   shadow only, so the marble under them shows through.
+   ============================================================ */
+.garland{ position:relative; z-index:2; width:min(92vw,680px); margin:clamp(6px,2dvh,22px) auto }
+.garland img, .wreath img{ display:block; width:100%; height:auto }
+.garland.low{ width:min(74vw,460px); margin-bottom:clamp(26px,5dvh,48px) }
+.tablet{ width:min(100%,470px); box-shadow:none; padding-top:0 }
+.wreath{ position:relative; width:min(84vw,400px); margin:0 auto clamp(14px,3vw,22px); left:50%; transform:translateX(-50%) }
+.wreath .mark{
+  position:absolute !important; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--display); font-size:clamp(76px,22vw,112px); font-weight:600; line-height:1; letter-spacing:.02em; color:var(--cut);
+}
+
+/* a panel dressed smoother than the slab and set below it: shade along the top and left, light on the lower lip */
+.lean .words, .reply, #tf-know, #luma-registry{
+  background:linear-gradient(160deg, rgba(252,249,243,.70), rgba(255,253,249,.86)) !important;
+  box-shadow:
+    inset 2px 3px 3px rgba(74,58,44,.34), inset 8px 12px 22px -10px rgba(74,58,44,.42),
+    inset -1px -1px 0 rgba(255,255,252,.9), 1px 2px 0 rgba(255,255,252,.95), -1px -1px 0 rgba(74,58,44,.20);
+}
+.reply{ width:min(100%,520px); padding:clamp(22px,5.4vw,38px) }
+.rform{ padding-top:0 }
+#tf-know, #luma-registry{ width:min(calc(100% - 2 * clamp(18px,5vw,44px)),620px); margin:0 auto clamp(34px,6dvh,64px); padding:clamp(34px,8vw,54px) clamp(20px,5vw,40px) !important; z-index:2 !important }
+#tf-know h2, #luma-registry h2{ color:var(--cut); text-transform:uppercase; letter-spacing:.06em; font-size:clamp(20px,5.4vw,28px) !important }
+
+/* the fields are shallow cuts of their own, and the button is a cut filled with ochre */
+.field input[type=text], .field input[type=number], .field textarea{
+  border:0; font-size:16.5px; padding:12px 14px; min-height:50px; background:rgba(226,218,207,.42);
+  box-shadow:inset 1px 2px 3px rgba(74,58,44,.38), inset 0 0 0 1px rgba(74,58,44,.10), 0 1px 0 rgba(255,255,252,.95);
+}
+.field input:focus, .field textarea:focus{ background:rgba(255,253,249,.8); box-shadow:inset 1px 2px 3px rgba(74,58,44,.38), inset 0 0 0 1.5px var(--cut), 0 1px 0 rgba(255,255,252,.95) }
+.field label{ color:#5d5349 }
+.opt{ min-height:52px; color:#5d5349; background:rgba(226,218,207,.2); box-shadow:inset 0 0 0 1px rgba(74,58,44,.24), 0 1px 0 rgba(255,255,252,.95) }
+.opt.selected{ color:var(--cut); background:rgba(226,218,207,.55); box-shadow:inset 1px 3px 4px rgba(74,58,44,.42), inset 0 0 0 1.5px var(--cut), 0 1px 0 rgba(255,255,252,.95) }
+.send{
+  min-height:58px; font-family:var(--display); font-size:15px; letter-spacing:.16em; color:#fff6ec;
+  background:linear-gradient(180deg,#8f2516,#b03520 55%,#ba3c25);
+  box-shadow:inset 0 5px 7px -1px rgba(52,10,4,.62), inset 3px 0 5px -2px rgba(52,10,4,.5), 0 1px 0 rgba(255,255,252,.95), 0 -1px 0 rgba(74,58,44,.35);
+}
+.index{ background:rgba(240,235,227,.93) }
+.index a, .facts dt, footer{ color:#5d5349 }
+.hour{ padding-top:2px }
+.hour .at{ font-size:clamp(26px,7.4vw,34px) !important; color:var(--cut) !important; max-width:none }
+.field .opt{ display:inline-flex; margin:0; font-size:13px; color:#5d5349 }
+.field .opt.selected{ color:var(--cut) }
+.tablet .who{ font-size:clamp(20px,5.4vw,25px) }
+.facts dd{ font-size:clamp(18px,4.8vw,22px) }
+.head h2{ font-size:clamp(23px,6vw,34px) }
+
+/* ---------- raised from the stone (../_shared/motifs.js), and the day in Roman numerals ---------- */
+.relief{ width:min(300px,72vw); aspect-ratio:200/120; margin:0 auto 18px; filter:drop-shadow(2px 3px 2px rgba(70,52,36,.34)) }
+.hours ~ .relief{ margin:34px auto 0 }
+.roman{ position:relative; font-family:'Cinzel',serif; margin:14px 0 0; font-size:clamp(30px,8.6vw,64px); font-weight:600; letter-spacing:.06em; white-space:nowrap; line-height:1.2 }
+.head .relief{ max-width:100%; margin-left:0; margin-right:0 }
+.head.r .relief{ margin-left:auto }
+/* longer words than English in the menu: closer together on a phone, never off the edge */
+@media (max-width:560px){ html:not([lang^=en]) .index ul{ gap:4px } html:not([lang^=en]) .index ul a{ letter-spacing:-.025em } }

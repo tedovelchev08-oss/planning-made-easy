@@ -1,0 +1,15 @@
+UNDER THE SURFACE: what the pictures are made of
+================================================
+
+over-*      the sea at sundown, just above the water
+under-*     its surface, seen from below
+bed-*       the sea bed, with its coral and grass
+shell-*     three shells, shut and open on their pearl
+manta, jelly, fish    what swims past
+
+All modelled and rendered for Twofold in Blender
+(art/blender/invitations/undersea.py). Scans used in them are CC0, from
+Poly Haven and ambientCG. The water between the pictures, the shafts of sun, the net of light on
+the sand, the bubbles and the names are drawn live by the page (dive.js,
+luma-undersea.js). No photograph of anyone, and nothing made by an image
+generator.

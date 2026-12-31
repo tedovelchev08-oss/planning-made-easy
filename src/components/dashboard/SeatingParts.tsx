@@ -5,6 +5,7 @@
 import React, { useRef } from "react";
 import { motion, useMotionValue } from "framer-motion";
 import { FloorObject, SeatTable, TableShape, TableSkin, initials } from "../../lib/data";
+import type { Size } from "../../lib/floor";
 import { useT } from "../../lib/i18n";
 
 /** Shapes in the order the menus offer them; names are se.shape.<id>. */
@@ -69,14 +70,38 @@ export function TableName({ name }: { name: string }) {
 /** First names, or the whole name when there's only one word. */
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
+/**
+ * Letting go after a drag also counts as a click on what was dragged, so
+ * every table moved used to open its window. That one click is swallowed.
+ */
+function useDropNotClick() {
+  const dragged = useRef(false);
+  return {
+    onPointerDownCapture: () => { dragged.current = false; },
+    onDragStart: () => { dragged.current = true; },
+    onClickCapture: (e: React.MouseEvent) => {
+      if (!dragged.current) return;
+      dragged.current = false;
+      if (e.detail === 0) return; // pressed with the keyboard
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
+}
+
 /* ------------------------------ the room's furniture ------------------------------ */
 
 /**
  * A room object (dance floor, bar…), drawn like an architect's plan: a
  * hairline outline and its name in italic, under the tables.
  */
-export function VenueNode({ obj, canvasRef, onMove, onOpen, announce }: {
+export function VenueNode({ obj, size, zoom, pinching, canvasRef, onMove, onOpen, announce }: {
   obj: FloorObject;
+  /** its share of this room, in % */
+  size: Size;
+  zoom: number;
+  /** two fingers are zooming the room: what they started on stays put */
+  pinching: React.RefObject<boolean>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   onMove: (x: number, y: number) => void;
   onOpen: () => void;
@@ -86,6 +111,7 @@ export function VenueNode({ obj, canvasRef, onMove, onOpen, announce }: {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const drop = useDropNotClick();
   const name = obj.label || t(`se.obj.${obj.kind}`);
 
   const commit = () => {
@@ -112,9 +138,9 @@ export function VenueNode({ obj, canvasRef, onMove, onOpen, announce }: {
 
   return (
     <motion.div
-      drag dragMomentum={false} dragElastic={0.06} onDragEnd={commit} onKeyDown={onKeyDown}
+      {...drop} drag dragMomentum={false} dragElastic={0.06} onDrag={() => { if (pinching.current) { x.set(0); y.set(0); } }} onDragEnd={commit} onKeyDown={onKeyDown}
       tabIndex={0} role="group" aria-label={t("se.moveHint", { name })}
-      style={{ left: `${obj.x}%`, top: `${obj.y}%`, width: `${obj.w}%`, height: `${obj.h}%`, x, y }}
+      style={{ left: `${obj.x}%`, top: `${obj.y}%`, width: `${size.w}%`, height: `${size.h}%`, x, y }}
       className="absolute z-0 cursor-grab focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pl-bronze)] active:cursor-grabbing"
     >
       <div ref={ref} className="h-full w-full -translate-x-1/2 -translate-y-1/2">
@@ -124,45 +150,11 @@ export function VenueNode({ obj, canvasRef, onMove, onOpen, announce }: {
           className={`flex h-full w-full items-center justify-center rounded-[3px] border text-center transition hover:bg-white/40 ${obj.kind === "entrance" ? "border-dashed" : ""} ${obj.kind === "dance" ? "bg-[repeating-linear-gradient(45deg,rgb(122_92_40/.06)_0_12px,transparent_12px_24px)]" : "bg-white/25"}`}
           style={{ borderColor: "rgb(122 92 40 / 0.4)" }}
         >
-          <span className="px-2 font-accent text-[15px] italic text-[#5c4a2e]">{name}</span>
+          <span className="px-2 font-accent italic text-[#5c4a2e]" style={{ fontSize: Math.max(12, Math.min(20, 19 * zoom)) }}>{name}</span>
         </button>
       </div>
     </motion.div>
   );
-}
-
-/** Rough sizes as a share of the floor, for keeping new things apart. */
-export const footprint = (shape: TableShape) =>
-  shape === "head" ? { w: 30, h: 14 } : shape === "rect" ? { w: 26, h: 14 } : shape === "sweetheart" ? { w: 14, h: 10 } : { w: 17, h: 24 };
-
-/**
- * The first spot on a loose grid that touches neither a table nor a room
- * object. It used to look only at tables, by a rough width, so a new table
- * could land on the stage or half on a neighbour.
- */
-export function freeSpot(size: { w: number; h: number }, tables: SeatTable[], objects: FloorObject[]): { x: number; y: number } {
-  const boxes = [
-    ...tables.map((t) => ({ x: t.x, y: t.y, ...footprint(t.shape) })),
-    ...objects.map((o) => ({ x: o.x, y: o.y, w: o.w, h: o.h })),
-  ];
-  const inX = (x: number) => x >= size.w / 2 + 1 && x <= 100 - size.w / 2 - 1;
-  const inY = (y: number) => y >= size.h / 2 + 1 && y <= 100 - size.h / 2 - 1;
-  for (const y of [22, 40, 58, 76, 90].filter(inY)) {
-    for (const x of [14, 32, 50, 68, 86].filter(inX)) {
-      const clash = boxes.some((b) => Math.abs(b.x - x) < (b.w + size.w) / 2 + 1 && Math.abs(b.y - y) < (b.h + size.h) / 2 + 1);
-      if (!clash) return { x, y };
-    }
-  }
-  // no clear spot left: the one furthest from everything, never on top of a table
-  let best = { x: 50, y: 50 }, room = -1;
-  for (let y = 8; y <= 92; y += 4) {
-    for (let x = 8; x <= 92; x += 4) {
-      if (!inX(x) || !inY(y)) continue;
-      const gap = Math.min(...boxes.map((bx) => Math.max(Math.abs(bx.x - x) / ((bx.w + size.w) / 2), Math.abs(bx.y - y) / ((bx.h + size.h) / 2))));
-      if (gap > room) { room = gap; best = { x, y }; }
-    }
-  }
-  return best;
 }
 
 /**
@@ -170,8 +162,10 @@ export function freeSpot(size: { w: number; h: number }, tables: SeatTable[], ob
  * values; the drop commits the element's measured centre, never the
  * pointer, so where it was grabbed doesn't matter.
  */
-export function TableNode({ table, canvasRef, onMove, announce, children }: {
+export function TableNode({ table, pinching, canvasRef, onMove, announce, children }: {
   table: SeatTable;
+  /** two fingers are zooming the room: what they started on stays put */
+  pinching: React.RefObject<boolean>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
   onMove: (x: number, y: number) => void;
   announce: (msg: string) => void;
@@ -181,6 +175,7 @@ export function TableNode({ table, canvasRef, onMove, announce, children }: {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const drop = useDropNotClick();
 
   const commit = () => {
     const canvas = canvasRef.current;
@@ -210,7 +205,7 @@ export function TableNode({ table, canvasRef, onMove, announce, children }: {
 
   return (
     <motion.div
-      drag dragMomentum={false} dragElastic={0.08} onDragEnd={commit} onKeyDown={onKeyDown}
+      {...drop} drag dragMomentum={false} dragElastic={0.08} onDrag={() => { if (pinching.current) { x.set(0); y.set(0); } }} onDragEnd={commit} onKeyDown={onKeyDown}
       tabIndex={0} role="group" aria-label={t("se.moveHint", { name: table.name })}
       style={{ left: `${table.x}%`, top: `${table.y}%`, x, y }}
       className="absolute z-10 cursor-grab rounded-full focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--pl-bronze)] active:z-30 active:cursor-grabbing"
@@ -225,7 +220,7 @@ export function TableNode({ table, canvasRef, onMove, announce, children }: {
  * two tables' chairs touch, and kept on the floor. Positions in %, sizes
  * as half-extents in px; a few rounds of pushing overlapping pairs apart.
  */
-export type Footprint = { id: string; x: number; y: number; hw: number; hh: number };
+export type Footprint = { id: string; x: number; y: number; hw: number; hh: number; round?: boolean };
 
 export function layoutTables(tables: Footprint[], floor: { w: number; h: number }): Map<string, { x: number; y: number }> {
   return settle(tables, floor).at;
@@ -235,8 +230,17 @@ export function layoutTables(tables: Footprint[], floor: { w: number; h: number 
  * The room keeps its size and proportion. Tables are first nudged apart at
  * the natural scale; only a room genuinely too full for its floor draws its
  * furniture a little smaller, step by step, until no two chairs touch.
+ * A table just put down (`held`) stays where it was put, and the others make
+ * way; only if they can't does it give a little too. A room where nothing
+ * touches is drawn exactly as saved, a touch smaller if that is what it takes.
  */
-export function roomLayout(footprints: (scale: number) => Footprint[], floor: { w: number; h: number }, base: number, min: number) {
+const EASE = 0.12;
+
+export function roomLayout(footprints: (scale: number) => Footprint[], floor: { w: number; h: number }, base: number, min: number, held?: string) {
+  for (let sc = base; sc >= Math.max(min, base - EASE) - 1e-9; sc -= 0.04) {
+    const r = settle(footprints(sc), floor, held, held ? 60 : 0);
+    if (r.clear) return { scale: sc, at: r.at };
+  }
   for (let sc = base; sc >= min - 1e-9; sc -= 0.04) {
     const r = settle(footprints(sc), floor);
     if (r.clear) return { scale: sc, at: r.at };
@@ -244,31 +248,43 @@ export function roomLayout(footprints: (scale: number) => Footprint[], floor: { 
   return { scale: min, at: settle(footprints(min), floor).at };
 }
 
-export function settle(tables: Footprint[], floor: { w: number; h: number }): { at: Map<string, { x: number; y: number }>; clear: boolean } {
-  const pts = tables.map((t) => ({ id: t.id, x: (t.x / 100) * floor.w, y: (t.y / 100) * floor.h, hw: t.hw, hh: t.hh }));
+export function settle(tables: Footprint[], floor: { w: number; h: number }, held?: string, rounds = 40): { at: Map<string, { x: number; y: number }>; clear: boolean } {
+  const pts = tables.map((t) => ({ id: t.id, x: (t.x / 100) * floor.w, y: (t.y / 100) * floor.h, hw: t.hw, hh: t.hh, round: !!t.round }));
+  type P = (typeof pts)[number];
+  /** how far two tables' chairs are inside each other's room, and the way out; round ones pack like coins */
+  const clash = (a: P, b: P, gap: number): { x: number; y: number } | null => {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (a.round && b.round) {
+      const d = Math.hypot(dx, dy), over = a.hw + b.hw + gap - d;
+      return over <= 0 ? null : d < 1 ? { x: over, y: 0 } : { x: (dx / d) * over, y: (dy / d) * over };
+    }
+    const ox = a.hw + b.hw + gap - Math.abs(dx), oy = a.hh + b.hh + gap - Math.abs(dy);
+    if (ox <= 0 || oy <= 0) return null;
+    // push along the axis that needs the smaller move
+    return ox < oy ? { x: dx >= 0 ? ox : -ox, y: 0 } : { x: 0, y: dy >= 0 ? oy : -oy };
+  };
   const keepIn = (p: (typeof pts)[number]) => {
     p.x = Math.min(floor.w - p.hw, Math.max(p.hw, p.x));
     p.y = Math.min(floor.h - p.hh, Math.max(p.hh, p.y));
   };
   pts.forEach(keepIn);
-  for (let round = 0; round < 40; round++) {
+  for (let round = 0; round < rounds; round++) {
     let moved = false;
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         const a = pts[i], b = pts[j];
-        const ox = a.hw + b.hw + 6 - Math.abs(a.x - b.x);
-        const oy = a.hh + b.hh + 6 - Math.abs(a.y - b.y);
-        if (ox <= 0 || oy <= 0) continue;
+        const out = clash(a, b, 6);
+        if (!out) continue;
         moved = true;
-        // push along the axis that needs the smaller move
-        if (ox < oy) { const d = (ox / 2) * (a.x <= b.x ? 1 : -1); a.x -= d; b.x += d; }
-        else { const d = (oy / 2) * (a.y <= b.y ? 1 : -1); a.y -= d; b.y += d; }
+        const ga = a.id === held ? 0 : b.id === held ? 1 : 0.5;
+        a.x -= out.x * ga; a.y -= out.y * ga;
+        b.x += out.x * (1 - ga); b.y += out.y * (1 - ga);
         keepIn(a); keepIn(b);
       }
     }
     if (!moved) break;
   }
-  const clear = pts.every((a, i) => pts.every((b, j) => j <= i || Math.abs(a.x - b.x) >= a.hw + b.hw + 2 || Math.abs(a.y - b.y) >= a.hh + b.hh + 2));
+  const clear = pts.every((a, i) => pts.every((b, j) => j <= i || !clash(a, b, 2)));
   return { at: new Map(pts.map((p) => [p.id, { x: (p.x / floor.w) * 100, y: (p.y / floor.h) * 100 }])), clear };
 }
 

@@ -10,6 +10,7 @@ import { guestLink } from "../../lib/links";
 import { sendGate } from "../../lib/sendGate";
 import { playChime } from "../../lib/sound";
 import { useT } from "../../lib/i18n";
+import { freeChairs } from "../../lib/seating";
 import { replyTotals, withAllergies } from "../../lib/replyDetails";
 
 /* ------------------------------ RSVP tracker ------------------------------ */
@@ -92,17 +93,19 @@ export function RsvpTracker() {
     if (entry.answer === "yes" && entry.plusOne?.trim()) {
       const poName = entry.plusOne.trim();
       if (!out.some((g) => g.plusOneOf === host.id)) {
+        // beside their host while there is a chair; otherwise they wait to be placed
+        const table = db.tables.find((x) => x.id === host.table), chair = table ? freeChairs(table, out)[0] : undefined;
         out = [...out, {
           id: `g-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           name: poName, party: host.party, rsvp: "confirmed",
-          meal: entry.plusOneMeal ?? null, table: host.table, seat: null,
+          meal: entry.plusOneMeal ?? null, table: chair === undefined ? null : host.table, seat: chair ?? null,
           plusOneOf: host.id, dietary: null,
           notes: t("inv.note.plusOneRsvp", { name: host.name.split(" ")[0] }),
         }];
       }
     }
     return out;
-  }, [t]);
+  }, [t, db.tables]);
 
   const apply = (entryId: string, targetId?: string) => {
     const entry = db.rsvpLog.find((e) => e.id === entryId);
