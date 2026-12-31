@@ -117,7 +117,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     priceNote: "One-time — no subscription",
     features: [
       "Everything in Celebration",
-      "All 25 studio designs and 6 animated classics",
+      "All 26 studio designs and 6 animated classics",
       "Petals, shimmer & animated type",
       "Music on your invitation",
       "Marble, oak & noir table finishes",

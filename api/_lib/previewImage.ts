@@ -95,6 +95,7 @@ export const STUDIO_LOOKS: Record<string, Look> = {
   "art-deco": look({ ground: "#16120e", image: "art-deco", ink: "#f4efe4", accent: "#d4af5a", names: { font: "Poiret One", caps: true, tracking: 0.08 }, label: { font: "Josefin Sans", caps: true, tracking: 0.34 } }),
   "palm-springs": look({ ground: "#3a0f58", image: "palm-springs", ink: "#fff0f6", accent: "#ffc46a", names: { font: "Newsreader", italic: true, weight: 300 }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
   "orange-grove": look({ ground: "#2a1a10", image: "orange-grove", ink: "#f1e2c4", accent: "#e3c787", names: { font: "EB Garamond", caps: true, tracking: 0.1 }, label: { font: "EB Garamond", caps: true, tracking: 0.3 } }),
+  "in-bloom": look({ ground: "#dcbcb1", image: "in-bloom", card: { paper: "#f8f1de", edge: "#a8434f" }, ink: "#2a2321", accent: "#a8434f", names: { font: "Bodoni Moda", caps: true, tracking: 0.04 }, label: { font: "Bodoni Moda", caps: true, tracking: 0.24 } }),
   "palm-shadow": look({ ground: "#d9b083", image: "palm-shadow", ink: "#4a3322", accent: "#5f4630", names: { font: "Cormorant Garamond", italic: true }, label: { font: "Jost", caps: true, tracking: 0.24 } }),
 };
 

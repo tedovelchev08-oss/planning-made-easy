@@ -1,0 +1,271 @@
+/* In Bloom. Everything comes from one work: P.-J. Redouté, Choix des plus belles fleurs, Paris, 1827
+   (Missouri Botanical Garden, via the Biodiversity Heritage Library; public domain).
+   The wrapper is its own printed cover, the sheets are its plates of peonies and its bare paper. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html { background: #d9b8ae; }
+body { color: #2a2321; font-family: 'Bodoni Moda', serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+input { user-select: text; -webkit-user-select: text; }
+
+/* the opened wrapper lies under everything: its bare inside, lit from the upper left */
+/* the livraison lies on a sheet of the work's own bare paper, in daylight from the upper left */
+.table { position: fixed; inset: 0; pointer-events: none; background: #efe6d2 url('assets/paper.jpg') center / cover; }
+.table::after { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(80% 60% at 28% 18%, rgb(255 252 244 / .45), transparent 65%), radial-gradient(140% 105% at 50% 45%, transparent 50%, rgb(96 70 52 / .26)); }
+/* once open, the inside of the wrapper is what the sheets lie on */
+.table::before { content: ''; position: absolute; inset: 0; background: #dcbcb1 url('assets/wrapper-in.jpg') center / cover; opacity: 0; transition: opacity 1s ease .5s; }
+.table.inside::before { opacity: 1; }
+
+.livraison { position: relative; width: 100%; height: 100svh; }
+.stack { position: absolute; inset: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+/* the wrapper at its own proportions (1170 x 1616): its printed border is never stretched or repeated */
+.cover { position: absolute; left: 50%; top: 50%; width: min(calc(100vw - 28px), calc((100svh - 96px) * .724)); aspect-ratio: 1170 / 1616; translate: -50% -50%; }
+.stack { perspective: 1600px; }
+
+/* ------------------------------ the sheets ------------------------------ */
+.sh { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; text-align: center;
+  padding: 34px 26px 46px; background: #f8f1de url('assets/paper.jpg') center / cover;
+  box-shadow: 0 1px 1px rgb(60 30 25 / .25), 0 3px 10px rgb(60 30 25 / .16);
+  rotate: var(--r, 0deg); translate: var(--dx, 0) 0;
+  transition: transform .75s cubic-bezier(.3,.7,.25,1), box-shadow .75s ease, opacity .3s ease .5s;
+  user-select: none; -webkit-user-select: none; touch-action: pan-y; will-change: transform; scrollbar-width: none; }
+.sh::-webkit-scrollbar { display: none; }
+.sh * { touch-action: pan-y; }
+.sh.hide { visibility: hidden; }
+/* a sheet taken off the top: lifted, it slides away to the left */
+.sh.off { transform: translate(-118%, -2%) rotate(-8deg); box-shadow: 0 20px 40px rgb(60 30 25 / .25), 0 6px 14px rgb(60 30 25 / .2); }
+.sh.lift { box-shadow: 0 14px 34px rgb(60 30 25 / .24), 0 4px 12px rgb(60 30 25 / .2); transition: none; }
+.sh > .ink { margin: auto 0; mix-blend-mode: multiply; }
+.sh .folio { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); font: italic 13px/1 'Bodoni Moda', serif; opacity: .5; mix-blend-mode: multiply; }
+
+/* a plate: the bare proof, coloured in front of the guest wash by wash, its caption written by hand */
+.plate-sh { padding: 0 0 46px; justify-content: center; }
+.plate { position: relative; width: min(100%, calc((100svh - 190px) * .744)); aspect-ratio: 1000 / 1344; flex: none; margin: 0 auto;
+  -webkit-mask: linear-gradient(transparent, #000 4%, #000 88%, transparent); mask: linear-gradient(transparent, #000 4%, #000 88%, transparent); }
+.plate .line { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@property --r2 { syntax: '<percentage>'; inherits: false; initial-value: 0.05%; }
+.wash { position: absolute; inset: 0; background: var(--img) center / 100% 100% no-repeat; mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse var(--r2) var(--r2) at var(--x) var(--y), #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse var(--r2) var(--r2) at var(--x) var(--y), #000 55%, transparent 100%); }
+.engraved { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.engraved text { font: 400 64px 'Pinyon Script', cursive; fill: #3a302b; }
+.pen { fill: transparent !important; stroke: #3a302b; stroke-width: 1.3; stroke-dasharray: 2600; stroke-dashoffset: 2600; }
+.under { padding: 2px 26px 0; }
+.under > * { opacity: 0; }
+.painting .wash { animation: bloom var(--d) cubic-bezier(.33,.55,.25,1) var(--s) both; }
+.painting .pen.p1 { animation: write 2.2s cubic-bezier(.45,.1,.4,1) 3.1s both, ink .8s ease 4.9s both; }
+.painting .pen.p2 { animation: write 1.6s cubic-bezier(.45,.1,.4,1) 4.4s both, ink .7s ease 5.7s both; }
+.painting .under > * { animation: rise .9s ease calc(5.3s + var(--i, 0) * 180ms) both; }
+.done .wash { --r2: 240%; }
+.done .pen { fill: #3a302b !important; stroke-dashoffset: 0; stroke-width: 0; animation: none; }
+.done .under > * { opacity: 1; }
+/* the proof reads as a proof: a little more contrast before its colour arrives */
+.plate .line { filter: contrast(1.35) brightness(.97) saturate(0); transition: filter 3.5s ease 1.2s; }
+.painting .line, .done .line { filter: none; }
+@keyframes bloom { to { --r2: 240%; } }
+@keyframes write { to { stroke-dashoffset: 0; } }
+@keyframes ink { to { fill: #3a302b; stroke-width: 0; } }
+@keyframes inkrose { to { fill: #a8434f; stroke-width: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+.thanks .pen.p2 { stroke: #a8434f; }
+.thanks.done .pen.p2 { fill: #a8434f !important; }
+.thanks.painting .pen.p2 { animation: write 1.6s cubic-bezier(.45,.1,.4,1) 4.2s both, inkrose .7s ease 5.6s both; }
+
+/* ------------------------------ the printed wrapper ------------------------------ */
+.cover { z-index: 40; transform-origin: 0 50%; transform-style: preserve-3d;
+  transition: transform 1.35s cubic-bezier(.55,.05,.3,1), filter 1.35s ease; filter: drop-shadow(0 18px 30px rgb(70 30 25 / .35)) drop-shadow(0 3px 6px rgb(70 30 25 / .25)); }
+.cover .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cover .front { display: flex; flex-direction: column; background: #dcbcb1 url('assets/wrapper-in.jpg') center / cover;
+  border: var(--bw, 40px) solid transparent; border-image: url('assets/wrapper.jpg') 109 122 111 123 / var(--bw, 40px) stretch; }
+.cover .back { transform: rotateY(180deg); background: #dcbcb1 url('assets/wrapper-in.jpg') 30% 60% / cover;
+  box-shadow: inset -30px 0 40px -20px rgb(80 40 35 / .25); }
+.open .cover { transform: rotateY(-178deg) skewY(-1deg); filter: drop-shadow(0 2px 3px rgb(70 30 25 / .15)); pointer-events: none; }
+.opened .cover { visibility: hidden; }
+.closed .stack { visibility: hidden; opacity: 0; scale: .9; }
+.stack { transition: opacity .9s ease .35s, scale 1.2s cubic-bezier(.3,.7,.25,1) .2s; }
+/* the paper bends a little as it is lifted */
+.lifting .cover { transition: transform .5s cubic-bezier(.3,.6,.3,1); transform: rotateY(-14deg) skewY(-1.5deg); }
+
+.cover .front { container-type: inline-size; }
+.panel { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 3cqw 2cqw; gap: 0; color: #29211f; mix-blend-mode: multiply; }
+/* a fat face, as the wrapper's own REDOUTÉ: Bodoni at its smallest optical size keeps its hairlines sturdy */
+.fat { font-family: 'Bodoni Moda', serif; font-weight: 900; font-variation-settings: 'opsz' 6; text-transform: uppercase; line-height: .9; letter-spacing: .01em; }
+.caps { text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+.hand { font-family: 'Pinyon Script', cursive; font-weight: 400; }
+.names { font-size: var(--fs, 52px); }
+.names span { display: inline; }
+.names { white-space: nowrap; }
+.names .amp { margin: 0 .16em; font: italic 400 .6em/1 'Bodoni Moda', serif; letter-spacing: 0; vertical-align: .18em; }
+.names.stacked span { display: block; }
+.names.stacked .amp { margin: .04em 0 .02em; vertical-align: 0; }
+.crule { width: 46%; height: 0; margin: 3.6cqw auto 3cqw; border-top: 1.4px solid currentColor; opacity: .85;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+.crule.short { width: 26%; margin: 3cqw auto 2.4cqw; }
+.c1 { font-size: max(13px, 4.6cqw); letter-spacing: .04em; line-height: 1.15; }
+.c2 { margin-top: 1.4cqw; font-size: max(12px, 3.4cqw); font-weight: 700; letter-spacing: .08em; line-height: 1.3; }
+.c3 { font-size: 10.5cqw; letter-spacing: .03em; }
+.dots { width: 54%; height: 3px; margin: 2.6cqw auto; background: radial-gradient(circle, currentColor 45%, transparent 55%) 0 0 / 4px 3px repeat-x; opacity: .7; }
+.c4 { font-size: max(12px, 3.1cqw); letter-spacing: .06em; line-height: 1.3; max-width: 22em; }
+.c5 { margin-top: 3.4cqw; font-size: 8.6cqw; line-height: 1; color: #4a3a33; transform: rotate(-3deg); }
+.c5:empty { display: none; }
+.imprint { margin-top: 4.6cqw; }
+.town { font-size: 10.5cqw; line-height: 1; }
+.town:empty { display: none; }
+.c6 { margin-top: 1.2cqw; font-size: max(12px, 3.5cqw); font-weight: 700; letter-spacing: .08em; }
+.c7 { margin-top: .4cqw; font-size: max(12px, 3.4cqw); font-style: italic; }
+.c6:empty, .c7:empty { display: none; }
+.touch { position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--bw, 40px) - 48px); margin: 0 auto; width: max-content; z-index: 3;
+  padding: 10px 18px; background: none; border: 0; cursor: pointer; font: italic 16px 'Bodoni Moda', serif; letter-spacing: .04em; color: #5c2a2e;
+  animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+.cover .front { cursor: pointer; }
+
+/* ------------------------------ text sheets, set like the work's own letterpress ------------------------------ */
+.orn { width: min(70%, 272px); aspect-ratio: 544 / 100; margin: 0 auto 14px; background: url('assets/orn.png') center / contain no-repeat;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.rose { color: #a8434f; }
+.it { font-style: italic; }
+.rule { height: 0; border-top: 1px solid currentColor; margin: 14px auto; width: 60%; opacity: .7; }
+.rule2 { margin: 14px auto 12px; width: 64%; height: 4px; border-top: 1.6px solid #2a2321; border-bottom: .7px solid #2a2321; }
+.t1 { font-size: clamp(18px, 5.6vw, 22px); letter-spacing: .22em; }
+.of { margin: 6px 0 2px; font-style: italic; font-size: 17px; }
+.tnames .name { display: block; font-size: clamp(38px, 11.5vw, 50px); font-weight: 400; line-height: 1; text-transform: uppercase; letter-spacing: .05em; font-variation-settings: 'opsz' 72; }
+.tnames .amp { display: block; margin: 4px 0 2px; font: italic 400 30px/1 'Bodoni Moda', serif; color: #a8434f; }
+.small { font-size: 16px; line-height: 1.4; }
+.when { margin-top: 8px; font-size: clamp(18px, 5.4vw, 21px); line-height: 1.25; font-style: italic; color: #a8434f; }
+.place-lines { font-size: 16px; line-height: 1.45; }
+.place-lines span { display: block; }
+.place-lines span:empty { display: none; }
+.place-lines .vn { font-size: 14px; letter-spacing: .14em; font-weight: 600; }
+.link { display: inline-block; margin-top: 8px; padding: 6px 4px; font-size: 17px; font-style: italic; color: #a8434f; background: none; border: 0; cursor: pointer; }
+.link span { border-bottom: 1px solid rgb(168 67 79 / .45); }
+.hint { margin-top: 8px; font-size: 12.5px; letter-spacing: .18em; text-transform: uppercase; opacity: .55; background: none; border: 0; padding: 10px; cursor: pointer; }
+.dateline { font-size: 13.5px; letter-spacing: .2em; }
+.chap { margin: 2px 0 4px; font-size: 22px; letter-spacing: .16em; }
+.sub { font-style: italic; font-size: 16px; opacity: .8; }
+.order { margin: 14px 0 0; list-style: none; text-align: left; }
+.order li { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; font-size: 17px; line-height: 1.25; }
+.order li::after { content: ''; order: 1; flex: 1; border-bottom: 1.5px dotted rgb(42 35 33 / .45); translate: 0 -4px; min-width: 16px; transform-origin: 0 50%; }
+.order .t { order: 2; font-style: italic; white-space: nowrap; color: #a8434f; }
+.order .w small { display: block; font-size: 14px; font-style: italic; opacity: .7; }
+.know { text-align: left; hyphens: auto; -webkit-hyphens: auto; }
+.know p { font-size: 16px; line-height: 1.42; margin-top: 12px; }
+.know b { font-weight: 600; font-size: .86em; letter-spacing: .12em; text-transform: uppercase; color: #a8434f; }
+.know .stay { display: block; margin-top: 2px; }
+.know .stay a { margin-left: 4px; }
+.know .stay small { display: block; font-size: 14.5px; opacity: .75; }
+.know a { color: #a8434f; font-style: italic; text-decoration: underline; text-underline-offset: 3px; }
+.know ul { list-style: none; margin: 4px 0 0; }
+.know li { padding: 3px 0; font-size: 15.5px; line-height: 1.3; }
+.know li.given { opacity: .55; }
+.dress { margin-top: 16px; }
+.dress-h { font-size: 13px; letter-spacing: .16em; }
+.dress-l, .dress-n { font-size: 16.5px; }
+.dress-l:not(:empty) + .dress-n:not(:empty)::before { content: '. '; }
+
+/* sheets come to life as they are reached: lines rise one after another */
+.seq > * { opacity: 0; }
+.seen:not(.plate-sh) .seq > * { animation: rise .8s cubic-bezier(.3,.6,.3,1) calc(.15s + var(--i, 0) * 80ms) both; }
+.seen .seq > .yes-only, .seen .seq > .no-only { animation-delay: 0s; }
+.seen .order li::after { animation: dots .9s ease calc(.5s + var(--j, 0) * 140ms) both; }
+@keyframes dots { from { scale: 0 1; } }
+
+/* the reply, set like a printed reply card */
+.lab { margin-top: 14px; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+.mline { margin-top: 10px; }
+.mline input { width: 100%; padding: 9px 2px 7px; border: 0; border-bottom: 1px solid rgb(42 35 33 / .45); border-radius: 0; background: transparent;
+  font: italic 18px 'Bodoni Moda', serif; text-align: center; color: #2a2321; outline: 0; transition: border-color .3s; }
+.mline input:focus { border-bottom-color: #a8434f; }
+.mline input::placeholder { color: rgb(42 35 33 / .5); }
+.card { margin: 12px auto 0; display: grid; gap: 2px; }
+.opt { position: relative; display: block; padding: 8px 0; cursor: pointer; font: italic 23px/1.2 'Bodoni Moda', serif; transition: color .4s; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt svg { position: absolute; left: 50%; top: 50%; width: 270px; height: 36px; translate: -50% -40%; overflow: visible; pointer-events: none; }
+.opt path { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; transition: stroke-dashoffset .7s cubic-bezier(.5,.1,.3,1); }
+.opt .under { stroke: #a8434f; } .opt .strike { stroke: #3a302b; stroke-width: 1.6; }
+.opt:has(input:checked) { color: #a8434f; }
+.opt:has(input:checked) .under { stroke-dashoffset: 0; }
+.card:has(input:checked) .opt:not(:has(input:checked)) { opacity: .55; }
+.card:has(input:checked) .opt:not(:has(input:checked)) .strike { stroke-dashoffset: 0; transition-delay: .35s; }
+.opt:has(input:focus-visible) span { outline: 1px dotted rgb(168 67 79 / .5); outline-offset: 4px; }
+.count { display: flex; justify-content: center; align-items: baseline; gap: 18px; margin-top: 2px; }
+.count .n { min-width: 4.5em; font: italic 23px 'Bodoni Moda', serif; color: #a8434f; }
+.count .n.flip { animation: rise .45s ease both; }
+.step { width: 38px; height: 38px; border: 1px solid rgb(42 35 33 / .35); border-radius: 50%; background: none; font: 20px/1 'Bodoni Moda', serif; color: #2a2321; cursor: pointer; }
+.step:disabled { opacity: .3; }
+.party input { animation: rise .5s ease both; }
+.party .mline { margin-top: 4px; }
+.yes-only, .no-only { display: none; }
+body[data-att=yes] .yes-only { display: block; } body[data-att=no] .no-only { display: inline-block; }
+body[data-att=yes] .go-table { display: inline-block; }
+.go-table { margin-top: 16px; background: none; border: 0; padding: 10px; font: italic 18px 'Bodoni Moda', serif; color: #a8434f; cursor: pointer; }
+.send { margin-top: 14px; background: none; border: 0; padding: 10px; font-size: 14px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #a8434f; cursor: pointer; }
+.send::before, .send::after { content: '\2014'; padding: 0 10px; opacity: .6; }
+.send:disabled, .send[aria-busy=true] { opacity: .45; }
+.err { margin-top: 8px; font-size: 15px; font-style: italic; color: #a8434f; }
+.err:empty { display: none; }
+
+/* the last plate: the white peony colours in and the couple's thanks are written in its caption */
+.tseq > * { opacity: 0; }
+.thanks.done .tseq > * { opacity: 1; }
+.thanks.painting .tseq > * { animation: rise .9s ease calc(5s + var(--i, 0) * 200ms) both; }
+.tl { margin-top: 4px; font-size: 16px; letter-spacing: .2em; }
+.tx { margin-top: 6px; font-size: 17px; line-height: 1.38; }
+.small2 { font-size: 15.5px; opacity: .85; }
+.tx:empty { display: none; }
+.links { margin-top: 6px; line-height: 1.1; }
+.links .link { font-size: 15.5px; }
+.links .quiet { color: #2a2321; opacity: .6; font-size: 14.5px; }
+.finis-w { margin-top: 6px; font-size: 22px; letter-spacing: .34em; }
+.place { margin-top: 6px; font-size: 17px; }
+.place:empty { display: none; }
+.sig { display: block; width: 240px; height: 46px; margin: 10px auto 0; overflow: visible; }
+.sig text { font: 400 64px 'Pinyon Script', cursive; text-anchor: middle; }
+.finis.seen .p3 { animation: write 2s cubic-bezier(.45,.1,.4,1) .6s both, ink .8s ease 2.4s both; }
+.colophon { margin-top: 10px; font-size: 13px; line-height: 1.45; font-style: italic; opacity: .65; }
+.credit-slot #tf-credit { padding: 8px 0 0 !important; opacity: .8 !important; color: #2a2321 !important; mix-blend-mode: multiply; }
+
+/* sound */
+.sound { position: fixed; z-index: 50; top: max(14px, env(safe-area-inset-top)); right: 14px; padding: 8px 10px; background: none; border: 0; cursor: pointer;
+  font: italic 13px 'Bodoni Moda', serif; color: #5c2a2e; opacity: .75; }
+.sound svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; }
+.sound .sound-off, .sound.off .sound-on, .sound.off .w { display: none; }
+.sound.off .sound-off { display: inline; }
+.skip { display: none; }
+
+/* the couple's own lines: never wider than the sheet */
+.names, .tnames .name, .place-lines span, .order .w, .c6, .c7 { overflow-wrap: anywhere; }
+.when:empty, [data-at]:empty, [data-text]:empty, [data-reply-by]:empty, .dateline:empty, .c2:empty { display: none; }
+
+/* Twofold's own questions (drinks, the transfer), set in the sheet's hand */
+#rsvp-form #tf-asks .tf-ask { margin-top: 14px; }
+#rsvp-form #tf-asks .tf-ask > span, #rsvp-form #tf-asks .tf-ask > label { display: block; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+#rsvp-form .tf-chips { justify-content: center; gap: 2px 14px; margin: 4px 0 0; }
+#rsvp-form .tf-chips .tf-chip { min-height: 40px; padding: 4px 2px; border: 0; border-radius: 0; box-shadow: none; background: none; position: relative;
+  font: italic 17px/1.2 'Bodoni Moda', serif; color: #2a2321; }
+#rsvp-form .tf-chips .tf-chip::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; border-bottom: 1.5px solid #a8434f; scale: 0 1; transition: scale .4s cubic-bezier(.5,.1,.3,1); }
+#rsvp-form .tf-chips .tf-chip[aria-pressed="true"] { color: #a8434f; background: none; box-shadow: none; }
+#rsvp-form .tf-chips .tf-chip[aria-pressed="true"]::after { scale: 1 1; }
+#rsvp-form .tf-chips .tf-chip:focus-visible { outline: 1px dotted #a8434f; outline-offset: 2px; }
+#rsvp-form .luma-check { margin: 10px auto 0; max-width: 300px; }
+
+/* typed in place, in the planner */
+.sh .tf-editable { user-select: text; -webkit-user-select: text; touch-action: auto; }
+
+/* a wider screen: the livraison lies on the table at the size of the real thing */
+@media (min-width: 640px) {
+  .stack { inset: auto; left: 50%; top: 50%; width: min(580px, calc((100svh - 64px) * .724)); aspect-ratio: 1170 / 1616; translate: -50% -50%; }
+  .cover { width: min(580px, calc((100svh - 64px) * .724)); }
+  .sh { padding: 44px 48px 52px; }
+  .plate-sh { padding: 0 0 50px; }
+  .plate { width: min(100%, calc((min(800px, 100svh - 64px) - 150px) * .744)); }
+  .under { padding: 8px 48px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .touch { animation: none; }
+  .sh, .cover { transition-duration: .01s !important; }
+}
