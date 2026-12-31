@@ -654,12 +654,11 @@ const text: Record<string, string> = {
   "ld.foot.rights": "© 2026 Twofold. All rights reserved.",
   "ld.foot.slow": "Made slowly, for two at a time.",
   "nf.title": "Page not found — Twofold",
-  "nf.kicker": "Off the seating chart",
-  "nf.line": "This page wasn't on the guest list.",
-  "nf.body": "The address may have changed, or the link lost a letter on the way. Either way, everything worth finding is one tap away.",
+  "nf.card": "seat not found",
+  "nf.line": "This place isn’t set",
+  "nf.body": "The address may have changed, or lost a letter on the way. Looking for an invitation? Ask the couple to send you their link again.",
   "nf.back": "Back to Twofold",
   "nf.planner": "Into the planner",
-  "nf.foot": "twofold · two of you, one plan",
 
   // ---------------- the error screen (built in: it shows when anything else may have failed) ----------------
   "er.kicker": "An unexpected snag",

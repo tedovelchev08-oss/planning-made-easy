@@ -132,6 +132,10 @@ As of 2026-12-28:
   a design their plan lacks get The Red Thread (`guestDesign`), without photos, own song, questions or the note field on the free plan (`asSent`). A design's page says which one it is (`&design=`); a mismatch sends the guest to `/invite`.
   A new design also needs `wall-<id>.webp` in `public/landing` (480x800, the top of `inv-`) and a place in `designMoods.ts`. Bridge v=39.
 
+- **2026-12-31 (Windows, last): the 404 page is an empty place at a set table** (owner's choice of three; on a phone the buttons stand on the card, in the middle). `NotFound.tsx` + `not-found.css`: `--sw`/`--sh` are the
+  picture's drawn size, so the card's words and buttons stay on the card at any size. Pictures `public/images/empty-place-*.webp`, from Dinner on the Shore's renders. **The three loading screens shown (rings, knot, castle
+  doors) were turned down: build none of them.**
+
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
   `theme.test.tsx` checks, and measures contrast. See the end of DESIGN.md. The light planner was compared dot by dot, before and after. Fixed on the way: "Let's set the date" had a button with no fill and a cut-off
