@@ -99,13 +99,14 @@ def bow(S, P, up):
         cloth("tail", np.array(O).transpose(0, 2, 1), S.satin)
     lathe("knot", rounded([(0, -.040), (.026, -.036), (.032, 0), (.026, .036), (0, .040)], .01), S.satin, 40).location = (0, y + .030, 1.030)
 def veil(S, P, fly):
-    """tulle from a small crown with a hand's width of lace round it; it lies on the skirt and runs out past the train, or is carried round in the dance"""
+    """tulle from a small crown with a hand's width of lace round it; it lies on the skirt and ends round on the train, a hand inside its hem (past it, the lace lay on the ground like a rope), or is carried round in the dance"""
     q = np.random.default_rng(8); U = np.linspace(-1, 1, 260); ph = q.uniform(0, 6, 3); n = 320
     if fly: L = [(.02, 1.782, .055), (.095, 1.755, .10), (.16, 1.62, .15), (.30, 1.44, .23), (.55, 1.28, .32), (.88, 1.17, .40), (1.25, 1.14, .46), (1.55, 1.18, .48)]
-    else: L = [(.02, 1.782, .055), (.095, 1.755, .10), (.160, 1.62, .16), (.205, 1.40, .24), (.27, 1.15, .32), (.42, .95, .42), (.75, .60, .58), (1.15, .25, .74), (1.8, .07, .92), (2.6, .05, 1.04), (3.65, .04, 1.10)]
-    L = np.array(L); d = np.r_[0, np.cumsum(np.hypot(*np.diff(L[:, :2], axis=0).T))]; V = PchipInterpolator(d, L)(np.linspace(0, d[-1], n)); t = np.linspace(0, 1, n)[:, None]; y, z, w = (V[:, i:i + 1] for i in range(3)); w = w * (1 - .30 * np.clip((t - .90) / .10, 0, 1) ** 2.4); f = (.003 + .026 * np.minimum(1, t * 2.4)) * (np.sin(U * 15 + ph[0] + t * 1.5) + .55 * np.sin(U * 27 + ph[1] - t * 2)); X = w * U; O = np.stack(np.broadcast_arrays(X, y, z), -1).copy()
+    else: L = [(.02, 1.782, .055), (.095, 1.755, .10), (.160, 1.62, .16), (.205, 1.40, .24), (.27, 1.15, .32), (.42, .95, .42), (.75, .60, .56), (1.15, .25, .68), (1.6, .09, .76), (2.14, .06, .78)]
+    L = np.array(L); d = np.r_[0, np.cumsum(np.hypot(*np.diff(L[:, :2], axis=0).T))]; V = PchipInterpolator(d, L)(np.linspace(0, d[-1], n)); t = np.linspace(0, 1, n)[:, None]; y, z, w = (V[:, i:i + 1] for i in range(3)); w = w * (1 - (.30 if fly else .10) * np.clip((t - .90) / .10, 0, 1) ** 2.4); f = (.003 + .026 * np.minimum(1, t * 2.4)) * (np.sin(U * 15 + ph[0] + t * 1.5) + .55 * np.sin(U * 27 + ph[1] - t * 2)); X = w * U; O = np.stack(np.broadcast_arrays(X, y, z), -1).copy()
     if fly: O[..., 0] += .42 * t * t; O[..., 1] += -w * .30 * U ** 2 + f; O[..., 2] += .07 * np.sin(U * 4 + t * 6) * t - .10 * U ** 2 * (t < .3) * w + .012 * f
     else:
+        O[..., 1] -= .64 * np.clip((y - .95) / 1.19, 0, 1) * (.45 * U ** 2 + .55 * U ** 4)
         g = .035; xi, yi = np.round((P[..., 0] + 1.6) / g).astype(int).ravel(), np.round((P[..., 1] + 1.0) / g).astype(int).ravel(); H = np.zeros((int(3.2 / g) + 2, int(5.4 / g) + 2)); ok = (xi >= 0) & (yi >= 0) & (xi < H.shape[0]) & (yi < H.shape[1]); np.maximum.at(H, (xi[ok], yi[ok]), P[..., 2].ravel()[ok]); H = gaussian_filter(maximum_filter(H, 3), 1.3); on = np.clip((y - .24) / .12, 0, 1)
         O[..., 1] += -w * .55 * U ** 2 * (1 - on) + f * (1 - on); hz = map_coordinates(H, [(O[..., 0] + 1.6) / g, (O[..., 1] + 1.0) / g], order=1, mode="nearest") + .022 + .30 * np.abs(f); O[..., 2] = np.where(y > .24, O[..., 2] * (1 - on) + hz * on, np.maximum(O[..., 2], hz - .02 * (1 - on))) - (.02 * U ** 2 * (t < .06))
     cloth("veil", O, S.veil); N = out(O); rows = np.arange(26, n); W_ = .13; J = np.linspace(0, 1, 10)
