@@ -1,14 +1,11 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, Compass, HeartHandshake } from "lucide-react";
 import { Logo } from "../components/ui";
-import { usePrefersReducedMotion } from "../lib/hooks";
 import { spoken, useT } from "../lib/i18n";
+import "./not-found.css";
 
-/** Top-level 404 for any unrecognised hash route. */
+/** The page for an address that doesn't exist: an empty place at a set table. */
 export default function NotFound() {
-  const reduced = usePrefersReducedMotion();
   const { t, locale } = useT();
   useEffect(() => {
     // a reset link passes through here for a moment before AuthLinks moves on,
@@ -18,80 +15,27 @@ export default function NotFound() {
     return () => { document.title = prev; };
   }, [t]);
   return (
-    <div className="relative flex min-h-[100svh] flex-col overflow-hidden" lang={spoken(locale)}>
-      <span className="inv-petal" style={{ left: "16%", animationDuration: "12s" }} aria-hidden="true" />
-      <span className="inv-petal" style={{ left: "52%", animationDuration: "14s", animationDelay: "3s" }} aria-hidden="true" />
-      <span className="inv-petal" style={{ left: "81%", animationDuration: "11s", animationDelay: "6s" }} aria-hidden="true" />
-
-      <header className="flex items-center justify-between px-6 py-6 sm:px-10">
-        <Link to="/" aria-label={t("ld.nav.home")}><Logo /></Link>
-        <Link
-          to="/planner"
-          className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-5 py-2.5 text-[0.8rem] font-medium text-ink backdrop-blur transition hover:border-ink/45"
-        >
-          <HeartHandshake size={14} className="text-blush-deep" /> {t("ld.nav.open")}
-        </Link>
+    <div className="nf" lang={spoken(locale)}>
+      <picture className="nf-pic">
+        <source media="(min-aspect-ratio: 5/4)" srcSet="/images/empty-place-wide.webp" />
+        <img src="/images/empty-place-tall.webp" alt="" draggable={false} />
+      </picture>
+      <header className="nf-logo">
+        <Link to="/" aria-label={t("ld.nav.home")}><Logo dark /></Link>
       </header>
-
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-6 pb-24 text-center">
-        <motion.p
-          initial={reduced ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="text-[0.66rem] font-medium uppercase tracking-[0.32em] text-gold-deep"
-        >
-          {t("nf.kicker")}
-        </motion.p>
-        <motion.h1
-          initial={reduced ? false : { opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-5 font-display text-[6rem] leading-none tracking-tight text-ink sm:text-[9rem]"
-        >
-          4<span className="text-blush-deep">0</span>4
-        </motion.h1>
-        <motion.p
-          initial={reduced ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-4 max-w-md font-display text-2xl italic leading-snug text-ink-2 sm:text-3xl"
-        >
-          {t("nf.line")}
-        </motion.p>
-        <motion.p
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, delay: 0.34 }}
-          className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-ink-mute"
-        >
-          {t("nf.body")}
-        </motion.p>
-
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
-        >
-          <Link
-            to="/"
-            className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-8 py-4 text-[0.92rem] font-medium text-cream shadow-lift transition-all duration-300 hover:bg-ink/85 active:scale-[0.97]"
-          >
-            {t("nf.back")}
-            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-          <Link
-            to="/planner"
-            className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white/50 px-7 py-4 text-[0.92rem] font-medium text-ink backdrop-blur transition-all duration-300 hover:border-ink/45 hover:bg-white/80"
-          >
-            <Compass size={16} className="text-sage-deep" /> {t("nf.planner")}
-          </Link>
-        </motion.div>
+      <main>
+        <div className="nf-side">
+          <div className="nf-words">
+            <h1 className="font-display">{t("nf.line")}</h1>
+            <p>{t("nf.body")}</p>
+          </div>
+          <div className="nf-go">
+            <Link to="/">{t("nf.back")}</Link>
+            <Link to="/planner">{t("nf.planner")}</Link>
+          </div>
+        </div>
+        <p className="nf-card font-display"><b>404</b><i>{t("nf.card")}</i></p>
       </main>
-
-      <p className="pb-8 text-center text-[0.66rem] font-medium uppercase tracking-[0.3em] text-ink-mute/60">
-        {t("nf.foot")}
-      </p>
     </div>
   );
 }
