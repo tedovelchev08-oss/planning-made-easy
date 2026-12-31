@@ -434,3 +434,7 @@ h2.font-display, h3.font-display { font-weight: 400; font-style: italic; }
 .font-display.italic, .font-display .italic, .font-display em, .italic.font-display, em.font-display {
   font-family: var(--font-accent);
 }
+
+/* on a computer the cookie note is a bar across the foot of the screen: every page
+   can be scrolled clear of it (CookieNotice sets --notice-h while it is open) */
+@media (min-width: 1024px) { body { padding-bottom: var(--notice-h, 0px); } }

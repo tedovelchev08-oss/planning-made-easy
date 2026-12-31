@@ -131,6 +131,9 @@ As of 2026-12-28:
   `chateau_walk.py -- <room>-tall <out> front p1296 s20`: the seven rooms before the ballroom, 2,204 pictures, one stop a room (`STOPS`, `legs()`), ending where `film` begins.
   The ballroom film looked soft on a phone: it was 810 across and a phone shows about 1,400. Films are now `p1296 s20` (`layers-film-tall-p1296`, `layers-front-tall-p1296`; `join tall <out> front p1296`).
   One Blender at a time at this size: two are no faster and fill the memory. If the run stopped, start the same commands again; finished pictures are skipped.
+- **2026-12-31 (Windows, night): the plan to the launch is `docs/LAUNCH-PLAN.md`** (the owner's list: help for customers, cookies and privacy, emails, loading screen, 404,
+  dark mode, last fixes, marketing with agents; what to buy; how many people the site takes). Domain around 8 January. The cookie note is a bar across a computer's screen and says nothing about tracking.
+  Stripe prices make themselves at the first checkout: nobody types them in.
 
 - **2026-12-31 (Windows, later): the seating room grows with the wedding.** `src/lib/floor.ts` owns sizes and places: `roomSize` (the floor at 100%, from what
   stands on it, the same on every screen, never under 1200x860), `objectIn` (a stage keeps its size as the room grows), `freeSpot`/`newTables` (rows of the couple's own first; never on a

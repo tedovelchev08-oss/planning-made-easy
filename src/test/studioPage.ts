@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { vi } from "vitest";
+import { afterAll, vi } from "vitest";
 
 /** Runs a studio design's real page, with its own script and _shared/kit.js, for the design tests. */
 const ROOT = resolve(__dirname, "../../public/designs");
@@ -31,6 +31,16 @@ function quietOldPages() {
   heard = [];
   window.addEventListener = ((...a: Parameters<typeof window.addEventListener>) => { heard.push(a); listen(...a); }) as typeof window.addEventListener;
 }
+
+/** The pages' own timers (a film's end, a slow fade) outlive the last test of a file: on a slow
+    machine one fired after the document was gone and failed the whole run. They stop with the file. */
+const running = new Set<ReturnType<typeof setTimeout>>();
+const real = { setTimeout: globalThis.setTimeout, setInterval: globalThis.setInterval };
+for (const name of ["setTimeout", "setInterval"] as const) {
+  const start = real[name] as unknown as (...a: unknown[]) => ReturnType<typeof setTimeout>;
+  globalThis[name] = ((...a: unknown[]) => { const id = start(...a); running.add(id); return id; }) as never;
+}
+afterAll(() => { Object.assign(globalThis, real); running.forEach((id) => clearTimeout(id)); running.clear(); });
 
 /** resolves to the spy on window.lumaAfterRender */
 export async function renderDesign(id: string, script: string, data: Record<string, unknown>) {
