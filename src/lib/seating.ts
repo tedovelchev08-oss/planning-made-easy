@@ -1,5 +1,47 @@
 import type { Guest, SeatTable } from "./data";
 
+/** At this table and expected there: someone who can't come leaves their chair free. */
+export const sitsAt = (g: Guest, tableId: string) => g.table === tableId && g.rsvp !== "declined";
+
+/**
+ * Who is in each chair. Guests keep their numbered chair; anyone without one
+ * (a table picked from a list), or whose chair is taken, gets the first free
+ * one. Longer than the table's capacity only when too many are sat there.
+ */
+export function chairs(table: SeatTable, guests: Guest[]): (Guest | undefined)[] {
+  const at = guests.filter((g) => sitsAt(g, table.id));
+  const out: (Guest | undefined)[] = Array.from({ length: Math.max(table.capacity, at.length) }, () => undefined);
+  const loose: Guest[] = [];
+  for (const g of at) {
+    if (g.seat !== null && g.seat < out.length && !out[g.seat]) out[g.seat] = g;
+    else loose.push(g);
+  }
+  for (const g of loose) out[out.findIndex((x) => !x)] = g;
+  return out;
+}
+
+/** The free chairs at a table, not counting the guests being moved. The couple's own table has none. */
+export function freeChairs(table: SeatTable, guests: Guest[], moving: string[] = []): number[] {
+  if (table.shape === "sweetheart") return [];
+  const seats = chairs(table, guests.filter((g) => !moving.includes(g.id)));
+  return Array.from({ length: table.capacity }, (_, i) => i).filter((i) => !seats[i]);
+}
+
+/** Seat guests at a table, one chair each, for as long as there are chairs; `left` is how many didn't fit. */
+export function seatGuests(guests: Guest[], tables: SeatTable[], ids: string[], tableId: string | null): { guests: Guest[]; left: number } {
+  if (!tableId) return { guests: guests.map((g) => (ids.includes(g.id) ? { ...g, table: null, seat: null } : g)), left: 0 };
+  const table = tables.find((t) => t.id === tableId);
+  const free = table ? freeChairs(table, guests, ids) : [];
+  let left = 0;
+  const next = guests.map((g) => {
+    if (!ids.includes(g.id)) return g;
+    const seat = free.shift();
+    if (seat === undefined) { left++; return g; }
+    return { ...g, table: tableId, seat };
+  });
+  return { guests: next, left };
+}
+
 /**
  * The seating chart as a caterer or venue actually needs it.
  *
@@ -62,7 +104,7 @@ export const NO_MEAL = "No meal chosen";
 export function seatingManifest(tables: SeatTable[], guests: Guest[]): SeatingManifest {
   const byTable = new Map<string, Guest[]>();
   for (const g of guests) {
-    if (!g.table) continue;
+    if (!g.table || g.rsvp === "declined") continue;
     const list = byTable.get(g.table);
     if (list) list.push(g);
     else byTable.set(g.table, [g]);
@@ -92,7 +134,7 @@ export function seatingManifest(tables: SeatTable[], guests: Guest[]): SeatingMa
   // seated nowhere must surface as needing a seat rather than silently
   // disappearing off the sheet.
   const known = new Set(tables.map((t) => t.id));
-  const isSeated = (g: Guest) => !!g.table && known.has(g.table);
+  const isSeated = (g: Guest) => !!g.table && known.has(g.table) && g.rsvp !== "declined";
   const unassigned = guests.filter((g) => !isSeated(g)).map(toSeat);
 
   const mealCounts = new Map<string, number>();
@@ -105,7 +147,7 @@ export function seatingManifest(tables: SeatTable[], guests: Guest[]): SeatingMa
   const dietaryMap = new Map<string, string[]>();
   for (const g of guests) {
     const note = g.dietary?.trim();
-    if (!note) continue;
+    if (!note || g.rsvp === "declined") continue;
     const list = dietaryMap.get(note);
     if (list) list.push(g.name);
     else dietaryMap.set(note, [g.name]);

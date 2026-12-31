@@ -5,6 +5,7 @@ import { Vendor, VendorStatus, VENDOR_CATEGORIES, fmtDate, fmtMoney, toDayKey } 
 import { useApp } from "../../lib/store";
 import { Field, Modal, btn, inputCls, selectCls } from "../ui";
 import { useT } from "../../lib/i18n";
+import { putBack } from "../../lib/storeData";
 
 const STATUSES: VendorStatus[] = ["Inquiry", "Proposal", "Booked", "Declined"];
 
@@ -71,7 +72,7 @@ export default function Vendors() {
   const STATUS_DOT: Record<VendorStatus, string> = {
     Proposal: "bg-[var(--pl-gold)]", Booked: "bg-[#7aa06a]", Inquiry: "bg-[rgb(28_26_23/.3)]", Declined: "bg-[#b55a45]",
   };
-  const fmtDue = (d: string) => fmtDate(`${d}T12:00:00`, { day: "numeric", month: "short", year: "numeric" });
+  const fmtDue = (d: string) => fmtDate(d, { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className="space-y-6">
@@ -199,7 +200,7 @@ export default function Vendors() {
               </Field>
               <Field label={t("vn.company")}><input className={inputCls} value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} placeholder="Aria Studio" autoFocus /></Field>
               <Field label={t("vn.contact")}><input className={inputCls} value={editing.contact} onChange={(e) => setEditing({ ...editing, contact: e.target.value })} placeholder="June Park" /></Field>
-              <Field label={t("vn.price")}><input type="number" min={0} className={inputCls} value={editing.price || ""} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} placeholder="4800" /></Field>
+              <Field label={t("vn.price")}><input type="number" min={0} className={inputCls} value={editing.price || ""} onChange={(e) => setEditing({ ...editing, price: Math.max(0, Number(e.target.value) || 0) })} placeholder="4800" /></Field>
               <Field label={t("vn.emailF")}><input className={inputCls} value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} placeholder="hello@…" /></Field>
               <Field label={t("vn.phone")}><input className={inputCls} value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="+1 …" /></Field>
               <Field label={t("vn.statusF")}>
@@ -257,7 +258,7 @@ export default function Vendors() {
                             <Check size={13} strokeWidth={3.5} />
                           </button>
                           <input className={`${inputCls} !w-32 !py-1.5 text-[0.8rem]`} value={p.label} onChange={(e) => set({ label: e.target.value })} aria-label={t("vn.payLabel")} placeholder={t("vn.deposit")} />
-                          <input type="number" min={0} className={`${inputCls} !w-24 !py-1.5 text-[0.8rem]`} value={p.amount || ""} onChange={(e) => set({ amount: Number(e.target.value) })} aria-label={t("vn.payAmount")} placeholder="0" />
+                          <input type="number" min={0} className={`${inputCls} !w-24 !py-1.5 text-[0.8rem]`} value={p.amount || ""} onChange={(e) => set({ amount: Math.max(0, Number(e.target.value) || 0) })} aria-label={t("vn.payAmount")} placeholder="0" />
                           <input type="date" className={`${inputCls} !w-36 !py-1.5 text-[0.8rem]`} value={p.due} onChange={(e) => set({ due: e.target.value })} aria-label={t("vn.payDue")} />
                           <button
                             onClick={() => setEditing({ ...editing, payments: editing.payments.filter((_, xi) => xi !== i) })}
@@ -285,7 +286,15 @@ export default function Vendors() {
             </div>
             <div className="mt-7 flex justify-between">
               {!isNew ? (
-                <button onClick={() => { setDb((d) => ({ ...d, vendors: d.vendors.filter((x) => x.id !== editing.id) })); toast(t("vn.removed", { name: editing.company }), undefined, "info"); setEditing(null); }} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.8rem] font-medium text-blush-deep transition hover:bg-blush-soft cursor-pointer">
+                <button onClick={() => {
+                  const before = db.vendors;
+                  const id = editing.id;
+                  setDb((d) => ({ ...d, vendors: d.vendors.filter((x) => x.id !== id) }));
+                  toast(t("vn.removed", { name: editing.company }), undefined, "info", {
+                    label: t("se.undo"), run: () => setDb((d) => ({ ...d, vendors: putBack(d.vendors, before, new Set([id])) })),
+                  });
+                  setEditing(null);
+                }} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.8rem] font-medium text-blush-deep transition hover:bg-blush-soft cursor-pointer">
                   <X size={13} /> {t("vn.remove")}
                 </button>
               ) : <span />}

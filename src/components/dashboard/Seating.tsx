@@ -6,6 +6,8 @@ import { useApp } from "../../lib/store";
 import { useT } from "../../lib/i18n";
 import { PLANS, can } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
+import { chairs, freeChairs, sitsAt } from "../../lib/seating";
+import { putBack } from "../../lib/storeData";
 import { Field, Modal, inputCls, selectCls } from "../ui";
 import SeatingSheet from "./SeatingSheet";
 
@@ -19,7 +21,7 @@ import SeatingSheet from "./SeatingSheet";
  * table: no dragging needed, so it works the same with a thumb, a mouse
  * or a keyboard (dragging still works on a laptop).
  */
-import { CoupleRings, SHAPES, SKIN, TableName, TableNode, VenueNode, firstName, footprint, freeSpot, roomLayout, skinOf } from "./SeatingParts";
+import { CoupleRings, SHAPES, SKIN, TableName, TableNode, VenueNode, firstName, footprint, freeSpot, roomLayout, skinOf, snapPct } from "./SeatingParts";
 
 type View = "room" | "tables" | "board";
 
@@ -84,14 +86,14 @@ export default function Seating() {
   }, [undo]);
 
   const confirmed = useMemo(() => db.guests.filter((g) => g.rsvp === "confirmed"), [db.guests]);
-  const toPlace = useMemo(() => confirmed.filter((g) => !g.table), [confirmed]);
+  const toPlace = useMemo(() => confirmed.filter((g) => !g.table || !db.tables.some((x) => x.id === g.table)), [confirmed, db.tables]);
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return toPlace.filter((g) => !needle || g.name.toLowerCase().includes(needle));
   }, [toPlace, q]);
   const seatedCount = confirmed.length - toPlace.length;
   const pickedGuest = picked ? db.guests.find((g) => g.id === picked) ?? null : null;
-  const guestsAt = (tableId: string) => db.guests.filter((g) => g.table === tableId);
+  const guestsAt = (tableId: string) => db.guests.filter((g) => sitsAt(g, tableId));
   const isSweet = (t: SeatTable) => t.shape === "sweetheart";
 
   /** seat a guest: at a given seat if it's free, otherwise the lowest free one */
@@ -100,9 +102,8 @@ export default function Seating() {
     const guest = db.guests.find((x) => x.id === guestId);
     if (!tb || !guest) return;
     if (isSweet(tb)) { toast(t("se.yours"), t("se.yours.body", { a: partnerA, b: partnerB }), "info"); return; }
-    const taken = new Set(db.guests.filter((g) => g.table === tableId && g.id !== guestId && g.seat !== null).map((g) => g.seat as number));
-    let next = seat !== undefined && seat < tb.capacity && !taken.has(seat) ? seat : undefined;
-    if (next === undefined) for (let i = 0; i < tb.capacity; i++) if (!taken.has(i)) { next = i; break; }
+    const free = freeChairs(tb, db.guests, [guestId]);
+    const next = seat !== undefined && free.includes(seat) ? seat : free[0];
     if (next === undefined) { toast(t("se.full", { table: tb.name }), t("se.full.body"), "warn"); return; }
     setDb((d) => ({ ...d, guests: d.guests.map((g) => (g.id === guestId ? { ...g, table: tableId, seat: next ?? null } : g)) }));
     playChime("place");
@@ -115,7 +116,10 @@ export default function Seating() {
   const unassign = (guestId: string) => {
     const g = db.guests.find((x) => x.id === guestId);
     setDb((d) => ({ ...d, guests: d.guests.map((x) => (x.id === guestId ? { ...x, table: null, seat: null } : x)) }));
-    toast(t("se.backOnList", { name: g?.name ?? t("se.guest") }), undefined, "info");
+    toast(t("se.backOnList", { name: g?.name ?? t("se.guest") }), undefined, "info", g && {
+      label: t("se.undo"),
+      run: () => setDb((d) => ({ ...d, guests: d.guests.map((x) => (x.id === guestId && !x.table ? { ...x, table: g.table, seat: g.seat } : x)) })),
+    });
   };
 
   const addTable = (shape: TableShape) => {
@@ -163,8 +167,23 @@ export default function Seating() {
 
   const moveVenueObject = (id: string) => (x: number, y: number) =>
     setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === id ? { ...o, x, y } : o)) }));
-  const moveTable = (id: string) => (x: number, y: number) =>
-    setDb((d) => ({ ...d, tables: d.tables.map((t) => (t.id === id ? { ...t, x, y } : t)) }));
+  /**
+   * A table stays where it's put down. The room is drawn with its tables
+   * nudged apart, so what is saved is the room as it then looks, every table
+   * that made way included: otherwise the next move starts from places nobody
+   * has seen, and the whole room shifts.
+   */
+  const moveTable = (id: string) => (x: number, y: number) => {
+    const { at } = roomLayout((sc) => footprints(sc, new Map(placed).set(id, { x, y })), floor, baseScale, minScale, id);
+    setDb((d) => ({
+      ...d,
+      tables: d.tables.map((t) => {
+        const p = at.get(t.id);
+        if (!p || (Math.abs(p.x - t.x) < 0.05 && Math.abs(p.y - t.y) < 0.05)) return t;
+        return { ...t, x: snapPct(p.x), y: snapPct(p.y) };
+      }),
+    }));
+  };
 
   const SEAT = 32;
   const tableSize = (t: SeatTable) => {
@@ -176,11 +195,15 @@ export default function Seating() {
   // a phone pans across a room drawn at full size, so every seat is a thumb's
   // width; a laptop draws it a little smaller, never below 80%, and moves
   // tables apart rather than shrinking the room into specks
-  const layout = useMemo(() => roomLayout((sc) => db.tables.map((t) => {
+  const footprints = (sc: number, at?: Map<string, { x: number; y: number }>) => db.tables.map((t) => {
     const z = tableSize(t);
     const ring = t.shape === "round" ? 16 + SEAT : t.shape === "sweetheart" ? 0 : SEAT + 4;
-    return { id: t.id, x: t.x, y: t.y, hw: (z.w / 2 + (t.shape === "round" ? ring : 0)) * sc, hh: (z.h / 2 + ring) * sc };
-  }), floor, phone ? 1 : Math.max(0.8, Math.min(1, floor.w / 1080)), phone ? 0.9 : 0.62),
+    const p = at?.get(t.id) ?? t;
+    return { id: t.id, x: p.x, y: p.y, hw: (z.w / 2 + (t.shape === "round" ? ring : 0)) * sc, hh: (z.h / 2 + ring) * sc, round: t.shape === "round" };
+  });
+  const baseScale = phone ? 1 : Math.max(0.8, Math.min(1, floor.w / 1080));
+  const minScale = phone ? 0.9 : 0.62;
+  const layout = useMemo(() => roomLayout((sc) => footprints(sc), floor, baseScale, minScale),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [db.tables, floor.w, floor.h, phone]);
   const scale = layout.scale;
@@ -227,7 +250,8 @@ export default function Seating() {
   const seatHere = (g: Guest, tableId: string, seat: number) => {
     const tb = db.tables.find((x) => x.id === tableId);
     if (!tb) return;
-    const holder = db.guests.find((x) => x.table === tableId && x.seat === seat && x.id !== g.id);
+    const there = chairs(tb, db.guests)[seat];
+    const holder = there && there.id !== g.id ? there : undefined;
     setDb((d) => ({
       ...d,
       guests: d.guests.map((x) => {
@@ -327,12 +351,9 @@ export default function Seating() {
     const size = tableSize(t);
     const sweet = isSweet(t);
     const over = at.length > t.capacity;
-    const n = sweet ? 0 : Math.max(t.capacity, at.length);
-    const seats = seatPositions(t, size, n);
-    // anyone without a numbered seat, or beyond the last one, still gets a place to be seen
-    const bySeat = new Map(at.filter((g) => g.seat !== null && g.seat < n).map((g) => [g.seat as number, g]));
-    const loose = at.filter((g) => g.seat === null || g.seat >= n || bySeat.get(g.seat) !== g);
-    let li = 0;
+    // everyone sat here gets a chair to be seen in, numbered or not
+    const sat = sweet ? [] : chairs(t, db.guests);
+    const seats = seatPositions(t, size, sat.length);
     const skin = SKIN[skinOf(t)];
     const hot = !!pickedGuest && !sweet && at.length < t.capacity;
     return (
@@ -370,7 +391,7 @@ export default function Seating() {
               )}
             </button>
             {seats.map((pos, i) => {
-              const g = bySeat.get(i) ?? (i >= t.capacity ? loose[li++] : undefined);
+              const g = sat[i];
               const extra = i >= t.capacity;
               return (
                 <button
@@ -514,7 +535,10 @@ export default function Seating() {
                         className={`max-w-[150px] shrink-0 cursor-pointer appearance-none rounded-full bg-transparent py-1 text-right outline-none focus-visible:ring-2 focus-visible:ring-[var(--pl-bronze)] ${g.table ? "pr-1 font-accent text-[16px] italic text-[var(--pl-bronze)]" : "border border-dashed border-[rgb(122_92_40/.6)] px-3 text-[13px] text-[#6b4a14]"}`}
                       >
                         <option value="">{t("se.board.choose")}</option>
-                        {db.tables.filter((x) => !isSweet(x)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                        {db.tables.filter((x) => !isSweet(x)).map((x) => {
+                          const full = g.table !== x.id && freeChairs(x, db.guests).length === 0;
+                          return <option key={x.id} value={x.id} disabled={full}>{x.name}{full ? ` · ${t("se.isFull")}` : ""}</option>;
+                        })}
                       </select>
                     </li>
                   );
@@ -655,7 +679,7 @@ export default function Seating() {
       {/* choose who sits in this seat */}
       <Modal open={!!seatPicker} onClose={() => setSeatPicker(null)} label={t("se.picker")}>
         {seatPicker && pickerTable && (() => {
-          const occupant = db.guests.find((g) => g.table === pickerTable.id && g.seat === seatPicker.seat) ?? null;
+          const occupant = chairs(pickerTable, db.guests)[seatPicker.seat] ?? null;
           const list = assignable.filter((g) => g.table === null || g.table === pickerTable.id);
           return (
             <div className="p-7 sm:p-8">
@@ -760,7 +784,15 @@ export default function Seating() {
             </div>
             <div className="mt-7 flex justify-between">
               <button
-                onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.filter((o) => o.id !== venueEdit.id) })); toast(t("se.removed", { name: venueEdit.label || t(`se.obj.${venueEdit.kind}`) }), undefined, "info"); setVenueEdit(null); }}
+                onClick={() => {
+                  const before = db.venueObjects;
+                  const id = venueEdit.id;
+                  setDb((d) => ({ ...d, venueObjects: d.venueObjects.filter((o) => o.id !== id) }));
+                  toast(t("se.removed", { name: venueEdit.label || t(`se.obj.${venueEdit.kind}`) }), undefined, "info", {
+                    label: t("se.undo"), run: () => setDb((d) => ({ ...d, venueObjects: putBack(d.venueObjects, before, new Set([id])) })),
+                  });
+                  setVenueEdit(null);
+                }}
                 className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-[#a53d28] hover:bg-[rgb(181_90_69/.1)] cursor-pointer"
               >
                 <Trash2 size={15} strokeWidth={1.6} /> {t("se.remove")}

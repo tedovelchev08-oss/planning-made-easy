@@ -40,8 +40,8 @@ function SyncChip() {
   const { t } = useT();
   const kept = sync.durable !== false;
   const meta: Record<SyncStatus, { label: string; short: string; dot: string; cls: string }> = {
-    demo: { label: t("pl.sync.demo"), short: t("pl.sync.demo.short"), dot: "bg-lav-deep", cls: "border-lav/60 bg-lav-soft/70 text-lav-deep" },
-    booting: { label: t("pl.sync.loading"), short: t("pl.sync.loading.short"), dot: "bg-ink-mute anim-pulse-soft", cls: "border-ink/10 bg-white/60 text-ink-mute" },
+    demo: { label: t("pl.sync.demo"), short: t("pl.sync.demo.short"), dot: "bg-lav-deep", cls: "border-lav/60 bg-[#ece4d4] text-[#5c4a2e]" },
+    booting: { label: t("pl.sync.loading"), short: t("pl.sync.loading.short"), dot: "bg-ink-mute anim-pulse-soft", cls: "border-ink/10 bg-[#ece4d4] text-ink-2" },
     saving: { label: sync.pending > 0 ? t("pl.sync.savingN", { n: sync.pending }) : t("pl.sync.saving"), short: t("pl.sync.saving"), dot: "bg-gold anim-pulse-soft", cls: "border-gold/40 bg-gold-soft/70 text-gold-deep" },
     saved: { label: t("pl.sync.saved"), short: t("pl.sync.saved"), dot: "bg-sage-deep", cls: "border-sage/50 bg-sage-soft/70 text-sage-deep" },
     offline: {
@@ -327,7 +327,7 @@ export default function Shell() {
                 aria-label={t("pl.account.menu")} aria-expanded={accountOpen}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--pl-gold)] text-[12px] font-medium text-[var(--pl-onyx)] transition hover:brightness-105 cursor-pointer"
               >
-                {user ? initials(user.name) : mode === "demo" ? "M·T" : "··"}
+                {user ? initials(user.name) : mode === "demo" ? "MT" : "··"}
               </button>
               <AnimatePresence>
                 {accountOpen && (
@@ -408,8 +408,8 @@ export default function Shell() {
         </main>
       </div>
 
-      {/* mobile quick-action dock (not on seating, where the guest tray sits there) */}
-      {!location.pathname.startsWith("/planner/seating") && <motion.button
+      {/* mobile quick-action dock (not on seating or the invitation, whose own tools sit there) */}
+      {!/^\/planner\/(seating|invitation)/.test(location.pathname) && <motion.button
         onClick={() => setDockOpen(true)}
         aria-label={t("pl.quick")}
         whileTap={{ scale: 0.9 }}
@@ -462,7 +462,7 @@ export default function Shell() {
               to={m.path ? `/planner/${m.path}` : "/planner"}
               end={m.end}
               className={({ isActive }) =>
-                `flex min-h-12 flex-col items-center justify-center gap-1 py-1.5 text-[11px] transition-colors ${
+                `flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 py-1.5 text-[12px] transition-colors ${
                   isActive ? "text-[var(--pl-ivory)]" : "text-[var(--pl-ivory)]/55 hover:text-[var(--pl-ivory)]"
                 }`
               }
@@ -470,7 +470,7 @@ export default function Shell() {
               {({ isActive }) => (
                 <>
                   <m.icon size={20} strokeWidth={1.6} className={isActive ? "text-[var(--pl-gold)]" : ""} />
-                  {t(m.key).split(" ")[0]}
+                  <span className="max-w-full truncate">{t(m.path === "guests" ? "gu.title" : m.key)}</span>
                 </>
               )}
             </NavLink>

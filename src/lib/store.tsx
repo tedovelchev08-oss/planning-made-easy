@@ -30,7 +30,8 @@ interface AppCtx {
   db: Db;
   setDb: React.Dispatch<React.SetStateAction<Db>>;
   patch: (p: Partial<Db>) => void;
-  toast: (title: string, desc?: string, tone?: Toast["tone"]) => void;
+  /** action: one thing to do about it, such as undoing a removal; the message then stays longer */
+  toast: (title: string, desc?: string, tone?: Toast["tone"], action?: Toast["action"]) => void;
   user: User | null;
   signOut: () => void;
   /** goes to the sign-in page, or to "begin your plan" */
@@ -137,10 +138,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setToasts((t) => t.filter((x) => x.id !== id));
   }, []);
 
-  const toast = useCallback((title: string, desc?: string, tone: Toast["tone"] = "success") => {
+  const toast = useCallback((title: string, desc?: string, tone: Toast["tone"] = "success", action?: Toast["action"]) => {
     const id = Date.now() + Math.random();
-    setToasts((t) => [...t.slice(-3), { id, title, desc, tone }]);
-    window.setTimeout(() => dismissToast(id), 4600);
+    // two at a time: a taller stack hides the page it talks about
+    setToasts((t) => [...t.slice(-1), { id, title, desc, tone, action }]);
+    window.setTimeout(() => dismissToast(id), action ? 9000 : 4600);
   }, [dismissToast]);
 
   /* ------------------------------ write-behind sync ------------------------------ */
@@ -268,14 +270,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       nextRows.forEach((r, i) => {
         if (before.get(r.id) === JSON.stringify(r)) return;
         const row = toRow(r, wid, i);
-        // the version this edit was made from, so a stale copy is refused (0018)
-        bucket.upserts.set(r.id, key === "rsvpLog" ? row : { ...(row as object), updated_at: seen(key, r.id) });
+        // the version this edit was made from, so a stale copy is refused (0018).
+        // A row put back by Undo has none: with its old one the database would
+        // call it deleted by someone else and refuse it
+        bucket.upserts.set(r.id, key === "rsvpLog" ? row : { ...(row as object), updated_at: before.has(r.id) ? seen(key, r.id) : null });
+        bucket.deletes.delete(r.id);
       });
-      prevRows.forEach((r) => { if (!after.has(r.id)) bucket.deletes.add(r.id); });
+      // deletes are sent before upserts: an edit still waiting would bring the row back
+      prevRows.forEach((r) => { if (!after.has(r.id)) { bucket.deletes.add(r.id); bucket.upserts.delete(r.id); } });
+      // nothing of this kind changed: nothing to send
+      if (bucket.upserts.size === 0 && bucket.deletes.size === 0) pendingRef.current.delete(key);
     };
 
-    diffRows("guests", prev.guests, next.guests, guestToRow);
+    // tables first: a guest's row points at theirs
     diffRows("tables", prev.tables, next.tables, tableToRow);
+    diffRows("guests", prev.guests, next.guests, guestToRow);
     diffRows("venueObjects", prev.venueObjects ?? [], next.venueObjects ?? [], venueObjectToRow);
     diffRows("budget", prev.budget, next.budget, budgetToRow);
     diffRows("tasks", prev.tasks, next.tasks, taskToRow);
@@ -303,12 +312,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /** ensures every locally-created row carries a server-legal id (+ guest token) */
   const normalize = useCallback((d: Db): Db => {
-    const fix = (id: string) => (isUuid(id) ? id : newId());
+    // one new id per old one, so a plus-one added together with their host still points at them
+    const renamed = new Map<string, string>();
+    const fix = (id: string) => {
+      if (isUuid(id)) return id;
+      const to = renamed.get(id) ?? newId();
+      renamed.set(id, to);
+      return to;
+    };
     let changed = false;
     const guests = d.guests.map((g) => {
       const id = fix(g.id);
       const token = g.token && isUuid(g.token) ? g.token : newId();
-      if (id !== g.id || token !== g.token) { changed = true; return { ...g, id, token }; }
+      const plusOneOf = g.plusOneOf ? fix(g.plusOneOf) : null;
+      if (id !== g.id || token !== g.token || plusOneOf !== g.plusOneOf) { changed = true; return { ...g, id, token, plusOneOf }; }
       return g;
     });
     const mapIds = <T extends { id: string }>(rows: T[]) =>
@@ -756,7 +773,7 @@ export function useStats() {
     const tasksDone = db.tasks.filter((t) => t.done).length;
     const progressPct = Math.round((tasksDone / Math.max(1, db.tasks.length)) * 100);
     const days = Math.max(0, Math.ceil((new Date(db.wedding.date).getTime() - Date.now()) / 86400000));
-    const seated = db.guests.filter((g) => g.table).length;
+    const seated = db.guests.filter((g) => g.table && g.rsvp !== "declined").length;
     const plusOnes = db.guests.filter((g) => g.plusOneOf).length;
     const hosts = db.guests.length - plusOnes;
     // confirmed plates = confirmed guests, plus-ones included (they eat too)

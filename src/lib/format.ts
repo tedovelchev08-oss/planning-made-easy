@@ -43,9 +43,16 @@ const mergeOpts = (opts?: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOption
   return merged;
 };
 
+/**
+ * A bare day ("2027-01-03": a task, a payment) is that day everywhere. Read as
+ * a moment it is midnight in Greenwich, still the day before in New York.
+ */
+const onDay = (iso: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions =>
+  /^\d{4}-\d{2}-\d{2}$/.test(iso) ? { ...opts, timeZone: "UTC" } : mergeOpts(opts);
+
 export const fmtDate = (iso: string, opts?: Intl.DateTimeFormatOptions): string => {
   try {
-    return new Date(iso).toLocaleDateString(cfg.locale, mergeOpts(opts ?? { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
+    return new Date(iso).toLocaleDateString(cfg.locale, onDay(iso, opts ?? { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
   } catch {
     return new Date(iso).toLocaleDateString("en-US", opts);
   }
@@ -53,7 +60,7 @@ export const fmtDate = (iso: string, opts?: Intl.DateTimeFormatOptions): string 
 
 export const fmtDateShort = (iso: string): string => {
   try {
-    return new Date(iso).toLocaleDateString(cfg.locale, mergeOpts({ month: "short", day: "numeric", year: "numeric" }));
+    return new Date(iso).toLocaleDateString(cfg.locale, onDay(iso, { month: "short", day: "numeric", year: "numeric" }));
   } catch {
     return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }

@@ -4,6 +4,9 @@
  *
  *   node scripts/plan-shots.mjs [http://localhost:5180] [en fr ...]
  *
+ * Both are taken on small screens on purpose: they are shown smaller than life, and the
+ * words must still be read.
+ *
  * Needs the site running locally and Chrome installed. The demo is rewritten on
  * its way to the browser (language, euros, the sample couple's names), never in the code.
  */
@@ -20,11 +23,11 @@ const tag = { en: "en-GB", fr: "fr-FR", de: "de-DE", es: "es-ES", it: "it-IT" };
 const browser = await chromium.launch({ channel: "chrome" });
 
 async function shoot(lang, phone) {
-  const context = await browser.newContext({ viewport: phone ? { width: 390, height: 795 } : { width: 1360, height: 860 }, deviceScaleFactor: phone ? 1.6 : 1.1, locale: tag[lang], isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: phone ? { width: 340, height: 693 } : { width: 1120, height: 708 }, deviceScaleFactor: phone ? 2.7 : 1.6, locale: tag[lang], isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
   await context.addInitScript(() => localStorage.setItem("luma.notice.cookies", "1"));
   const page = await context.newPage(), dir = `public/landing/plan/${lang}`;
   mkdirSync(dir, { recursive: true });
-  await page.route(/\/src\/components\/dashboard\/Shell\.tsx/, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace("M·T", "A·B") }); });
+  await page.route(/\/src\/lib\/store\.tsx/, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace("Maya & Theo", "Ana & Boris") }); });
   await page.route(/\/src\/lib\/data\.ts/, async (route) => {
     const r = await route.fetch();
     await route.fulfill({ response: r, body: (await r.text()).replaceAll('"en-US"', `"${tag[lang]}"`).replaceAll('"USD"', '"EUR"').replace(/\bMaya\b/g, "Ana").replace(/\bTheo\b(?! Quist)/g, "Boris") });
@@ -34,7 +37,7 @@ async function shoot(lang, phone) {
   await link("guests").waitFor({ state: "attached", timeout: 30000 });
   await page.waitForTimeout(2500);
   // notes that would cover the page, and the pill that says this is the demo
-  await page.addStyleTag({ content: '[role="status"],[role="alert"],[aria-live]:not(main *){visibility:hidden!important}' });
+  await page.addStyleTag({ content: '[role="status"],[role="alert"],[aria-live]:not(main *){display:none!important}' });
   for (const p of PAGES) {
     await link(p).evaluate((a) => a.click());
     await page.waitForTimeout(1800);

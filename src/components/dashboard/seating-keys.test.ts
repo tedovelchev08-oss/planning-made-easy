@@ -121,3 +121,17 @@ describe("roomLayout", () => {
     expect(many.scale).toBeGreaterThanOrEqual(0.62);
   });
 });
+
+describe("a table just put down", () => {
+  const boxes = (sc: number) => [{ id: "a", x: 48, y: 50, hw: 90 * sc, hh: 90 * sc }, { id: "b", x: 52, y: 50, hw: 90 * sc, hh: 90 * sc }];
+  it("stays where it was put; the one under it makes way", () => {
+    const r = roomLayout(boxes, { w: 900, h: 500 }, 1, 0.62, "a");
+    expect(r.at.get("a")!.x).toBeCloseTo(48);
+    expect(r.at.get("b")!.x).toBeGreaterThan(60);
+  });
+  it("and the room, once saved like that, no longer moves", () => {
+    const { at } = roomLayout(boxes, { w: 900, h: 500 }, 1, 0.62, "a");
+    const again = roomLayout((sc) => boxes(sc).map((b) => ({ ...b, ...at.get(b.id)! })), { w: 900, h: 500 }, 1, 0.62);
+    for (const id of ["a", "b"]) expect(again.at.get(id)!.x).toBeCloseTo(at.get(id)!.x, 5);
+  });
+});

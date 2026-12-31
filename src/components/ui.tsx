@@ -84,9 +84,20 @@ export function Pill({ tone, children, className = "" }: { tone: string; childre
 /* ------------------------------ modal / drawer ------------------------------ */
 
 export function Modal({
-  open, onClose, children, wide = false, label,
-}: { open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; label: string }) {
+  open, onClose, children, wide = false, label, onEnter,
+}: {
+  open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; label: string;
+  /** Enter in a one-line field saves the form */
+  onEnter?: () => void;
+}) {
   const dlgRef = useRef<HTMLDivElement>(null);
+  /** what had the focus before: read as it opens, since a field inside may take it at once */
+  const trigger = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (open !== wasOpen.current) {
+    if (open) trigger.current = document.activeElement as HTMLElement | null;
+    wasOpen.current = open;
+  }
   const { t } = useT();
 
   useEffect(() => {
@@ -101,9 +112,11 @@ export function Modal({
   // move focus into the dialog on open, restore it to the trigger on close
   useEffect(() => {
     if (!open) return;
-    const trigger = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => dlgRef.current?.focus(), 40);
-    return () => { window.clearTimeout(timer); trigger?.focus?.(); };
+    // a field that asked for the focus keeps it, so you can type straight away
+    const timer = window.setTimeout(() => {
+      if (!dlgRef.current?.contains(document.activeElement)) dlgRef.current?.focus();
+    }, 40);
+    return () => { window.clearTimeout(timer); trigger.current?.focus?.(); };
   }, [open]);
 
   // A closing layer stops taking clicks the moment its exit starts. The
@@ -121,6 +134,12 @@ export function Modal({
           <m.div
             ref={dlgRef} tabIndex={-1}
             role="dialog" aria-modal="true" aria-label={label}
+            onKeyDown={(e) => {
+              const el = e.target as HTMLInputElement;
+              if (e.key !== "Enter" || !onEnter || e.nativeEvent.isComposing || el.tagName !== "INPUT" || ["checkbox", "radio", "range", "file"].includes(el.type)) return;
+              e.preventDefault();
+              onEnter();
+            }}
             initial={{ y: 46, opacity: 0, scale: 0.98 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
@@ -181,7 +200,7 @@ export function ToastHost() {
   const { toasts, dismissToast } = useToasts();
   const { t: tr } = useT();
   return createPortal(
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[95] flex w-[min(92vw,360px)] flex-col gap-2.5" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[95] ml-auto lg:inset-x-auto lg:bottom-5 lg:right-5 flex w-[min(92vw,360px)] flex-col gap-2.5" aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => (
           <m.div
@@ -199,6 +218,11 @@ export function ToastHost() {
               <p className="text-sm font-medium">{t.title}</p>
               {t.desc && <p className="mt-0.5 text-xs text-cream/70">{t.desc}</p>}
             </div>
+            {t.action && (
+              <button onClick={() => { t.action!.run(); dismissToast(t.id); }} className="-my-1.5 shrink-0 rounded-full px-2.5 py-1.5 text-sm font-medium text-[#e3cfa5] underline underline-offset-4 transition hover:text-cream cursor-pointer">
+                {t.action.label}
+              </button>
+            )}
             <button onClick={() => dismissToast(t.id)} aria-label={tr("ui.dismiss")} className="text-cream/50 transition hover:text-cream cursor-pointer">
               <X size={14} />
             </button>

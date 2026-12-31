@@ -29,13 +29,14 @@ export function countQueue(q: Queue): number {
 
 /**
  * Put rows that failed back underneath the live queue. A row edited again
- * since the failure keeps its newer version; a delete always survives.
+ * since the failure keeps its newer version, and one put back since its
+ * delete failed stays; any other delete survives.
  */
 export function mergeUnder(live: Queue, failed: Queue): void {
   for (const [key, b] of failed) {
     const l = bucketOf(live, key);
     for (const [id, row] of b.upserts) if (!l.upserts.has(id) && !l.deletes.has(id)) l.upserts.set(id, row);
-    for (const id of b.deletes) l.deletes.add(id);
+    for (const id of b.deletes) if (!l.upserts.has(id)) l.deletes.add(id);
   }
   for (const [key, b] of [...live]) if (b.upserts.size === 0 && b.deletes.size === 0) live.delete(key);
 }

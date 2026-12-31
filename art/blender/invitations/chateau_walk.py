@@ -1,6 +1,7 @@
 """The walk through the château: from its front door at noon, room after room, out to the garden at night.
   blender -b --python-use-system-env -P chateau_walk.py -- <room>-<tall|wide> <out dir> [test] [q1|half|q3] [every<n>] [frame ...]
   python chateau_walk.py join <tall|wide> <out dir> [test] [q1|half|q3]    the two layers laid together and graded: walk-<shape>/NNN.jpg, and walk.json
+  ... film [test] [every<n>]    the ballroom as a real film instead: every one of its 30 pictures a second is a render, timed in seconds (REEL), into layers-film-<shape>
 Every room keeps its own light and sky. While a pair of doors opens, the next room is taken from the same spot (layer b, only the doorway) and shows
 through the hole that the first one (layer a) leaves there. Finished frames are skipped, so a run that stopped can simply be started again."""
 import json, math, os, sys
@@ -23,12 +24,25 @@ def doork(y, r): return 0.0 if r == "garden" else smooth((DOOR[0] - (END[r][1] -
 def turn(y): return 165 * smooth((y - 93.0) / 14)
 
 
+FPS = 30
+# the film's legs, from one stop to the next: (from y, to y, how fast we go at each second, when the doors begin and end to swing)
+REEL = [(92.2, 99.69, [(0, 0), (1.3, 1), (2.9, 1), (4.4, 0)], None), (99.69, 111.9, [(0, 0), (1.4, 1.7), (3.4, .48), (5.6, .58), (7.0, 1.7), (9.4, 0)], (3.0, 5.6))]
+def reel():
+    """[(room, y, how far the doors stand open, how far the fireworks are)] for every picture of the film; the legs meet in one shared picture"""
+    F = []
+    for a, b, V, door in REEL:
+        T = V[-1][0]; n = round(T * FPS); t = np.linspace(0, T, n * 20 + 1); v = np.array([knots(V, q) for q in t]); c = np.r_[0, np.cumsum((v[1:] + v[:-1]) / 2)]; c = (a + (b - a) * c / c[-1])[::20]
+        for k in range(1 if F else 0, n + 1):
+            q = k / FPS; o = smooth((q - door[0]) / (door[1] - door[0])) if door else 0.0; y = float(c[k]); F.append(("ballroom" if y < END["ballroom"][1] - .3 else "garden", y, o, max(0.0, (q - door[0]) / (T - .5 - door[0])) if door else 0.0))
+    return F
+
+
 def render():
     from bpy_extras.object_utils import world_to_camera_view as seen
     import chateau as H
     from chateau import bpy, scanned, grade, scrolls, Mats, Riches, doors, swing, camera, mesh, box, glow, principled, column, baluster, window, far, left, right, back, sweep, OGEE, BEAD, CORNICE, cornice, fix, garland, climber, orange_tree, again, lantern, panes, C, V3, _P, DW, DH, FIELD, Cloths, Silks, wedded, suit, bridal, glow_at, reset, shown, block, panel, flowers, rect, opened, quads
-    room, shape = H.WHAT.split("-"); wide = shape == "wide"; TEST = "test" in H.ARGS; SUB = part(H.ARGS); AT = PART.get(SUB, 0); every = next((int(a[5:]) for a in H.ARGS if a.startswith("every")), 1); W = way(AT); base = os.path.join(H.OUT, "layers-" + shape + ("-" + SUB if SUB else "") + ("-test" if TEST else "")); os.makedirs(base, exist_ok=True); prev = ORDER[ORDER.index(room) - 1] if room != "porch" else None
-    jobs = [(i, "b", y) for i, (r, y) in enumerate(W) if r == prev and doork(y, prev) > .002] + [(i, "a", y) for i, (r, y) in enumerate(W) if r == room]; jobs = [j for j in jobs if (j[0] in H.NUMS if H.NUMS else j[0] % every == 0)]; f_ = lambda i, l: os.path.join(base, "%03d%s.png" % (i, l)); jobs = [j for j in jobs if TEST or not os.path.exists(f_(*j[:2]))]
+    room, shape = H.WHAT.split("-"); wide = shape == "wide"; TEST = "test" in H.ARGS; SUB = part(H.ARGS); AT = PART.get(SUB, 0); FILM = "film" in H.ARGS; every = next((int(a[5:]) for a in H.ARGS if a.startswith("every")), 1); F = reel() if FILM else []; W = [f[:2] for f in F] or way(AT); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; base = os.path.join(H.OUT, "layers-" + ("film-" if FILM else "") + shape + ("-" + SUB if SUB else "") + ("-test" if TEST else "")); os.makedirs(base, exist_ok=True); prev = ORDER[ORDER.index(room) - 1] if room != "porch" else None
+    jobs = [(i, "b", y) for i, (r, y) in enumerate(W) if r == prev and K[i] > .002] + [(i, "a", y) for i, (r, y) in enumerate(W) if r == room]; jobs = [j for j in jobs if (j[0] in H.NUMS if H.NUMS else j[0] % every == 0)]; f_ = lambda i, l: os.path.join(base, "%03d%s.png" % (i, l)); jobs = [j for j in jobs if TEST or not os.path.exists(f_(*j[:2]))]
     if not jobs: return print("nothing left", room, shape)
     size = (1536, 864) if wide else (810, 1440); reset(*((size[0] // 2, size[1] // 2, 24) if TEST else (*size, 64))); sc = bpy.context.scene; c_ = sc.cycles; c_.max_bounces = 10 if room == "orangery" else 6; c_.diffuse_bounces = 3; c_.glossy_bounces = 4; c_.transmission_bounces = 10 if room == "orangery" else 5; c_.adaptive_threshold = .045; c_.use_light_tree = True; c_.sample_clamp_indirect = 6; c_.caustics_reflective = c_.caustics_refractive = False
     grade(*(H.SKY_[room] if room != "porch" else (H.NOON, 1.2))); M = Mats(); S = scrolls(M); _P["S"] = S; _P["St"] = principled("stone_", (1, .98, .95), .04, .85)[0]; R = _P["R"] = Riches(M, H.OUT); H.BUILD.get(room, porch_(locals()))(M, S); c_.transparent_max_bounces = 40 if room in ("suite", "chapel", "ballroom", "garden") else 16; spin = None
@@ -46,20 +60,22 @@ def render():
     import time
     for i, layer, y in jobs:
         t = time.time(); x, z, w, p = eye(y, wide); o = OFF if room == "garden" else 0; cam.location = (x, y - o, z); cam.rotation_euler = (math.pi / 2 + math.atan2(p, 10), 0, math.radians(w)); sc.render.use_border = False
-        if D: swing(D, doork(y, room) if layer == "a" else 0)
+        if D: swing(D, K[i] if layer == "a" else 0)
         if spin: spin.rotation_euler = (0, 0, math.radians(turn(y)))
-        if room == "garden": bursts(i + AT, way())
+        if room == "garden": bursts(F[i][3] if FILM else unfold(i + AT, way()))
         bpy.context.view_layer.update(); uv = lambda q: (lambda s: (round(s.x, 5), round(1 - s.y, 5), round(s.z, 3)))(seen(sc, cam, V3(q)))
         if layer == "b":
-            yw = END[prev][1] - .3 - o; c = [uv((a, yw, b)) for a in (-DW - .1, DW + .1) for b in (-.1, DH + .1)]; sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x = max(0, min(q[0] for q in c)), min(1, max(q[0] for q in c)); sc.render.border_min_y, sc.render.border_max_y = max(0, 1 - max(q[1] for q in c)), min(1, 1 - min(q[1] for q in c))
-        elif D: J["%03d" % i] = {"room": room, "y": round(y, 3), "open": round(doork(y, room), 4), "leaves": [[uv(h.matrix_world @ V3((-s * a, -.004, b))) for a, b in ((.15, FIELD[2] - .05), (DW - .003, FIELD[2] - .05), (DW - .003, FIELD[1] + .05), (.15, FIELD[1] + .05))] for h, s in D]}
+            yw = END[prev][1] - .3 - o; c = [uv((a, yw, b)) for a in (-DW - .1, DW + .1) for b in (-.1, DH + .1)]; sc.render.use_border = min(q[2] for q in c) > .3;  # in the doorway itself its corners fall behind the camera: take the whole picture
+            sc.render.border_min_x, sc.render.border_max_x = max(0, min(q[0] for q in c)), min(1, max(q[0] for q in c)); sc.render.border_min_y, sc.render.border_max_y = max(0, 1 - max(q[1] for q in c)), min(1, 1 - min(q[1] for q in c))
+        elif D: J["%03d" % i] = {"room": room, "y": round(y, 3), "open": round(K[i], 4), "leaves": [[uv(h.matrix_world @ V3((-s * a, -.004, b))) for a, b in ((.15, FIELD[2] - .05), (DW - .003, FIELD[2] - .05), (DW - .003, FIELD[1] + .05), (.15, FIELD[1] + .05))] for h, s in D]}
         else: J["%03d" % i] = {"room": room, "y": round(y, 3), "open": 0, "fountains": [uv(q) for q in ((-2.75, 6.6, 1.0), (2.75, 6.6, 1.0), (-2.7, 13.5, 1.2), (2.7, 13.5, 1.2), (-2.35, 23, 1.4), (2.35, 23, 1.4), (0, 29.5, .2))]}
         tmp = f_(i, layer)[:-4] + ".part.png"; sc.render.filepath = tmp; bpy.ops.render.render(write_still=True); os.replace(tmp, f_(i, layer)); json.dump(J, open(info, "w")); print("FRAME %d%s %.1f s" % (i, layer, time.time() - t), flush=True)
 
 
-def bursts(i, W):
-    """the fireworks open one after another from the moment the doors do; all are full a little before the last picture"""
-    import bpy; from mathutils import Matrix, Vector; f0 = next(j for j, (r, y) in enumerate(W) if r == "ballroom" and doork(y, r) > .002); u = (i - f0) / (len(W) - 1 - f0); A = {}
+def unfold(i, W): f0 = next(j for j, (r, y) in enumerate(W) if r == "ballroom" and doork(y, r) > .002); return (i - f0) / (len(W) - 1 - f0)
+def bursts(u):
+    """the fireworks open one after another from the moment the doors do (u 0); all are full a little before the last picture (u 1)"""
+    import bpy; from mathutils import Matrix, Vector; A = {}
     for o in bpy.data.objects:
         if "burst" in o: A.setdefault(tuple(round(v, 2) for v in o["burst"]), []).append(o)
     for n, c in enumerate(sorted(A, key=lambda c: (c[0] * 7.3) % 5.1)):
@@ -87,9 +103,9 @@ def lathe_urn(M, g, at, q):
     from chateau import lathe, rounded, flowers; lathe("urn", rounded([(0, 0), (.20, 0), (.20, .08), (.09, .14), (.12, .20), (.32, .42), (.35, .56), (0, .54)], .012), M.white, 48).location = at; flowers(M, q, [(at[0], at[1], at[2] + .72, .34)])
 
 
-def join(shape, out, test, sub=""):
+def join(shape, out, test, sub="", film=False):
     from PIL import Image, ImageFilter
-    tail = ("-" + sub if sub else "") + ("-test" if test else ""); base = os.path.join(out, "layers-" + shape + tail); to = os.path.join(out, "walk-" + shape + tail); os.makedirs(to, exist_ok=True); W = way(PART.get(sub, 0)); J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
+    tail = ("-" + sub if sub else "") + ("-test" if test else ""); shape = "film-" + shape if film else shape; base = os.path.join(out, "layers-" + shape + tail); to = os.path.join(out, "walk-" + shape + tail); os.makedirs(to, exist_ok=True); F = reel() if film else []; W = [f[:2] for f in F] or way(PART.get(sub, 0)); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
     for f in os.listdir(base):
         if f.startswith("cam-"): J.update(json.load(open(os.path.join(base, f))))
     def bloom(a, k, lo=.72, r=.012):
@@ -98,15 +114,15 @@ def join(shape, out, test, sub=""):
         return 1 - (1 - a) * (1 - np.clip(s * k, 0, 1))
     for i, (r, y) in enumerate(W):
         pa, pb = (os.path.join(base, "%03d%s.png" % (i, l)) for l in "ab")
-        if not os.path.exists(pa) or (doork(y, r) > .002 and not os.path.exists(pb)): lack.append(i); continue
+        if not os.path.exists(pa) or (K[i] > .002 and not os.path.exists(pb)): lack.append(i); continue
         fo = os.path.join(to, "%03d.jpg" % i)
         if os.path.exists(fo) and os.path.getmtime(fo) > max(os.path.getmtime(p) for p in (pa, pb) if os.path.exists(p)): continue
         A = np.asarray(Image.open(pa).convert("RGBA"), np.float32) / 255; a, c = A[..., 3:], A[..., :3]
-        if doork(y, r) > .002: B = np.asarray(Image.open(pb).convert("RGBA"), np.float32) / 255; c = c * a + B[..., :3] * (1 - a)
+        if K[i] > .002: B = np.asarray(Image.open(pb).convert("RGBA"), np.float32) / 255; c = c * a + B[..., :3] * (1 - a)
         nx = ORDER[min(len(ORDER) - 1, ORDER.index(r) + 1)]; pv = ORDER[max(0, ORDER.index(r) - 1)]; e0, e1 = END[r]; k = GL.get(r, 0); k = k + (GL.get(nx, 0) - k) * .5 * smooth(1 - (e1 - .3 - y) / 3) + (GL.get(pv, 0) - k) * .5 * smooth(1 - (y - e0 + .3) / 3); g = c.mean(-1, keepdims=True); c = np.clip(g + (c - g) * 1.12, 0, 1); q = c * c * (3 - 2 * c); c = np.clip(c + (q - c) * .24, 0, 1); c = bloom(c, .55 * k) if k > .01 else c; Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).save(fo, quality=95)
-    json.dump({"rooms": {r: [i for i, w in enumerate(W) if w[0] == r][0] for r in ORDER}, "frames": J}, open(os.path.join(out, "walk-%s%s.json" % (shape, tail)), "w")); print("joined", len(W) - len(lack), "of", len(W), "missing", lack[:40])
+    json.dump({"rooms": {r: [i for i, w in enumerate(W) if w[0] == r][0] for r in ORDER if any(w[0] == r for w in W)}, "frames": J}, open(os.path.join(out, "walk-%s%s.json" % (shape, tail)), "w")); print("joined", len(W) - len(lack), "of", len(W), "missing", lack[:40])
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, part(sys.argv))
+    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, part(sys.argv), "film" in sys.argv)
     else: sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); render()

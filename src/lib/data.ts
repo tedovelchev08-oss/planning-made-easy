@@ -764,5 +764,6 @@ import { translate } from "./i18n";
 export const daysUntil = (iso: string) =>
   Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
 
+/** two letters at most; the & of "Maya & Theo" isn't one */
 export const initials = (name: string) =>
-  name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
+  name.split(/\s+/).filter((p) => /^[\p{L}\p{N}]/u.test(p)).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");

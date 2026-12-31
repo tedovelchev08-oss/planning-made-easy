@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { StudioDesign } from "../../../api/_lib/studioDesigns";
 import { GALLERY, OPENS_ON_TAP, SAMPLE_NAMES, prepareSample } from "../../lib/sampleInvitation";
+import { useMediaQuery } from "../../lib/hooks";
 import { spoken, useT } from "../../lib/i18n";
 import "./landing.css";
 
@@ -137,8 +138,8 @@ export function DesignGallery() {
   const openFull = () => { window.open(prepareSample(design, names.a, names.b, spoken(locale)), "twofold-design-preview"); };
   const picture = (id: string) => (
     <picture>
-      <source media="(min-width: 700px)" srcSet={`/landing/wide-${id}.jpg`} />
-      <img src={`/landing/inv-${id}.jpg`} alt="" />
+      <source media="(min-width: 700px)" srcSet={`/landing/wide-${id}.webp`} />
+      <img src={`/landing/inv-${id}.webp`} alt="" />
     </picture>
   );
 
@@ -181,7 +182,7 @@ export function DesignGallery() {
       <div ref={strip} className="tf-strip" role="group" aria-label={t("ld.wall.pick")}>
         {WORLDS.map((d) => (
           <button key={d.id} type="button" data-id={d.id} aria-pressed={d.id === cur} aria-label={d.name} title={shortName(d.name)} onClick={() => pick(d.id)}>
-            <img src={near ? `/landing/thumb-${d.id}.jpg` : undefined} alt="" width={64} height={80} />
+            <img src={near ? `/landing/thumb-${d.id}.webp` : undefined} alt="" width={64} height={80} />
           </button>
         ))}
       </div>
@@ -198,8 +199,10 @@ export function Together() {
   const { t, locale } = useT();
   const [page, setPage] = useState<(typeof PAGES)[number]>("seating");
   const lang = ["fr", "de", "es", "it"].find((l) => spoken(locale).startsWith(l)) ?? "en";
-  // the phone is the other one's: it is somewhere else in the same plan
-  const other = page === "guests" ? "budget" : "guests";
+  const wide = useMediaQuery("(min-width: 900px)");
+  // beside the laptop the phone is the other one's, somewhere else in the same plan;
+  // on a phone it stands alone, large enough to read, and shows the page you pick
+  const other = !wide ? page : page === "guests" ? "budget" : "guests";
   return (
     <section id="planner" className="tf-suite" aria-labelledby="tf-together-h">
       <div className="tf-suite-text">
@@ -210,10 +213,10 @@ export function Together() {
         </div>
       </div>
       <div className="tf-screens">
-        <img key={page} className="tf-window" src={`/landing/plan/${lang}/${page}-wide.webp`} alt={t("ld.duo.alt", { page: t(`pl.page.${page}`) })} width={1496} height={946} loading="lazy" />
+        {wide && <img key={page} className="tf-window" src={`/landing/plan/${lang}/${page}-wide.webp`} alt={t("ld.duo.alt", { page: t(`pl.page.${page}`) })} width={1792} height={1133} loading="lazy" />}
         <div className="tf-phone">
-          <img key={other} className="tf-phone-screen" src={`/landing/plan/${lang}/${other}-phone.webp`} alt={t("ld.duo.altPhone", { page: t(`pl.page.${other}`) })} width={624} height={1357} loading="lazy" />
-          <img className="tf-phone-body" src="/landing/phone.webp" alt="" width={672} height={1272} loading="lazy" />
+          <img key={other} className="tf-phone-screen" src={`/landing/plan/${lang}/${other}-phone.webp`} alt={t("ld.duo.altPhone", { page: t(`pl.page.${other}`) })} width={918} height={1995} loading="lazy" />
+          <img className="tf-phone-body" src="/landing/phone.webp" alt="" width={1176} height={2226} loading="lazy" />
         </div>
       </div>
     </section>

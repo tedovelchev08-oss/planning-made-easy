@@ -92,13 +92,13 @@ As of 2026-12-28:
   **The walk is rendered whole (2026-12-29), both shapes, 249 pictures each**, joined in `renders\chateau\walk-<shape>`; films `renders\previews\chateau-walk-<tall|wide>.mp4`. Never render two orangeries
   at once (fills the 8 GB card). Next: the gates film (three pictures first), then the page.
   **The lag, found and fixed in a test (2026-12-31):** the first ballroom test froze for 2.3 s on a slowed processor, because its pictures were unpacked on the thread that draws. The same address,
-  `https://claude.ai/artifact/5jXKKNdwn35Fem428fnWs2` (source `renders\ballroom-test\v2`: `pack.py`, `film.mjs`, `test.mjs`), now has two ways: **1. It carries you** (a swipe plays a real film, 60 pictures a second,
+  `https://claude.ai/artifact/5jXKKNdwn35Fem428fnWs2` (source then `renders\ballroom-test\v2`: `pack.py`, `film.mjs`, `test.mjs`), now has two ways: **1. It carries you** (a swipe plays a real film, 60 pictures a second,
   to the next stop and back; 5 MB each way, none dropped) and **2. You lead** (scroll; a worker unpacks, one picture a frame goes to the graphics chip). Both need four times the pictures
   (`chateau_walk.py -- <room>-<shape> <out> q1|half|q3`, then `join ... q1|half|q3`): only the ballroom, tall, has them; the other rooms are hours of rendering. **Wait for the owner's choice before that**
   (recommended: 1). Never measure smoothness while Blender renders. The last picture of a room has no q3 (`Image too small`): not needed.
   **Home page below the opening, rebuilt (2026-12-31):** `DesignGallery` = one world over the whole screen (arrows, swipe or thumbnails, the live page with the visitor's names over its picture), `Together` = the planner and
   a phone rendered in Blender (`art/blender/home/phone.py`) in the castle's morning suite, `Pricing` = three doors (on a phone one stands open). The guest section and `ld.guests.*` are gone. A new design needs
-  `inv-`, `wide-` and `thumb-<id>.jpg` in `public/landing` (`scripts/landing-shots.mjs [wide]`; the thumb is a 128x176 crop of `inv-`) and a place in `FIRST`; planner pictures: `scripts/plan-shots.mjs` (five languages).
+  `inv-`, `wide-` and `thumb-<id>.webp` in `public/landing` (`scripts/landing-shots.mjs [wide]`; the thumb is a 128x176 crop of `inv-`) and a place in `FIRST`; planner pictures: `scripts/plan-shots.mjs` (five languages).
   Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are the finished designs' own pictures (`public/designs`). A scan of patterned silk can have a nearly black colour map: dye it by its
   roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
   **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
@@ -125,6 +125,18 @@ As of 2026-12-28:
   `setTimeout`, for what happens during one. Never draw heavy canvases (neon glow) as a film starts: it
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
+
+- **2026-12-31 (Windows): the ballroom as a film, sharper home pictures, the whole planner tried and fixed.**
+  **Ballroom:** the owner picked "it carries you" but still saw stutters, so the walk from the ballroom to the fireworks is now one real film with its own
+  picture for every 60th of a second (`chateau_walk.py`: `REEL`, `reel()`, `join <shape> <out> film`), played by a swipe, and a reversed copy to go back (13 MB each).
+  Source `renders\ballroom-test\v3`, same private address as before. No dropped pictures in Chrome, even at a quarter of the speed; not tried on a real phone. **Other rooms only once the owner likes this one.**
+  **Home pictures are webp now:** `inv-`, `wide-`, `thumb-<id>.webp` (`scripts/landing-shots.mjs [wide]`), `plan-shots.mjs` (small screens on purpose, so words stay readable; retake after planner changes),
+  `phone.webp` from `phone.py`, `suite.webp` from `chateau.py -- look-suite-wide <out> 24 big`.
+  **Saving (real accounts):** a plus-one added with their host keeps the link (`normalize` maps each old id once); a row put back by Undo is sent as new (the database refused it); a row edited and quickly
+  deleted stays deleted; tables are saved before guests. **Undo:** `toast(..., { label, run })` with `putBack()` in `storeData.ts`; every removal has it.
+  **Seating rules live in `src/lib/seating.ts`** (`chairs`, `freeChairs`, `seatGuests`): never set `table`/`seat` by hand; guests who can't come take no chair. `roomLayout(..., held)` leaves a dropped table where it was put.
+  Bare days ("2027-01-03") are formatted in UTC (`format.ts`); never turn them into a moment first. Timeline steps, gifts and guests open to be edited; steps move by their handle only, so a finger can scroll.
+  Ideas not built: Seating and Invitation in the phone's bottom bar, a shorter guest list on a phone, groups/households, budget due dates.
 
 - **Owner's wishes, 2026-12-27.**
   **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that

@@ -6,6 +6,7 @@ import { useApp } from "../../lib/store";
 import { useCountUp } from "../../lib/hooks";
 import { Field, Modal, btn, inputCls } from "../ui";
 import { useT } from "../../lib/i18n";
+import { putBack } from "../../lib/storeData";
 
 const PALETTE = ["#c9a86a", "#b8964f", "#8c826f", "#66704f", "#e3cfa5", "#cfc6b4", "#b4b99f", "#4a443b"];
 
@@ -36,7 +37,9 @@ export default function Budget() {
 
   const saveEditing = () => {
     if (!editing) return;
-    setDb((d) => ({ ...d, budget: d.budget.map((c) => (c.id === editing.id ? editing : c)) }));
+    // money already paid was promised too: "still to pay" can't go below nothing
+    const next = { ...editing, manualCommitted: Math.max(editing.manualCommitted, editing.manualPaid) };
+    setDb((d) => ({ ...d, budget: d.budget.map((c) => (c.id === next.id ? next : c)) }));
     toast(t("bu.updated"), t("bu.updated.body", { name: editing.name }));
     setEditing(null);
   };
@@ -51,6 +54,25 @@ export default function Budget() {
     toast(t("bu.added"), t("bu.added.body", { name: newCat.name.trim() }));
     setAdding(false);
     setNewCat({ name: "", budget: "" });
+  };
+
+  const removeCategory = (c: BudgetCategory) => {
+    const before = db.budget;
+    const linked = new Set(db.vendors.filter((v) => v.budgetId === c.id).map((v) => v.id));
+    setDb((d) => ({ ...d, budget: d.budget.filter((x) => x.id !== c.id), vendors: d.vendors.map((v) => (v.budgetId === c.id ? { ...v, budgetId: null } : v)) }));
+    toast(
+      t("bu.removed", { name: c.name }),
+      linked.size ? (linked.size === 1 ? t("bu.unlinkedOne") : t("bu.unlinked", { n: linked.size })) : undefined,
+      "info",
+      {
+        label: t("se.undo"),
+        run: () => setDb((d) => ({
+          ...d,
+          budget: putBack(d.budget, before, new Set([c.id])),
+          vendors: d.vendors.map((v) => (linked.has(v.id) && !v.budgetId ? { ...v, budgetId: c.id } : v)),
+        })),
+      },
+    );
   };
 
   const share = (part: number) => `${total > 0 ? Math.max(0, Math.min(100, (part / total) * 100)) : 0}%`;
@@ -130,7 +152,7 @@ export default function Budget() {
                     <span className="flex justify-end gap-0.5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-within:opacity-100">
                       <button onClick={() => setEditing({ ...c })} aria-label={t("bu.adjustX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(28_26_23/.06)] hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
                       <button
-                        onClick={() => { setDb((d) => ({ ...d, budget: d.budget.filter((x) => x.id !== c.id), vendors: d.vendors.map((v) => (v.budgetId === c.id ? { ...v, budgetId: null } : v)) })); toast(t("bu.removed", { name: c.name }), linked.length ? (linked.length === 1 ? t("bu.unlinkedOne") : t("bu.unlinked", { n: linked.length })) : undefined, "info"); }}
+                        onClick={() => removeCategory(c)}
                         aria-label={t("bu.removeX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-[rgb(181_90_69/.12)] hover:text-[#a53d28] cursor-pointer"
                       >
                         <Trash2 size={15} strokeWidth={1.6} />
@@ -153,7 +175,7 @@ export default function Budget() {
       </p>
 
       {/* edit modal — manual amounts only; vendor money is edited in Vendors */}
-      <Modal open={!!editing} onClose={() => setEditing(null)} label={t("bu.adjust")}>
+      <Modal open={!!editing} onClose={() => setEditing(null)} onEnter={saveEditing} label={t("bu.adjust")}>
         {editing && (() => {
           const fromVendorsC = vendorCommittedFor(editing, db.vendors);
           const fromVendorsP = vendorPaidFor(editing, db.vendors);
@@ -161,9 +183,9 @@ export default function Budget() {
             <div className="p-7 sm:p-8">
               <h2 className="font-display text-2xl text-ink">{t("bu.adjustX", { name: editing.name })}</h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                <Field label={t("bu.budget")}><input type="number" min={0} className={inputCls} value={editing.budget} onChange={(e) => setEditing({ ...editing, budget: Number(e.target.value) })} /></Field>
-                <Field label={t("bu.manualCommitted")}><input type="number" min={0} className={inputCls} value={editing.manualCommitted} onChange={(e) => setEditing({ ...editing, manualCommitted: Number(e.target.value) })} /></Field>
-                <Field label={t("bu.manualPaid")}><input type="number" min={0} className={inputCls} value={editing.manualPaid} onChange={(e) => setEditing({ ...editing, manualPaid: Number(e.target.value) })} /></Field>
+                <Field label={t("bu.budget")}><input type="number" min={0} className={inputCls} inputMode="decimal" placeholder="0" value={editing.budget || ""} onChange={(e) => setEditing({ ...editing, budget: Math.max(0, Number(e.target.value) || 0) })} /></Field>
+                <Field label={t("bu.manualCommitted")}><input type="number" min={0} className={inputCls} inputMode="decimal" placeholder="0" value={editing.manualCommitted || ""} onChange={(e) => setEditing({ ...editing, manualCommitted: Math.max(0, Number(e.target.value) || 0) })} /></Field>
+                <Field label={t("bu.manualPaid")}><input type="number" min={0} className={inputCls} inputMode="decimal" placeholder="0" value={editing.manualPaid || ""} onChange={(e) => setEditing({ ...editing, manualPaid: Math.max(0, Number(e.target.value) || 0) })} /></Field>
               </div>
               <p className="mt-4 rounded-[3px] border border-ink/10 px-4 py-3 text-[0.82rem] leading-relaxed text-ink-2">
                 {t("bu.fromVendors", { committed: fmtMoney(fromVendorsC), paid: fmtMoney(fromVendorsP) })}
@@ -178,7 +200,7 @@ export default function Budget() {
       </Modal>
 
       {/* add modal */}
-      <Modal open={adding} onClose={() => setAdding(false)} label={t("bu.addCat")}>
+      <Modal open={adding} onClose={() => setAdding(false)} onEnter={addCategory} label={t("bu.addCat")}>
         <div className="p-7 sm:p-8">
           <h2 className="font-display text-2xl text-ink">{t("bu.new")}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

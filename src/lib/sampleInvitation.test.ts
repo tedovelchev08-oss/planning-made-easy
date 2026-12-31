@@ -12,10 +12,9 @@ describe("the home page's designs", () => {
     expect(GALLERY.filter((d) => d.retired)).toEqual([]);
   });
 
-  it("has a picture and a line for every design (a new design needs public/landing/inv-<id>.jpg and ld.shelf.<id>)", () => {
+  it("has a picture and a line for every design (a new design needs public/landing/inv-<id>.webp and ld.shelf.<id>)", () => {
     const missing = GALLERY.flatMap((d) => [
-      ...["wide", "thumb"].map((k) => `${k}-${d.id}.jpg`).filter((f) => !existsSync(resolve(__dirname, `../../public/landing/${f}`))),
-      existsSync(resolve(__dirname, `../../public/landing/inv-${d.id}.jpg`)) ? [] : [`inv-${d.id}.jpg`],
+      ...["inv", "wide", "thumb"].map((k) => `${k}-${d.id}.webp`).filter((f) => !existsSync(resolve(__dirname, `../../public/landing/${f}`))),
       en[`ld.shelf.${d.id}`] ? [] : [`ld.shelf.${d.id}`],
     ].flat());
     expect(missing).toEqual([]);

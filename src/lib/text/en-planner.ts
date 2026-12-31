@@ -681,6 +681,19 @@ const text: Record<string, string> = {
   "inv.sum.allergies": "Allergies",
   "inv.d.seats": "Transfer for {n}",
   "inv.d.allergies": "Allergies: {what}",
+  "gu.noChair": "No chair at {table} for {n}",
+  "gu.write": "Write to them",
+  "gu.takeOff": "Remove from the list",
+  "tl.modal": "Change this step",
+  "tl.edit": "Change “{task}”",
+  "tl.remove": "Remove this step",
+  "tl.updated": "Step updated",
+  "tl.drag": "Drag to reorder",
+  "tl.f.step": "Step",
+  "tl.f.due": "Date",
+  "tl.f.stage": "Stage",
+  "rg.edit": "Change {name}",
+  "rg.updated": "Gift updated",
 };
 
 export default text;
