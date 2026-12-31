@@ -214,9 +214,9 @@ export function RsvpTracker() {
       <div className="pl-card px-5 py-5 sm:px-6">
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: t("inv.coming"), value: confirmed, dot: "bg-[#7aa06a]" },
+            { label: t("inv.coming"), value: confirmed, dot: "bg-yes-dot" },
             { label: t("inv.waiting"), value: waiting, dot: "bg-[var(--pl-gold)]" },
-            { label: t("inv.cant"), value: declined, dot: "bg-[#b55a45]" },
+            { label: t("inv.cant"), value: declined, dot: "bg-no-dot" },
           ].map((s) => (
             <div key={s.label} className="min-w-0">
               <p className="text-[34px] font-light leading-none tabular-nums sm:text-[40px]">{s.value}</p>
@@ -225,9 +225,9 @@ export function RsvpTracker() {
           ))}
         </div>
         <div className="pl-meter" aria-hidden="true">
-          <span className="bg-[#7aa06a]" style={{ width: `${(confirmed / total) * 100}%` }} />
+          <span className="bg-yes-dot" style={{ width: `${(confirmed / total) * 100}%` }} />
           <span className="bg-[var(--pl-gold)]" style={{ width: `${(waiting / total) * 100}%` }} />
-          <span className="bg-[#b55a45]" style={{ width: `${(declined / total) * 100}%` }} />
+          <span className="bg-no-dot" style={{ width: `${(declined / total) * 100}%` }} />
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
           {unsynced.length > 0 && (
@@ -299,7 +299,7 @@ export function RsvpTracker() {
       )}
 
       {log.length === 0 ? (
-        <div className="rounded-[3px] border border-dashed border-[rgb(28_26_23/.2)] px-8 py-14 text-center">
+        <div className="rounded-[3px] border border-dashed border-tint/20 px-8 py-14 text-center">
           <p className="font-display text-[24px]">{t("inv.none")}</p>
           <p className="mx-auto mt-2 max-w-sm text-[15px] text-[var(--pl-ink-2)]">{t("inv.none.body")}</p>
         </div>
@@ -317,13 +317,13 @@ export function RsvpTracker() {
               const yes = e.answer === "yes";
               return (
                 <li key={e.id} className="pl-row flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:flex-nowrap sm:px-6">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e4d6bb] text-[12px] tracking-[0.04em]" aria-hidden="true">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-patch text-[12px] tracking-[0.04em]" aria-hidden="true">
                     {e.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[15px]">
                       <span className="truncate">{e.name}</span>
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-ink-2)]"><span className={`h-[7px] w-[7px] rounded-full ${yes ? "bg-[#7aa06a]" : "bg-[#b55a45]"}`} aria-hidden="true" />{yes ? t("inv.one.coming") : t("inv.one.cant")}</span>
+                      <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--pl-ink-2)]"><span className={`h-[7px] w-[7px] rounded-full ${yes ? "bg-yes-dot" : "bg-no-dot"}`} aria-hidden="true" />{yes ? t("inv.one.coming") : t("inv.one.cant")}</span>
                       {e.meal && <span className="text-[13px] text-[var(--pl-ink-2)]">{mealName(e.meal)}</span>}
                       {yes && e.plusOne && <span className="pl-who !text-[15px]">{t("inv.with", { name: e.plusOne })}</span>}
                     </p>
@@ -333,7 +333,7 @@ export function RsvpTracker() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {e.synced ? (
-                      <span className="inline-flex items-center gap-1.5 text-[13px] text-[#4f7a43]"><Check size={14} strokeWidth={2} aria-hidden="true" /> {t("inv.inList")}</span>
+                      <span className="inline-flex items-center gap-1.5 text-[13px] text-yes"><Check size={14} strokeWidth={2} aria-hidden="true" /> {t("inv.inList")}</span>
                     ) : m.guest && m.exact ? (
                       <button onClick={() => apply(e.id)} className="pl-quiet !h-9">{t("inv.addToList")}</button>
                     ) : m.guest ? (

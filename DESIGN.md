@@ -309,3 +309,13 @@ The room is a card holding a warm radial paper (#fbf6ec to #f1e8d6) with a 22px 
 - **Don't** round cards beyond 3px or buttons beyond 2px; full pills are only for switches, chips, seats and avatars.
 - **Don't** lift a card to show state; outline it.
 - **Don't** use semibold or bold display type.
+
+## The dark planner: black silk
+
+Chosen by the owner on 2026-12-31. The account menu has Light, Dark and Automatic (follows the device); everyone starts on light, and each device keeps its own.
+
+- **Only the planner turns dark,** with its windows, setting up and paying. Invitations, the home page, sign-in, legal pages and anything printed never do.
+- **Colours are named by their job in `src/theme.css`,** light and dark side by side. Never write a colour by hand in the planner (`theme.test.tsx` refuses it); add a name with both values.
+- **Onyx is black in both** (rail, phone bars, share card). The main button is `act`: onyx by day, champagne in the dark, with dark words on it.
+- **The ground is the silk photograph,** nearly black; cards `#26221d`, fields darker than their card. Menus and windows get a thin gold edge, since a shadow doesn't show on black.
+- `.tf-keep` holds a part to its light colours inside a dark page: an invitation, a toast.

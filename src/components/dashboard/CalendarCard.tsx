@@ -89,7 +89,7 @@ export default function CalendarCard() {
           {!isCurrentMonth && (
             <button
               onClick={() => { setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setSelected(todayIso); }}
-              className="rounded-full border border-[rgb(122_92_40/.35)] px-3 py-1.5 text-[12px] font-medium text-[#7a5c28] transition hover:bg-[rgb(122_92_40/.08)] cursor-pointer"
+              className="rounded-full border border-bronze/35 px-3 py-1.5 text-[12px] font-medium text-bronze transition hover:bg-bronze/8 cursor-pointer"
             >
               {tr("cal.today")}
             </button>
@@ -123,15 +123,15 @@ export default function CalendarCard() {
               aria-pressed={isSel}
               className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-[0.8rem] font-medium transition-all duration-200 cursor-pointer ${
                 isSel
-                  ? "bg-ink text-cream shadow-card scale-[1.04]"
+                  ? "cal-sel bg-act text-cream shadow-card scale-[1.04]"
                   : marked
-                  ? "bg-white/80 text-ink hover:bg-white hover:shadow-sm"
-                  : "text-ink-2 hover:bg-white/70"
+                  ? "bg-lit/80 text-ink hover:bg-lit hover:shadow-sm"
+                  : "text-ink-2 hover:bg-lit/70"
               } ${isToday && !isSel ? "ring-2 ring-gold/70" : ""}`}
             >
               {n}
               <span className="mt-0.5 flex h-1.5 items-center gap-[3px]">
-                {info?.wedding && <Heart size={7} fill={isSel ? "#e3cfa5" : "#9a7a3f"} className={isSel ? "text-blush" : "text-blush-deep"} />}
+                {info?.wedding && <Heart size={7} fill="currentColor" className={isSel ? "text-blush" : "text-blush-deep"} />}
                 {info?.deadline && !info.wedding && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-lav" : "bg-lav-deep"}`} />}
                 {info && info.tasks.filter((t) => !t.done).slice(0, 2).map((t) => (
                   <span key={t.id} className={`h-1.5 w-1.5 rounded-full ${isSel ? "bg-gold" : "bg-gold-deep"}`} />
@@ -170,7 +170,7 @@ export default function CalendarCard() {
             <ul className="mt-3 space-y-2">
               {sel.wedding && (
                 <li className="flex items-center gap-3 rounded-xl bg-blush-soft/70 px-3.5 py-2.5">
-                  <Heart size={15} fill="#9a7a3f" className="text-blush-deep" />
+                  <Heart size={15} fill="currentColor" className="text-blush-deep" />
                   <span className="flex-1 text-[0.88rem] font-medium text-ink">{tr("cal.wedding")}</span>
                   <span className="font-display text-[0.8rem] italic text-blush-deep">{tr("cal.atLast")}</span>
                 </li>
@@ -188,12 +188,12 @@ export default function CalendarCard() {
                     onClick={() => toggle(t)}
                     aria-pressed={t.done}
                     className={`group flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-300 cursor-pointer ${
-                      t.done ? "border-sage/50 bg-sage-soft/50" : "border-ink/10 bg-white/80 hover:border-gold/60 hover:shadow-sm"
+                      t.done ? "border-sage/50 bg-sage-soft/50" : "border-ink/10 bg-lit/80 hover:border-gold/60 hover:shadow-sm"
                     }`}
                   >
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all ${t.done ? "border-sage-deep bg-sage-deep" : "border-ink/25 group-hover:border-gold"}`}>
                       {t.done && (
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#f7f2e8" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="var(--color-cream)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M4.5 12.5l5 5 10-11" className="check-draw" />
                         </svg>
                       )}
@@ -217,7 +217,7 @@ export default function CalendarCard() {
         <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-gold-deep" /> {tr("cal.k.task")}</span>
         <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-sage-deep/70" /> {tr("cal.k.done")}</span>
         <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-lav-deep" /> {tr("cal.deadline")}</span>
-        <span className="flex items-center gap-1.5"><Heart size={8} fill="#9a7a3f" className="text-blush-deep" /> {tr("cal.k.wedding")}</span>
+        <span className="flex items-center gap-1.5"><Heart size={8} fill="currentColor" className="text-blush-deep" /> {tr("cal.k.wedding")}</span>
       </div>
     </section>
   );

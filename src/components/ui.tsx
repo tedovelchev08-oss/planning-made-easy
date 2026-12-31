@@ -34,10 +34,10 @@ const btnBase =
   "inline-flex items-center justify-center gap-2 font-medium transition-all duration-300 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
 
 export const btn = {
-  ink: `${btnBase} rounded-full bg-ink text-cream hover:bg-ink/85 hover:shadow-lift px-6 py-3`,
-  gold: `${btnBase} rounded-full bg-gold text-ink hover:brightness-105 hover:shadow-lift px-6 py-3`,
-  blush: `${btnBase} rounded-full bg-blush-deep text-white hover:brightness-105 px-6 py-3`,
-  outline: `${btnBase} rounded-full border border-ink/20 text-ink hover:border-ink/50 hover:bg-white/60 px-6 py-3`,
+  ink: `${btnBase} rounded-full bg-act text-cream hover:bg-act/85 hover:shadow-lift px-6 py-3`,
+  gold: `${btnBase} rounded-full bg-gold text-onyx hover:brightness-105 hover:shadow-lift px-6 py-3`,
+  blush: `${btnBase} rounded-full bg-blush-deep text-lit hover:brightness-105 px-6 py-3`,
+  outline: `${btnBase} rounded-full border border-ink/20 text-ink hover:border-ink/50 hover:bg-lit/60 px-6 py-3`,
   outlineLight: `${btnBase} rounded-full border border-cream/40 text-cream hover:bg-cream/10 px-6 py-3`,
   ghost: `${btnBase} rounded-full px-4 py-2 text-ink-2 hover:text-ink hover:bg-ink/5`,
   sm: `${btnBase} rounded-full px-4 py-2 text-sm`,
@@ -46,15 +46,15 @@ export const btn = {
 /* ------------------------------ inputs ------------------------------ */
 
 export const inputCls =
-  "w-full rounded-[2px] border border-[rgb(28_26_23/.16)] bg-[#fbf7ef] px-3.5 py-2.5 text-[15px] text-[#1c1a17] placeholder:text-[rgb(28_26_23/.42)] caret-[#7a5c28] hover:border-[rgb(28_26_23/.3)] focus:border-[#7a5c28] focus:outline-none focus:ring-1 focus:ring-[#7a5c28] transition";
+  "w-full rounded-[2px] border border-tint/16 bg-field px-3.5 py-2.5 text-[15px] text-[var(--pl-ink)] placeholder:text-tint/42 caret-bronze hover:border-tint/30 focus:border-bronze focus:outline-none focus:ring-1 focus:ring-bronze transition";
 
 export const selectCls =
-  "rounded-[2px] border border-[rgb(28_26_23/.16)] bg-[#fbf7ef] px-3 py-2.5 text-[14px] text-[#1c1a17] hover:border-[rgb(28_26_23/.3)] focus:border-[#7a5c28] focus:outline-none focus:ring-1 focus:ring-[#7a5c28] transition cursor-pointer";
+  "rounded-[2px] border border-tint/16 bg-field px-3 py-2.5 text-[14px] text-[var(--pl-ink)] hover:border-tint/30 focus:border-bronze focus:outline-none focus:ring-1 focus:ring-bronze transition cursor-pointer";
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] text-[rgb(28_26_23/.7)]">{label}</span>
+      <span className="mb-1.5 block text-[13px] text-tint/70">{label}</span>
       {children}
     </label>
   );
@@ -130,7 +130,7 @@ export function Modal({
           className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
         >
-          <button aria-label={t("ui.closeDialog")} className="absolute inset-0 bg-ink/45 backdrop-blur-[3px] cursor-default" onClick={onClose} />
+          <button aria-label={t("ui.closeDialog")} className="absolute inset-0 bg-onyx/45 backdrop-blur-[3px] cursor-default" onClick={onClose} />
           <m.div
             ref={dlgRef} tabIndex={-1}
             role="dialog" aria-modal="true" aria-label={label}
@@ -144,7 +144,7 @@ export function Modal({
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
-            className={`relative w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-[10px] sm:rounded-[3px] bg-[#f6f0e4] shadow-[0_40px_80px_-30px_rgb(0_0_0/.55)]`}
+            className={`relative w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-[10px] sm:rounded-[3px] bg-[var(--pl-card)] shadow-[0_40px_80px_-30px_rgb(0_0_0/.55)]`}
           >
             <button
               onClick={onClose} aria-label={t("ui.close")}
@@ -185,7 +185,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
       {/* the two rings, linked */}
       <svg width="56" height="34" viewBox="0 0 56 34" fill="none" aria-hidden="true" className="mb-5">
         <circle cx="21" cy="17" r="13" stroke="#c9a86a" strokeWidth="1.6" />
-        <circle cx="35" cy="17" r="13" stroke="#7a5c28" strokeWidth="1.6" />
+        <circle cx="35" cy="17" r="13" stroke="var(--color-bronze)" strokeWidth="1.6" />
       </svg>
       <h3 className="font-display text-2xl text-ink">{title}</h3>
       <p className="mt-2 max-w-sm text-[0.95rem] leading-relaxed text-ink-2">{body}</p>
@@ -209,9 +209,9 @@ export function ToastHost() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: 40 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-            className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-white/60 bg-ink/95 px-4 py-3.5 text-cream shadow-glass backdrop-blur"
+            className="pointer-events-auto flex items-start gap-3 rounded-2xl border tf-keep border-white/60 bg-ink/95 px-4 py-3.5 text-cream shadow-glass backdrop-blur"
           >
-            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${t.tone === "success" ? "bg-sage text-ink" : t.tone === "warn" ? "bg-blush text-ink" : "bg-lav text-ink"}`}>
+            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${t.tone === "success" ? "bg-sage text-onyx" : t.tone === "warn" ? "bg-blush text-onyx" : "bg-lav text-onyx"}`}>
               <Check size={12} strokeWidth={3} />
             </span>
             <div className="min-w-0 flex-1">
@@ -239,7 +239,7 @@ export function ToastHost() {
 /** A small "Celebration" / "Luxe" marker on a control the current plan doesn't include. */
 export function PlanTag({ plan }: { plan: Plan }) {
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] text-[#7a5c28]">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] text-bronze">
       <Lock size={11} strokeWidth={1.8} aria-hidden="true" /> {PLANS[plan].name}
     </span>
   );
@@ -258,7 +258,7 @@ export function CurrencySelect({ value, onChange, className = "", tone = "light"
         value={value}
         onChange={(e) => onChange(e.target.value as Currency)}
         className={`cursor-pointer rounded-full border px-3 py-1.5 text-[0.75rem] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
-          tone === "dark" ? "border-cream/25 bg-transparent text-cream" : "border-ink/15 bg-white/80 text-ink"
+          tone === "dark" ? "border-cream/25 bg-transparent text-cream" : "border-ink/15 bg-lit/80 text-ink"
         }`}
       >
         {CURRENCY_ORDER.map((c) => <option key={c} value={c}>{CURRENCIES[c].label}</option>)}
@@ -402,14 +402,14 @@ export class ErrorBoundary extends React.Component<BoundaryProps, BoundaryState>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2.5 rounded-full bg-ink px-8 py-4 text-[0.92rem] font-medium text-cream shadow-lift transition-all duration-300 hover:bg-ink/85 hover:shadow-glass active:scale-[0.97] cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-full bg-act px-8 py-4 text-[0.92rem] font-medium text-cream shadow-lift transition-all duration-300 hover:bg-act/85 hover:shadow-glass active:scale-[0.97] cursor-pointer"
             >
               <RefreshCw size={16} /> {t("er.reload")}
             </button>
             <a
               href="/"
               onClick={() => { this.setState({ error: null }); }}
-              className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white/50 px-7 py-4 text-[0.92rem] font-medium text-ink transition-all duration-300 hover:border-ink/45 hover:bg-white/80"
+              className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-lit/50 px-7 py-4 text-[0.92rem] font-medium text-ink transition-all duration-300 hover:border-ink/45 hover:bg-lit/80"
             >
               {t("er.home")}
               <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />

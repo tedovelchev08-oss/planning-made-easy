@@ -3,7 +3,7 @@ import { gatePlanName, sendGate } from "../../lib/sendGate";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Armchair, BellRing, Clock3, ExternalLink, Gift, LayoutDashboard, Mail,
+  Armchair, BellRing, Clock3, ExternalLink, Gift, LayoutDashboard, Mail, Moon, Sun, SunMoon,
   Download, Link2, Loader2, LogOut, Menu, Plus, Search, Store, Trash2, Users, Wallet, X,
 } from "lucide-react";
 import { useApp, usePresence, useStats, useSync, type SyncStatus } from "../../lib/store";
@@ -13,11 +13,14 @@ import { deleteAccount } from "../../lib/api";
 import { fmtDate, initials, planLabel } from "../../lib/data";
 import { useT, errorText } from "../../lib/i18n";
 import { go } from "../../lib/go";
+import { setTheme, useTheme, type Theme } from "../../lib/theme";
 import { Logo, Modal, Pill, btn } from "../ui";
 import CmdK from "./CmdK";
 import InvitePartner from "./InvitePartner";
 import Reminders from "./Reminders";
 import "./planner.css";
+
+const LOOKS: [Theme, typeof Sun][] = [["light", Sun], ["dark", Moon], ["auto", SunMoon]];
 
 const MODULES = [
   { path: "", key: "nav.dashboard", icon: LayoutDashboard, end: true },
@@ -40,8 +43,8 @@ function SyncChip() {
   const { t } = useT();
   const kept = sync.durable !== false;
   const meta: Record<SyncStatus, { label: string; short: string; dot: string; cls: string }> = {
-    demo: { label: t("pl.sync.demo"), short: t("pl.sync.demo.short"), dot: "bg-lav-deep", cls: "border-lav/60 bg-[#ece4d4] text-[#5c4a2e]" },
-    booting: { label: t("pl.sync.loading"), short: t("pl.sync.loading.short"), dot: "bg-ink-mute anim-pulse-soft", cls: "border-ink/10 bg-[#ece4d4] text-ink-2" },
+    demo: { label: t("pl.sync.demo"), short: t("pl.sync.demo.short"), dot: "bg-lav-deep", cls: "border-lav/60 bg-patch-2 text-patch-ink" },
+    booting: { label: t("pl.sync.loading"), short: t("pl.sync.loading.short"), dot: "bg-ink-mute anim-pulse-soft", cls: "border-ink/10 bg-patch-2 text-ink-2" },
     saving: { label: sync.pending > 0 ? t("pl.sync.savingN", { n: sync.pending }) : t("pl.sync.saving"), short: t("pl.sync.saving"), dot: "bg-gold anim-pulse-soft", cls: "border-gold/40 bg-gold-soft/70 text-gold-deep" },
     saved: { label: t("pl.sync.saved"), short: t("pl.sync.saved"), dot: "bg-sage-deep", cls: "border-sage/50 bg-sage-soft/70 text-sage-deep" },
     offline: {
@@ -102,7 +105,7 @@ function PresenceChip() {
       role="status"
       className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--pl-line)] bg-[var(--pl-card)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--pl-ink)] md:px-3"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-[#7aa06a]" aria-hidden="true" />
+      <span className="h-1.5 w-1.5 rounded-full bg-yes-dot" aria-hidden="true" />
       <span className="max-w-[9rem] truncate md:max-w-none">{who} <span className="text-[var(--pl-ink-2)]">{here}</span></span>
     </span>
   );
@@ -112,6 +115,7 @@ export default function Shell() {
   const { db, user, signOut, toast, mode, weddingId, saveNow } = useApp();
   const { t } = useT();
   const stats = useStats();
+  const theme = useTheme();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -221,7 +225,7 @@ export default function Shell() {
           <p className="mt-3 text-[0.9rem] leading-relaxed text-ink-2">
             {t("pl.del.warn")}
           </p>
-          <div className="mt-5 space-y-2.5 rounded-2xl border border-ink/10 bg-white/70 p-4 text-[0.84rem] leading-relaxed text-ink-2">
+          <div className="mt-5 space-y-2.5 rounded-2xl border border-ink/10 bg-lit/70 p-4 text-[0.84rem] leading-relaxed text-ink-2">
             <p><strong className="text-ink">{t("pl.del.ownerLead")}</strong>{t("pl.del.owner")}</p>
             <p><strong className="text-ink">{t("pl.del.partnerLead")}</strong>{t("pl.del.partner")}</p>
             <p>{t("pl.del.copy")} <strong className="text-ink">{t("pl.export")}</strong> {t("pl.del.copyHow")}</p>
@@ -232,7 +236,7 @@ export default function Shell() {
           <input
             id="delete-confirm" type="email" autoComplete="off" value={deleteConfirm}
             onChange={(e) => setDeleteConfirm(e.target.value)} placeholder="you@example.com"
-            className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-[0.9rem] text-ink outline-none focus:border-blush-deep"
+            className="mt-2 w-full rounded-xl border border-ink/15 bg-lit px-4 py-3 text-[0.9rem] text-ink outline-none focus:border-blush-deep"
           />
           {deleteError && (
             <p className="mt-3 rounded-xl border border-blush-deep/40 bg-blush-soft/70 px-4 py-3 text-[0.82rem] font-medium text-blush-deep" role="alert">{deleteError}</p>
@@ -263,7 +267,7 @@ export default function Shell() {
         {drawerOpen && (
           <>
             <motion.div
-              className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-onyx/40 backdrop-blur-sm lg:hidden"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
               onClick={() => setDrawerOpen(false)}
             />
@@ -305,7 +309,7 @@ export default function Shell() {
 
             <button
               onClick={() => setCmdOpen(true)}
-              className="ml-auto hidden h-10 w-60 items-center gap-2.5 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] text-[var(--pl-ink-2)] transition hover:border-[rgb(28_26_23/.3)] hover:text-[var(--pl-ink)] lg:flex cursor-pointer"
+              className="ml-auto hidden h-10 w-60 items-center gap-2.5 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] text-[var(--pl-ink-2)] transition hover:border-tint/30 hover:text-[var(--pl-ink)] lg:flex cursor-pointer"
             >
               <Search size={15} strokeWidth={1.6} />
               {t("pl.search")}
@@ -347,6 +351,19 @@ export default function Shell() {
 
                       {mode === "cloud" && weddingId && <InvitePartner weddingId={weddingId} />}
 
+                      {/* light, dark, or as the device: kept on this device */}
+                      <div className="flex items-center justify-between gap-3 border-t border-ink/8 px-4 py-3">
+                        <span id="look-label" className="text-[0.84rem] font-medium text-ink">{t("pl.look")}</span>
+                        <div role="group" aria-labelledby="look-label" className="flex gap-0.5 rounded-full p-0.5 ring-1 ring-[var(--pl-line)]">
+                          {LOOKS.map(([id, Icon]) => (
+                            <button key={id} type="button" onClick={() => setTheme(id)} aria-pressed={theme === id} aria-label={t(`pl.look.${id}`)} title={t(`pl.look.${id}`)}
+                              className={`flex h-9 w-10 items-center justify-center rounded-full transition cursor-pointer ${theme === id ? "bg-act text-on-act" : "text-[var(--pl-ink-2)] hover:bg-tint/6"}`}>
+                              <Icon size={15} strokeWidth={1.6} />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
                       <div className="border-t border-ink/8 p-2">
                         {mode === "cloud" && user && (
                           <>
@@ -386,7 +403,7 @@ export default function Shell() {
           </div>
 
           {/* the journey line: how far through the plan you are */}
-          <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10 lg:bg-[rgb(28_26_23/.06)]" aria-hidden="true">
+          <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10 lg:bg-tint/6" aria-hidden="true">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${pct}%` }}
@@ -422,7 +439,7 @@ export default function Shell() {
       <AnimatePresence>
         {dockOpen && (
           <motion.div className="fixed inset-0 z-[72] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}>
-            <button className="absolute inset-0 cursor-default bg-ink/45 backdrop-blur-[2px]" onClick={() => setDockOpen(false)} aria-label={t("pl.quick.close")} />
+            <button className="absolute inset-0 cursor-default bg-onyx/45 backdrop-blur-[2px]" onClick={() => setDockOpen(false)} aria-label={t("pl.quick.close")} />
             <motion.div
               initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 340, damping: 32 }}

@@ -105,6 +105,7 @@ const text: Record<string, string> = {
   "pl.account.notSignedIn": "Non connesso", "pl.account.signInToSync": "Accedi per sincronizzare il piano", "pl.account.demo": "sessione demo",
   "pl.invite.title": "Invita il tuo partner",
   "pl.invite.email": "Email del partner", "pl.invite.ph": "sua@email.it", "pl.invite.send": "Invita",
+  "pl.look": "Aspetto", "pl.look.light": "Chiaro", "pl.look.dark": "Scuro", "pl.look.auto": "Come questo dispositivo",
   "pl.export": "Esporta i miei dati", "pl.delete": "Elimina il mio account",
   "pl.del.title": "Elimina il tuo account", "pl.del.warn": "Non si può annullare. L’account viene eliminato subito.",
   "pl.del.ownerLead": "Se hai creato questo matrimonio",

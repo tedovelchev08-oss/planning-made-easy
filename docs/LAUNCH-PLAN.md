@@ -11,7 +11,7 @@ The owner's own steps are in [GO-LIVE.md](GO-LIVE.md); the marketing groundwork 
 | 3 | **Emails** | Confirm your address, new password (`supabase/templates/`, five languages) | One look for all: welcome, partner invitation, new reply, reply-by reminder for the couple, receipt with what the plan includes, account deleted | Domain, email provider |
 | 4 | **Loading screen** | None: pages open on an empty screen | One short, light moment; never makes anyone wait longer; still for people who turn motion off | Owner: choose |
 | 5 | **404** | A plain page with petals, translated | A better one from the world of the invitations | Owner: choose |
-| 6 | **Dark mode** | Nothing | Planned and pictured, see below | Owner: choose the look |
+| 6 | **Dark mode** | Nothing | **Built and live (2026-12-31): black silk** | Owner: try it on a real phone |
 | 7 | **Last planner fixes** | Ideas not built: Seating and Invitation in the phone's bottom bar, a shorter guest list on a phone, households, due dates in the budget | A full walk through every page on a phone and a laptop, then the fixes | |
 | 8 | **Marketing and social media** | A strategy, prices, real screen recordings (`marketing/recordings`) | See below | Domain, accounts made by the owner |
 
@@ -27,7 +27,7 @@ The château invitation is finished beside this; it must not hold up the launch.
 
 ## Dark mode, planned first
 
-**Three looks were pictured on the real pages (2026-12-31), waiting for the owner's choice; build nothing before it:** 1 black silk, 2 midnight blue, 3 green velvet
+**Built the same day: the owner chose 1, black silk (`src/theme.css`, end of DESIGN.md). What follows is the plan it was built from. The looks pictured:** 1 black silk, 2 midnight blue, 3 green velvet
 (`Desktop\Work\renders\previews\dark-1-black-silk.jpg`, `dark-2-midnight-blue.jpg`, `dark-3-green-velvet.jpg`).
 
 | | ground | card | raised | words | quiet words | gold words | main button |

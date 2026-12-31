@@ -76,13 +76,13 @@ export function LuxeStudio({ cfg, setCfg, unlocked, songOnly = false }: {
   };
 
   const option = (on: boolean) =>
-    `flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition disabled:cursor-not-allowed cursor-pointer ${on ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-[rgb(28_26_23/.3)]"}`;
+    `flex w-full items-center gap-3 rounded-[2px] border px-3.5 py-2.5 text-left transition disabled:cursor-not-allowed cursor-pointer ${on ? "border-[var(--pl-gold)] bg-[rgb(201_168_106/.12)]" : "border-[var(--pl-line)] hover:border-tint/30"}`;
 
   const body = (
     <>
       {!songOnly && (
       <div>
-        <p className="text-[13px] text-[rgb(28_26_23/.7)]">{t("inv.petals")}</p>
+        <p className="text-[13px] text-tint/70">{t("inv.petals")}</p>
         <div className="pl-seg mt-2 flex w-full" role="group" aria-label={t("inv.petals")}>
           {(["off", "gentle", "lush"] as const).map((p) => (
             <button key={p} disabled={!unlocked} aria-pressed={motion.petals === p} onClick={() => { setCfg({ motion: { ...motion, petals: p } }); if (p !== "off") playChime("place"); }}
@@ -104,22 +104,22 @@ export function LuxeStudio({ cfg, setCfg, unlocked, songOnly = false }: {
       )}
 
       <div className={songOnly ? "" : "mt-5"}>
-        <p className="text-[13px] text-[rgb(28_26_23/.7)]">{songOnly ? t("inv.ownSong") : t("inv.tool.music")}</p>
+        <p className="text-[13px] text-tint/70">{songOnly ? t("inv.ownSong") : t("inv.tool.music")}</p>
         <div className="mt-2 space-y-2">
           {!songOnly && MUSIC_TRACKS.map((tk) => (
             <button key={tk.id} disabled={!unlocked} aria-pressed={music.track === tk.id} onClick={() => { setCfg({ music: { ...music, track: tk.id } }); playChime("place"); }}
               className={option(music.track === tk.id)}>
-              <Music size={15} strokeWidth={1.6} className={music.track === tk.id ? "text-[var(--pl-bronze)]" : "text-[var(--pl-ink-2)]"} aria-hidden="true" />
+              <Music size={15} strokeWidth={1.6} className={music.track === tk.id ? "text-bronze" : "text-[var(--pl-ink-2)]"} aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px]">{tk.name}</span>
                 <span className="block font-accent text-[15px] italic text-[var(--pl-ink-2)]">{t(`inv.mood.${tk.id}`)}</span>
               </span>
-              {music.track === tk.id && <Check size={14} strokeWidth={2} className="text-[var(--pl-bronze)]" aria-hidden="true" />}
+              {music.track === tk.id && <Check size={14} strokeWidth={2} className="text-bronze" aria-hidden="true" />}
             </button>
           ))}
           <button disabled={!unlocked || uploading} aria-busy={uploading} onClick={() => fileRef.current?.click()}
             className={`${option(music.track === "upload")} border-dashed`}>
-            <UploadCloud size={15} strokeWidth={1.6} className="text-[var(--pl-bronze)]" aria-hidden="true" />
+            <UploadCloud size={15} strokeWidth={1.6} className="text-bronze" aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14.5px]">
                 {uploading ? t("inv.uploading") : music.uploadUrl && music.uploadName ? `“${music.uploadName}”` : t("inv.uploadSong")}

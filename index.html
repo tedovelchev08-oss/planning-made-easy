@@ -10,6 +10,8 @@
       content="Twofold is the wedding planner you share: guests, budget, timeline, vendors, seating and invitations, planned together by the two of you and updated live."
     />
     <meta name="theme-color" content="#0f0e0d" />
+    <!-- a dark planner is dark from its first frame -->
+    <script src="/theme.js"></script>
     <!-- the two rings. "?v=2" makes browsers that saved Luma's heart fetch them again -->
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
@@ -53,6 +55,10 @@
         padding: 0;
         width: 100%;
         background-color: #f7f2e8;
+      }
+      html[data-theme="dark"],
+      html[data-theme="dark"] body {
+        background-color: #0d0c0b;
       }
     </style>
   </head>

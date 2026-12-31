@@ -1,0 +1,173 @@
+/* Every colour of the planner, by the job it does: once for the light planner,
+   once for black silk (the dark one). src/lib/theme.ts puts data-theme="dark" on
+   <html>, on planner pages only, so the home page, sign-in, legal pages and
+   guests' invitations never change.
+
+   Two old names did two jobs. "Onyx" and "ivory" are now only for what is black in
+   both (the rail, the phone's bars, the share card); the main button is "act".
+
+   .tf-keep: this part looks the same in both (an invitation, a toast). */
+
+@theme {
+  --color-act: #0f0e0d;        /* the main button, a chosen pill */
+  --color-act-2: #2a2622;      /* the same, under the pointer */
+  --color-on-act: #ede3cf;
+  --color-count: #c9a86a;      /* the number in a chosen pill */
+  --color-tint: #1c1a17;       /* thin washes and edges: tint/5, tint/30 */
+  --color-bronze: #7a5c28;     /* gold that can be read */
+  --color-lit: #ffffff;        /* one step above a card */
+  --color-field: #fbf7ef;
+  --color-no: #a53d28;
+  --color-no-2: #8a3f2b;
+  --color-no-dot: #b55a45;
+  --color-yes: #4f7a43;
+  --color-yes-dot: #7aa06a;
+  --color-patch: #e4d6bb;      /* initials and small tags */
+  --color-patch-2: #ece4d4;
+  --color-patch-ink: #5c4a2e;
+  --color-patch-ink-2: #6b5d48;
+  --color-patch-ink-3: #6b4a14;
+  --color-dot: transparent;    /* an edge for a couple's own dark colours */
+  --color-floor-edge: #ece2cd;
+  --color-seat: #0f0e0d;
+  --color-on-seat: #c9a86a;
+  --color-seat-free: rgb(255 255 255 / .45);
+  --color-plus-one: #c9a86a;
+}
+
+:root, .tf-keep {
+  --pl-onyx: #0f0e0d;
+  --pl-paper: #ece3d1;
+  --pl-card: #f6f0e4;
+  --pl-line: rgb(28 26 23 / .12);
+  --pl-ink: #1c1a17;
+  --pl-ink-2: rgb(28 26 23 / .78);
+  --pl-gold: #c9a86a;
+  --pl-bronze: #7a5c28;
+  --pl-ivory: #ede3cf;
+  --pl-ring: rgb(28 26 23 / .35);
+  --pl-knob: #f6f0e4;
+  --pl-knob-on: #c9a86a;
+  --pl-card-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 18px 40px -30px rgb(60 40 15 / .55);
+
+  /* the seating room: its floor and the four table tops */
+  --floor: radial-gradient(120% 90% at 50% 0%, #fbf6ec, #f1e8d6);
+  --table-shine: rgb(255 255 255 / .5);
+  --linen: linear-gradient(145deg,#FFFDFA 0%,#FBF4EA 55%,#F4E9D8 100%);
+  --linen-ring: rgb(122 92 40 / 0.32); --linen-ink: #1c1a17; --linen-sub: #6b5d48;
+  --marble: linear-gradient(140deg,#FDFDFC 0%,#F2F1EE 40%,#FAFAF8 62%,#ECEBE7 100%);
+  --marble-ring: rgb(120 120 130 / 0.3); --marble-ink: #2E2E33; --marble-sub: #5f5f68;
+  --oak: linear-gradient(135deg,#C89B6A 0%,#B98A58 30%,#C49466 52%,#AE7E4D 100%);
+  --oak-ring: rgb(90 58 28 / 0.4); --oak-ink: #2c1c0e; --oak-sub: #4f3a22;
+  --noir: linear-gradient(145deg,#2A2621 0%,#1A1815 55%,#0F0E0D 100%);
+  --noir-ring: rgb(201 168 106 / 0.5); --noir-ink: #f7f2e8; --noir-sub: rgb(247 242 232 / 0.72);
+}
+
+/* ------------------------------ black silk ------------------------------ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0d0c0b;
+
+  --color-ink: #f0e7d5;
+  --color-ink-2: #cdc2ac;
+  --color-ink-mute: #b2a691;
+  --color-cream: #26221d;      /* windows, and the words on gold */
+  --color-parchment: #322d26;
+  --color-blush: #8a754a;
+  --color-blush-deep: #ddbe82;
+  --color-blush-soft: #362e20;
+  --color-sage: #66704f;
+  --color-sage-deep: #b3c196;
+  --color-sage-soft: #2d3224;
+  --color-lav: #665d4d;
+  --color-lav-deep: #b8ac94;
+  --color-lav-soft: #332e27;
+  --color-gold-deep: #ddbe82;
+  --color-gold-soft: #3a301e;
+
+  --color-act: #c9a86a;
+  --color-act-2: #d8b97c;
+  --color-on-act: #17130d;
+  --color-count: #17130d;
+  --color-tint: #f0e7d5;
+  --color-bronze: #ddbe82;
+  --color-lit: #3b352c;
+  --color-field: #1a1714;
+  --color-no: #f0a08a;
+  --color-no-2: #f0a08a;
+  --color-no-dot: #dd7c65;
+  --color-yes: #a9cb9b;
+  --color-yes-dot: #8db37c;
+  --color-patch: #40382b;
+  --color-patch-2: #38322a;
+  --color-patch-ink: #e3cfa5;
+  --color-patch-ink-2: #cdc2ac;
+  --color-patch-ink-3: #e3cfa5;
+  --color-dot: rgb(240 231 213 / .4);
+  --color-floor-edge: #181512;
+  --color-seat: #c9a86a;
+  --color-on-seat: #17130d;
+  --color-seat-free: rgb(240 231 213 / .05);
+  --color-plus-one: #f0e7d5;
+
+  --pl-paper: #0d0c0b;
+  --pl-card: #26221d;
+  --pl-line: rgb(201 168 106 / .2);
+  --pl-ink: #f0e7d5;
+  --pl-ink-2: #c2b7a1;
+  --pl-bronze: #ddbe82;
+  --pl-ring: rgb(221 190 130 / .85);
+  --pl-knob: #f0e7d5;
+  --pl-knob-on: #17130d;
+  --pl-card-shadow: 0 1px 0 rgb(255 255 255 / .05) inset, 0 24px 50px -28px #000;
+
+  --floor: radial-gradient(120% 90% at 50% 0%, #2a251f, #1b1815);
+  --table-shine: rgb(255 255 255 / .1);
+  --linen: linear-gradient(145deg,#544a3c 0%,#463d31 55%,#3b3329 100%);
+  --linen-ring: rgb(221 190 130 / .4); --linen-ink: #f6eedd; --linen-sub: #d6cbb5;
+  --marble: linear-gradient(140deg,#55555b 0%,#434349 40%,#4e4e54 62%,#3a3a40 100%);
+  --marble-ring: rgb(200 200 212 / .4); --marble-ink: #f3f2f0; --marble-sub: #d0cfd3;
+  --oak: linear-gradient(135deg,#7a5534 0%,#6a482a 30%,#75512f 52%,#5f3f24 100%);
+  --oak-ring: rgb(221 170 110 / .45); --oak-ink: #fbf0e0; --oak-sub: #ecd9c0;
+  --noir: linear-gradient(145deg,#1b1815 0%,#12100e 55%,#0a0908 100%);
+}
+/* clear, so the silk on .ambient-mesh shows through */
+html[data-theme="dark"] body { background-color: transparent; }
+html[data-theme="dark"] * { scrollbar-color: rgb(240 231 213 / .26) transparent; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgb(240 231 213 / .22); }
+html[data-theme="dark"] ::selection { background: rgb(201 168 106 / .4); color: #fff; }
+/* a filled-in address: the browser would paint the field pale blue */
+html[data-theme="dark"] input:-webkit-autofill { -webkit-text-fill-color: #f0e7d5; box-shadow: 0 0 0 100px #1a1714 inset; }
+/* the ground is the black silk itself, behind everything */
+html[data-theme="dark"] .pl { background: transparent; }
+html[data-theme="dark"] .ambient-mesh {
+  background: linear-gradient(rgb(13 12 11 / .78), rgb(13 12 11 / .9)), #0d0c0b url(/auth/silk-rings-1200.webp) 100% 0 / cover no-repeat;
+}
+/* menus and windows lie on cards of the same colour: a gold edge and a deep shadow lift them */
+html[data-theme="dark"] :is(.shadow-glass:not(.tf-keep), [role="dialog"]:not(.fixed, .pl-sheet)) { box-shadow: 0 0 0 1px rgb(201 168 106 / .3), 0 30px 70px -14px #000; }
+/* black panels on a black page need an edge */
+html[data-theme="dark"] :is(.pl-guide, .pl-bar, .pl-share) { box-shadow: 0 0 0 1px rgb(201 168 106 / .22), 0 24px 50px -20px #000; }
+html[data-theme="dark"] :is(.pl-sheet, .pl-sheet.pl-sheet-wide) { box-shadow: 0 0 0 1px rgb(201 168 106 / .25), 0 0 80px #000; }
+/* small words on a gold row */
+html[data-theme="dark"] .bg-act .text-cream\/60 { color: #3a301e; }
+/* the marks of a day, on the gold of the chosen one */
+html[data-theme="dark"] .cal-sel span[class*="rounded-full"] { background: #17130d; }
+html[data-theme="dark"] .cal-sel svg { color: #17130d; }
+
+/* the light values again, for what must not change */
+html[data-theme="dark"] .tf-keep {
+  color-scheme: light;
+  --color-ink: #0f0e0d; --color-ink-2: #4a443b; --color-ink-mute: #8c826f;
+  --color-cream: #f7f2e8; --color-parchment: #efe6d4;
+  --color-blush: #e3cfa5; --color-blush-deep: #9a7a3f; --color-blush-soft: #f4ecdc;
+  --color-sage: #b4b99f; --color-sage-deep: #66704f; --color-sage-soft: #eceee2;
+  --color-lav: #cfc6b4; --color-lav-deep: #8c826f; --color-lav-soft: #efebe3;
+  --color-gold-deep: #9a7a3f; --color-gold-soft: #efe3c8;
+  --color-act: #0f0e0d; --color-act-2: #2a2622; --color-on-act: #ede3cf; --color-tint: #1c1a17;
+  --color-bronze: #7a5c28; --color-lit: #ffffff; --color-field: #fbf7ef;
+}
+
+/* paper is white, whatever the screen */
+@media print {
+  html[data-theme="dark"] { color-scheme: light; background: #fff; }
+}
