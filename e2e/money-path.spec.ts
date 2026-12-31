@@ -171,6 +171,8 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
   if (process.env.VITE_FOUNDING_LIST === "1") {
     await page.goto("/");
     await dismissGreetings(page);
+    // on a phone the plans are three doors, and Luxe stands open first
+    await page.getByRole("button", { name: /^Celebration/ }).click();
     await page.getByRole("button", { name: "Choose Celebration" }).click();
     const window = page.getByRole("dialog", { name: "Checkout" });
     await expect(window.getByText(/^Founding price, then/)).toBeVisible();

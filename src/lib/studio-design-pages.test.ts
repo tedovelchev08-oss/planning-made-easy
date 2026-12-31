@@ -20,7 +20,7 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
 
   it("loads the bridge before whatever draws the page", () => {
     const bridge = html.indexOf('src="../_shared/luma-bridge.js');
-    const drawer = engine ? html.indexOf('src="../_shared/wedding-core.js') : html.search(/src="luma-[a-z]+\.js/);
+    const drawer = engine ? html.indexOf('src="../_shared/wedding-core.js') : html.search(/src="(luma-[a-z]+|crossing)\.js/);
     expect(bridge).toBeGreaterThan(0);
     expect(drawer).toBeGreaterThan(bridge);
   });
@@ -65,12 +65,16 @@ describe.each(STUDIO_DESIGNS.map((d) => [d.id]))("public/designs/%s", (id) => {
  * opening that runs on its own clock must wait for that, or on a slow phone it
  * plays to nobody: guests of Liquid Gold never saw theirs.
  */
-describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"], ["in-bloom"]])(
+describe.each([["celestial"], ["mirror-palace"], ["cinema"], ["liquid-gold"], ["red-thread"], ["glasshouse"], ["orange-grove"], ["in-bloom"], ["all-in"], ["map"], ["palm-shadow"], ["palm-springs"], ["tide"], ["undersea"], ["starlight"], ["sunrise"], ["paradise"], ["passage"], ["wildflower"], ["rosewater"], ["aegean"], ["jackpot"], ["shore-dinner"], ["riviera"], ["amalfi"]])(
   "public/designs/%s: its timed opening",
   (id) => {
     const dir = resolve(__dirname, `../../public/designs/${id}`);
-    // the page and whatever script draws it (design.js on the shared engine, luma-<name>.js otherwise)
-    const code = readdirSync(dir).filter((f) => f === "index.html" || /\.js$/.test(f)).map((f) => readFileSync(resolve(dir, f), "utf8")).join("\n");
+    // the page and whatever script draws it (design.js on the shared engine, luma-<name>.js otherwise);
+    // a page on the shared kit opens through Kit.opening, which does the waiting
+    const page = readdirSync(dir).filter((f) => f === "index.html" || /\.js$/.test(f)).map((f) => readFileSync(resolve(dir, f), "utf8")).join("\n");
+    // the three gates open through _shared/gate.js, which asks the kit
+    const own = page.includes("_shared/gate.js") && /\bG\.start\(/.test(page) ? page + readFileSync(resolve(dir, "../_shared/gate.js"), "utf8") : page;
+    const code = own.includes("_shared/kit.js") && /\bK\.opening\(/.test(own) ? readFileSync(resolve(dir, "../_shared/kit.js"), "utf8") : own;
 
     it("starts only once guests can see the page", () => {
       expect(code).toMatch(/classList\.contains\(['"]luma-loading['"]\)|luma-loading [^{}]*\{\s*animation-play-state:\s*paused/);

@@ -1,12 +1,9 @@
-PALM SHADOW - the photographs
-=============================
+PALM SHADOW - the pictures
+==========================
 
-wall.jpg / wall-wide.jpg  the limestone wall in late sun (phone / wide)
-card.jpg       the cotton card on linen the day is printed on
-reply.jpg      the reply card, envelope and pen
-stone.jpg      a pale limestone tile, from the wall photograph
-frond.png      the palm shadow that drifts across the page
+wall-*, night-*, blinds*, dial, frond-*  modelled and rendered in Blender for
+  Twofold (art/blender/invitations/palm_sun.py)
+shade, lit      the same wall as a tile, from the plaster it was rendered with
 
-Generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
-plan's commercial licence, from Twofold's own art direction) and graded at
-file level: no third-party photograph, no people, owned by Twofold.
+Surfaces and light come from Poly Haven and ambientCG, released under CC0.
+No people, no stock photographs, no generated pictures.

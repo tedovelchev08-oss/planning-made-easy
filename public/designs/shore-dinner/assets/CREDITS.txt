@@ -1,0 +1,15 @@
+DINNER ON THE SHORE: what the pictures are made of
+==================================================
+
+end-*       the long table by the sea
+place-*     the menu on its plate
+sea-*       the shore, from dusk to night
+seats-*     the table with a seat for each guest
+taper, stick, lantern    a candle, its holder, a lantern
+
+All modelled and rendered for Twofold in Blender
+(art/blender/invitations/shore_dinner.py), one light at a time; the page adds
+the lights together (lamps.js), sews the names (../_shared/carve.js) and draws
+the candle's flame. Scans used in them, all CC0: Poly Haven (coast_sand_01,
+rough_linen, wood_table_worn, wooden_lantern_01) and ambientCG (Paper001). No
+photograph of anyone, and nothing made by an image generator.

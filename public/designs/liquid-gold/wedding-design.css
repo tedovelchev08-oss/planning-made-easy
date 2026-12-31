@@ -1877,3 +1877,95 @@ body.ready #heroImg.is-pour,#heroImg.is-pour{filter:brightness(.82) saturate(1.0
   #heroImg.is-pour{object-position:50% 31%}
   body.ready #heroImg.is-pour,#heroImg.is-pour{filter:brightness(.72) saturate(1.02)}
 }
+
+/* ================================================================
+   CAST GOLD (cast.js). Real gold, so nothing else on the page may
+   pretend to be: the brown washes are gone and the ground is black.
+   ================================================================ */
+#goldfield{display:none}
+#intro{background:var(--blk);display:grid;place-items:center;transition:opacity 1.1s var(--slow)}
+#intro.fade{opacity:0}
+.cast-mark{display:flex;align-items:center;justify-content:center;width:min(94vw,46rem);margin:0 auto}
+.cast-mark:empty{display:none}
+.cast-mark canvas{display:block;height:auto;min-width:0}
+.cast-letter{flex:0 0 38%;width:38%}
+.cast-amp{flex:0 0 20%;width:20%;margin:0 -1%}
+#heroCast{margin-bottom:clamp(1.6rem,4.5vh,3rem)}
+/* the letters are there from the first moment; the words come once they lie still */
+body.has-cast .hero-inner{opacity:1}
+body.has-cast .hero-inner{transition:none}
+body.has-cast .hero-inner>:not(#heroCast){opacity:0}
+body.has-cast.reveal .hero-inner>:not(#heroCast){opacity:1;transition:opacity 1.6s var(--heavy)}
+body.has-cast #heroFig{display:none}
+body.has-photo #heroCast{display:none}
+body.has-cast .hero-eyebrow{margin-bottom:1.5rem}
+body.has-cast .hero-names{font-size:clamp(1.5rem,6.4vw,3rem);letter-spacing:.2em;text-indent:.2em;line-height:1.3}
+body.has-cast .hero-names .amp{display:inline;font-size:.8em;margin:0 .5em 0 .3em;letter-spacing:0}
+body.has-cast .hero-date{margin-top:1.8rem}
+body.has-cast .hero-state{margin-top:1.4rem}
+#heroImg.is-pour,body.ready #heroImg.is-pour{filter:none;transform:none;object-position:0 100%}
+#s-hero{display:grid;place-items:center}
+#s-hero .hero-inner{width:100%;padding-top:0;padding-bottom:0}
+/* on a phone they stand one below the other, as large as the screen allows */
+@media (max-width:760px) and (orientation:portrait){
+  #s-hero .cast-mark,#intro .cast-mark{--l:min(60vw,31svh);display:grid;width:min(88vw,calc(var(--l)*1.62));
+    grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto}
+  #s-hero .cast-mark canvas,#intro .cast-mark canvas{grid-area:1/1/2/4}
+  #s-hero .cast-letter,#intro .cast-letter{width:var(--l);justify-self:start}
+  #s-hero canvas.cast-letter:last-child,#intro canvas.cast-letter:last-child{grid-area:2/1/3/4;justify-self:end;margin-top:calc(var(--l)*-.12)}
+  #s-hero canvas.cast-amp,#intro canvas.cast-amp{width:calc(var(--l)*.44);justify-self:start;align-self:start;grid-area:2/1/3/4;
+    margin:calc(var(--l)*.22) 0 0 calc(var(--l)*.10)}
+  #heroCast{margin-bottom:2vh}
+}
+/* the small print, at a brightness that can be read */
+#s-hero,#s-story,#s-day,#schedule-timeline-section,#s-rsvp,#faq-section{--wgray:#bdb39f;--faint:#a89e8a}
+#endCast{width:min(78vw,24rem)}
+.has-cast-end #endNames{display:none}
+/* figures */
+#s-day .date-num{display:flex;justify-content:center;align-items:center;gap:.03em;margin:0!important;align-self:center!important;
+  font-size:clamp(5.6rem,30vw,15rem)!important;line-height:1}
+#s-day .date-num:nth-child(3){font-size:clamp(3.4rem,17vw,8.5rem)!important;margin-top:.12em!important}
+#s-day .date-num img{height:1em;width:auto;display:block}
+/* two pools into one */
+#s-transform{height:auto;padding:4vh 0 9vh;text-align:center}
+#mergeGold{display:block;width:min(100%,46rem);height:auto;aspect-ratio:900/568;margin:0 auto}
+.merge-line{font-family:var(--serif);font-style:italic;font-size:clamp(1.35rem,5vw,2.1rem);color:var(--ivory);letter-spacing:.02em}
+
+
+/* ================================================================
+   THE POUR (cast.js, assets/flow). Gold runs down the screen, covers
+   it, tears open, and stays in pools at the edges of the first screen.
+   ================================================================ */
+.gold-flow{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:#000}
+.gold-flow video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.gold-flow.flooding .flow{opacity:1}
+.gold-flow.pooled{background:#000 var(--pools) center/cover}
+.gold-flow.pooled .idle{opacity:1}
+/* where the first screen ends the gold sinks into the dark instead of being cut */
+.gold-flow::after{content:'';position:absolute;inset:auto 0 0;height:20%;opacity:0;transition:opacity 1.6s;background:linear-gradient(transparent,var(--blk))}
+body.reveal .gold-flow::after{opacity:1}
+body.has-photo #heroFlow{display:none}
+#s-hero{position:relative}
+#intro .cast-mark{position:relative;z-index:2}
+body.casting:not(.poured) #heroCast,body.casting:not(.poured) #introCast{visibility:hidden}
+/* gold running between the parts of the page; the wrapper is what comes into view, a clipped picture never does */
+.river{width:max(100%,46rem);margin:0 0 0 50%;pointer-events:none;translate:-50% 0;transform:none!important;opacity:1!important}
+.river img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;
+  transition:mask-position 1.8s cubic-bezier(.3,.1,.2,1),-webkit-mask-position 1.8s cubic-bezier(.3,.1,.2,1)}
+.river.in img{-webkit-mask-position:0 0;mask-position:0 0}
+.river-b img{scale:-1 1}
+.river-c{scale:-1 1}
+@media (max-width:760px){.river-b{translate:-27% 0}}
+/* beads of it mark the hours, and at the end the pools come back */
+.tl-item::before{background:url(assets/flow/bead.webp) center/contain no-repeat!important;width:20px!important;height:20px!important;margin:-6px 0 0 -6px!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+#s-close{position:relative}
+.end-pools{position:absolute;inset:0;background:url(assets/flow/pools-tall.jpg) 50% 100%/cover;scale:-1 1;
+  -webkit-mask:linear-gradient(transparent,#000 30%,#000 80%,transparent);mask:linear-gradient(transparent,#000 30%,#000 80%,transparent)}
+@media (min-aspect-ratio:1/1){.end-pools{background-image:url(assets/flow/pools-wide.jpg)}}
+#s-close .wrap{position:relative;z-index:1}
+@media (max-width:760px) and (max-height:700px){#s-hero .cast-mark,#intro .cast-mark{--l:min(54vw,26svh)}body.has-cast .hero-eyebrow{margin-bottom:.8rem}body.has-cast .hero-date,body.has-cast .hero-state{margin-top:.9rem}}
+#world{overflow-x:clip}
+/* the reply lies in a frame of it */
+.rsvp-frame{background:none;box-shadow:none;padding:0;border:solid transparent;border-width:26px;border-image:url(assets/flow/frame.webp) 156 / 34px / 0 stretch}
+.rsvp-frame::before,.rsvp-frame::after{display:none}
+.rsvp-inner{background:none}

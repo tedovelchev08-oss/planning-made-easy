@@ -1,8 +1,10 @@
-THE RED THREAD - the photograph
-================================
+THE RED THREAD: ITS PICTURES
+============================
 
-thread.jpg   a red cotton thread across raw linen, at the foot of the page
+cord.webp, ring.webp, needle.webp,   modelled and rendered in Blender for
+knot.webp, knot-tall.mp4,            Twofold (art/blender/invitations/thread.py)
+knot-wide.mp4
+linen.webp                           rendered from Poly Haven's rough_linen (CC0,
+                                     polyhaven.com)
 
-Generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
-plan's commercial licence, from Twofold's own art direction) and graded at
-file level: no third-party photograph, no people, owned by Twofold.
+The names are sewn by the page itself (../_shared/carve.js).

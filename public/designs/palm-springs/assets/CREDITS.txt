@@ -1,15 +1,15 @@
-PALM SPRINGS - the photographs
-==============================
+PALM SPRINGS: what the pictures are made of
+===========================================
 
-pool-tall.jpg / pool-wide.jpg          the pool the medallion is set in (phone / wide)
-poolside-tall.jpg / poolside-wide.jpg  the hotel pool at golden hour, the invitation and the close
-stucco.jpg     the cream stucco wall the pool's light plays across
-lounger.jpg    the itinerary in its leather holder on a lounger
-cotton.jpg     cotton paper for the letterhead, itinerary, card and envelope
-frond.png      a palm shadow, cut from a photograph of one on a wall
+drive-*, lit-*, late-*    the strip: the drive to the arch, the arch alight, after midnight
+bay-*                     the sun going into the bay
+front-*                   the hotels, dark and alight
+car, side, hat, hat2      the convertible from above and from the side, the guests' hats
+plate, starter, tree, road    the licence plate, the starter button, a palm, the wet road
+water                     the pool from above
 
-The mosaic medallion is drawn in the browser, tile by tile, from the couple's initials.
-
-Generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
-plan's commercial licence, from Twofold's own art direction) and graded at
-file level: no third-party photograph, no people, owned by Twofold.
+All modelled and rendered for Twofold in Blender
+(art/blender/invitations/ocean_strip.py; the pool: neon_motel.py), with CC0
+scans from Poly Haven and ambientCG. The neon names are bent by the page
+(../_shared/neon.js). No photograph of anyone, and nothing made by an image
+generator.

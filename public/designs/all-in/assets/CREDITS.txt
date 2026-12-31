@@ -1,13 +1,8 @@
-ALL IN - the photographs
-========================
+ALL IN
+======
 
-baize.jpg    green card-table baize under the schedule and the photographs,
-             mirrored into a seamless tile
-card-face.jpg  blank ivory linen-finish card stock, under every card face
-card-back.jpg  navy and gold-foil card back; the monogram sits in its oval
-table-wide.jpg / table-tall.jpg  the card table under a brass lamp, the
-             opening on a wide screen and on a phone
+Every picture and film here was made for Twofold in Blender
+(art/blender/invitations/all_in.py, six_scenes.py, pack_allin.py).
+The surfaces and props use CC0 files from Poly Haven and ambientCG: no credit needed.
 
-Generated for this design (Seedream 5 Lite on ElevenLabs, under a paid
-plan's commercial licence, from Twofold's own art direction) and graded at
-file level: no third-party photograph, no people, owned by Twofold.
+No photographs of people ship with this design: they are the couple's own.

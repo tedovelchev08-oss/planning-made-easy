@@ -1,213 +1,97 @@
-/*
- * Palm Shadow on Luma. Loaded after luma-bridge.js.
- *
- * The couple's details arrive from Luma (window.lumaBoot). This writes their
- * names in the light on the wall, prints the day on the cotton card, sets out
- * the evening and the reply, then starts page.js, which lets the shadow of
- * the palm drift across the page.
- */
+/* ============================================================
+   PALM SHADOW
+   ------------------------------------------------------------
+   The sun comes round until its light stands still on the wall and the names
+   fall into place as shadow. Scrolling moves the afternoon on: patches of sun
+   open as they are reached, a sundial's shadow walks from moment to moment,
+   and a guest answers by opening the shutters, one pane for each of them.
+   Plumbing (details, calendar, sending) is _shared/kit.js.
+   ============================================================ */
 (function () {
-  'use strict';
+'use strict';
+var K = window.Kit, $ = K.$, T = K.T, txt = K.txt, body = document.body;
+/* where the lit part of the wall lands in each render (wall-<shape>.json) */
+var WALL = {
+  tall: { ratio: 9 / 16, at: [[.23288, .29556], [.75414, .2939], [.75603, .58888], [.23091, .58838]] },
+  wide: { ratio: 16 / 9, at: [[.37498, .20694], [.61895, .20448], [.6201, .64112], [.37378, .64038]] }
+}, PANES = 6, now = '';
 
-  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-
-  /* In another language (luma-bridge.js): month and weekday names from the
-     browser, times and years as numbers. The spelled-out English ("the
-     twelfth of June", "four o'clock") has no faithful equivalent word for
-     word, so other languages get the formatted date instead. */
-  var T = window.twofoldText || { lang: 'en', t: function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); }, date: function (iso) { return iso; } };
-  var LOCAL = false;
-  function localise() { // at draw time: the language arrives with the couple's data
-    LOCAL = T.lang !== 'en';
-    if (!LOCAL || localise.done) return;
-    localise.done = true;
-    MONTHS = MONTHS.map(function (_, i) { return T.date('2027-' + (i < 9 ? '0' : '') + (i + 1) + '-15', { month: 'long' }); });
-    DAYS = DAYS.map(function (_, i) { return T.date('2027-06-' + (13 + i), { weekday: 'long' }); }); // 13 June 2027 is a Sunday
-  }
-
-  function blank(v) { return !v || !String(v).trim(); }
-  function txt(v, d) { v = v == null ? '' : String(v).trim(); return v || d || ''; }
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
-    return e;
-  }
-  function byId(id) { return document.getElementById(id); }
-  function setText(id, v) { var e = byId(id); if (e) e.textContent = v; }
-
-  function clock(t) {
-    var m = /^(\d{1,2})[:.h]?(\d{2})?\s*([ap])?/i.exec(txt(t));
-    if (!m) return null;
-    var h = +m[1], mi = +(m[2] || 0), ap = (m[3] || '').toLowerCase();
-    if (ap === 'p' && h < 12) h += 12;
-    if (ap === 'a' && h === 12) h = 0;
-    return { h: h, mi: mi };
-  }
-  /* 16:00 -> "four o'clock", 19:30 -> "half past seven" */
-  function timeWords(t) {
-    var c = clock(t);
-    if (!c) return txt(t);
-    if (LOCAL) return T.t('at {time}', { time: (c.h < 10 ? '0' : '') + c.h + ':' + (c.mi < 10 ? '0' : '') + c.mi });
-    var h12 = function (x) { x = x % 12; return ONES[x === 0 ? 12 : x]; };
-    if (c.mi === 0) return h12(c.h) + ' o’clock';
-    if (c.mi === 15) return 'quarter past ' + h12(c.h);
-    if (c.mi === 30) return 'half past ' + h12(c.h);
-    if (c.mi === 45) return 'quarter to ' + h12(c.h + 1);
-    return txt(t);
-  }
-  function hhmm(t) {
-    var c = clock(t);
-    return c ? (c.h < 10 ? '0' : '') + c.h + ':' + (c.mi < 10 ? '0' : '') + c.mi : txt(t);
-  }
-  function dateParts(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt(iso));
-    if (!m) return null;
-    var y = +m[1], mo = +m[2], d = +m[3];
-    return { y: y, m: mo, d: d, weekday: DAYS[new Date(y, mo - 1, d).getDay()], month: MONTHS[mo - 1] };
-  }
-  function real(url) { return /^(https:|blob:)/.test(txt(url)); }
-  function town(address, venue) {
-    var parts = txt(address).split(',').map(function (p) { return p.replace(/\b\d[\d\s-]*\b/g, '').trim(); }).filter(Boolean);
-    return parts.length ? parts[parts.length - 1] : txt(venue);
-  }
-  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-  function ordinal(n) {
-    var W = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
-      'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth',
-      'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth', 'twenty-sixth',
-      'twenty-seventh', 'twenty-eighth', 'twenty-ninth', 'thirtieth', 'thirty-first'];
-    return W[n] || String(n);
-  }
-
-  function render(d) {
-    localise();
-    var one = txt(d.partner1), two = txt(d.partner2);
-    var dp = dateParts(d.date);
-    var sched = Array.isArray(d.schedule) ? d.schedule.filter(function (s) { return s && !blank(s.title); }) : [];
-    var venue = txt(d.venueName), address = txt(d.venueAddress);
-    var place = town(address, venue);
-
-    document.title = one + ' & ' + two + (dp ? ' · ' + dp.d + ' ' + dp.month + ' ' + dp.y : '');
-
-    // their names, in the light on the wall
-    setText('cardAbove', txt(d.cardAbove, 'Together with their families'));
-    var h1 = byId('cardNames');
-    if (h1) {
-      h1.textContent = '';
-      var first = el('span', 'n', one), second = el('span', 'n', two);
-      first.setAttribute('data-edit', 'partner1');
-      second.setAttribute('data-edit', 'partner2');
-      h1.appendChild(first);
-      h1.appendChild(el('span', 'amp', '&'));
-      h1.appendChild(second);
-    }
-    setText('cardDate', !dp ? '' : LOCAL ? cap(T.date(txt(d.date), { weekday: 'long', day: 'numeric', month: 'long' })) : dp.weekday + ', the ' + ordinal(dp.d) + ' of ' + dp.month);
-    setText('cardPlace', [venue, place !== venue ? place : ''].filter(Boolean).join(' \u00b7 '));
-
-    // the day, on the cotton card
-    setText('dayTime', clock(d.time) ? cap(timeWords(d.time)) : txt(d.time));
-    setText('dayVenue', venue);
-    setText('dayAddr', address);
-    setText('dayDress', [txt(d.dressCode), txt(d.dressCodeNote)].filter(Boolean).join(' \u00b7 '));
-    var vl = byId('venueLink');
-    if (vl) {
-      var q = [venue, address].filter(Boolean).join(', ');
-      if (q) vl.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-      else vl.hidden = true;
-    }
-
-    // how it started
-    var story = byId('story');
-    var img = document.querySelector('#story img.couple');
-    if (real(d.heroPhoto) && img) { img.src = d.heroPhoto; img.hidden = false; }
-    else if (story) story.classList.add('nophoto');
-    setText('storyHeadline', txt(d.storyHeadline));
-    setText('storyP1', txt(d.story1));
-    setText('storyP2', txt(d.story2));
-    if (story && blank(d.story1) && blank(d.story2) && blank(d.storyHeadline) && !real(d.heroPhoto)) story.classList.add('luma-empty');
-
-    // the evening
-    setText('scheduleHeading', txt(d.scheduleHeading, 'The order of the day'));
-    var list = byId('tlItems');
-    if (list) {
-      list.textContent = '';
-      sched.forEach(function (s) {
-        var li = el('li');
-        li.appendChild(el('span', 'at', hhmm(s.time)));
-        var what = el('span', 'what');
-        what.appendChild(el('span', 'title', txt(s.title)));
-        if (!blank(s.venue)) what.appendChild(el('span', 'where', txt(s.venue)));
-        li.appendChild(what);
-        list.appendChild(li);
-      });
-    }
-    if (!sched.length) { var ss = byId('schedule'); if (ss) ss.classList.add('luma-empty'); }
-
-    // photographs
-    setText('galleryHeading', txt(d.galleryHeading, 'A few of ours'));
-    var prints = document.querySelector('#gallery .prints');
-    var gallery = Array.isArray(d.gallery) ? d.gallery.filter(function (g) { return g && real(g.photo); }) : [];
-    if (prints) {
-      prints.textContent = '';
-      gallery.forEach(function (g) {
-        var fig = el('figure', 'rv');
-        var im = el('img'); im.src = g.photo; im.alt = txt(g.caption, 'A photograph of the two of you'); im.loading = 'lazy';
-        fig.appendChild(im);
-        if (!blank(g.caption)) fig.appendChild(el('figcaption', null, txt(g.caption)));
-        prints.appendChild(fig);
-      });
-    }
-    if (!gallery.length) { var gs = byId('gallery'); if (gs) gs.classList.add('luma-empty'); }
-
-    // questions
-    var asks = byId('faq-drawer-list');
-    var faq = Array.isArray(d.faq) ? d.faq.filter(function (f) { return f && !blank(f.question); }) : [];
-    if (asks) {
-      asks.textContent = '';
-      faq.forEach(function (f) {
-        var det = el('details');
-        det.appendChild(el('summary', null, txt(f.question)));
-        det.appendChild(el('p', null, txt(f.answer)));
-        asks.appendChild(det);
-      });
-    }
-    if (!faq.length) { var fs = byId('faq'); if (fs) fs.classList.add('luma-empty'); }
-
-    // the reply and the close
-    setText('replyBy', blank(d.rsvpDeadline) ? '' : T.t('Kindly reply by') + ' ' + T.date(txt(d.rsvpDeadline)));
-    setText('sentTo', T.t('Your reply is on its way to {names}.', { names: T.t('{a} and {b}', { a: one, b: two }) }));
-    setText('writtenNames', one + ' & ' + two);
-    setText('closingLine', txt(d.closingLine));
-    setText('footNames', T.t('{a} and {b}', { a: one, b: two }) + (dp ? ', ' + dp.y : ''));
-
-    // the calendar links in page.js read this
-    var start = clock(d.time) || { h: 16, mi: 0 };
-    window.__lumaShadow = {
-      when: dp ? { y: dp.y, m: dp.m, d: dp.d, startH: start.h, startM: start.mi, hours: 9 } : null,
-      title: one + ' & ' + two + ', wedding',
-      where: [venue, address].filter(Boolean).join(', ')
-    };
-  }
-
-  function start(src) {
-    return new Promise(function (resolve) {
-      var s = document.createElement('script');
-      s.src = src; s.onload = resolve; s.onerror = resolve;
-      document.body.appendChild(s);
-    });
-  }
-
-  window.lumaBoot.then(function (d) {
-    if (!d) return;
-    function go() {
-      render(d);
-      if (typeof window.lumaAfterRender === 'function') window.lumaAfterRender(d);
-      start('page.js?v=2');
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
-    else go();
+function render(d) {
+  var f = K.facts(d), set = K.set;
+  set('cardAbove', txt(d.cardAbove)); set('storyHeadline', txt(d.storyHeadline)); set('storyP1', txt(d.story1)); set('storyP2', txt(d.story2));
+  $('couple').hidden = !f.photo; if (f.photo) $('couple').firstChild.src = f.photo;
+  K.off('story', !txt(d.story1) && !txt(d.story2) && !txt(d.storyHeadline) && !f.photo);
+  set('dayVenue', f.venue); set('dayAddr', f.address);
+  set('scheduleHeading', txt(d.scheduleHeading) || T.t('The order of the day'));
+  var list = $('tlItems'), marks = $('marks'), n = f.schedule.length; list.textContent = marks.textContent = ''; K.off('schedule', !n);
+  f.schedule.forEach(function (s, i) {
+    var li = K.make('li'), a = n > 1 ? 55 - 110 * i / (n - 1) : 0, r = a * Math.PI / 180, m = K.make('b', '', txt(s.time));
+    if (txt(s.time)) li.appendChild(K.make('b', '', txt(s.time))); li.appendChild(K.make('strong', '', txt(s.title))); if (txt(s.venue)) li.appendChild(K.make('small', '', txt(s.venue)));
+    if (K.real(s.photo)) { var p = K.make('div', 'print'), img = K.make('img'); img.src = s.photo; img.alt = txt(s.title); img.loading = 'lazy'; p.appendChild(img); li.appendChild(p); }
+    li.setAttribute('data-a', a); list.appendChild(li); m.style.setProperty('--mx', (-Math.sin(r) * .488).toFixed(4)); m.style.setProperty('--my', (Math.cos(r) * .605).toFixed(4)); marks.appendChild(m);
   });
+  set('galleryHeading', txt(d.galleryHeading) || T.t('A few of ours')); K.off('gallery', !f.gallery.length); var box = $('prints'); box.textContent = '';
+  f.gallery.forEach(function (g, i) { var b = K.make('button', 'print rise'), img = K.make('img'); b.type = 'button'; b.style.setProperty('--r', [-1.1, .8, 1.3, -.6][i % 4] + 'deg'); img.src = g.photo; img.alt = txt(g.caption) || T.t('A photograph of the two of you'); img.loading = 'lazy'; b.appendChild(img); b.appendChild(K.make('i', 'leaf ' + (i % 2 ? 'a' : 'b'))); b.addEventListener('click', function () { K.look(g, b); }); box.appendChild(b); });
+  set('closingLine', txt(d.closingLine));
+}
+
+/* ---------- the names on the wall ---------- */
+function fit() {
+  [['hero', 'plate', 'still', 'wall-', 'cast'], ['closing', 'nightPlate', 'night', 'night-', 'castNight']].forEach(function (x) {
+    var c = K.cover($(x[0]), $(x[1]), WALL, function (s) { $(x[2]).src = 'assets/' + x[3] + s + '.webp'; }), el = $(x[4]); if (!c) return;
+    K.lay(el, c.scene.at, c.w, c.h, 1000, c.shape === 'wide' ? 1006 : 1000);
+    [].forEach.call(el.querySelectorAll('.nm,.above,.when'), function (e) { if (e.isContentEditable && document.activeElement === e) return; if (!(e.classList.contains('when') && x[0] === 'closing')) K.shrink(e, 960, 40); });
+  });
+}
+
+/* ---------- the opening ---------- */
+var film = $('film'), stop = null;
+function settle() { body.classList.remove('opening', 'arriving'); body.classList.add('settled'); body.style.overflow = ''; $('still').style.visibility = ''; setTimeout(function () { try { film.pause(); } catch (e) {} film.hidden = true; }, 900); }
+function open() {
+  fit(); body.classList.add('opening'); body.style.overflow = 'hidden'; scrollTo(0, 0); $('still').style.visibility = 'hidden';
+  stop = K.film(film, 'assets/wall-' + $('hero').getAttribute('data-shape') + '.mp4', 3700, function () { $('still').style.visibility = ''; K.at(film, 1150, function () { if (body.classList.contains('opening')) body.classList.add('arriving'); }); }, settle);
+}
+$('introSkip').addEventListener('click', function () { if (stop) stop(); });
+
+/* ---------- the sun goes over the page ---------- */
+var bar = $('path'), sun = $('sun'), word = $('now'), close = K.menu(sun, $('louvres'), function (name, i) { var a = K.make('a', '', name); a.style.setProperty('--i', i); return a; }, 96);
+function sky(t) { var W = innerWidth, x = 30 + (W - 60) * t; return [x, 58 - 30 * Math.sin(Math.PI * t)]; }
+function draw() { var p = []; for (var i = 0; i <= 40; i++) p.push(sky(i / 40).map(function (n) { return n.toFixed(1); }).join(' ')); $('arc').setAttribute('d', 'M' + p.join('L')); }
+function follow() {
+  var vh = innerHeight, up = scrollY > vh * .7, most = document.documentElement.scrollHeight - vh, t = K.clamp((scrollY - vh * .5) / Math.max(1, most - vh * .5), 0, 1), p = sky(t), here = ''; bar.classList.toggle('up', up); if (!up) close(false);
+  sun.style.setProperty('--x', p[0] + 'px'); sun.style.setProperty('--y', p[1] + 'px'); sun.style.setProperty('--disc', 'rgb(255,' + Math.round(218 - 80 * t) + ',' + Math.round(150 - 90 * t) + ')');
+  body.classList.toggle('night', $('closing').getBoundingClientRect().top < vh * .55);
+  K.sections().forEach(function (x) { if (x[0].getBoundingClientRect().top < vh * .5) here = x[1]; }); if (body.classList.contains('night')) here = '';
+  if (here !== now) { now = here; word.textContent = here ? T.t(here) : ''; } if (t < .5) { word.style.left = p[0] + 32 + 'px'; word.style.right = 'auto'; } else { word.style.right = innerWidth - p[0] + 32 + 'px'; word.style.left = 'auto'; }
+  /* the sundial: the shadow stands on the moment being read */
+  var items = $('tlItems').children; if (!items.length || !$('schedule').offsetHeight) return;
+  var line = innerWidth < 900 ? Math.min(vh - 150, $('dial').getBoundingClientRect().bottom + 130) : vh * .5, on = 0; [].forEach.call(items, function (li, i) { if (li.getBoundingClientRect().top < line) on = i; });
+  [].forEach.call(items, function (li, i) { li.classList.toggle('on', K.EDIT || i === on); $('marks').children[i].classList.toggle('on', i === on); }); $('gnomon').style.setProperty('--a', items[on].getAttribute('data-a') + 'deg');
+}
+
+/* ---------- the reply: one pane of sun for each guest ---------- */
+var panes = $('panes'), shutters = $('blinds'), wait = 0;
+function show(R) {
+  var n = R.many(), most = Math.min(PANES, R.most()), party = R.party(), i;
+  if (!panes.children.length) for (i = 0; i < PANES; i++) (function (k) { var b = K.make('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.addEventListener('click', function () { R.bring(k + 1 === R.many() && k ? k : k + 1); }); panes.appendChild(b); })(i);
+  [].forEach.call(panes.children, function (b, k) { var here = k < n; b.classList.toggle('off', !here); b.hidden = k >= most; b.setAttribute('aria-checked', String(k === n - 1)); b.setAttribute('aria-label', String(k + 1) + (txt(party[k]) ? ', ' + party[k] : '')); b.textContent = here ? txt(party[k]) || (k ? '…' : '') : '+'; });
+  K.set('say', T.t(R.said === 'yes' ? (most > 1 ? 'A pane of sun for each of you' : 'You are coming') : R.said === 'no' ? 'The shutters stay closed' : 'Open the shutters to say yes')); $('cord').setAttribute('aria-label', T.t('Open the shutters to say yes'));
+  K.set('stay', T.t(R.said ? 'Change your reply' : 'I must stay in the shade')); K.set('rsvpSubmit', T.t(R.said === 'no' ? 'Send my regrets' : 'Send our reply'));
+}
+var R = K.reply({
+  undecided: 'Open the shutters first, or stay in the shade.', change: show,
+  done: function (name, yes, r) { r.form.classList.add('sent'); K.all('#panes button', function (b) { b.disabled = true; }); K.set('goneSay', T.t(yes ? 'Your light is on. See you there.' : 'Thank you for telling us. You will be missed.')); $('gone').hidden = false; $('window').scrollIntoView({ block: 'center', behavior: K.RM ? 'auto' : 'smooth' }); follow(); }
+});
+$('cord').addEventListener('click', function () {
+  R.answer('yes'); clearTimeout(wait); if (K.RM || !shutters.src) return; var form = R.form, end = function () { form.classList.remove('moving'); };
+  shutters.currentTime = 0; var p = shutters.play(); if (p && p.then) p.then(function () { form.classList.add('moving'); wait = setTimeout(end, 1640); }, end);
+});
+$('stay').addEventListener('click', function () { R.form.classList.remove('moving'); R.answer(R.said ? '' : 'no'); });
+K.near(R.form, function () { shutters.src = 'assets/blinds.mp4'; shutters.preload = 'auto'; });
+R.draw();
+
+/* ---------- start ---------- */
+function measure() { fit(); draw(); follow(); }
+K.onScroll(follow); K.onResize(measure); K.after = measure;
+K.start(function (d) { render(d); R.draw(); K.opening(open, settle); measure(); K.reveal('.rise'); });
 })();

@@ -198,6 +198,11 @@
       if (blank(info[x[0]])) return;
       var q = para(x[1]), s = el('span', null, txt(info[x[0]])); s.setAttribute('data-tf-own', ''); q.appendChild(s);
     });
+    (d.faq || []).forEach(function (f) {
+      if (!f || blank(f.question) || blank(f.answer)) return;
+      var q = el('p'), b = el('b', null, txt(f.question)), s = el('span', null, ' ' + txt(f.answer)); b.setAttribute('data-tf-own', ''); s.setAttribute('data-tf-own', '');
+      q.appendChild(b); q.appendChild(s); know.appendChild(q);
+    });
     if (!blank(info.gifts) || list.length) {
       var g = para('Gifts');
       if (!blank(info.gifts)) { var gs = el('span', null, txt(info.gifts)); gs.setAttribute('data-tf-own', ''); g.appendChild(gs); }
@@ -602,7 +607,7 @@
     var pre = el('input'); pre.type = 'hidden'; pre.name = 'guest_names'; form.appendChild(pre);
     // its own sections (registry, good to know) are pages of this book instead
     var copy = {}; Object.keys(d).forEach(function (k) { copy[k] = d[k]; });
-    copy.goodToKnow = null; copy.registry = null;
+    copy.goodToKnow = null; copy.registry = null; copy.faq = null;
     window.lumaAfterRender(copy);
     var guest = pre.value.trim(); form.removeChild(pre);
     if (guest) {

@@ -5,7 +5,7 @@
  * details arrive from Luma (window.lumaBoot); this writes them into the stone
  * (the date in words, the way an inscription is cut), builds the order of
  * the day from their schedule, then starts the design's own stone.js, which
- * splits every .cut line into letters, and page.js.
+ * cuts the names into the stone (carve.js), and page.js.
  */
 (function () {
   'use strict';
@@ -127,6 +127,7 @@
     if (story && blank(d.story1) && blank(d.storyHeadline) && !real(d.heroPhoto)) story.classList.add('luma-empty');
 
     // the dedication
+    setText('mark', (one.charAt(0) + two.charAt(0)).toUpperCase());
     setText('whoOne', one);
     setText('whoTwo', two);
     setText('storyP2', txt(d.story2));
@@ -229,7 +230,7 @@
     function go() {
       render(d);
       if (typeof window.lumaAfterRender === 'function') window.lumaAfterRender(d);
-      start('stone.js?v=7').then(function () { return start('page.js?v=2'); });
+      start('stone.js?v=9').then(function () { return start('page.js?v=4'); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();

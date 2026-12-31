@@ -99,7 +99,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     features: [
       "Everything in Engaged",
       "Unlimited guests",
-      "All 18 invitation designs",
+      "18 classic and 7 studio invitation designs",
       "Colours, fonts & photos",
       "A personal RSVP link for every guest",
       "Meal choices & notes on RSVPs",
@@ -117,7 +117,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     priceNote: "One-time — no subscription",
     features: [
       "Everything in Celebration",
-      "6 animated premium designs",
+      "All 26 studio designs and 6 animated classics",
       "Petals, shimmer & animated type",
       "Music on your invitation",
       "Marble, oak & noir table finishes",

@@ -524,15 +524,18 @@ export const seedVendors: Vendor[] = [
 export const seedTables: SeatTable[] = [
   { id: "sweet", name: "Sweetheart", shape: "sweetheart", capacity: 2, x: 50, y: 7 },
   { id: "head", name: "Head Table", shape: "head", capacity: 8, x: 50, y: 25 },
-  { id: "t1", name: "Table 1", shape: "round", capacity: 8, x: 12, y: 48 },
-  { id: "t2", name: "Table 2", shape: "round", capacity: 8, x: 31, y: 52 },
-  { id: "t3", name: "Table 3", shape: "round", capacity: 8, x: 50, y: 48 },
-  { id: "t4", name: "Table 4", shape: "round", capacity: 8, x: 69, y: 52 },
-  { id: "t5", name: "Table 5", shape: "round", capacity: 8, x: 87, y: 48 },
-  { id: "t6", name: "Table 6", shape: "round", capacity: 10, x: 21, y: 80 },
-  { id: "t7", name: "Table 7", shape: "round", capacity: 8, x: 41, y: 84 },
-  { id: "t8", name: "Table 8", shape: "round", capacity: 8, x: 60, y: 80 },
-  { id: "t9", name: "Table 9", shape: "round", capacity: 8, x: 79, y: 84 },
+  { id: "t1", name: "Table 1", shape: "round", capacity: 8, x: 12, y: 45 },
+  { id: "t2", name: "Table 2", shape: "round", capacity: 8, x: 31, y: 45 },
+  { id: "t3", name: "Table 3", shape: "round", capacity: 8, x: 50, y: 45 },
+  { id: "t4", name: "Table 4", shape: "round", capacity: 8, x: 69, y: 45 },
+  { id: "t5", name: "Table 5", shape: "round", capacity: 8, x: 88, y: 45 },
+  { id: "t6", name: "Table 6", shape: "round", capacity: 10, x: 21.5, y: 66 },
+  { id: "t7", name: "Table 7", shape: "round", capacity: 8, x: 40.5, y: 66 },
+  { id: "t8", name: "Table 8", shape: "round", capacity: 8, x: 59.5, y: 66 },
+  { id: "t9", name: "Table 9", shape: "round", capacity: 8, x: 78.5, y: 66 },
+  { id: "t10", name: "Table 10", shape: "round", capacity: 8, x: 31, y: 87 },
+  { id: "t11", name: "Table 11", shape: "round", capacity: 8, x: 50, y: 87 },
+  { id: "t12", name: "Table 12", shape: "round", capacity: 8, x: 69, y: 87 },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -764,5 +767,6 @@ import { translate } from "./i18n";
 export const daysUntil = (iso: string) =>
   Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
 
+/** two letters at most; the & of "Maya & Theo" isn't one */
 export const initials = (name: string) =>
-  name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
+  name.split(/\s+/).filter((p) => /^[\p{L}\p{N}]/u.test(p)).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");

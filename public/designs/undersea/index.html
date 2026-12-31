@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <meta name="twofold-text" content="fr de es it">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4f9fae">
+
+<!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="undersea.css?v=1">
+<style>
+  html.luma-loading { background: #3f93a3; }
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #0f5166; color: #f2fffc; font-family: Marcellus, Georgia, serif; }
+  .luma-notice h1 { font-size: 36px; font-weight: 400; margin: 0; }
+  .luma-notice p { font-size: 19px; max-width: 30rem; margin: 0; }
+  .luma-notice a { margin-top: 8px; color: #f2fffc; font-size: 18px; }
+  .luma-check:empty { display: none; }
+</style>
+</head>
+<body>
+<!-- ============================================================
+     UNDER THE SURFACE · a dive
+     The sea from above, from below and its bed are renders, and so are the shells, the
+     manta, the jellyfish and the fish (Blender: art/blender/invitations/undersea.py).
+     The water between them is drawn live (dive.js).
+============================================================ -->
+<canvas id="water" aria-hidden="true"></canvas>
+<canvas id="life" aria-hidden="true"></canvas>
+<div class="top" id="top"><button type="button" id="bubble" class="bub" aria-expanded="false" aria-controls="chart"><span id="bubbleSay"></span><i id="metres" aria-hidden="true"></i></button><nav id="chart" aria-label="Sections" hidden></nav></div>
+
+<main id="main">
+  <section id="hero">
+    <p id="cardAbove" data-edit="cardAbove" data-edit-label="Above your names"></p>
+    <h1 id="names"><span data-edit="partner1"></span><i>&amp;</i><span data-edit="partner2"></span></h1>
+    <p class="when"><span data-fact="date"></span></p>
+    <button type="button" class="skip" id="introSkip">Skip</button>
+  </section>
+
+  <section id="the-day" data-name="The day">
+    <h2 class="away">The day</h2>
+    <p class="week" data-fact="week"></p>
+    <div id="school"><b id="dayNumber" data-fact="day"></b></div>
+    <p class="month"><span data-fact="month"></span> <span data-fact="year"></span></p>
+    <div class="place rise"><h3 id="dayVenue" data-edit="venueName"></h3><p id="dayAddr" data-edit="venueAddress"></p><p id="rowTime" data-fact="time"></p><p id="rowDress" data-fact="dress"></p>
+      <p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p></div>
+  </section>
+
+  <section id="story" data-name="Our story"><div class="tale rise"><h2 id="storyHeadline" data-edit="storyHeadline" data-edit-label="Story headline"></h2><p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p></div></section>
+
+  <section id="schedule" data-name="The hours"><h2>Deeper with every hour</h2><ol id="tlItems"></ol><div id="deepest"></div></section>
+
+  <section id="gallery" data-name="Photographs"><h2>What we carry with us</h2><div id="drops"></div></section>
+
+  <section id="rsvp" data-name="Your reply">
+    <h2 id="replyHead">On the sea bed</h2>
+    <p class="by" data-fact="by"></p>
+    <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
+      <input type="hidden" name="form-name" value="rsvp">
+      <p class="away" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field who"><label for="rsvpName">Your name</label><input type="text" id="rsvpName" name="guest_names" autocomplete="name" required></div>
+      <div class="field" id="rowAtt"><div class="away" aria-hidden="true">
+        <label><input type="radio" name="attending" value="yes" checked tabindex="-1">Gladly</label><label><input type="radio" name="attending" value="no" tabindex="-1">Sadly not</label>
+        <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
+      </div></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div id="shells" role="group" aria-label="How many of you"></div>
+      <div id="others"></div>
+      <button type="button" class="stay" id="stay" aria-pressed="false"></button>
+      <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button type="submit" class="bub send" id="rsvpSubmit"><span id="sendSay"></span></button>
+    </form>
+    <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
+    <p class="ask" id="ask"><span>Questions?</span> <b id="contact" data-edit="rsvpEmailText" data-edit-label="Contact for questions"></b></p>
+  </section>
+
+  <section id="closing"><div class="last"><p class="both"><span data-fact="one"></span> <i>&amp;</i> <span data-fact="two"></span></p><p id="closingLine" data-edit="closingLine" data-edit-label="The last line"></p><p id="hashtag" data-edit="hashtag"></p><footer><p data-tf-place></p></footer></div></section>
+</main>
+
+<!-- Luma first: the rest waits for window.lumaBoot -->
+<script src="../_shared/luma-bridge.js?v=38"></script>
+<script src="../_shared/kit.js?v=3"></script>
+<script src="dive.js?v=1"></script>
+<script src="luma-undersea.js?v=1"></script>
+</body>
+</html>

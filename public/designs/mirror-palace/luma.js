@@ -5,13 +5,20 @@
  * old standalone builder: the ceremony and celebration photos, the story
  * text, and hiding the couple's own wording when they left it empty (with
  * the separators around it), so a guest never sees a sample or a stray "·".
- * Photos the couple hasn't added keep the design's drawn plates.
+ * Until the couple adds photos, the page is laid out for words: the old
+ * mirror glass stands behind their names, and no empty frame is shown.
  */
 (function () {
   'use strict';
 
   function blank(v) { return !v || !String(v).trim(); }
   function show(el, on) { if (el) el.style.display = on ? '' : 'none'; }
+
+  /** a part of the page with no photo in it (see NO PHOTOS YET in the stylesheet) */
+  function bare(id, on) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle('no-photo', on);
+  }
 
   /** the couple's photo, or the plate already in the markup */
   function photo(id, url) {
@@ -33,6 +40,17 @@
 
   function apply() {
     var d = (typeof invitationData === 'object' && invitationData) || {};
+
+    // without a photo the drawn plates read as missing pictures (dark shapes on
+    // black), so each part has a layout of its own for words alone
+    var portraits = !blank(d.storyPhotoOne) || !blank(d.storyPhotoTwo) || !blank(d.storyPhotoTogether);
+    bare('hero', blank(d.heroPhoto));
+    bare('story', !portraits);
+    bare('ceremony', blank(d.ceremonyPhoto));
+    bare('celebration', blank(d.celebrationPhoto));
+    // nothing to show and nothing to say: no story (the planner's editor keeps it, to write in)
+    var editing = /[?&]edit=1(&|$)/.test(window.location.search);
+    show(document.getElementById('story'), editing || portraits || !blank(d.story1) || !blank(d.story2));
 
     photo('ceremonyImg', d.ceremonyPhoto);
     photo('celebrationImg', d.celebrationPhoto);

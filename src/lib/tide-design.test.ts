@@ -1,74 +1,59 @@
-import { describe, it, expect, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { $, couple, renderDesign, sends, texts } from "../test/studioPage";
 
-/** The Tide on Twofold: luma-tide.js prints the card on the sand and sets the day as a tide table. */
-const dir = resolve(__dirname, "../../public/designs/tide");
-const HTML = readFileSync(resolve(dir, "index.html"), "utf8");
-const JS = readFileSync(resolve(dir, "luma-tide.js"), "utf8");
-
-const couple = {
-  partner1: "Ana", partner2: "Boris", date: "2027-06-12", time: "17:00",
-  venueName: "Villa Lago", venueAddress: "Via Regina 40, 22016 Lenno", dressCode: "Summer formal", dressCodeNote: "", rsvpDeadline: "1 May 2027",
-  story1: "We met at a jazz bar in Sofia.", story2: "", heroPhoto: "", gallery: [], faq: [],
-  schedule: [{ time: "17:00", title: "The ceremony", venue: "The loggia" }, { time: "19:30", title: "Dinner", venue: "" }],
+/** The Tide on Twofold: the real page, its own script and the shared plumbing (_shared/kit.js) */
+const render = (over: Record<string, unknown> = {}) => {
+  // jsdom draws nothing: what is written in the sand stays as letters, as in a browser without canvas
+  vi.stubGlobal("Neon", { word: () => null, draw: () => {} });
+  vi.stubGlobal("Sand", { write: () => {}, feet: () => {}, reveal: () => {} });
+  return renderDesign("tide", "luma-tide.js", { ...couple, ...over });
 };
+const feet = () => [...document.querySelectorAll<HTMLButtonElement>("#feet button")];
 
-async function render(data: Record<string, unknown>) {
-  document.documentElement.innerHTML = HTML.replace(/^<!DOCTYPE html>/i, "").replace(/<script[\s\S]*?<\/script>/g, "");
-  const w = window as unknown as Record<string, unknown>;
-  w.lumaBoot = Promise.resolve(data);
-  w.lumaAfterRender = vi.fn();
-  new Function(JS)();
-  await new Promise((r) => setTimeout(r, 0));
-  return w.lumaAfterRender as ReturnType<typeof vi.fn>;
-}
-const text = (sel: string) => document.querySelector(sel)!.textContent!.replace(/\s+/g, " ").trim();
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe("The Tide on Twofold (luma-tide.js)", () => {
-  it("prints the card lying on the sand", async () => {
-    await render({ ...couple, cardLine: "We met on a beach." });
-    expect(text("#cardAbove")).toBe("Together with their families");
-    expect(text("#cardNames")).toBe("AnaandBoris");
-    expect(document.querySelector("#cardNames em")!.textContent).toBe("and");
-    expect(text("#cardDate")).toBe("June 12, 2027");
-    expect(document.getElementById("cardPlace")!.innerHTML).toBe("Villa Lago<br>Lenno");
-    expect(text("#cardLine")).toBe("We met on a beach.");
+describe("The Tide", () => {
+  it("writes the names and the day in the sand", async () => {
+    await render({ cardLine: "We met on a beach." });
+    expect(texts("#names .nm")).toEqual(["Ana", "Boris"]);
+    expect(texts("#heroDate")).toEqual(["June 12, 2027"]);
+    expect(texts("#cardAbove, #cardLine")).toEqual(["Together with their families", "We met on a beach."]);
+    expect($("dayVenue").textContent).toBe("Villa Lago");
+    expect(document.body.classList.contains("typing")).toBe(true); // readable without its furrows
+    expect(document.body.textContent).not.toMatch(/Ines|Mateo|Ibiza/);
   });
 
-  it("the day, written out", async () => {
-    await render(couple);
-    expect(text("#dayTitle")).toBe("Saturday, June 12");
-    expect([...document.querySelectorAll("#the-day .facts dt")].map((e) => e.textContent)).toEqual(["Where", "Address", "Time", "Dress", "Reply by"]);
-    expect(text("#the-day .facts div:nth-child(3) dd")).toBe("Five o’clock");
-    expect(text("#replyBy")).toBe("Please reply by 1 May 2027");
+  it("leaves a line of foam for every moment, and drops what the couple didn't write", async () => {
+    await render();
+    expect(texts("#scheduleHeading")).toEqual(["From 16:00, as the tide comes in"]);
+    expect(texts("#tlItems strong")).toEqual(["Ceremony", "Drinks", "Dinner"]);
+    expect(texts("#tlItems .when")).toEqual(["16:00", "17:30", "19:00"]);
+    await render({ schedule: [], story1: "" });
+    for (const id of ["schedule", "story", "gallery"]) expect($(id).classList.contains("luma-empty")).toBe(true);
   });
 
-  it("the order of the day as a tide table, one mark on the water per moment", async () => {
-    await render(couple);
-    expect(text("#scheduleHeading")).toBe("From five o’clock, as the tide comes in");
-    expect(document.querySelectorAll("#tlItems li")).toHaveLength(2);
-    expect(document.querySelectorAll("#tideCurve circle.mark")).toHaveLength(2);
-    expect(document.querySelectorAll("#tlItems li")[1].querySelector(".where")).toBeNull(); // no empty venue line
-    const xs = [...document.querySelectorAll("#tideCurve circle.mark")].map((c) => +c.getAttribute("cx")!);
-    expect(xs[1]).toBeGreaterThan(xs[0]); // later moments sit further along
+  it("a yes: the name stays, with footprints for everyone who comes", async () => {
+    await render();
+    const { submit, body } = sends();
+    $<HTMLInputElement>("rsvpName").value = "Mila";
+    await submit();
+    expect($("rsvp-error").textContent).toBe("Choose first: leave your name there, or let the sea take it.");
+    $("stay").click(); feet()[1].click();
+    expect(feet().filter((f) => f.classList.contains("on"))).toHaveLength(2);
+    const guest = document.querySelector<HTMLInputElement>("#others input")!;
+    guest.value = "Ivan"; guest.dispatchEvent(new Event("input", { bubbles: true }));
+    await submit();
+    expect(Object.fromEntries(body())).toMatchObject({ attending: "yes", guest_count: "2", plusone_name: "Ivan" });
   });
 
-  it("without a photo the story stands alone; empty photographs and questions go", async () => {
-    const after = await render(couple);
-    expect(document.getElementById("beginning")!.classList.contains("nophoto")).toBe(true);
-    expect(document.getElementById("gallery")!.classList.contains("luma-empty")).toBe(true);
-    expect(document.getElementById("faq")!.classList.contains("luma-empty")).toBe(true);
-    expect(text("#sentTo")).toBe("It is on its way to Ana and Boris.");
-    expect(text("#writtenNames")).toBe("Ana & Boris");
-    expect(text("#closingLine")).toBe("We can’t wait to celebrate with you");
-    expect(document.body.textContent).not.toMatch(/Ines|Mateo|Ibiza|Cala Salada/);
-    expect(after).toHaveBeenCalledWith(couple);
-  });
-
-  it("their photo is the print on the sand, and theirs are the prints below", async () => {
-    await render({ ...couple, heroPhoto: "https://x.supabase.co/p.jpg", gallery: [{ photo: "https://x.supabase.co/g.jpg", caption: "Sofia" }, { photo: "javascript:x" }] });
-    expect(document.querySelector("#beginning img.couple")!.getAttribute("src")).toBe("https://x.supabase.co/p.jpg");
-    expect(document.querySelectorAll("#gallery .prints img")).toHaveLength(1);
+  it("a no: the sea takes it", async () => {
+    await render();
+    const { submit, body } = sends();
+    $<HTMLInputElement>("rsvpName").value = "Mila";
+    $("wane").click();
+    expect($("wane").getAttribute("aria-pressed")).toBe("true");
+    await submit();
+    expect(body().get("attending")).toBe("no");
+    expect($("rsvp-form").classList.contains("sent")).toBe(true);
   });
 });

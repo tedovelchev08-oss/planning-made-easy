@@ -38,7 +38,223 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 ## Status (update at the end of every session)
 
-As of 2026-12-26:
+As of 2026-12-28:
+
+- **Owner's rule, 2026-12-28: "always give me atleast 3 options before starting to do something".** Show at least three
+  options with pictures and wait for the choice before building any design. The owner wants honest disagreement.
+  Feedback on the last six: openings are great, then the pages go flat (one colour, only text); no plus/minus buttons in
+  replies (Celestial, Riviera, Amalfi, All In, The Picture House have them: tap the object itself instead); Celestial's
+  hours on plain stars only and no compass-like dials; Palm Springs too cluttered on a phone, wants a hot pink "GTA 6"
+  mood (our own look, never their artwork); Riviera's black split-flap menu and beige page go.
+  **Chosen and built (same day).** Celestial exactly as on the live site, with only the telescope opening in front ("nothing new"). The Tide keeps
+  its daylight sand, with something along the way (clear water, a rowing boat, footprints, a parasol, a gull's shadow), and opens on a
+  turquoise sea under a big gold sun. The two other Tide ideas are designs of their own:
+  **Under the Surface** (`undersea`: `luma-undersea.js`, `dive.js`; the page dives from the sea's skin to the bed and back) and
+  **Dinner on the Shore** (`shore-dinner`: `luma-dinner.js`, `lamps.js`; reply = take a seat, its candle lights). `lamps.js` adds up
+  pictures taken one light at a time (`shore_dinner.py` passes), so any candle can be lit, dimmed or flicker; use it for other night scenes.
+  Palm Springs is a neon ocean strip (`ocean_strip.py`), Riviera a luxury suitcase that goes to sea (`yacht.py`).
+  **Replies without plus/minus (owner: "your choices are good go with them"):** Amalfi turns a tile in the wall for each guest, All In turns a
+  card (an ace with the guest's name; its corner turns it back), The Picture House pulls a ticket (each extra one can be handed back).
+  `tap-replies.test.ts` keeps plus and minus buttons out. `git stash` on the Windows laptop ("one beach, one day") was rejected: don't use it.
+  **New themes, twelve pictured ideas (waiting for the owner's choice; build none before it):** `art/blender/invitations/new_ideas.py`, stills in
+  `Desktop\Work\renders\ideas`: 1 gate, 2 wings, 3 nave (heaven); 4 bloom, 5 door, 6 bouquet (flowers); 7 villa, 8 aisle, 9 model (venue);
+  10 bandit, 11 reels, 12 jackpot (slots). `rose_mesh` + `veined` make a real garden rose (no petal cuts another). Official free Blender add-ons are in
+  `Desktop\Work\blender-library\addons` (set `BLENDER_USER_EXTENSIONS` to it): sapling_tree_gen, easy_clouds, ivygen, dynamic_sky; Bagapie doesn't load.
+  **Owner on the twelve: likes the gate, but "a bit pale and souless ... missing the wow effect".** So: one strong light from behind, deep
+  skies, big scale, no soft light from everywhere. Three bolder gates were shown, the owner said "build the three" and **all three are built**:
+  **Starlight** (`starlight`: the hours are marble steps whose lanterns catch as you reach them; reply = light a star), **Sunrise** (`sunrise`: the
+  sky has the colours of the hour you have reached, read from the couple's own times; reply = let a dove fly) and **Paradise** (`paradise`: roses climb
+  the page's edges and one opens at every hour; reply = touch a bud). All open on a film up the steps to a gate. Shared: `_shared/gate.js` + `gate.css`
+  (film, names above the arch, corner object, `G.along` for light that changes down the page); renders `gates.py`, `gate_parts.py`, `pack_gates.py`.
+  Clouds are rendered once in white under three lights and coloured afterwards, so one set serves any sky. Dictionaries v=18, bridge v=34.
+  **The owner chose from fifteen bolder pictures** (`bold_ideas.py`, stills in `Desktop\Work\renders\bold`): build **the meadow (1)**, **the wisteria
+  day and night (2, 3) as one boat ride**, **the rose on the lake (5)**, **the white island (6)** and **the slot palace (15)**; not the cliff (7).
+  **Passage is built** (`passage`: `luma-passage.js`, `passage.py`, `passage_parts.py`, `pack_passage.py`): a film takes the boat in under the wisteria,
+  then the page is 72 pictures of the way (`tall-NN`, `wide-NN`), noon to sunset, drawn on a fixed canvas: between two pictures the flowers swell
+  and the boat (the `hull` outline in `VIEW`) stays put; it comes to rest on a whole picture. Words hang on a sign, linen and lanterns; reply = take an oar.
+  To go down a way like this again: render at 24 samples with the light tree off (4 to 9 s a frame; 48 samples and 40 transparent bounces took 70 s).
+  Blender sometimes crashes on quitting or mid-run: scripts skip finished frames, so run again; start long queues as a background job of the chat (`Win32_Process.Create` queues were closed from outside twice).
+  **Waiting for the owner's choice instead of the cliff** (`venue_ideas.py`, `choose-venue-2.jpg`): A balloons over rose fields, B a chateau with
+  fountains, C a glass house on an alpine lake. **All the chosen ones are built; the owner picked the venue: B, the château.** **Being built: `chateau`**, a walk through a castle
+  (script: `docs/CHATEAU-SCRIPT.md`; `chateau.py`, `chateau_parts.py` = mouldings, gilding, columns, silk, doors). All eight rooms stand (hall, gallery, suite, chapel, orangery, banquet,
+  ballroom, garden; one still each: `chateau.py -- look-<room>-<tall|wide> <out> 10`, 25 to 40 s, the garden 2 min), pictures in `Desktop\Work\renders\previews\chateau-*.jpg`.
+  **Owner, same day: the library goes, a dressing room comes ("the entire thing should be a wedding journey in a castle").** Chosen: the morning suite (her gown, his suit on
+  stands) before the chapel, and the gown and suit, worn by nobody, again under the arch, dancing in the ballroom and in the garden. `chateau_attire.py`: the suit; `chateau.py -- look-<chapel|ballroom|garden>-tall <out> pair`. **Owner: "the idea is a killer", but the first suit "looks a bit funny": it is recut as a model's dinner suit** (judge it with `look-fitting-wide`, an empty
+  studio). The library is gone; order in `ROOMS`: hall, gallery, suite, chapel, orangery, banquet, ballroom, then the garden. Its notes move: travel and stays to the hall, dress code to the
+  suite, gifts to the banquet. **Owner on the first gown: "i want somethink amazing and magestic every brideto be in lovewith it", then chose
+  "this one": the Cathedral gown** (`chateau_gowns.py`: pleats drawn from waist to train; lace drawn by `lace.py`; also there: 2 Starfall, 3 Royal Lace). `wedded()` puts it with the suit in chapel, ballroom and garden.
+  **Owner: "start fixing and enchaning everythimg the same you did with the suit and the dress go up andabove": every room is refitted** (`chateau_rich.py`, ornament drawn by `ornament.py` into
+  `renders\chateau\lace`, 14 s): gilded arabesques and friezes (`Riches.arabesque`, `border`), woven carpets (`rug`, `climb` for stairs), painted ceilings from a real CC0 sky (`heaven`; delete its `sky-<name>.jpg` after changing
+  tones, it is cached), garlands, a porter's cart, a board of golden keys, her shoes, rings, candelabra, lanterns, a six-tier cake. Judge the objects alone with `look-things-wide 1|2`.
+  **The walk is `chateau_walk.py`**: 249 pictures a shape from the front door to the fireworks (`way()`, `eye()`), every room with its own light; while doors open, the next room is taken from the same
+  spot (layer b) and laid into the hole of the first (layer a); `join` lays them together, grades them and writes `walk-<shape>.json` (where the door leaves and fountains stand in each picture, for words and taps).
+  The pair turns as you pass (`turn`), the fireworks open one by one (`bursts`). Output `renders\chateau\walk-<shape>`; finished pictures are skipped, so just start it again. Full size about 10 to 15 s a picture.
+  **The walk is rendered whole (2026-12-29), both shapes, 249 pictures each**, joined in `renders\chateau\walk-<shape>`; films `renders\previews\chateau-walk-<tall|wide>.mp4`. Never render two orangeries
+  at once (fills the 8 GB card). Next: the gates film (three pictures first), then the page.
+  **The lag, found and fixed in a test (2026-12-31):** the first ballroom test froze for 2.3 s on a slowed processor, because its pictures were unpacked on the thread that draws. The same address,
+  `https://claude.ai/artifact/5jXKKNdwn35Fem428fnWs2` (source then `renders\ballroom-test\v2`: `pack.py`, `film.mjs`, `test.mjs`), now has two ways: **1. It carries you** (a swipe plays a real film, 60 pictures a second,
+  to the next stop and back; 5 MB each way, none dropped) and **2. You lead** (scroll; a worker unpacks, one picture a frame goes to the graphics chip). Both need four times the pictures
+  (`chateau_walk.py -- <room>-<shape> <out> q1|half|q3`, then `join ... q1|half|q3`): only the ballroom, tall, has them; the other rooms are hours of rendering. **Wait for the owner's choice before that**
+  (recommended: 1). Never measure smoothness while Blender renders. The last picture of a room has no q3 (`Image too small`): not needed.
+  **Home page below the opening, rebuilt (2026-12-31):** `DesignGallery` = one world over the whole screen (arrows, swipe or thumbnails, the live page with the visitor's names over its picture), `Together` = the planner and
+  a phone rendered in Blender (`art/blender/home/phone.py`) in the castle's morning suite, `Pricing` = three doors (on a phone one stands open). The guest section and `ld.guests.*` are gone. A new design needs
+  `inv-`, `wide-` and `thumb-<id>.webp` in `public/landing` (`scripts/landing-shots.mjs [wide]`; the thumb is a 128x176 crop of `inv-`) and a place in `FIRST`; planner pictures: `scripts/plan-shots.mjs` (five languages).
+  Still to come: two gowns or two suits as a choice. After that: the walk through them, the gates film, then the page. The gallery's paintings are the finished designs' own pictures (`public/designs`). A scan of patterned silk can have a nearly black colour map: dye it by its
+  roughness map (`Mats.silk`). Thousands of drops or sparks go in one mesh (`drops`).
+  **Jackpot is built** (the slot palace; `jackpot`: `luma-jackpot.js`, `jackpot.py`, `pack_jackpot.py`): a neon heart lights, the reels fly and land on the names. The machine stays put and
+  scrolling turns its reels from stop to stop (`stops`, every fourth cell; `rows()` puts words in the three windows, `WINDOWS`/`PRINT` are where `jackpot.py` prints them, one set for phones, one for wide screens: the phone's picture is wider so the lever shows whole); each stop has its own
+  colour of room, which comes down as a gauze (a plain fade from red to green is brown halfway). Day, story and Good to know are tickets. Reply = turn a coin per guest, pull the lever; a yes
+  makes the machine pay out. A `filter` on an element flattens `preserve-3d`: put shadows beside it.
+  **Aegean is built** (the white island; `aegean`: `luma-aegean.js`, `aegean.py`, `pack_aegean.py`): a film draws back from a swinging bell to a village at noon; then the page goes
+  down between white houses to the sea, and sky, walls and flowers turn from noon to gold, dusk and night by the couple's own hours (`hourOf`). `--u` is one metre: a house is four pictures
+  (one an hour) over a strip of wall that stretches with the words. Reply = ring a bell per guest (they hang above the form, so tests look in `#rsvp`). `gate.css` owns the class `top`: don't reuse it. Neighbouring houses share a wall just behind their fronts (`sides`): a slit between two renders black.
+  **Wildflower is built** (the meadow; `wildflower`: `luma-wildflower.js`, `meadow.py`, `meadow_parts.py`, `pack_wildflower.py`): a film rises out of the grass over
+  a field at noon, then every hour has its own field and sky (`KINDS`: poppy, gold, cosmos, corn, daisy under the stars) crossfading on a fixed stage, its flowers
+  growing up as the guest arrives; the day on a seed packet, the story on a herbarium sheet; corner = a dandelion the page blows away; reply = a flower per guest in a
+  jam jar. Never tilt (`rotate`) a paper that has a `drop-shadow` filter: Chrome leaves out its words. Percent padding counts from the parent: use `var(--w)`.
+  **Rosewater is built** (the rose on the lake; `rosewater`: `luma-rosewater.js`, `rose.py`, `rosewater_parts.py`, `pack_rosewater.py`): a film flies low over the lake while floating roses
+  light and a bud as big as a house opens; then 72 pictures from one place (like Passage) go from the stars to a blue morning as the rose opens. Hours stand in the sky and lie mirrored in the
+  water (`reflect()`); the day and the story are written on petals (lip, stretched middle, foot); reply = pull a petal per guest, tap it again to put it back. The sky follows the rose, not the
+  clock. In an animated scene move the same mesh's points (`foreach_set`): swapping whole meshes crashed Blender. Dictionaries v=21, bridge v=37.
+  **The Windows laptop's memory (RAM) flips bits now and then** (2026-12-28: a file read back damaged while the copy on disk was fine). So a test, lint or Blender run that fails for no
+  reason: run it again before looking for a bug, and check that files are whole before a commit.
+  **Owner: "why is everything dark can't we have
+  stuff thats in the day": always offer daylight too.** `day()` in `bold_ideas.py` turns a night scene to noon (deep blue sky, one sun, white clouds).
+  Palm Springs' opening film (a drive down the
+  strip) is in. **Films:** `K.film` counts on the film's own clock (a timer cut openings short when a phone stalled); use `K.at(film, ms, fn)`, never
+  `setTimeout`, for what happens during one. Never draw heavy canvases (neon glow) as a film starts: it
+  held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
+  or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
+
+- **2026-12-31 (Windows, later): the seating room grows with the wedding.** `src/lib/floor.ts` owns sizes and places: `roomSize` (the floor at 100%, from what
+  stands on it, the same on every screen, never under 1200x860), `objectIn` (a stage keeps its size as the room grows), `freeSpot`/`newTables` (rows of the couple's own first; never on a
+  table, stage or bar). Places are still saved in % of the floor. `SeatingRoom.tsx` is the window on it: scroll, drag the empty floor (`data-floor`), buttons, two fingers, Ctrl+wheel, "Whole room".
+  Zoom changes the floor's drawn size, never a CSS transform on it, or dropped tables land wrong. Below `FAR` chairs are dots. "19 chairs short · Add 3 tables" sits under the title.
+  The demo has 14 tables (104 guest chairs for 101 coming). Tested to 234 chairs, laptop and phone sizes in Chrome; not on a real phone. After a change here retake `plan-shots.mjs`.
+  **The garden is rendered again** with the veil that ends round on the train; the ballroom film at the same address has it. Never hide the invitation's toolbar while its guide is open (Share must stay in reach).
+
+- **2026-12-31 (Windows): the ballroom as a film, sharper home pictures, the whole planner tried and fixed.**
+  **Ballroom:** the owner picked "it carries you" but still saw stutters, so the walk from the ballroom to the fireworks is now one real film with its own
+  picture for every 60th of a second (`chateau_walk.py`: `REEL`, `reel()`, `join <shape> <out> film`), played by a swipe, and a reversed copy to go back (13 MB each).
+  Source `renders\ballroom-test\v3`, same private address as before. No dropped pictures in Chrome, even at a quarter of the speed; not tried on a real phone. **Other rooms only once the owner likes this one.**
+  **Home pictures are webp now:** `inv-`, `wide-`, `thumb-<id>.webp` (`scripts/landing-shots.mjs [wide]`), `plan-shots.mjs` (small screens on purpose, so words stay readable; retake after planner changes),
+  `phone.webp` from `phone.py`, `suite.webp` from `chateau.py -- look-suite-wide <out> 24 big`.
+  **Saving (real accounts):** a plus-one added with their host keeps the link (`normalize` maps each old id once); a row put back by Undo is sent as new (the database refused it); a row edited and quickly
+  deleted stays deleted; tables are saved before guests. **Undo:** `toast(..., { label, run })` with `putBack()` in `storeData.ts`; every removal has it.
+  **Seating rules live in `src/lib/seating.ts`** (`chairs`, `freeChairs`, `seatGuests`): never set `table`/`seat` by hand; guests who can't come take no chair. `roomLayout(..., held)` leaves a dropped table where it was put.
+  Bare days ("2027-01-03") are formatted in UTC (`format.ts`); never turn them into a moment first. Timeline steps, gifts and guests open to be edited; steps move by their handle only, so a finger can scroll.
+  Ideas not built: Seating and Invitation in the phone's bottom bar, a shorter guest list on a phone, groups/households, budget due dates.
+
+- **Owner's wishes, 2026-12-27.**
+  **Now, for every design:** the reply form and the top row must not look "so AI and flat". Each is an object from that
+  invitation's own world, never a boxed form and an "A & B / Reply" bar.
+  **Art Deco is done and is the example** (`deco.js`, `deco.css`; `art/blender/invitations/deco_doors.py`, `deco_parts.py`):
+  brass lift doors slide open (film) onto an ivory stepped hall, names inlaid in gold; the reply is the lift's brass
+  panel (call buttons for yes and no, a floor dial for how many, lamps for the extra questions); the top row is a marble
+  beam with a floor dial whose hand follows the page and drops a directory board. Real fields stay underneath, so
+  the bridge, keyboards and screen readers still work. `luma-refine.css` clears field backgrounds with !important:
+  start selectors with `.dc #rsvp-form`. Its AI-made pictures are gone.
+  **Red Thread, Inscription, Liquid Gold and Mirror Palace keep today's replies and top rows** (owner, after seeing pictures:
+  "i don't want them to look so identical"). The mistake to avoid: one layout (heading, name, two round buttons, a row of
+  six, a note, send) dressed four ways. Each design must work in its own way. Show a picture before building.
+  **Picture House, All In and The Crossing are done** (whole pages; owner: "not only the RSVP form, everything"): from now on
+  rebuild the whole invitation each time. The owner found the first pictures "very basic, not realistic, very pixarty": use
+  real scanned props, a low camera and one warm lamp in a dark room, never a flat view from above.
+  **All of them are remade now** (Celestial, Riviera, Amalfi, Palm Springs, The Tide, Palm Shadow: next entry). Orange Grove is a book: leave it.
+  **Later, only once all the current invitations are remade, new designs:** Heaven / angels / paradise; flowers / gardens;
+  a wedding venue; slots / casino (All In already has the playing cards, so this one is the slot machine itself: reels
+  that spin and land on the names and the date); plus other original ideas of ours.
+
+- **2026-12-27 (Windows), `feat/blender-invitations`: the last six rebuilt whole.** All from `public/designs/_shared/kit.js`
+  (`window.Kit`, v=3: details, calendar, openings, films, menu, reply; read it before starting a new design) plus one own script and
+  stylesheet each. Scenes and packers: `art/blender/invitations/README.md`. Dictionaries v=15, bridge v=31.
+  **Palm Shadow** (`luma-shadow.js`): the names fall as shadow in a window of late sun; the hours on a sundial; reply = opening shutters.
+  **Celestial** (`luma-night.js`, `sky.js`): an observatory's shutters part on the real sky of their date (moon phase, constellations,
+  showers computed); hours = star trails, 15 degrees an hour; reply = bringing a star into focus. Top row: the moon.
+  **Palm Springs** (`luma-springs.js`, `_shared/neon.js`): a motel at blue hour, the names bent in neon (any alphabet); doors open for the
+  hours; reply = a key off the rack per guest, then the bell; a no lights the NO of NO VACANCY.
+  **The Tide** (`luma-tide.js`, `_shared/sand.js`): the names written in wet sand, a wave comes and leaves them.
+  **Riviera** (`luma-trip.js`): a suitcase opens above the sea, the names on the poster in its lid; ticket, postcard, passport stamps, slides;
+  reply = a case per guest. Top row: a split-flap departures board. **Amalfi** (`luma-lemons.js`): down through lemon branches to a painted
+  plate with the names; the day on a bottle's label; tiles; a menu; reply = a plate per guest with their name painted on. Top row: a street sign.
+  Where a name goes in a render is a quad in the design's script (`TABLE`, `CASE`, `LABEL`...), printed by the scene as JSON: if a camera moves,
+  copy the new numbers. Their link pictures come from `link_pictures.py` (a calm place kept for the names; `lift` in
+  `previewImage.ts` moves the words up).
+  A film's still is packed from the PNG, never the JPG beside it (darker: the picture dims as the film ends). A script that writes letters must do nothing while the names are still empty (fonts can be ready first). A kit design with `tracks` runs its own music button. **Fixed on the way:** couples' "Things you might ask" were
+  silently dropped by Red Thread, All In, The Picture House, The Crossing, Orange Grove and Glasshouse; the bridge shows them now.
+  Not checked on a real phone or in Safari.
+
+- **2026-12-27 (Windows), `feat/blender-invitations`: The Picture House, All In and The Crossing rebuilt whole.**
+  **The Picture House** (`public/designs/cinema`; `art/blender/invitations/cinema_grand.py`, `cinema_parts.py`): one unbroken
+  6 s shot through a gilded theatre (projector, beam and dust, chandelier, curtain) into the screen, where the names are real
+  letters in light; a hero photo is thrown on the same screen; the credits roll there too. The rest as built before: 35 mm film
+  over a light table, a poster in a brass case, a letter board, tickets from a slot (one per guest; a no is a rain check), a lit
+  marquee whose words follow the page.
+  **All In** (`all-in`; `all_in.py`): a private table at night, the couple as Queen and King standing against the chips (names
+  placed on the cards by their corners, `CARDS` in `design.js`), the schedule as a hand of cards, the reply = push your chips
+  over the line (one chip per guest). Top row: the table's rail with a dealer's button that travels along it.
+  **The Crossing** (`map`; `crossing.py`, standalone: `crossing.js`, no shared engine): a captain's desk by lantern light, a
+  compass whose lid opens, the names written on the chart (`SEA` in `crossing.js` is where the chart's open sea lands in each
+  render; it changes if the camera does). Top row: a brass compass whose needle swings to each section. Reply: the guest's
+  name on a letter, a yes is the seal pressed in wax, a no is "I must stay ashore".
+  All AI-made pictures of these three are gone, and their old files. Dictionaries v=13. The Picture House had lost its music
+  button in the earlier rebuild: a design whose catalogue entry has `tracks` needs `#bg-music-audio` and `#music-toggle-btn`.
+  `#tf-asks` is `display:contents`: measure `.tf-ask`, not it. Not checked on a real phone or in Safari.
+
+- **2026-12-27 (Windows), `feat/blender-invitations` (on top of `feat/full-sample-wedding` and the Blender branch):
+  Liquid Gold and Mirror Palace rebuilt around Blender objects.** Owner: no photos until ElevenLabs is paid for;
+  "use the blender stuff to improve the invitations". Scripts in `art/blender/invitations/` (README there).
+  **Liquid Gold:** the couple's own initials cast in molten gold (A-Z and &, 20 frames each, played by `cast.js`:
+  they well up as the opening, then the light drifts over them), the date in gold figures, two pools running into
+  one for "Two become one". With a hero photo the letters rise in the opening and give way to it. A name that
+  doesn't start with A-Z (Cyrillic, say) has no cast letter: the names stay large.
+  The "rising lines" show only when the couple wrote them. **Mirror Palace:** the opening is a 3.5 s film (tall and
+  wide) of two mirrored doors opening on a candlelit hall of mirrors, names on the doors; its last frame is the
+  first screen's ground when there is no photo. A phone that refuses to play it goes straight in. Both designs'
+  AI-made pictures (`pour.jpg`, `glass.jpg`) are gone, and their shared-link crops in `public/og/bg` are new.
+  **Then the owner found Liquid Gold "pretty black and empty"**: its opening is now a pour (`LGCast.flood`,
+  `assets/flow/`): gold runs down the screen in streams, covers it, tears open, their initials rise in the hole, and
+  the pools left at the edges keep moving (a 3 s loop). Rivers of gold between the sections, gold beads on the hours,
+  a melted frame round the reply, the pools again at the end. Everyone gets the pour, names without cast letters too;
+  with a photo it plays first and then gives way. A phone that refuses the film gets the still pools and the letters.
+  A clipped or fully masked element never counts as in view: observe its wrapper (`.river`).
+  **Sharper gold** (owner: "a bit pixelised"): every gold piece rendered again at twice the detail; drips end round
+  (`drop()` in `cast_gold.py` solves the liquid's own shape), and the closed sheet's ripples are shallow (`SHEET` in
+  `gold_flow.py`; deep ones turn into dark eyes).
+  **Inscription:** marble slab, laurel shade, wreath and garland from Blender; `_shared/carve.js` cuts the couple's real
+  letters in the browser (any alphabet, WebGL; without it the CSS lettering stays), chips fly, then gold leaf. Reliefs beside
+  the sections, the day in Roman numerals, and the guest's name cut and gilded after replying.
+  **Red Thread:** a silk cord rendered in Blender laid along the page's own path (`thread.js`), pulled by two gold needles as
+  the guest scrolls, through a gold ring; opening = a film of two cords tying a knot, again after a yes; names, "You and
+  Me", RSVP and the guest's name embroidered (`carve.js`, style 'stitch'); sewn pictures from `_shared/motifs.js`, which
+  Inscription carves as reliefs. A new picture goes in `motifs.js` (`carved-and-sewn.test.ts` checks it fits its frame).
+  The AI-made `stone.jpg` and `thread.jpg` are gone. In the editor the names stay plain letters so they can be typed in.
+  Not checked on a real phone or in Safari. Still possible: cast Cyrillic letters for Liquid Gold.
+
+- **2026-12-27 (Windows), `feat/full-sample-wedding`: the gallery's sample couple has a whole wedding**, and the
+  faults it uncovered. `sampleDetails()` in `src/lib/sampleInvitation.ts` (story, five moments, dress code, reply-by,
+  two questions, Good to know, registry), words `sw.*` in all five languages. **No photos on purpose**:
+  `public/images/{couple,hands,venue}.jpg` are AI-made and the owner wants no AI imagery; the owner chooses the source.
+  Fixed for real couples too: The Picture House said "Kindly reply by" with no date, and rolled its credits
+  through a black screen before and after; Mirror Palace without photos is laid out for words (`.no-photo`, set in its
+  `luma.js`); the bridge's `readable()` keeps "Made with Twofold", Good to know and the registry legible
+  (invisible on Art Deco and Palm Shadow, navy on brown on The Crossing); a story without a photo no longer shows a
+  tile of initials (Celestial, Amalfi, Art Deco, Red Thread); **Liquid Gold's reply section is `#s-rsvp`**, so closing
+  replies never hid its form: the bridge now finds it by the form (`replySection()`). Bridge v=29; gallery pictures
+  retaken. Agreed next, not started: replies that belong to each design (Celestial's star first), then rebuild
+  Liquid Gold, Mirror Palace, Inscription and Red Thread around real objects.
+
+- **2026-12-27 (Windows, local session), branch `claude/optimistic-lamport-jv1zpv`: Blender stills fixed, clips wait
+  for the owner's yes.** Orange Grove's spine now matches the cover (`renders\orange-grove\book.png`, `book-names.png`).
+  The five concepts have new stills in `Desktop\Work\renders\v2` (before/after pictures: `*-ba.jpg`), using the
+  CC0 library through `scanned()` in `art/blender/concepts/common.py`. Fixed: Two Forms' nub and floor; The Proof's
+  small lines (inked now) and brown foil; The Envelope's flap (opens flat under the card; no collisions on any of
+  the 96 frames); the Doors' white room, unreadable card and flutes (carved now); The Campaign's overlapping & and
+  cut B. **The old clips in `renders\*.mp4` still show the old versions: render new ones only once the owner
+  approves the stills**, started with `Win32_Process.Create`. Four materials in `art/blender/materials/liquids.py`
+  (liquid gold, champagne, glass, pearl), stills in `renders\materials`. Lessons in `art/blender/concepts/README.md`.
+  Known leftovers: the book's short gold rule breaks into dashes; the Doors lost their pool of light on the
+  floor (dark marble reflects it instead).
 
 - **2026-12-26 (Windows), `feat/in-bloom`: In Bloom, a new Luxe studio design** by the Orange Grove method
   (owner: "the same quality if not better"). One work: Redouté's *Choix des plus belles fleurs* (Paris 1827,
@@ -71,8 +287,46 @@ As of 2026-12-26:
   plain boxed form, the weakest part of nearly all of them. The gallery shows designs with their
   opening skipped (`&quiet=1`), except Orange Grove.
 
+- **2026-12-26 (cloud session with the laptop), Orange Grove's book in Blender; carry on in a local session.**
+  `art/blender/orange-grove/book.py` fixed and rendered at 1080 x 1920 on the RTX 2070, 30 s each:
+  `Desktop\Work\renders\orange-grove\book.png` and `book-names.png`. **Not looked at yet** (the laptop
+  disconnected): check the desk is dark walnut, the spine tan, the gold crisp. Work on branch
+  `claude/optimistic-lamport-jv1zpv`. **The laptop's clone has the same `book.py` edits uncommitted**: fetch,
+  check that `git diff origin/claude/optimistic-lamport-jv1zpv -- art/blender/orange-grove/book.py` is empty,
+  and only then drop the local copy and fast-forward.
+  Free library in `Desktop\Work\blender-library` (not in git, 548 MB, 40 assets, all CC0 from Poly Haven and
+  ambientCG, listed in `SOURCES.txt`; `download.py` fetches more): leather, paper, marble, onyx, travertine,
+  walnut, velvet, satin, linen, gold and foil, six studio/room lights, brass candleholders, vases, a marble
+  bust, a frame, a chandelier, a pomegranate, branches. Tried so far: black walnut and `studio_small_09` on
+  the book, neither better than what it had. Next: use the paper, foil, marble and satin in the five
+  concepts (their faults are listed below) and the new invitation; make liquid gold, champagne, glass and
+  pearl as Blender materials (Mantaflow is built in). Sketchfab, Blend Swap, BlenderKit and FLIP Fluids need a
+  licence check or an account: ask the owner first.
+
+- **2026-12-26 (cloud session), Blender concepts:** five openings built as scripts in
+  `art/blender/concepts/` (README: how to render on the laptop's RTX 2070): The Proof (letterpress in
+  raking light), Two Forms (two bronze half-rings whose shadows join into one ring), The Gallery Doors,
+  The Envelope (on black silk), The Campaign (brass initials, editorial), plus the wax seal and a
+  "seal sets" loader. Compared on a private artifact page; recommendation: Two Forms as the signature
+  opening, The Proof as the paper every invitation lands on, The Envelope as the familiar choice.
+  The owner hasn't chosen yet. Remote Control from a cloud session to the laptop didn't work
+  (folder "Work" listed but `not_available`, even after updating the app): run a session on the laptop.
+  **Then (cloud session with the laptop attached, same day):** it works once the laptop's Claude app
+  has Settings → Claude Code → Remote Control → "Let cloud sessions use this computer" on. Rendered at
+  1080 × 1350 (stills 256 samples, clips 64) into `Desktop\Work\renders` (not in git): Two Forms 896 s
+  (before the speed fix), The Proof 312 s, The Envelope 419 s, The Gallery Doors 515 s, The Campaign 350 s. Speed fix in `common.py`: persistent data
+  and GPU denoising, 12 s to 5.3 s a frame, same pixels. Seen: no noise or fireflies; **The Envelope's
+  flap passes through the card** around frames 60–80 (it stops at 42° and stays raised); a bronze nub on
+  Two Forms' back block; The Proof's two small lines break up in the paper grain; the Doors room blows out
+  to white haze once open (final card barely readable) and the doors' fluting never shows; in The
+  Campaign the & stands into the A's right foot and the B is cut at the frame's right edge in the clip. Renders started from
+  the Claude app die when the laptop's connection drops: start them with `Win32_Process.Create`, and
+  install the packages with `pip --target` (a `--user` install from the app goes to its private AppData).
+  The laptop dropped the connection often while rendering; reading the full-size PNGs seemed to set it off
+  (small JPEG contact sheets didn't).
+
 - **2026-12-26: Blender plan** in `docs/BLENDER.md` (owner's go-ahead): render real objects (wax, paper,
-  foil, silk) on the Windows laptop with the RTX 3060 Ti through the `blender-mcp` connector. Not set up
+  foil, silk) on the Windows laptop (MSI GP65, RTX 2070 8 GB) through the `blender-mcp` connector. Not set up
   yet. First test: a wax seal still, then its crack-open clip, judged on a phone next to Orange Grove.
 
 - **2026-12-26 (Windows), `fix/flaky-tests`: three tests that failed only in the full run.**

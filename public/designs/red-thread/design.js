@@ -56,6 +56,8 @@ function buildWedding(){
 
 function fillPhoto(phEl, src, tag){
   if(!phEl) return;
+  // the initials that stand in for a photo aren't one
+  if(/^data:image\/svg/.test(txt(src,''))) src='';
   var img = phEl.querySelector('img.real');
   if(txt(src,'')){
     if(!img){ img=document.createElement('img'); img.className='real'; img.alt=''; phEl.insertBefore(img, phEl.firstChild); }
@@ -183,7 +185,7 @@ function buildContent(){
 
   setText('dayVenue', txt(d.venueName,''));
   setText('dayAddr',  txt(d.venueAddress,''));
-  var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join(', ');
+  var dress=[txt(d.dressCode,''),txt(d.dressCodeNote,'')].filter(Boolean).join('. ');
   setText('dayDress', dress);
   var vl=document.getElementById('venueLink');
   if(vl) vl.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((txt(d.venueName,'')+' '+txt(d.venueAddress,'')).trim());
@@ -277,7 +279,7 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
    ------------------------------------------------------------ */
 const railEl = document.getElementById('thread-rail');
 const mainEl = document.getElementById('main');
-const SECTION_IDS = ['beginning','us','the-day','schedule','gallery','rsvp'];
+const SECTION_IDS = ['beginning','us','the-day','schedule','gallery','rsvp','tf-know','luma-registry']; // the last two are the bridge's
 let railTween = null;
 
 /* Catmull-Rom through the anchor points, emitted as cubic beziers. A thread
@@ -339,14 +341,20 @@ function railAnchors(){
 
   var secs = SECTION_IDS
     .map(function(id){ return document.getElementById(id); })
-    .filter(function(el){ return el && el.offsetParent !== null; });
+    .filter(function(el){ return el && el.offsetParent !== null; })
+    .sort(function(a,b){ return a.offsetTop - b.offsetTop; });
 
   /* --- above the ring: the two threads arrive --- */
-  var headA = [[cx-spread, -70], [cx-spread*0.95, ringY*0.40], [cx-spread*0.52, ringY*0.76], [cx, ringY]];
-  var headB = [[cx+spread, -70], [cx+spread*0.95, ringY*0.40], [cx+spread*0.52, ringY*0.76], [cx, ringY]];
+  /* outside the names, whoever they belong to, and in to the ring only below them */
+  var names = document.querySelector('.hero-names'), below = names ? names.getBoundingClientRect().bottom - mainRect.top : ringY*0.76;
+  var side = narrow ? W/2 - 14 : Math.max(spread, names ? names.offsetWidth/2 : 0);
+  if(!narrow) side = Math.min(Math.max(320, spread), W/2 - 40);
+  var headA = [[cx-side, -70], [cx-side, ringY*0.40], [cx-side*0.93, Math.min(below - 24, ringY - 70)], [cx, ringY]];
+  var headB = [[cx+side, -70], [cx+side, ringY*0.40], [cx+side*0.93, Math.min(below - 24, ringY - 70)], [cx, ringY]];
 
   /* --- below the ring: they braid down the document --- */
-  var tailA = [[cx, ringY]], tailB = [[cx, ringY]];
+  /* straight out to the sides again, clear of the opening lines */
+  var out = Math.min(amp, W/2 - 14), tailA = [[cx, ringY], [cx + out, ringY + (narrow ? 104 : 130)]], tailB = [[cx, ringY], [cx - out, ringY + (narrow ? 104 : 130)]];
   secs.forEach(function(el, i){
     var top = el.offsetTop, h = el.offsetHeight;
     var a = Math.min(amp * VAR[i % VAR.length], W/2 - 12);
@@ -367,11 +375,14 @@ function railAnchors(){
     tailA.push([cx, top + h]);            /* the crossing */
     tailB.push([cx, top + h]);
   });
-  /* They leave together. */
-  tailA.push([cx-4, H+90]);
-  tailB.push([cx+4, H+90]);
+  /* They leave by the sides, and the picture of the knot at the foot of the page takes them in again. */
+  var last = tailA[tailA.length-1][1], away = secs.length % 2 ? -1 : 1;
+  tailA.push([cx + away*(W/2+40), last+130]);
+  tailB.push([cx - away*(W/2+40), last+130]);
 
-  return { W:W, H:H, narrow:narrow, ringX:cx, ringY:ringY, headA:headA, headB:headB, tailA:tailA, tailB:tailB };
+  /* sorted, because the bridge adds its sections at the top of the list */
+  return { W:W, H:H, narrow:narrow, ringX:cx, ringY:ringY, headA:headA, headB:headB, tailA:tailA, tailB:tailB,
+           cross:secs.map(function(el){ return el.offsetTop + el.offsetHeight; }) };
 }
 
 /* The stylesheet cancels the core's #main padding, so the hero owns the whole
@@ -405,10 +416,20 @@ function buildRail(){
 
   /* Nothing that the thread depends on has moved, so leave it alone. This is
      what stops the size observer feeding itself. */
-  var state = [g.W, g.H, Math.round(g.headA[3][1]), g.tailA.length].join('|');
+  var real = !!(window.Thread && Thread.ready());
+  var state = [g.W, g.H, Math.round(g.headA[3][1]), g.tailA.length, real].join('|');
   if(window.__railHistory) window.__railHistory.push(state);
   if(state === railState) return;
   railState = state;
+
+  /* The real cord (thread.js), once its pictures are here. Below is the plain line that stands in until then. */
+  var cloth = document.getElementById('thread-cords');
+  if(real && cloth){
+    railEl.style.display = 'none';
+    if(railTween){ railTween.scrollTrigger && railTween.scrollTrigger.kill(); railTween.kill(); railTween = null; }
+    Thread.rail(cloth, g);
+    return;
+  }
 
   /* The element box MUST equal the viewBox, in pixels, or SVG's default
      preserveAspectRatio letterboxes the drawing: the moment #main is even
@@ -519,6 +540,7 @@ if(window.ResizeObserver && mainEl){
   if(heroForRo) ro.observe(heroForRo);
 }
 window.addEventListener('load', scheduleRailRebuild);
+if(window.Thread) Thread.when(scheduleRailRebuild);
 if(document.fonts && document.fonts.ready){ document.fonts.ready.then(scheduleRailRebuild); }
 
 /* ------------------------------------------------------------
@@ -562,68 +584,107 @@ function observeReveals(){
 
 /* ------------------------------------------------------------
    ENTRY
-   The loader is a thread starting to draw. The entry is that same
-   gesture at full size, ending in the hero's own composition so the
-   overlay can dissolve without anything appearing to move.
+   A film: a red cord comes in and turns, a second one finds its way through
+   it, and they pull tight. Then the page, and the names are sewn on.
    ------------------------------------------------------------ */
 const introEl   = document.getElementById('intro');
-const loaderEl  = document.getElementById('loader');
 const introSkip = document.getElementById('introSkip');
-let entryTl = null;
+const introFilm = document.getElementById('introFilm');
 
-function finishEntry(){
-  if(entryTl){ try{ entryTl.kill(); }catch(e){} entryTl=null; }
-  if(loaderEl) loaderEl.style.display='none';
-  if(introEl){ introEl.style.opacity='0'; introEl.style.display='none'; }
+/* ---------- the couple's names, embroidered (../_shared/carve.js) ---------- */
+var sewn = [], sewnFor = '';
+function sewNames(show){
+  if(!window.Carve) return;
+  var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  fonts.catch(function(){}).then(function(){
+    var els = [].slice.call(document.querySelectorAll('.hero-name')), key = window.innerWidth + '|' + els.map(function(e){ return e.textContent; }).join('|');
+    if(!show && key === sewnFor) return;
+    sewnFor = key;
+    sewn.forEach(function(l){ l.remove(); });
+    fitHeroNames(els);
+    sewLater();
+    sewn = els.map(function(el){ return window.Carve(el, 'stitch'); }).filter(Boolean);
+    if(!show || reduced){ sewn.forEach(function(l){ l.whole(); }); return; }
+    var pin = document.createElement('img'); pin.src = 'assets/needle.webp'; pin.alt = ''; pin.className = 'needle sewing'; document.body.appendChild(pin);
+    var far = 0, follow = function(x, y){ if(x < far) return; far = x; pin.style.transform = 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate(-68deg)'; pin.style.opacity = 1; };
+    sewn.reduce(function(before, l){ return before.then(function(){ far = 0; return l.cut(1300, follow); }); }, Promise.resolve())
+      .then(function(){ pin.style.opacity = 0; setTimeout(function(){ pin.remove(); }, 500); });
+  });
+}
+/* the other big words are sewn as the guest reaches them */
+var laterSewn = [];
+var SILK = { leaf:[136,152,104], stem:[122,136,92], bloom:[178,22,34], bloom2:[202,48,54], rose:[214,116,112], gold:[190,140,52], dove:[250,236,214], wing:[232,200,160], wing2:[244,218,184], eye:[70,28,30], letter:[178,22,34] };
+/* the pictures on the cloth; the crown of leaves holds the couple's own initials, in whatever alphabet they write */
+function motifFor(el){
+  var kind = el.getAttribute('data-sew'), m = window.Motifs && window.Motifs.get(kind);
+  if(!m || kind !== 'crown') return m;
+  var face = getComputedStyle(document.querySelector('.hero-name') || document.body).fontFamily;
+  var letters = [].slice.call(document.querySelectorAll('.hero-name')).map(function(n){ return Array.from(n.textContent.trim())[0] || ''; });
+  var text = function(ch, x, y, size, tone){ return { tone:tone, run:-.64, box:[x-size*.62, y-size*.9, x+size*.62, y+size*.3], draw:function(c){ c.font = '500 '+size+'px '+face; c.textAlign = 'center'; c.fillText(ch, x, y); } }; };
+  var add = [];
+  if(letters[0]) add.push(text(letters[0].toLocaleUpperCase(), 68, 118, 66, 'letter'));
+  if(letters[1]) add.push(text(letters[1].toLocaleUpperCase(), 132, 118, 66, 'letter'));
+  if(letters[0] && letters[1]) add.push(text('&', 100, 112, 26, 'gold'));
+  return { w:m.w, h:m.h, shapes:m.shapes.concat(add) };
+}
+function sewLater(){
+  if(!window.Carve || !('IntersectionObserver' in window)) return;
+  laterSewn.forEach(function(l){ l.remove(); }); laterSewn = [];
+  if(sewLater.io) sewLater.io.disconnect();
+  sewLater.io = new IntersectionObserver(function(es){ es.forEach(function(e){
+    if(!e.isIntersecting) return;
+    sewLater.io.unobserve(e.target);
+    var pic = e.target.hasAttribute('data-sew');
+    var l = pic ? window.Carve.picture(e.target, 'stitch', motifFor(e.target), SILK) : window.Carve(e.target, 'stitch'); if(!l) return;
+    laterSewn.push(l); if(reduced || document.documentElement.classList.contains('quiet')) l.whole(); else l.cut(pic ? 2600 : 1000);
+  }); }, { rootMargin:'0px 0px -12% 0px', threshold:.4 });
+  document.querySelectorAll('#word-you, #word-me, #story-us, .rsvp-title, [data-sew]').forEach(function(el){ sewLater.io.observe(el); });
+}
+/* a long name gets smaller, it never breaks */
+function fitHeroNames(els){
+  els.forEach(function(el){ el.style.fontSize = ''; });
+  var room = els[0] && els[0].parentElement.clientWidth, size;
+  for(var i=0; room && i<24 && els.some(function(e){ return e.scrollWidth > room; }); i++){ size = parseFloat(getComputedStyle(els[0]).fontSize) * .95; els.forEach(function(e){ e.style.fontSize = size.toFixed(1)+'px'; }); }
+}
+window.addEventListener('resize', (function(){ var t; return function(){ clearTimeout(t); t = setTimeout(function(){ if(entryDone) sewNames(false); }, 240); }; })());
+
+let entryDone = false;
+function finishEntry(shown){
+  if(entryDone) return;
+  entryDone = true;
+  clearTimeout(entryFailsafe);
   document.body.style.overflow='';
+  document.body.classList.add('entered');
+  if(introEl){
+    introEl.classList.add('gone');
+    setTimeout(function(){ introEl.style.display='none'; if(introFilm) introFilm.removeAttribute('src'); }, shown === true ? 1000 : 0);
+  }
   /* Releasing the scroll lock restores the scrollbar and therefore changes the
      layout width, so the thread is re-anchored before the reader sees it. */
   scheduleRailRebuild();
+  sewNames(shown === true);
 }
 
 function startIntro(){
-  if(reduced || !window.gsap || !introEl){ finishEntry(); return; }
+  if(reduced || !introEl || !introFilm){ finishEntry(); return; }
   document.body.style.overflow='hidden';
-
-  var a=document.getElementById('ovA'), b=document.getElementById('ovB');
-  [a,b].forEach(function(p){
-    if(!p) return;
-    var len=p.getTotalLength();
-    p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
-  });
-  gsap.set('#ovRing', { opacity:0, scale:0.6, transformOrigin:'center' });
-  gsap.set(['.ov-eyeb','.ov-amp','.ov-names span[data-sync]'], { opacity:0, y:14 });
-
-  entryTl = gsap.timeline({ onComplete:finishEntry });
-  entryTl
-    /* the loader's own line finishes filling */
-    .to('#loaderFill', { height:120, duration:0.55, ease:'power2.inOut' })
-    .to(loaderEl, { opacity:0, duration:0.4, onComplete:function(){ if(loaderEl) loaderEl.style.display='none'; } })
-    /* the two threads come down */
-    .to([a,b], { strokeDashoffset:0, duration:1.5, ease:'power2.inOut' }, '-=0.15')
-    /* they meet, and the ring catches the light */
-    .to('#ovRing', { opacity:1, scale:1, duration:0.6, ease:'back.out(2)' }, '-=0.28')
-    .fromTo('#ovGlint', { rotation:-140, transformOrigin:'center' },
-                        { rotation:200, duration:1.1, ease:'power2.inOut' }, '<')
-    /* the names appear on the line the threads make */
-    .to('.ov-eyeb', { opacity:1, y:0, duration:0.5, ease:'power2.out' }, '-=0.7')
-    .to('.ov-names span[data-sync]', { opacity:1, y:0, duration:0.7, stagger:0.16, ease:'power3.out' }, '-=0.3')
-    .to('.ov-amp', { opacity:1, y:0, duration:0.5, ease:'power2.out' }, '-=0.5')
-    .to({}, { duration:0.9 })
-    .to(introEl, { opacity:0, duration:0.9, ease:'power2.inOut' });
+  introFilm.addEventListener('ended', function(){ finishEntry(true); });
+  introFilm.addEventListener('error', function(){ finishEntry(true); });
+  introFilm.addEventListener('playing', function(){ clearTimeout(entryFailsafe); entryFailsafe = setTimeout(function(){ finishEntry(true); }, 7000); }, { once:true });
+  introFilm.src = 'assets/knot-' + (window.innerWidth > window.innerHeight ? 'wide' : 'tall') + '.mp4';
+  var p = introFilm.play();
+  if(p && p.catch) p.catch(function(){ finishEntry(true); }); // a phone that won't play it goes straight in
 }
 
-/* Two failsafes. A guest must never be stranded on a blank overlay because a
-   font, a photo or a CDN was slow: the entry starts even if `load` never fires,
-   and it is abandoned outright after six seconds. */
+/* Two failsafes. A guest must never be stranded on a blank overlay because the
+   film was slow: it is abandoned when it hasn't begun after four seconds, and
+   seven seconds after it did. */
 var entryFailsafe = 0;
 var entryStarted = false;
 function beginOnce(){ if(entryStarted) return; entryStarted = true; startIntro(); }
 function armEntry(){
-  entryFailsafe = setTimeout(function(){ finishEntry(); }, 6000);
-  if(document.readyState === 'complete'){ beginOnce(); return; }
-  window.addEventListener('load', beginOnce);
-  setTimeout(beginOnce, 2600);
+  entryFailsafe = setTimeout(function(){ finishEntry(true); }, 4000);
+  beginOnce();
 }
 /* LUMA: both clocks start once guests can see the page, or the opening plays
    to a hidden page while the couple's details load, and the cut-off with it. */
@@ -636,7 +697,7 @@ if(document.documentElement.classList.contains('luma-loading')){
   entrySeen.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
 }else armEntry();
 if(introSkip) introSkip.addEventListener('click', function(){ entryStarted = true; clearTimeout(entryFailsafe); finishEntry(); });
-if(reduced) finishEntry();
+if(reduced) setTimeout(finishEntry, 0);
 
 /* ------------------------------------------------------------
    INDEX MENU
@@ -717,45 +778,32 @@ if(reduced) finishEntry();
 
   let sent = false;
 
+  /* a guest who is coming is sewn on too */
+  var guestSewn = null;
+  function sewGuest(name){
+    var el = document.getElementById('closeGuest'); if(!el) return;
+    if(guestSewn){ guestSewn.remove(); guestSewn = null; }
+    el.textContent = name || ''; el.style.fontSize = ''; el.hidden = !name;
+    if(!name || !window.Carve) return;
+    for(var i=0; i<24 && el.scrollWidth > el.clientWidth + 1; i++) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize)*.94).toFixed(1)+'px';
+    guestSewn = window.Carve(el, 'stitch');
+    if(guestSewn){ if(reduced) guestSewn.whole(); else setTimeout(function(){ if(guestSewn) guestSewn.cut(1800); }, 3100); }
+  }
+
   function drawFigure(yes){
-    var ids = yes ? ['clKnot'] : ['clOpenA','clOpenB'];
-    var paths = ids.map(function(id){ return document.getElementById(id); }).filter(Boolean);
-    if(!window.gsap || reduced){
-      paths.forEach(function(p){ p.style.strokeDasharray=''; p.style.strokeDashoffset=0; });
-      var c=document.querySelector('.cl-copy'); if(c) c.style.opacity=1;
-      return;
+    var film = document.getElementById('clFilm'), open = document.getElementById('clOpen'), copy = document.querySelector('.cl-copy');
+    if(copy) copy.style.opacity = 0;
+    /* A guest who has just replied is never left without the message, whatever the film does. */
+    setTimeout(function(){ if(copy) copy.style.opacity = 1; }, reduced ? 0 : yes ? 2700 : 500);
+    if(yes && film){
+      var wide = window.innerWidth > window.innerHeight;
+      film.src = 'assets/knot-' + (wide ? 'wide' : 'tall') + '.mp4';
+      film.addEventListener('loadedmetadata', function(){ if(reduced) film.currentTime = Math.max(0, film.duration - .05); }, { once:true });
+      if(!reduced){ var p = film.play(); if(p && p.catch) p.catch(function(){}); }
     }
-    paths.forEach(function(p){
-      var len = p.getTotalLength();
-      p.style.strokeDasharray = len;
-      p.style.strokeDashoffset = len;
+    if(!yes && open && window.Thread) Thread.when(function(){
+      Thread.figure(open, [[[30,-20],[52,70],[128,118],[160,130],[212,152],[286,196],[300,290]], [[290,-20],[268,70],[192,118],[160,130],[108,152],[34,196],[20,290]]], 320, 260, 9);
     });
-    var ring = document.getElementById('clRing');
-    var copy = document.querySelector('.cl-copy');
-
-    /* The end state, reachable without the animation. A guest who has just
-       replied must never be left looking at half a knot and no message, and
-       requestAnimationFrame is throttled in a background tab.
-
-       The timeline is KILLED first. Writing the final values while it is still
-       running achieves nothing: GSAP owns those properties and overwrites them
-       on its next tick, which is exactly what a throttled tab does slowly. */
-    var tl;
-    function settle(){
-      if(tl){ try{ tl.kill(); }catch(e){} tl = null; }
-      paths.forEach(function(p){ p.style.strokeDashoffset = 0; });
-      if(ring){ gsap.set(ring, { opacity:1, scale:1 }); }
-      if(copy) copy.style.opacity = 1;
-    }
-    var guard = setTimeout(settle, (yes ? 2200 : 1600) + 1800);
-
-    tl = gsap.timeline({ onComplete:function(){ clearTimeout(guard); settle(); } });
-    tl.to(paths, { strokeDashoffset:0, duration: yes ? 2.2 : 1.6, ease:'power2.inOut' });
-    if(yes && ring){
-      gsap.set(ring, { opacity:0, scale:0.5, transformOrigin:'center' });
-      tl.to(ring, { opacity:1, scale:1, duration:0.6, ease:'back.out(2)' }, '-=0.5');
-    }
-    tl.to(copy, { opacity:1, duration:0.8, ease:'power2.out' }, '-=0.35');
   }
 
   function show(yes, name){
@@ -767,6 +815,7 @@ if(reduced) finishEntry();
     setText('closeSub',  yes ? 'With love,' : 'Thinking of you on the day,');
     document.body.style.overflow = 'hidden';
     drawFigure(yes);
+    sewGuest(yes ? name : '');
     var dismiss = document.getElementById('closeDismiss');
     if(dismiss) dismiss.focus();
   }
@@ -921,12 +970,10 @@ if(typeof window.mpTogglePeek !== 'function'){
 window.resetEnvelopeIntro = function(){
   if(!introEl) return;
   clearTimeout(entryFailsafe);
-  entryFailsafe = setTimeout(function(){ finishEntry(); }, 6000);
+  entryFailsafe = setTimeout(function(){ finishEntry(true); }, 6000);
   document.body.style.overflow='hidden';
   window.scrollTo(0,0);
-  if(loaderEl){ loaderEl.style.display=''; loaderEl.style.opacity='1'; }
-  gsap && gsap.set('#loaderFill', { height:0 });
-  introEl.style.display=''; introEl.style.opacity='1';
+  entryDone = false; introEl.classList.remove('gone'); introEl.style.display='';
   try{ startIntro(); }catch(e){ finishEntry(); }
 };
 

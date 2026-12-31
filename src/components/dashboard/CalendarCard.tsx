@@ -104,7 +104,7 @@ export default function CalendarCard() {
 
       <div className="mt-4 grid grid-cols-7 gap-1 text-center" role="grid" aria-label={month.toLocaleDateString(locale, { month: "long", year: "numeric" })}>
         {weekdays(locale).map((d) => (
-          <span key={d} className="pb-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] text-ink-mute">{d}</span>
+          <span key={d} className="pb-1 text-[12px] font-medium tracking-[0.04em] text-ink-mute">{d}</span>
         ))}
         {cells.map((dayIso, i) => {
           if (!dayIso) return <span key={`x${i}`} aria-hidden="true" />;
@@ -158,8 +158,8 @@ export default function CalendarCard() {
         >
           <div className="flex items-baseline justify-between gap-2">
             <p className="font-display text-[1.02rem] text-ink">{selLabel}</p>
-            {selected === db.wedding.date && <span className="rounded-full bg-blush-soft px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-wide text-blush-deep">{tr("cal.theDay")}</span>}
-            {selected === deadlineIso && <span className="rounded-full bg-lav-soft px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-wide text-lav-deep">{tr("cal.deadline")}</span>}
+            {selected === db.wedding.date && <span className="rounded-full bg-blush-soft px-2.5 py-1 text-[12px] font-medium uppercase tracking-wide text-blush-deep">{tr("cal.theDay")}</span>}
+            {selected === deadlineIso && <span className="rounded-full bg-lav-soft px-2.5 py-1 text-[12px] font-medium uppercase tracking-wide text-lav-deep">{tr("cal.deadline")}</span>}
           </div>
 
           {!sel || !hasAnything(sel) ? (
@@ -179,7 +179,7 @@ export default function CalendarCard() {
                 <li className="flex items-center gap-3 rounded-xl bg-lav-soft/70 px-3.5 py-2.5">
                   <Inbox size={15} className="text-lav-deep" />
                   <span className="flex-1 text-[0.88rem] font-medium text-ink">{tr("cal.deadline")}</span>
-                  <span className="text-[0.68rem] font-medium text-lav-deep">{tr("cal.30")}</span>
+                  <span className="text-[12.5px] font-medium text-lav-deep">{tr("cal.30")}</span>
                 </li>
               )}
               {sel.tasks.map((t) => (
@@ -200,10 +200,10 @@ export default function CalendarCard() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-[0.86rem] font-medium ${t.done ? "text-ink-mute line-through decoration-sage-deep/50" : "text-ink"}`}>{t.title}</span>
-                      <span className="text-[0.66rem] font-medium text-ink-mute">{tr(`tl.${t.phase}`)} · {who(t)}</span>
+                      <span className="text-[12.5px] font-medium text-ink-mute">{tr(`tl.${t.phase}`)} · {who(t)}</span>
                     </span>
                     {selected === todayIso && !t.done && (
-                      <span className="flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.58rem] font-medium uppercase tracking-wide text-gold-deep"><Clock3 size={9} /> {tr("cal.todayTag")}</span>
+                      <span className="flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[12px] font-medium uppercase tracking-wide text-gold-deep"><Clock3 size={9} /> {tr("cal.todayTag")}</span>
                     )}
                   </button>
                 </li>
@@ -213,7 +213,7 @@ export default function CalendarCard() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.62rem] font-medium text-ink-mute">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-medium text-ink-mute">
         <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-gold-deep" /> {tr("cal.k.task")}</span>
         <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-sage-deep/70" /> {tr("cal.k.done")}</span>
         <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-lav-deep" /> {tr("cal.deadline")}</span>

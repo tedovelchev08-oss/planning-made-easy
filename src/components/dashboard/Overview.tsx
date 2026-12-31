@@ -102,7 +102,7 @@ export default function Overview() {
                       <span className={`pl-ring${x.done ? " is-done" : ""}`} aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className={`block text-[15.5px] ${x.done ? "text-[var(--pl-ink-2)] line-through decoration-[rgb(28_26_23/.3)]" : ""}`}>{x.title}</span>
-                        {x.due && <span className="block text-[12.5px] text-[var(--pl-ink-2)]">{x.done ? t("ov.taskDone") : t("ov.due", { date: fmtDate(`${x.due}T12:00:00`, { weekday: "long", day: "numeric", month: "short" }) })}</span>}
+                        {x.due && <span className="block text-[12.5px] text-[var(--pl-ink-2)]">{x.done ? t("ov.taskDone") : t("ov.due", { date: fmtDate(x.due, { weekday: "long", day: "numeric", month: "short" }) })}</span>}
                       </span>
                       <span className="pl-who">{who(x.assignee)}</span>
                     </button>

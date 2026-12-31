@@ -1,340 +1,102 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
     <meta name="twofold-text" content="fr de es it">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wedding Invitation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You&rsquo;re Invited</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#efe9dc">
 
-    <!-- Link previews (WhatsApp, iMessage...) read the raw HTML, so these are
-         generic on purpose: no stock photo, no couple's names in the markup. -->
-    <meta name="description" content="You're invited to celebrate with us. Open your invitation for the details and to RSVP.">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="You're Invited">
-    <meta property="og:description" content="You're invited to celebrate with us. Open your invitation for the details and to RSVP.">
-    <meta name="twitter:card" content="summary">
-    <meta name="robots" content="noindex">
-
-    <meta name="theme-color" content="#C8603C">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%23F7F2E8%27/%3E%3Cpath d=%27M16 6c3.6 0 6.5 2.9 6.5 6.5V26h-13V12.5C9.5 8.9 12.4 6 16 6z%27 fill=%27none%27 stroke=%27%232C6E9B%27 stroke-width=%272.4%27/%3E%3Ccircle cx=%2716%27 cy=%2713%27 r=%272.2%27 fill=%27%23C8603C%27/%3E%3C/svg%3E">
-
-    <!-- Fonts, icons and effects are served by Luma itself (licences beside
-         each file in ../_shared): no third-party requests from a guest's phone. -->
-    <link rel="stylesheet" href="../_shared/fonts/fonts.css">
-    <link rel="stylesheet" href="../_shared/vendor/fontawesome/css/all.min.css">
-    <script src="../_shared/vendor/confetti.browser.min.js"></script>
-    <script src="../_shared/vendor/lz-string.min.js"></script>
-
-    <!-- Precompiled Tailwind utilities — no CDN dependency. Shared by every design. -->
-    <link rel="stylesheet" href="../_shared/tailwind.css?v=10">
-
-    <!-- This design's own look. To build a new design, copy this file and
-         wedding-design.css and restyle freely - wedding-core.js is untouched. -->
-    <link rel="stylesheet" href="wedding-design.css?v=12">
-    <!-- Luma: the shared refinements for the base layout (copy, countdown, reply card) -->
-    <link rel="stylesheet" href="../_shared/luma-refine.css?v=2">
-
-    <!-- Builder chrome (drawer tabs, editor layout). Shared by every design. -->
-    <link rel="stylesheet" href="../_shared/wedding-ui.css?v=11">
-    <!-- The rebuilt layout: one limewashed wall, glazed plaques, painted tiles -->
-    <link rel="stylesheet" href="amalfi-wall.css?v=7">
-    <!-- Luma: hidden until the couple's details arrive, so the sample never shows -->
-    <style>
-        html.luma-loading { background: #f7f2ea; }
-        html.luma-loading body { visibility: hidden; }
-        .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #f7f2ea; color: #3a2c26; font-family: 'EB Garamond', Georgia, serif; }
-        .luma-notice h1 { font-family: 'Marcellus', Georgia, serif; font-size: 34px; font-weight: 400; color: #1f5f8b; margin: 0; }
-        .luma-notice p { font-size: 19px; max-width: 30rem; margin: 0; opacity: .85; }
-        .luma-notice a { margin-top: 8px; color: #1f5f8b; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
-        .luma-check:empty { display: none; }
-    </style>
+<!-- Fonts served by Luma (licences beside each file in ../_shared/fonts) -->
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<link rel="stylesheet" href="lemons.css?v=6">
+<style>
+  html.luma-loading { background: #efe9dc; }
+  html.luma-loading body { visibility: hidden; }
+  .luma-notice { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #efe9dc; color: #1d4a86; font-family: 'Cormorant Garamond', Georgia, serif; }
+  .luma-notice h1 { font-size: 38px; font-weight: 400; font-style: italic; margin: 0; }
+  .luma-notice p { font-size: 20px; max-width: 30rem; margin: 0; }
+  .luma-notice a { margin-top: 8px; color: #1d4a86; font-size: 19px; }
+  .luma-check:empty { display: none; }
+</style>
 </head>
-<body class="luma-refine min-h-screen relative plaster selection:bg-gold/25 selection:text-charcoal pb-12">
+<body>
+<!-- ============================================================
+     AMALFI · lunch under the lemon trees
+     The table, the plates, the bottle, the lemon and the tiles are renders
+     (Blender: art/blender/invitations/lemon_table.py). They carry no names or
+     dates: the page paints those on the plate and prints them on the label.
+============================================================ -->
+<svg class="defs" aria-hidden="true"><filter id="painted" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 .34"/><feComposite in="d" operator="in"/></filter><filter id="painted-large" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 .34"/><feComposite in="d" operator="in"/><feGaussianBlur stdDeviation="1.5"/></filter></svg>
+<div class="shade" aria-hidden="true"></div>
+<div class="top" id="top"><button type="button" id="plaque" aria-haspopup="true" aria-expanded="false" aria-controls="tiles"><i class="tile" id="plaqueTile" aria-hidden="true"></i><span id="plaqueSay"></span></button><nav id="tiles" aria-label="Sections" hidden></nav></div>
+<main id="main">
+  <section id="hero">
+    <div class="plate" id="plate"><img id="still" alt=""><video id="film" muted playsinline preload="auto" aria-hidden="true"></video>
+      <h1 id="names" class="names"><span class="nm" data-edit="partner1"></span><i>&amp;</i><span class="nm" data-edit="partner2"></span></h1></div>
+    <p class="when"><span data-fact="date"></span></p>
+    <button type="button" class="skip" id="introSkip">Skip</button>
+  </section>
 
-    <noscript>
-        <div style="position:fixed;inset:0;z-index:9999;background:#FAF8F5;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;font-family:Georgia,serif;">
-            <div style="max-width:26rem;">
-                <p style="font-size:1.25rem;color:#1A1918;margin-bottom:0.75rem;">This invitation needs JavaScript to open.</p>
-                <p style="font-size:0.95rem;color:#8C857B;">If you're viewing this inside a file preview (like a Files app "Quick Look" or a messaging app's built-in viewer), please open it directly in a full browser — Safari, Chrome, or similar — instead.</p>
-            </div>
-        </div>
-    </noscript>
+  <section id="the-day" data-name="The day">
+    <div class="bottle" id="bottle"><img src="assets/bottle.webp" alt="" loading="lazy">
+      <div class="label" id="label">
+        <p class="wk" data-fact="week"></p><p class="dy" data-fact="day"></p><p class="mo"><span data-fact="month"></span> <span data-fact="year"></span></p>
+        <i class="rule" aria-hidden="true"></i>
+        <h2 id="dayVenue" data-edit="venueName"></h2><p id="dayAddr" data-edit="venueAddress"></p>
+        <p class="tm" data-fact="time"></p>
+      </div></div>
+    <div class="beside"><p class="dress" id="dress"><span>Dress</span> <b data-fact="dress"></b></p><p class="links"><a id="venueLink" href="#" target="_blank" rel="noopener">Directions</a><a id="ics-link" href="#">Add to calendar</a></p></div>
+  </section>
 
-    <!-- Creator / Customizer Top Control Bar -->
-    <!-- Glass Header Nav -->
-    <header class="fixed top-0 inset-x-0 z-40 bg-cream/90 backdrop-blur-md border-b border-gold/15 transition-all duration-300">
-        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
-            <a href="#" class="shrink-0 font-serif text-xl tracking-widest text-charcoal font-light flex items-center gap-2">
-                <span id="nav-initial-1" data-field="initial1">E</span> <span class="font-script text-2xl text-gold">&</span> <span id="nav-initial-2" data-field="initial2">D</span>
-            </a>
+  <section id="story" data-name="Our story">
+    <figure class="mural rise" id="mural"><img id="couple" alt=""></figure>
+    <div class="told" id="told"><p id="storyP1" data-edit="story1"></p><p id="storyP2" data-edit="story2"></p></div>
+  </section>
 
-            <!-- Navigation Links -->
-            <nav class="main-nav-scroll hidden md:flex items-center gap-8 font-sans text-xs uppercase tracking-[0.2em] text-warmgray font-medium flex-1 min-w-0 justify-center">
-                <a href="#details" class="shrink-0 hover:text-gold transition">When and where</a>
-                <a href="#our-story" class="shrink-0 hover:text-gold transition">Our story</a>
-                <a href="#schedule" class="shrink-0 hover:text-gold transition">The day</a>
-                <a href="#rsvp" class="shrink-0 hover:text-gold transition">Reply</a>
-            </nav>
+  <section id="schedule" data-name="The menu">
+    <div class="menu rise"><img class="weight" src="assets/fruit.webp" alt="" loading="lazy"><h2>What’s on the menu</h2><ol id="tlItems"></ol></div>
+  </section>
 
-            <div class="shrink-0 flex items-center gap-2">
-                <a href="#rsvp" class="nowrap nav-reply">
-                    Reply
-                </a>
-            </div>
-        </div>
-    </header>
+  <section id="gallery" data-name="Photographs">
+    <h2>On the wall</h2>
+    <div id="wall"></div>
+  </section>
 
-    <!-- SHUTTERS
-         Two louvred shutters swing open onto the view, and what is behind
-         them is the couple's ceramic tile - the hand-painted plaque that goes
-         beside a door along that coast, with their initials and their date
-         glazed onto it.
+  <section id="rsvp" data-name="Your reply">
+    <h2>Turn a tile for each of you</h2>
+    <p class="by" data-fact="by"></p>
+    <form id="rsvp-form" name="rsvp" method="POST" class="undecided" novalidate>
+      <input type="hidden" name="form-name" value="rsvp">
+      <p class="away" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="field who"><label for="rsvpName">Your name</label><input type="text" id="rsvpName" name="guest_names" autocomplete="name" required></div>
+      <div class="field" id="rowAtt"><div class="away" aria-hidden="true">
+        <label><input type="radio" name="attending" value="yes" checked tabindex="-1">Gladly</label><label><input type="radio" name="attending" value="no" tabindex="-1">Sadly not</label>
+        <select id="rsvp-guest-count" name="guest_count" tabindex="-1"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        <input type="text" id="rsvp-plusone-name" name="plusone_name" tabindex="-1" autocomplete="off">
+      </div></div>
+      <div class="setting" id="setting" role="group" aria-label="How many of you"></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div id="others"></div>
+      <button type="button" class="cant" id="cant" aria-pressed="false"></button>
+      <div class="field note"><label for="rsvpMessage">A note, if you like</label><textarea id="rsvpMessage" name="notes" rows="2" placeholder="Optional"></textarea></div>
+      <p class="err" id="rsvp-error" role="alert"></p>
+      <button type="submit" class="send" id="rsvpSubmit"><span id="sendSay"></span></button>
+    </form>
+    <div class="gone" id="gone" role="status" hidden><p id="goneSay"></p></div>
+  </section>
 
-         The element ids (#envelope-overlay, #envelope-box-el,
-         #envelope-hint-text, #wax-seal-initials) are the contract
-         wedding-core.js binds to - keep them. -->
-    <div id="envelope-overlay" data-reveal-ms="1300" data-fade-ms="800"
-         class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 transition-all duration-1000">
+  <section id="closing">
+    <div class="plate" id="endPlate"><img id="end" alt="" loading="lazy"><p class="names" id="endNames"><span data-fact="one"></span><i>&amp;</i><span data-fact="two"></span></p></div>
+    <p class="last" id="hashtag" data-edit="hashtag"></p>
+    <footer><p data-tf-place></p></footer>
+  </section>
+</main>
 
-        <div class="shutter-view" aria-hidden="true"></div>
-
-        <div class="shutter-scene envelope-3d-scene cursor-pointer" role="button" tabindex="0"
-             aria-label="Open your invitation" onclick="openEnvelope()" onkeydown="handleEnvelopeKeydown(event)">
-            <div id="envelope-box-el" class="shutters">
-
-                <!-- What is behind shutters on that coast is the sea. The
-                     first pass put a wall there with a small tile on it, so
-                     opening them revealed a beige box. -->
-                <div class="opening" aria-hidden="true">
-                    <div class="opening-sea"></div>
-                    <div class="opening-glare"></div>
-                </div>
-
-                <!-- The tile is now a detail, propped on the sill, not the
-                     payoff. It moved out of the opening entirely. -->
-                <div id="wax-seal-el" class="tile">
-                    <svg class="tile-art" viewBox="0 0 200 200" aria-hidden="true">
-                        <rect x="4" y="4" width="192" height="192" rx="3" class="tile-ground"/>
-                        <rect x="15" y="15" width="170" height="170" class="tile-frame"/>
-                        <rect x="22" y="22" width="156" height="156" class="tile-frame-inner"/>
-                        <!-- quatrefoil corners, the standard maiolica corner motif -->
-                        <g class="tile-motif">
-                            <path d="M15 15 q14 0 14 14 q0-14 14-14 q-14 0-14-14 q0 14-14 14z"/>
-                            <path d="M185 15 q-14 0-14 14 q0-14-14-14 q14 0 14-14 q0 14 14 14z"/>
-                            <path d="M15 185 q14 0 14-14 q0 14 14 14 q-14 0-14 14 q0-14-14-14z"/>
-                            <path d="M185 185 q-14 0-14-14 q0 14-14 14 q14 0 14 14 q0-14 14-14z"/>
-                        </g>
-                        <circle cx="100" cy="176" r="2.6" class="tile-dot"/>
-                    </svg>
-                    <div class="tile-text">
-                        <span id="wax-seal-initials" data-field="initials" class="tile-initials">E&amp;D</span>
-                        <span data-field="dateFormatted" class="tile-date">April 17, 2027</span>
-                    </div>
-                </div>
-
-                <!-- Fourteen louvres, not seven. Real shutters carry thin
-                     slats packed close; seven fat ones read as plastic blinds. -->
-                <div class="shutter shutter-left" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
-                <div class="shutter shutter-right" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="shutter-caption">
-            <h2 id="envelope-names" data-field="coupleNames" class="shutter-names">Emma &amp; Daniel</h2>
-            <p id="envelope-subtext" data-field="dateAndPlace" class="shutter-meta">April 17, 2027 • Sonoma Valley</p>
-        </div>
-
-        <p id="envelope-hint-text" data-hint="Tap or press Enter to open"
-           data-hint-opening="Opening…"
-           class="shutter-hint animate-pulse">Tap or press Enter to open</p>
-    </div>
-
-    <!-- Floating Background Music Toggle -->
-    <audio id="bg-music-audio" loop preload="none"></audio>
-    <button id="music-toggle-btn" onclick="toggleMusic()" class="music-toggle-btn" style="display:none;" aria-label="Toggle background music">
-        <i class="fas fa-music" id="music-toggle-icon"></i>
-    </button>
-    <p id="music-error-toast" class="music-error-toast hidden">Music couldn't load — check your internet connection.</p>
-
-    <!-- Gallery Lightbox -->
-    <div id="gallery-lightbox" class="gallery-lightbox" onclick="closeGalleryLightbox()">
-        <button type="button" class="gallery-lightbox-close" onclick="closeGalleryLightbox()" aria-label="Close">
-            <i class="fas fa-times"></i>
-        </button>
-        <img id="gallery-lightbox-img" src="" alt="">
-    </div>
-
-    <!-- Main Invitation Page Content -->
-    <!-- ============================================================
-         AMALFI, one tiled wall. Everything sits on a limewashed wall
-         (photographed): the coast through an arch cut into it, the names
-         painted on a glazed plaque framed in hand-painted majolica, and
-         tiles where a section begins. The element ids below are the ones
-         wedding-core.js and the bridge fill, so the engine still does the
-         work; the layout is this design's.
-         ============================================================ -->
-    <main class="am">
-
-        <!-- THE ARCH AND THE PLAQUE -->
-        <section id="hero" class="am-hero">
-            <div class="coast-arch am-arch reveal" role="img" aria-label="The Amalfi coast"></div>
-            <div class="am-plaque reveal reveal-d1">
-                <div class="am-glaze">
-                    <p class="am-eyebrow">Together with their families</p>
-                    <h1 class="am-names">
-                        <span id="hero-partner1" data-field="partner1"></span>
-                        <span class="am-amp">&amp;</span>
-                        <span id="hero-partner2" data-field="partner2"></span>
-                    </h1>
-                    <p class="am-invite">ask you to join them as they marry, by the sea</p>
-                </div>
-            </div>
-            <span hidden><span id="cd-days"></span><span id="cd-hours"></span><span id="cd-minutes"></span><span id="cd-seconds"></span></span>
-        </section>
-
-        <!-- WHEN, WHERE, DRESS: each under its own tile -->
-        <section id="details" class="am-sec">
-            <dl class="am-facts reveal">
-                <div><span class="am-tile t-a" aria-hidden="true"></span><dt>When</dt><dd id="banner-date" data-field="dateFormatted"></dd><dd id="banner-time" data-field="time" class="am-quiet"></dd></div>
-                <div><span class="am-tile t-b" aria-hidden="true"></span><dt>Where</dt><dd id="banner-venue" data-field="venueName"></dd><dd id="banner-address" data-field="venueAddress" class="am-quiet"></dd></div>
-                <div><span class="am-tile t-c" aria-hidden="true"></span><dt>Dress</dt><dd id="banner-dresscode" data-field="dressCode"></dd><dd id="banner-dresscode-note" data-field="dressCodeNote" class="am-quiet"></dd></div>
-            </dl>
-            <p class="am-links reveal">
-                <a id="gcal-link" target="_blank" rel="noopener">Google Calendar</a>
-                <a id="ics-link" href="#">Apple Calendar</a>
-            </p>
-        </section>
-
-        <!-- HOW IT BEGAN -->
-        <section id="our-story" class="am-sec">
-            <div class="grid am-story">
-                <figure class="am-print reveal">
-                    <img id="story-hero-img" data-field="heroPhoto" alt="The two of you"
-                         onload="this.closest('figure').hidden = false;"
-                         onerror="if (this.getAttribute('src')) this.closest('figure').hidden = true;">
-                </figure>
-                <div class="am-words reveal reveal-d1">
-                    <h2 class="am-h">How it began</h2>
-                    <p id="story-text-1" data-field="story1"></p>
-                    <p id="story-text-2" data-field="story2"></p>
-                </div>
-            </div>
-        </section>
-
-        <!-- THE DAY, on a glazed panel framed in tiles -->
-        <section id="schedule" class="am-sec">
-            <div class="am-panel reveal">
-                <div class="am-glaze">
-                    <h2 class="am-h">The order of the day</h2>
-                    <div id="schedule-timeline" class="am-moments"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PHOTOGRAPHS -->
-        <section id="gallery-section" class="am-sec" style="display:none;">
-            <h2 class="am-h reveal">A few of ours</h2>
-            <div class="gallery-carousel-outer am-prints reveal">
-                <button type="button" class="gallery-nav-btn gallery-nav-prev" hidden aria-hidden="true" tabindex="-1"></button>
-                <div class="gallery-carousel-wrap">
-                    <div id="gallery-carousel-track" class="gallery-carousel-track"></div>
-                </div>
-                <button type="button" class="gallery-nav-btn gallery-nav-next" hidden aria-hidden="true" tabindex="-1"></button>
-            </div>
-        </section>
-
-        <section id="faq-section" class="am-sec" style="display:none;">
-            <h2 class="am-h reveal">Before you ask</h2>
-            <div id="faq-list" class="am-asks reveal"></div>
-        </section>
-
-        <!-- THE REPLY, on a glazed card -->
-        <section id="rsvp" class="am-sec">
-            <div class="am-panel am-reply reveal">
-                <div class="am-glaze">
-                    <h2 class="am-h">Will you join us?</h2>
-                    <p id="rsvp-deadline-text" data-field="rsvpDeadlineText" class="am-quiet am-by"></p>
-
-                    <form id="rsvp-form" name="rsvp" method="POST" onsubmit="submitRSVP(event)" class="am-form">
-                        <input type="hidden" name="form-name" value="rsvp">
-                        <div class="am-field">
-                            <label for="rsvp-name">Your name, or both of yours</label>
-                            <input id="rsvp-name" type="text" name="guest_names" required placeholder="As it is on your invitation" autocomplete="name">
-                        </div>
-                        <div class="am-field">
-                            <span class="am-label" id="rsvp-attend-label">Will you be there?</span>
-                            <div class="am-choice" role="radiogroup" aria-labelledby="rsvp-attend-label">
-                                <label><input type="radio" name="attending" value="yes" checked onchange="handleRsvpAttendingChange()"><span>With pleasure</span></label>
-                                <label><input type="radio" name="attending" value="no" onchange="handleRsvpAttendingChange()"><span>Sadly, no</span></label>
-                            </div>
-                        </div>
-                        <div id="rsvp-attending-extra-fields">
-                            <div class="am-field">
-                                <label for="rsvp-guest-count">How many of you</label>
-                                <select name="guest_count" id="rsvp-guest-count" onchange="handleRsvpGuestCountChange()">
-                                    <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-                                    <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-                                </select>
-                            </div>
-                            <div class="am-field" id="rsvp-plusone-wrap" style="display:none;">
-                                <label for="rsvp-plusone-name" id="rsvpPlusOneLabel">Name of your guest</label>
-                                <input type="text" name="plusone_name" id="rsvp-plusone-name" placeholder="Their full name">
-                            </div>
-                            <div class="am-field">
-                                <label for="rsvp-notes">Anything we should know?</label>
-                                <textarea id="rsvp-notes" name="notes" rows="2" placeholder="Allergies, dietary needs, or a note for us"></textarea>
-                            </div>
-                        </div>
-                        <button type="submit" class="am-send">Send our reply</button>
-                        <p id="rsvp-error" class="hidden am-error" role="alert">That didn't send. Please try again.</p>
-                    </form>
-
-                    <div id="rsvp-success" class="hidden am-done">
-                        <span id="rsvp-success-icon-wrap" hidden><i id="rsvp-success-icon" class="fas fa-check"></i></span>
-                        <h3 id="rsvp-success-heading" class="am-h">Thank you.</h3>
-                        <p id="rsvp-success-message"></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- THE CLOSE: a row of tiles along the foot of the wall -->
-    <footer class="am-close">
-        <div class="am-tilerow" aria-hidden="true"></div>
-        <p data-field="coupleNames" class="am-close-names couple-names-inline"></p>
-        <p id="footer-subtext" data-field="dateAndPlace" class="am-close-meta"></p>
-        <p id="footer-hashtag" data-field="hashtag" class="am-close-meta"></p>
-    </footer>
-
-    <!-- Filled from Luma by luma-bridge.js (window.lumaBoot) before the first
-         render; these are only the shapes wedding-core.js expects. -->
-    <script id="invitation-data-script">
-        let invitationData = {
-            partner1: "", partner2: "", hashtag: "", date: "", time: "",
-            venueName: "", venueAddress: "", dressCode: "", dressCodeNote: "", rsvpDeadline: "",
-            rsvpPlusOneLabel: "Plus-One Name",
-            rsvpPlusOneLabelPlural: "Plus-One Names",
-            music: { enabled: false, track: "clairdelune" },
-            gallery: [], faq: [], schedule: [],
-            heroPhoto: "", story1: "", story2: "",
-            isGuestView: true
-        };
-    </script>
-
-    <!-- Luma first: the core awaits window.lumaBoot -->
-    <script src="../_shared/luma-bridge.js?v=29"></script>
-
-    <!-- Shared behaviour for every design: builder, save and share, envelope,
-         countdown, calendar, gallery, FAQ, RSVP, export. Fix something here
-         and all designs inherit it. Loaded after the data block above because
-         it reads invitationData. -->
-    <script src="../_shared/wedding-core.js?v=12"></script>
+<!-- Luma first: the rest waits for window.lumaBoot -->
+<script src="../_shared/luma-bridge.js?v=38"></script>
+<script src="../_shared/kit.js?v=3"></script>
+<script src="luma-lemons.js?v=4"></script>
 </body>
 </html>

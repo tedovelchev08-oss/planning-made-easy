@@ -12,7 +12,7 @@
  * Handles quoted fields containing commas, and the doubled-quote escape
  * ("" inside a quoted field means one literal ").
  */
-export function parseCsvLine(line: string): string[] {
+export function parseCsvLine(line: string, sep = ","): string[] {
   const out: string[] = [];
   let cur = "";
   let inQ = false;
@@ -23,7 +23,7 @@ export function parseCsvLine(line: string): string[] {
         cur += '"';
         i++;
       } else inQ = !inQ;
-    } else if (c === "," && !inQ) {
+    } else if (c === sep && !inQ) {
       out.push(cur);
       cur = "";
     } else cur += c;
@@ -31,6 +31,12 @@ export function parseCsvLine(line: string): string[] {
   out.push(cur);
   return out.map((s) => s.trim());
 }
+
+/** What separates the fields: Excel in much of Europe saves "CSV" with semicolons. */
+export const csvSeparator = (header: string): string => {
+  const bare = header.replace(/"[^"]*"/g, "");
+  return [";", "\t"].find((s) => bare.split(s).length > bare.split(",").length) ?? ",";
+};
 
 /** Serialise one row, quoting every field so commas and quotes survive. */
 export const toCsvRow = (values: (string | number | null | undefined)[]): string =>

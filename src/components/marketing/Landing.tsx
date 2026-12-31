@@ -2,122 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { StudioDesign } from "../../../api/_lib/studioDesigns";
 import { GALLERY, OPENS_ON_TAP, SAMPLE_NAMES, prepareSample } from "../../lib/sampleInvitation";
+import { useMediaQuery } from "../../lib/hooks";
 import { spoken, useT } from "../../lib/i18n";
 import "./landing.css";
 
 /* =====================================================================
    The landing page. The words on the silk and the rings, then the
-   invitations (one live, with your names), then the plan with both of you
-   working in it, then what your guests see, then the price.
+   invitations one world at a time (live, with your names), then the plan on
+   both your screens, then the price.
    ===================================================================== */
 
 const reduceMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-/* ------------------------------ the duet ------------------------------ */
-
-/**
- * The planner with both partners in it. Each takes a turn, a change lands,
- * and a quiet note says who did what. A loop, slowly; still for anyone
- * who has asked for less motion.
- */
-export function Duet({ active = true }: { active?: boolean }) {
-  const { t, locale } = useT();
-  const euros = (n: number) => new Intl.NumberFormat(spoken(locale), { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
-  const root = useRef<HTMLDivElement>(null);
-  const curA = useRef<HTMLDivElement>(null);
-  const curB = useRef<HTMLDivElement>(null);
-  const sofiaStatus = useRef<HTMLSpanElement>(null);
-  const flowers = useRef<HTMLSpanElement>(null);
-  const [sofiaComing, setSofiaComing] = useState(false);
-  const [flowerSpend, setFlowerSpend] = useState(1800);
-  const [note, setNote] = useState<{ who: "a" | "b"; text: string } | null>(null);
-  const [flash, setFlash] = useState(0);
-  const [clickA, setClickA] = useState(0);
-  const [clickB, setClickB] = useState(0);
-
-  useEffect(() => {
-    if (!active || reduceMotion()) return;
-    const timers: number[] = [];
-    const at = (el: HTMLElement | null, cur: HTMLDivElement | null, dx = 12) => {
-      if (!el || !cur || !root.current) return;
-      const r = el.getBoundingClientRect(), p = root.current.getBoundingClientRect();
-      cur.style.transform = `translate(${r.left - p.left + dx}px, ${r.top - p.top + r.height / 2}px)`;
-    };
-    const park = () => {
-      const p = root.current?.getBoundingClientRect();
-      if (!p || !curA.current || !curB.current) return;
-      curA.current.style.transform = `translate(${p.width * 0.18}px, ${p.height * 0.86}px)`;
-      curB.current.style.transform = `translate(${p.width * 0.78}px, ${p.height * 0.12}px)`;
-    };
-    const say = (who: "a" | "b", text: string) => {
-      setNote({ who, text });
-      timers.push(window.setTimeout(() => setNote(null), 2600));
-    };
-    const steps: [number, () => void][] = [
-      [600, () => at(sofiaStatus.current, curB.current)],
-      [1500, () => { setClickB((n) => n + 1); setSofiaComing(true); setFlash((n) => n + 1); say("b", t("ld.duet.noteB")); }],
-      [1600, () => at(flowers.current, curA.current, 30)],
-      [1500, () => { setClickA((n) => n + 1); setFlowerSpend(2100); say("a", t("ld.duet.noteA", { amount: euros(2100) })); }],
-      [2400, park],
-      [2600, () => { setSofiaComing(false); setFlowerSpend(1800); }],
-    ];
-    const run = () => {
-      let t = 0;
-      for (const [wait, fn] of steps) { t += wait; timers.push(window.setTimeout(fn, t)); }
-      timers.push(window.setTimeout(run, t + 600));
-    };
-    park();
-    timers.push(window.setTimeout(run, 900));
-    return () => timers.forEach(clearTimeout);
-    // restarts when the language arrives, so the notes speak it too
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, t]);
-
-  const still = !active || reduceMotion();
-
-  return (
-    <div ref={root} className="tf-planner" aria-label={t("ld.duet.label")}>
-      <div className="tf-p-top">
-        <div>
-          <p className="tf-p-who">Ana &amp; Boris</p>
-          <p className="tf-p-when">{t("ld.duet.when")}</p>
-        </div>
-        <p className="tf-p-here"><span className="tf-av a" aria-hidden="true">A</span><span className="tf-av b" aria-hidden="true">B</span><span>{t("ld.duet.here")}</span></p>
-      </div>
-      <p className="tf-p-tabs" aria-hidden="true"><b>{t("ld.duet.guests")}</b><span>{t("ld.duet.budget")}</span><span>{t("ld.duet.seating")}</span></p>
-      <ul className="tf-rows">
-        <li><span><span className="tf-g-name">Amara &amp; Kwame Okafor</span><span className="tf-g-sub">{t("ld.duet.risotto")}</span></span><span className="tf-st yes">{t("ld.duet.coming")}</span></li>
-        <li><span><span className="tf-g-name">Liam Bennett</span><span className="tf-g-sub">{t("ld.duet.bestMan")}</span></span><span className="tf-st yes">{t("ld.duet.coming")}</span></li>
-        <li key={flash} className={flash ? "tf-flash" : ""}>
-          <span><span className="tf-g-name">Sofia &amp; Erik Lindqvist</span><span className="tf-g-sub">{t("ld.duet.bass")}</span></span>
-          <span ref={sofiaStatus} className={`tf-st ${sofiaComing ? "yes" : "wait"}`}>{sofiaComing ? t("ld.duet.coming") : t("ld.duet.notYet")}</span>
-        </li>
-        <li><span><span className="tf-g-name">Marcus Silva</span><span className="tf-g-sub">{t("ld.duet.vegan")}</span></span><span className="tf-st wait">{t("ld.duet.notYet")}</span></li>
-      </ul>
-      <div className="tf-p-budget">
-        <span className="tf-lbl">{t("ld.duet.flowers")}</span>
-        <span ref={flowers} className="tf-val">{euros(flowerSpend)} <small>{t("ld.duet.of", { total: euros(2500) })}</small></span>
-        <span className="tf-bar" aria-hidden="true"><i style={{ width: `${(flowerSpend / 2500) * 100}%` }} /></span>
-      </div>
-      <p className={`tf-feed ${note ? "on" : ""}`} aria-live="polite">
-        {note && <><span className={`tf-av ${note.who}`} aria-hidden="true">{note.who === "a" ? "A" : "B"}</span><span>{note.text}</span><small>{t("ld.duet.now")}</small></>}
-      </p>
-      {!still && (
-        <>
-          <div ref={curA} className={`tf-cur a ${clickA ? (clickA % 2 ? "c1" : "c2") : ""}`} aria-hidden="true">
-            <svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l15 11-7 1.3L5.4 21z" fill="#9a7a3f" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
-            <span>Ana</span>
-          </div>
-          <div ref={curB} className={`tf-cur b ${clickB ? (clickB % 2 ? "c1" : "c2") : ""}`} aria-hidden="true">
-            <svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l15 11-7 1.3L5.4 21z" fill="#5f6a75" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
-            <span>Boris</span>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
 
 /* ------------------------------ the opening ------------------------------ */
 
@@ -163,30 +59,7 @@ export function Hero() {
   );
 }
 
-/** both of you in the same plan, live: the planner as it is, working */
-export function Together() {
-  const { t } = useT();
-  const box = useRef<HTMLElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = box.current;
-    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <section ref={box} className="tf-together" aria-labelledby="tf-together-h">
-      <div className="tf-together-text">
-        <h2 id="tf-together-h">{t("ld.duo.a")} <em>{t("ld.duo.b")}</em></h2>
-        <p>{t("ld.duo.body")}</p>
-      </div>
-      <Duet active={seen} />
-    </section>
-  );
-}
-
-/* ------------------------------ the invitations ------------------------------ */
+/* ------------------------------ the worlds ------------------------------ */
 
 /** calls back once a design's page has its details in and has painted (it hides itself while loading) */
 function whenDrawn(frame: HTMLIFrameElement, done: () => void) {
@@ -200,25 +73,24 @@ function whenDrawn(frame: HTMLIFrameElement, done: () => void) {
   look();
 }
 
-/** the width, in CSS pixels, a design is laid out at inside the phone (its picture was taken at it too) */
-const PHONE_W = 390;
-
-/** shown at once, best-looking first: the designs made from real things (a book, photographs,
-    a chart on a table, a card table, a cinema). "See all" adds the plainer ones. Reviewed at a
-    phone's size, top to bottom, on 2026-12-26, after the owner found the first seven too basic. */
-const FIRST = ["orange-grove", "in-bloom", "palm-springs", "celestial", "all-in", "cinema", "palm-shadow", "map", "riviera", "tide"];
+/** the order they are shown in: the big, colourful ones first; the rest follow */
+const FIRST = ["aegean", "wildflower", "paradise", "passage", "palm-springs", "rosewater", "amalfi", "starlight", "jackpot", "tide", "celestial", "riviera"];
+const place = (d: StudioDesign) => { const i = FIRST.indexOf(d.id); return i < 0 ? FIRST.length : i; };
+const WORLDS = [...GALLERY].sort((a, b) => place(a) - place(b));
+const shortName = (name: string) => name.replace(/^The /, "");
 
 /**
- * The gallery (A2, owner's choice): one design live in a phone, with the
- * visitor's own names once they type them, over a backdrop that takes that
- * design's colours. Nothing loads until the section is near the screen.
+ * The invitations, one at a time over the whole screen (owner's choice): the
+ * arrows, a swipe or the little pictures change the world, never the scroll.
+ * Its picture shows at once; the live page, with the visitor's names, fades in
+ * over it. Nothing loads until the section is near the screen.
  */
 export function DesignGallery() {
   const { t, locale } = useT();
   const box = useRef<HTMLElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
-  const [all, setAll] = useState(false);
-  const [cur, setCur] = useState(FIRST[0]);
+  const [cur, setCur] = useState(WORLDS[0].id);
   const [names, setNames] = useState({ a: "", b: "" });
   // up to two live pages: the one on show stays until the next has drawn itself
   const [frames, setFrames] = useState<{ id: string; src: string }[]>([]);
@@ -226,23 +98,11 @@ export function DesignGallery() {
   const typed = useRef(false);
   const shownSrc = useRef<string | null>(null);
   shownSrc.current = shown?.src ?? null;
-  const [back, setBack] = useState<{ ids: [string, string]; on: 0 | 1 }>({ ids: [FIRST[0], FIRST[0]], on: 0 });
-  // the live page is 390px wide, scaled to the screen it sits in
-  const screen = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = screen.current;
-    if (!el) return;
-    const fit = () => { if (el.clientWidth) el.style.setProperty("--s", String(el.clientWidth / PHONE_W)); };
-    fit();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
-  const first = FIRST.map((id) => GALLERY.find((d) => d.id === id)).filter((d): d is StudioDesign => !!d);
-  const list = all ? [...first, ...GALLERY.filter((d) => !FIRST.includes(d.id))] : first;
-  const design = GALLERY.find((d) => d.id === cur) ?? first[0];
+  const at = WORLDS.findIndex((d) => d.id === cur);
+  const design = WORLDS[at];
+  const next = WORLDS[(at + 1) % WORLDS.length], before = WORLDS[(at + WORLDS.length - 1) % WORLDS.length];
 
   useEffect(() => {
     const el = box.current;
@@ -252,118 +112,113 @@ export function DesignGallery() {
     return () => io.disconnect();
   }, []);
 
-  // the design's page reads the sample from this device; typed names wait for a pause
+  // the design's page reads the sample from this device; it waits until a visitor
+  // has stopped flicking past, or stopped typing, before it is fetched
   useEffect(() => {
-    if (!near || !design) return;
-    const go = () => {
+    if (!near) return;
+    const w = window.setTimeout(() => {
       const f = { id: design.id, src: `${prepareSample(design, names.a, names.b, spoken(locale))}${OPENS_ON_TAP.has(design.id) ? "" : "&quiet=1"}&k=${Date.now()}` };
       setFrames((fs) => [...fs.filter((x) => x.src === shownSrc.current), f]);
-    };
-    // a new design loads at once; typed names wait for a pause
-    if (!typed.current) { go(); return; }
+    }, typed.current ? 600 : 350);
     typed.current = false;
-    const w = window.setTimeout(go, 600);
     return () => clearTimeout(w);
+    // t, not locale: the sample's words are drawn again once their language arrives
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [near, design?.id, names.a, names.b, locale]);
+  }, [near, design.id, names.a, names.b, t]);
 
   const pick = (id: string) => {
     if (id === cur) return;
     typed.current = false;
     setCur(id);
-    setBack((b) => { const on = b.on ? 0 : 1; const ids: [string, string] = [...b.ids]; ids[on] = id; return { ids, on }; });
+    // only the strip moves, never the page
+    const s = strip.current, b = s?.querySelector<HTMLElement>(`[data-id="${id}"]`);
+    if (s && b) s.scrollTo?.({ left: b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: reduceMotion() ? "auto" : "smooth" });
   };
-  const openFull = () => { if (design) window.open(prepareSample(design, names.a, names.b, spoken(locale)), "twofold-design-preview"); };
-  const plan = design?.plan === "luxe" ? "Luxe" : "Celebration";
+  const type = (who: "a" | "b") => (e: React.ChangeEvent<HTMLInputElement>) => { typed.current = true; const v = e.target.value; setNames((n) => ({ ...n, [who]: v })); };
+  const openFull = () => { window.open(prepareSample(design, names.a, names.b, spoken(locale)), "twofold-design-preview"); };
+  const picture = (id: string) => (
+    <picture>
+      <source media="(min-width: 700px)" srcSet={`/landing/wide-${id}.webp`} />
+      <img src={`/landing/inv-${id}.webp`} alt="" />
+    </picture>
+  );
 
   return (
-    <section ref={box} id="invitations" className="tf-gallery" style={{ "--dot": design?.placeholder.to } as React.CSSProperties}>
-      {back.ids.map((id, k) => (
-        <div key={k} className={`tf-amb ${back.on === k ? "on" : ""}`} aria-hidden="true" style={near ? { backgroundImage: `url(/landing/inv-${id}.jpg)` } : undefined} />
-      ))}
-      <div className="tf-tint" aria-hidden="true" />
-      <div className="tf-gallery-text">
-        <h2>{t("ld.shelf.a")} <em>{t("ld.shelf.b")}</em></h2>
-        <p>{t("ld.wall.body")}</p>
-        <div className="tf-try">
-          <p>{t("ld.wall.names")}</p>
-          <div className="tf-names">
-            <input value={names.a} onChange={(e) => { typed.current = true; setNames((n) => ({ ...n, a: e.target.value })); }} placeholder={SAMPLE_NAMES[0]} maxLength={20} aria-label={t("ld.wall.yours")} autoComplete="off" />
-            <em aria-hidden="true">&amp;</em>
-            <input value={names.b} onChange={(e) => { typed.current = true; setNames((n) => ({ ...n, b: e.target.value })); }} placeholder={SAMPLE_NAMES[1]} maxLength={20} aria-label={t("ld.wall.theirs")} autoComplete="off" />
-          </div>
-        </div>
+    <section ref={box} id="invitations" className="tf-worlds" aria-labelledby="tf-worlds-h"
+      onTouchStart={(e) => { const p = e.touches[0]; touch.current = strip.current?.contains(e.target as Node) ? null : { x: p.clientX, y: p.clientY }; }}
+      onTouchEnd={(e) => {
+        const from = touch.current, p = e.changedTouches[0];
+        touch.current = null;
+        if (!from) return;
+        const dx = p.clientX - from.x, dy = p.clientY - from.y;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) pick((dx < 0 ? next : before).id);
+      }}>
+      <h2 id="tf-worlds-h" className="sr-only">{t("ld.shelf.a")} {t("ld.shelf.b")}</h2>
+      <div className="tf-world" aria-hidden="true">
+        {near && <div key={cur} className="tf-world-pic">{picture(cur)}</div>}
+        {frames.map((f) => (
+          <iframe key={f.src} src={f.src} title={t("ld.wall.frame", { name: design.name })} tabIndex={-1}
+            className={shown?.src === f.src && f.id === cur ? "on" : ""}
+            onLoad={(e) => whenDrawn(e.currentTarget, () => {
+              setShown(f);
+              setFrames((fs) => fs.filter((x) => x.src === f.src || fs.indexOf(x) > fs.indexOf(f)));
+            })} />
+        ))}
+        {/* the neighbours' pictures, so an arrow answers at once */}
+        {shown && <div hidden>{picture(next.id)}{picture(before.id)}</div>}
       </div>
-      <div className="tf-show">
-        <div className="tf-glow" aria-hidden="true" />
-        <div className="tf-device">
-          <div className="tf-screen" ref={screen}>
-            {/* the design's picture shows at once; its live page fades in over it once drawn */}
-            <img src={`/landing/inv-${cur}.jpg`} alt="" width={600} height={1298} className={shown?.id === cur ? "" : "on"} />
-            {frames.map((f) => (
-              <iframe key={f.src} src={f.src} title={t("ld.wall.frame", { name: design?.name ?? "" })}
-                className={shown?.src === f.src && f.id === cur ? "on" : ""}
-                tabIndex={shown?.src === f.src ? 0 : -1}
-                onLoad={(e) => whenDrawn(e.currentTarget, () => {
-                  setShown(f);
-                  setFrames((fs) => fs.filter((x) => x.src === f.src || fs.indexOf(x) > fs.indexOf(f)));
-                })} />
-            ))}
-          </div>
+      <button type="button" className="tf-arrow prev" onClick={() => pick(before.id)} aria-label={t("ld.wall.prev")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" className="tf-arrow next" onClick={() => pick(next.id)} aria-label={t("ld.wall.next")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <div className="tf-world-foot">
+        <p className="tf-world-name" aria-live="polite"><b>{design.name}</b><span>{t(`ld.shelf.${design.id}`)}</span></p>
+        <div className="tf-names">
+          <span className="tf-names-say">{t("ld.wall.try")}</span>
+          <input value={names.a} onChange={type("a")} placeholder={SAMPLE_NAMES[0]} maxLength={20} aria-label={t("ld.wall.yours")} autoComplete="off" />
+          <em aria-hidden="true">&amp;</em>
+          <input value={names.b} onChange={type("b")} placeholder={SAMPLE_NAMES[1]} maxLength={20} aria-label={t("ld.wall.theirs")} autoComplete="off" />
         </div>
-        <div className="tf-picks" role="group" aria-label={t("ld.wall.pick")}>
-          {list.map((d) => (
-            <button key={d.id} type="button" className="tf-pick" aria-pressed={d.id === cur} onClick={() => pick(d.id)}>
-              <img src={`/landing/inv-${d.id}.jpg`} alt="" width={64} height={92} loading="lazy" />
-              <span>{d.name.replace(/^The /, "")}</span>
-            </button>
-          ))}
-        </div>
-        <p className="tf-cap" aria-live="polite">
-          <b>{design?.name}</b>
-          <span>{design && t(`ld.shelf.${design.id}`)}</span>
-          <small>{t("ld.wall.plan", { plan })}</small>
-        </p>
-        <button type="button" className="tf-full" onClick={openFull}>{t("ld.wall.open")}</button>
+        <button type="button" className="tf-btn glass" onClick={openFull}>{t("ld.wall.openIt")}</button>
       </div>
-      {!all && GALLERY.length > first.length && (
-        <button type="button" className="tf-more" onClick={() => setAll(true)}>{t("ld.wall.all", { n: GALLERY.length })}</button>
-      )}
+      <div ref={strip} className="tf-strip" role="group" aria-label={t("ld.wall.pick")}>
+        {WORLDS.map((d) => (
+          <button key={d.id} type="button" data-id={d.id} aria-pressed={d.id === cur} aria-label={d.name} title={shortName(d.name)} onClick={() => pick(d.id)}>
+            <img src={near ? `/landing/thumb-${d.id}.webp` : undefined} alt="" width={64} height={80} />
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
 
-/* ------------------------------ the guest's side ------------------------------ */
+/* ------------------------------ both of you, in the same plan ------------------------------ */
 
-/** a real sequence, so the steps are numbered: message, invitation, reply */
-export function GuestSide() {
-  const { t } = useT();
+const PAGES = ["seating", "guests", "budget", "timeline", "vendors"] as const;
+
+/** the planner itself on a laptop's screen and on a phone, in the château's morning suite. Real pictures of the demo, in the visitor's language */
+export function Together() {
+  const { t, locale } = useT();
+  const [page, setPage] = useState<(typeof PAGES)[number]>("seating");
+  const lang = ["fr", "de", "es", "it"].find((l) => spoken(locale).startsWith(l)) ?? "en";
+  const wide = useMediaQuery("(min-width: 900px)");
+  // beside the laptop the phone is the other one's, somewhere else in the same plan;
+  // on a phone it stands alone, large enough to read, and shows the page you pick
+  const other = !wide ? page : page === "guests" ? "budget" : "guests";
   return (
-    <section id="guests" className="tf-guests">
-      <h2>{t("ld.guests.a")} <em>{t("ld.guests.b")}</em></h2>
-      <ol className="tf-steps">
-        <li>
-          <div className="tf-step-art tf-msg" aria-hidden="true">
-            <p className="tf-bubble">{t("ld.guests.bubble")}<span>{t("ld.guests.openInv")}</span></p>
-          </div>
-          <h3><span>1</span>{t("ld.guests.s1")}</h3>
-          <p>{t("ld.guests.s1.body")}</p>
-        </li>
-        <li>
-          <div className="tf-step-art tf-inv" aria-hidden="true"><img src="/landing/inv-tide.jpg" alt="" width={600} height={1298} loading="lazy" /></div>
-          <h3><span>2</span>{t("ld.guests.s2")}</h3>
-          <p>{t("ld.guests.s2.body")}</p>
-        </li>
-        <li>
-          <div className="tf-step-art tf-reply" aria-hidden="true">
-            <p className="tf-r-q">{t("ld.guests.q")}</p>
-            <p className="tf-r-a">{t("ld.guests.ans")}</p>
-            <p className="tf-r-land"><span className="tf-st yes">{t("ld.duet.coming")}</span> Sofia &amp; Erik Lindqvist</p>
-          </div>
-          <h3><span>3</span>{t("ld.guests.s3")}</h3>
-          <p>{t("ld.guests.s3.body")}</p>
-        </li>
-      </ol>
+    <section id="planner" className="tf-suite" aria-labelledby="tf-together-h">
+      <div className="tf-suite-text">
+        <h2 id="tf-together-h">{t("ld.duo.a")} <em>{t("ld.duo.b")}</em></h2>
+        <p>{t("ld.duo.body")}</p>
+        <div className="tf-tabs" role="group" aria-label={t("ld.duo.pages")}>
+          {PAGES.map((p) => <button key={p} type="button" aria-pressed={p === page} onClick={() => setPage(p)}>{t(`pl.page.${p}`)}</button>)}
+        </div>
+      </div>
+      <div className="tf-screens">
+        {wide && <img key={page} className="tf-window" src={`/landing/plan/${lang}/${page}-wide.webp`} alt={t("ld.duo.alt", { page: t(`pl.page.${page}`) })} width={1792} height={1133} loading="lazy" />}
+        <div className="tf-phone">
+          <img key={other} className="tf-phone-screen" src={`/landing/plan/${lang}/${other}-phone.webp`} alt={t("ld.duo.altPhone", { page: t(`pl.page.${other}`) })} width={918} height={1995} loading="lazy" />
+          <img className="tf-phone-body" src="/landing/phone.webp" alt="" width={1176} height={2226} loading="lazy" />
+        </div>
+      </div>
     </section>
   );
 }

@@ -11,7 +11,7 @@ import { useT } from "../../lib/i18n";
 // otherwise the link scrolls to a section that does not render.
 const LINKS = [
   { label: "ld.nav.invitations", id: "invitations" },
-  { label: "ld.nav.guests", id: "guests" },
+  { label: "ld.nav.planner", id: "planner" },
   { label: "ld.nav.pricing", id: "pricing" },
   ...(TESTIMONIALS.length > 0 ? [{ label: "ld.nav.stories", id: "stories" }] : []),
 ];
