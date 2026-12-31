@@ -12,11 +12,11 @@
  *   200 { status: "live", design, invitation, guest?, turnstileSiteKey }
  *   200 { status: "closed" } · 404 { status: "missing" }
  *   409 { status: "other-design" } when the wedding doesn't use a studio
- *       design (or its plan doesn't include it): the page sends the guest
- *       back to Twofold's own invitation page.
+ *       design, or uses another one than the page that asks (?design=): the
+ *       page sends the guest back to /invite, which knows the right one.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { planAllows, studioDesignOf, toInvitationData, type PublicWedding } from "./_lib/studioDesigns";
+import { asSent, guestDesign, toInvitationData, type PublicWedding } from "./_lib/studioDesigns";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -46,6 +46,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const token = typeof req.query.token === "string" && UUID.test(req.query.token) ? req.query.token : null;
   let slug = typeof req.query.slug === "string" && SLUG.test(req.query.slug) ? req.query.slug : null;
+  /** the design whose page is asking: another one's page sends its guest back to /invite */
+  const asked = typeof req.query.design === "string" && SLUG.test(req.query.design) ? req.query.design : null;
   if (!token && !slug) return res.status(400).json({ error: "A wedding link is required" });
 
   try {
@@ -61,14 +63,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!pub) return res.status(404).json({ status: "missing" });
     if (pub.live === false) return res.status(200).json({ status: "closed" });
 
-    const design = studioDesignOf(pub.invitation?.template_id);
-    if (!design || !planAllows(pub.plan, design)) return res.status(409).json({ status: "other-design" });
+    // a design the plan doesn't include yet gives way to the free one
+    const design = guestDesign(pub.invitation?.template_id, pub.plan);
+    if (!design || (asked && asked !== design.id)) return res.status(409).json({ status: "other-design" });
 
     return res.status(200).json({
       status: "live",
       design: design.id,
       slug: pub.slug,
-      invitation: toInvitationData(pub, design),
+      invitation: toInvitationData(asSent(pub), design),
       guest,
       turnstileSiteKey: process.env.VITE_TURNSTILE_SITE_KEY ?? null,
     });

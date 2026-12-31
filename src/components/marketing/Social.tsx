@@ -55,7 +55,7 @@ export function Pricing() {
 
   const [open, setOpen] = useState<Plan>("luxe");
   const wide = useMediaQuery("(min-width: 900px)");
-  const studio = (plan: string) => GALLERY.filter((d) => d.plan === plan).length;
+  const studio = (plan: string) => GALLERY.filter((d) => (plan === "luxe") === (d.plan === "luxe")).length;
   const founding = foundingListOpen() || offer?.open;
 
   return (

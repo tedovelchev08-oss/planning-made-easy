@@ -30,8 +30,8 @@ Planned together, live: one plan, two people, every change on both screens. Free
 
 ## Capabilities and Constraints
 
-- Plans: Engaged (free: budget, timeline, vendors, seating, registry, up to 50 guests, a simple invitation with RSVP, planning with a partner); Celebration €49 and Luxe €99, one-time (every guest, every invitation design, personal RSVP links, the venue's seating sheet). Source of truth: `src/lib/plans.ts`.
-- The couple's own invitation designs are paid features; the free plan is the planner.
+- Plans: Engaged (free: budget, timeline, vendors, seating, registry, up to 50 guests, The Red Thread invitation with RSVP, planning with a partner); Celebration €49 and Luxe €99, one-time (every guest, every invitation design, personal RSVP links, the venue's seating sheet). Source of truth: `src/lib/plans.ts`.
+- The 26 studio designs are the only invitations on offer (`api/_lib/studioDesigns.ts`): The Red Thread is free, six more come with Celebration, all with Luxe. The 24 classic designs left the choice on 2026-12-31; a couple who has one keeps it. The couple's own designs and photos are paid.
 - There is no separate wedding website (retired Oct 2026): the invitation is the one page guests open, with the registry under the reply.
 - Accounts and data: Supabase; the planner caches the plan on the device and syncs edits in the background. A demo mode runs without accounts.
 - No own domain yet: the public address is planning-made-easy.vercel.app.

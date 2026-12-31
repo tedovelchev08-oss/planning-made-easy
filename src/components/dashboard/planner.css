@@ -292,14 +292,6 @@ textarea.pl-guide-input { resize: vertical; min-height: 110px; }
   box-shadow: -24px 0 60px -30px rgb(15 14 13 / .55);
   outline: none;
 }
-.pl-sheet.pl-sheet-wide {
-  top: auto; left: 0;
-  width: auto;
-  max-height: 82vh;
-  padding: 56px max(20px, calc((100vw - 1400px) / 2)) calc(28px + env(safe-area-inset-bottom, 0px));
-  border-radius: 14px 14px 0 0;
-  box-shadow: 0 -24px 60px -30px rgb(15 14 13 / .55);
-}
 @media (max-width: 639px) {
   .pl-sheet { top: auto; left: 0; width: auto; max-height: 85vh; border-radius: 14px 14px 0 0; box-shadow: 0 -24px 60px -30px rgb(15 14 13 / .55); }
 }
@@ -361,3 +353,86 @@ textarea.pl-guide-input { resize: vertical; min-height: 110px; }
 .pl-edit-block { cursor: pointer; outline: 1px dashed transparent; outline-offset: 4px; transition: outline-color .15s; }
 .pl-edit-block:hover, .pl-edit-block:focus-visible { outline-color: color-mix(in srgb, currentColor 45%, transparent); }
 .pl-editable:focus-visible, .pl-add:focus-visible, .pl-edit-photo:focus-visible { outline: 2px solid var(--pl-bronze); outline-offset: 3px; }
+
+/* ---------- choosing an invitation: the wall, and the showroom over it ---------- */
+.pl-wall { position: fixed; inset: 0; z-index: 81; background: var(--pl-paper); color: var(--pl-ink); outline: none; }
+.pl-wall-in { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 40px max(24px, calc((100vw - 1480px) / 2)) calc(48px + env(safe-area-inset-bottom, 0px)); }
+.pl-wall-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; padding-right: 60px; }
+.pl-wall-top h2 { font-size: clamp(34px, 4vw, 52px); font-style: normal; font-weight: 300; line-height: 1; }
+.pl-wall-top p { margin-top: 10px; font-size: 15px; color: var(--pl-ink-2); }
+.pl-wall-close { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; z-index: 3; }
+.pl-wall-moods { display: flex; gap: 8px; overflow-x: auto; margin: 22px -24px 0; padding: 2px 24px; }
+.pl-wall-moods button { flex: none; height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--pl-line); background: var(--pl-card); font-size: 14px; cursor: pointer; }
+.pl-wall-moods button[aria-pressed="true"] { background: var(--color-act); border-color: var(--color-act); color: var(--color-on-act); }
+.pl-wall-had { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 10px 20px 10px 10px; border: 1px solid var(--pl-line); border-radius: 3px; background: var(--pl-card); text-align: left; cursor: pointer; }
+.pl-wall-had[aria-pressed="true"] { border-color: var(--pl-gold); }
+.pl-wall-had > span:first-child { display: grid; place-items: center; width: 56px; height: 70px; font-family: "Cormorant Garamond", serif; font-size: 17px; grid-auto-flow: column; }
+.pl-wall-had b { display: block; font-weight: 500; font-size: 15px; }
+.pl-wall-had small { font-size: 13px; color: var(--pl-ink-2); }
+.pl-wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 20px; margin-top: 26px; }
+.pl-wall-grid button { display: block; width: 100%; text-align: left; cursor: pointer; }
+.pl-wall-pic { position: relative; display: block; aspect-ratio: 3 / 5; overflow: hidden; border-radius: 3px; background: var(--pl-card); box-shadow: 0 18px 34px -22px rgb(60 40 15 / .7); }
+.pl-wall-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+.pl-wall-old { display: grid; place-items: center; height: 100%; font: 22px "Cormorant Garamond", serif; }
+.pl-wall-grid button:hover img { transform: scale(1.04); }
+.pl-wall-grid button[aria-current] .pl-wall-pic { outline: 2px solid var(--pl-gold); outline-offset: 4px; }
+.pl-wall-on { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 2px; background: var(--color-onyx); color: var(--color-champagne); font-size: 12.5px; }
+.pl-wall-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px 2px 0; }
+.pl-wall-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 15.5px; }
+.pl-wall-name span { flex: none; font-size: 12.5px; color: var(--pl-bronze); }
+.pl-wall :is(button, a):focus-visible { outline: 2px solid var(--pl-bronze); outline-offset: 3px; }
+@media (max-width: 639px) {
+  .pl-wall-in { padding: 24px 18px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .pl-wall-moods { margin-inline: -18px; padding-inline: 18px; }
+  .pl-wall-grid { grid-template-columns: 1fr 1fr; gap: 20px 12px; margin-top: 20px; }
+  .pl-wall-close { top: 14px; right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .pl-wall-pic img { transition: none; } }
+
+/* the showroom is a dark room by day too: the invitation is the light in it */
+.pl-show { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: var(--color-onyx); color: var(--color-ivory); display: grid; grid-template: "say phone" 1fr "row row" auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; padding: 76px max(40px, calc((100vw - 1360px) / 2)) calc(22px + env(safe-area-inset-bottom, 0px)); }
+.pl-show-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(26px) brightness(.7); transform: scale(1.1); animation: pl-show-in .6s both; }
+.pl-show::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(12 10 9 / .84), rgb(12 10 9 / .12) 62%), linear-gradient(transparent 66%, rgb(12 10 9 / .86)); }
+.pl-show > :not(.pl-show-bg) { z-index: 1; }
+@keyframes pl-show-in { from { opacity: 0; } }
+.pl-show-phone { grid-area: phone; position: relative; justify-self: center; align-self: center; height: min(100%, 800px); aspect-ratio: 390 / 820; border: 9px solid var(--color-onyx); border-radius: 44px; overflow: hidden; background: var(--color-onyx); box-shadow: 0 0 0 1.5px rgb(201 168 106 / .7), 0 40px 90px rgb(0 0 0 / .6); container-type: size; }
+.pl-show-phone > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; border: 0; }
+/* the live page is laid out at a real phone's width and drawn to fit */
+.pl-show-phone iframe { width: 390px; height: calc(100cqh * 390 / var(--w, 390)); transform-origin: 0 0; scale: calc(var(--w, 390) / 390); opacity: 0; transition: opacity .5s; }
+.pl-show-phone iframe.on { opacity: 1; }
+.pl-show-say { grid-area: say; align-self: center; max-width: 520px; }
+.pl-show-say h2 { margin: 8px 0 12px; font-size: clamp(44px, 6vw, 88px); font-style: normal; font-weight: 300; line-height: 1; }
+.pl-show-say p { font-size: 19px; line-height: 1.5; }
+.pl-show-say p:not(.pl-show-plan, .pl-show-try)::first-letter { text-transform: uppercase; }
+.pl-show-say .pl-show-plan { font-size: 15px; color: var(--color-champagne); }
+.pl-show-say .pl-show-try { margin-top: 10px; font-size: 15px; opacity: .85; }
+.pl-show-do { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
+.pl-show-use { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--color-champagne); color: var(--color-onyx); font-size: 15.5px; font-weight: 500; cursor: pointer; }
+.pl-show-full { min-height: 44px; border-bottom: 1px solid var(--color-champagne); font-size: 15px; cursor: pointer; }
+.pl-show-back { position: absolute; top: 18px; left: max(24px, calc((100vw - 1360px) / 2 - 16px)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 99px; background: rgb(15 14 13 / .6); font-size: 14.5px; cursor: pointer; }
+.pl-wall-close.over { background: rgb(15 14 13 / .6); border-color: rgb(255 255 255 / .3); color: var(--color-ivory); }
+.pl-show-row { grid-area: row; display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 18px; }
+.pl-show-row > button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(15 14 13 / .6); cursor: pointer; }
+.pl-show-strip { position: relative; display: flex; gap: 10px; min-width: 0; flex: 1; overflow-x: auto; padding: 5px; }
+.pl-show-strip button { flex: none; width: 60px; height: 82px; border-radius: 3px; overflow: hidden; opacity: .72; cursor: pointer; transition: opacity .2s; }
+.pl-show-strip button:hover { opacity: 1; }
+.pl-show-strip button[aria-pressed="true"] { opacity: 1; outline: 2px solid var(--color-champagne); outline-offset: 2px; }
+.pl-show-strip :is(img, span) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-show :is(button):focus-visible { outline-color: var(--color-ivory); }
+/* on a phone the invitation is the screen, and its name lies under it */
+@media (max-width: 899px) {
+  .pl-show { grid-template: "phone" minmax(0, 1fr) "say" auto "row" auto / minmax(0, 1fr); gap: 0; padding: 68px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .pl-show-bg, .pl-show::after { display: none; }
+  .pl-show-phone { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+  .pl-show-say { justify-self: stretch; max-width: none; padding: 14px 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; }
+  .pl-show-say h2 { grid-row: 1; margin: 0; font-size: 32px; }
+  .pl-show-say .pl-show-plan { grid-row: 1; grid-column: 2; }
+  .pl-show-say p:not(.pl-show-plan) { grid-column: 1 / -1; margin-top: 4px; font-size: 14.5px; line-height: 1.35; }
+  .pl-show-do { grid-column: 1 / -1; margin-top: 12px; flex-wrap: nowrap; gap: 16px; }
+  .pl-show-use { flex: 1; min-height: 48px; padding: 0 12px; }
+  .pl-show-row { margin-top: 8px; padding-inline: 8px; gap: 4px; }
+  .pl-show-strip button { width: 44px; height: 60px; }
+  .pl-show-back { top: 12px; left: 12px; }
+  .pl-wall-close.over { top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pl-show-bg { animation: none; } }

@@ -1,11 +1,10 @@
 import React from "react";
 import { Check, Music, Plus, Trash2 } from "lucide-react";
 import {
-  DESIGN_LIMITS, STUDIO_PREFIX, designPath, designsFor, planAllows, toInvitationData, tracksOf,
+  DESIGN_LIMITS, designPath, toInvitationData, tracksOf,
   type DesignData, type StudioDesign,
 } from "../../../api/_lib/studioDesigns";
 import { useApp, type Db, type InvitationConfig } from "../../lib/store";
-import { PLANS } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
 import { Field, inputCls } from "../ui";
 import { Panel } from "./Panel";
@@ -20,9 +19,11 @@ import { useT } from "../../lib/i18n";
  */
 
 const PREVIEW_KEY = "luma.designPreview";
+/** the design open in the showroom, beside the chosen one's own copy (?try=1) */
+const TRY_KEY = "luma.designTry";
 
 /** a line from the catalogue (api/_lib/studioDesigns.ts), in the couple's language: keyed "sd.<the English>" */
-const studioText = (t: (key: string) => string, line: string) => {
+export const studioText = (t: (key: string) => string, line: string) => {
   const key = `sd.${line}`;
   const said = t(key);
   return said === key ? line : said;
@@ -69,67 +70,13 @@ export function writePreview(db: Db, design: StudioDesign): void {
   } catch { /* storage blocked: the preview tab says there's nothing to show */ }
 }
 
-/* ------------------------------ the gallery row ------------------------------ */
-
-/** a design's card: its colours and the couple's initials, no screenshot to go stale */
-function StudioCard({ design, initials }: { design: StudioDesign; initials: string }) {
-  const { from, to, ink } = design.placeholder;
-  return (
-    <span className="relative flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 overflow-hidden" style={{ background: `linear-gradient(180deg, ${from}, ${to})`, color: ink }}>
-      {design.motif === "stars" ? (
-        <span aria-hidden="true" className="absolute inset-0 opacity-60" style={{ backgroundImage: `radial-gradient(1px 1px at 20% 30%, ${ink}, transparent), radial-gradient(1px 1px at 70% 20%, ${ink}, transparent), radial-gradient(1.5px 1.5px at 80% 70%, ${ink}, transparent), radial-gradient(1px 1px at 35% 80%, ${ink}, transparent), radial-gradient(1px 1px at 55% 55%, ${ink}, transparent)` }} />
-      ) : (
-        <span aria-hidden="true" className="absolute inset-2.5 border" style={{ borderColor: `${ink}80`, outline: `1px solid ${ink}40`, outlineOffset: "3px" }} />
-      )}
-      <span className="relative flex h-16 w-16 items-center justify-center rounded-full border font-display text-xl" style={{ borderColor: `${ink}99` }}>{initials}</span>
-      <span className="relative text-[0.5rem] uppercase tracking-[0.3em]">{design.name}</span>
-    </span>
-  );
+/** hands a design that is only being looked at the couple's own details; returns its page's address */
+export function prepareTry(db: Db, design: StudioDesign): string {
+  try {
+    localStorage.setItem(TRY_KEY, JSON.stringify({ design: design.id, invitation: previewData(db, design) }));
+  } catch { /* storage blocked: the page says so itself */ }
+  return `${designPath(design)}?preview=1&try=1`;
 }
-
-export function StudioGallery({ cfg, setCfg }: { cfg: InvitationConfig; setCfg: (p: Partial<InvitationConfig>) => void }) {
-  const { db, toast } = useApp();
-  const { t } = useT();
-  const initials = [db.wedding.partnerA, db.wedding.partnerB].map((n) => (n ?? "").trim()[0] ?? "").filter(Boolean).join(" & ") || "A & B";
-  // taken once: a couple trying others can still go back to a retired design they had
-  const [designs] = React.useState(() => designsFor(cfg.templateId));
-
-  const choose = (d: StudioDesign) => {
-    // never a template's stock photo on the owner's designs: the couple's own, or their initials
-    setCfg({ templateId: `${STUDIO_PREFIX}${d.id}`, colors: null, fontSerif: null, photo: isUploadedPhoto(cfg.photo) ? cfg.photo : null });
-    playChime("place");
-    toast(t("inv.toast.design", { name: d.name }), planAllows(db.plan, d)
-      ? t("inv.s.clickNames")
-      : t("inv.toast.tryIt", { plan: PLANS[d.plan].name }));
-  };
-
-  return (
-    <div>
-      <h3 className="font-display text-[22px] leading-none">{t("inv.s.title")}</h3>
-      <p className="mt-1.5 text-[13px] text-[var(--pl-ink-2)]">{t("inv.s.sub")}</p>
-      <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:px-0">
-        {designs.map((d) => {
-          const active = cfg.templateId === `${STUDIO_PREFIX}${d.id}`;
-          const locked = !planAllows(db.plan, d);
-          return (
-            <button key={d.id} onClick={() => choose(d)} aria-pressed={active} title={studioText(t, d.blurb)}
-              className={`group relative w-36 shrink-0 overflow-hidden rounded-[3px] bg-[var(--pl-card)] text-left shadow-[0_14px_30px_-24px_rgb(60_40_15/.6)] transition cursor-pointer ${active ? "ring-2 ring-[var(--pl-gold)] ring-offset-2 ring-offset-[var(--pl-paper)]" : "ring-1 ring-[var(--pl-line)] hover:ring-tint/30"}`}>
-              <span className="block"><StudioCard design={d} initials={initials} /></span>
-
-              <span className="flex items-center justify-between gap-2 px-2.5 py-2">
-                <span className="truncate text-[13px]">{d.name}</span>
-                {active ? <Check size={13} strokeWidth={2} className="shrink-0 text-bronze" aria-label={t("inv.chosen")} />
-                  : locked ? <span className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-bronze">{PLANS[d.plan].name}</span> : null}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------ the preview pane ------------------------------ */
 
 /* ------------------------------ the details ------------------------------ */
 

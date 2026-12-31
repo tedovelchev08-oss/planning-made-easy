@@ -30,12 +30,10 @@ describe("plans", () => {
   });
 
   it("count the invitation designs the copy promises", () => {
-    expect(seedTemplates.filter((t) => !t.luxe)).toHaveLength(18);
-    expect(seedTemplates.filter((t) => t.luxe)).toHaveLength(6);
-    expect(seedTemplates.some((t) => t.id === FREE_DESIGN_ID && !t.luxe)).toBe(true);
     const studio = STUDIO_DESIGNS.filter((d) => !d.retired);
-    expect(PLANS.celebration.features.join()).toContain(`18 classic and ${studio.filter((d) => d.plan === "celebration").length} studio`);
-    expect(PLANS.luxe.features.join()).toContain(`All ${studio.length} studio designs and 6`);
+    expect(PLANS.essential.features.join()).toContain(studio.find((d) => d.plan === "essential")!.name);
+    expect(PLANS.celebration.features.join()).toContain(`${studio.filter((d) => d.plan !== "luxe").length} invitation designs`);
+    expect(PLANS.luxe.features.join()).toContain(`All ${studio.length} invitation designs`);
   });
 
   it("gate the premium table finishes behind Luxe", () => {
