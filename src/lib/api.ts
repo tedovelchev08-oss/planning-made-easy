@@ -4,6 +4,7 @@
  * All functions assume a configured client (store gates on mode).
  * ============================================================ */
 
+import { FREE_STUDIO } from "../../api/_lib/studioDesigns";
 import { requireSb } from "./supabase";
 import type { Database, GuestRow, WeddingRow } from "./db-types";
 import {
@@ -291,7 +292,7 @@ export async function createWedding(input: {
   const w = rowToWedding(weddingRow);
   await Promise.all([
     s.from("invitation_config").insert(invitationToRow({
-      templateId: "tp13", names: w.names,
+      templateId: FREE_STUDIO, names: w.names,
       line1: "Together with their families", line2: "request the pleasure of your company",
       venueLine: `${w.venue} · ${w.location}`.replace(/ · $/, ""), rsvp: true, meal: true, notes: true,
       photo: null, colors: null, fontSerif: null,

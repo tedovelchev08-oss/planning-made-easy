@@ -1,7 +1,8 @@
 import { seedTemplates } from "./data";
-import { FREE_DESIGN_ID, PLANS, can, designOnPlan, type Feature, type Plan } from "./plans";
+import { PLANS, can, designOnPlan, type Feature, type Plan } from "./plans";
 import type { Db, InvitationConfig } from "./store";
-import { planAllows, studioDesignOf } from "../../api/_lib/studioDesigns";
+import { FREE_STUDIO, planAllows, studioDesignOf } from "../../api/_lib/studioDesigns";
+import { isUploadedPhoto } from "./api";
 
 /**
  * A couple may build their invitation with anything (every design, their own
@@ -29,11 +30,19 @@ function ownLook(cfg: InvitationConfig): boolean {
   return cfg.colors !== null || cfg.fontSerif !== null || ownPhoto;
 }
 
+/** whether the couple's own photos or song are on a studio design */
+function ownFiles(cfg: InvitationConfig): boolean {
+  const dd = cfg.designData ?? {};
+  return isUploadedPhoto(cfg.photo) || (cfg.music.track === "upload" && !!cfg.music.uploadUrl)
+    || Object.values(dd.photos ?? {}).some(Boolean) || (dd.gallery ?? []).some((g) => g.photo) || (dd.schedule ?? []).some((s) => s.photo);
+}
+
 export function sendGate(db: Pick<Db, "plan" | "invitation">): SendGate {
   const cfg = db.invitation;
   const studio = studioDesignOf(cfg.templateId);
   if (studio) {
     if (!planAllows(db.plan, studio)) return { plan: studio.plan, feature: studio.plan === "luxe" ? "premiumDesigns" : "allDesigns", what: `the ${studio.name} design`, design: studio.name };
+    if (!can(db.plan, "customize") && ownFiles(cfg)) return { plan: "celebration", feature: "customize", what: "your own colours and photo" };
     return null;
   }
   const t = seedTemplates.find((x) => x.id === cfg.templateId);
@@ -55,10 +64,15 @@ export function sendableNow(db: Pick<Db, "plan" | "invitation">): Partial<Invita
   const studio = studioDesignOf(cfg.templateId);
   const t = seedTemplates.find((x) => x.id === cfg.templateId);
   const designOk = studio ? planAllows(db.plan, studio) : !t || designOnPlan(db.plan, t);
-  const next: Partial<InvitationConfig> = designOk ? {} : { templateId: FREE_DESIGN_ID };
+  const next: Partial<InvitationConfig> = designOk ? {} : { templateId: FREE_STUDIO };
   if (!can(db.plan, "customize")) {
     const shown = seedTemplates.find((x) => x.id === (next.templateId ?? cfg.templateId));
     Object.assign(next, { colors: null, fontSerif: null, photo: shown?.photo ?? null });
+    if (studioDesignOf(next.templateId ?? cfg.templateId) && ownFiles(cfg)) {
+      const dd = cfg.designData ?? {};
+      next.designData = { ...dd, photos: {}, gallery: [], schedule: (dd.schedule ?? []).map((s) => ({ ...s, photo: undefined })) };
+      if (cfg.music.track === "upload") next.music = { ...cfg.music, track: "serene" };
+    }
   }
   return next;
 }

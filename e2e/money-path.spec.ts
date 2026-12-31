@@ -107,11 +107,14 @@ test("a couple signs up, invites a guest, and sees the guest's yes", async ({ pa
   const guest = await guestContext.newPage();
   await guest.goto(`/invite?slug=${wedding.slug}&src=whatsapp`);
   await dismissGreetings(guest);
-  await expect(guest.getByRole("heading", { name: "Will you join us?" })).toBeVisible();
-  await guest.getByPlaceholder("As it appears on the invitation").fill("Priya Shah");
-  await guest.getByRole("button", { name: "Joyfully accept" }).click();
-  await guest.getByRole("button", { name: /Send my answer/ }).click();
-  await expect(guest.getByRole("heading", { name: "You're on the list!" })).toBeVisible();
+  // a new wedding starts on The Red Thread, and every guest is sent on to it
+  await guest.waitForURL(/\/designs\/red-thread\//);
+  await expect(guest.locator("html")).not.toHaveClass(/luma-loading/, { timeout: 20_000 });
+  await guest.getByLabel("Your Name").fill("Priya Shah");
+  await expect(guest.getByLabel("A note for us")).toBeHidden(); // notes are part of Celebration
+  await guest.getByText("Yes", { exact: true }).click();
+  await guest.getByRole("button", { name: "Send our reply" }).click();
+  await expect(guest.locator("#rsvp-confirmed")).toBeVisible({ timeout: 20_000 });
   await guestContext.close();
 
   // 6. the couple sees the reply

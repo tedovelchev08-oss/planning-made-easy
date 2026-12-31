@@ -700,8 +700,7 @@ export const seedRegistry: RegistryItem[] = [
 
 /* ------------------------------ templates ---------------------------- */
 
-export const TEMPLATE_CATS = ["editorial", "garden", "modern", "romantic", "minimalist", "classic"] as const;
-
+/** The classic designs. No longer offered (2026-12-31); kept for the couples who have one, and their guests. */
 export const seedTemplates: Template[] = [
   { id: "tp1", name: "Vogue Noce", cat: "editorial", bg: "#FFF8F0", ink: "#332B31", accent: "#D4AF37", serif: true },
   { id: "tp2", name: "Gallery Wall", cat: "editorial", bg: "#FFFFFF", ink: "#1E1A1D", accent: "#EE8FA1", serif: false },

@@ -84,7 +84,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
       "Seating chart",
       "Gift registry",
       "Up to 50 guests",
-      "An invitation with RSVP link",
+      "The Red Thread invitation, with an RSVP link",
       "Plan together with your partner",
     ],
   },
@@ -99,10 +99,10 @@ export const PLANS: Record<Plan, PlanInfo> = {
     features: [
       "Everything in Engaged",
       "Unlimited guests",
-      "18 classic and 7 studio invitation designs",
-      "Colours, fonts & photos",
+      "7 invitation designs, each a world of its own",
+      "Your own photos on the invitation",
       "A personal RSVP link for every guest",
-      "Meal choices & notes on RSVPs",
+      "Drinks, transfers, allergies & notes on RSVPs",
       "Printable seating chart & guest export",
       "Share by WhatsApp, Messenger, text & email",
       "Use your own invitation design",
@@ -112,14 +112,13 @@ export const PLANS: Record<Plan, PlanInfo> = {
     id: "luxe",
     name: "Luxe",
     tagline: "The complete Twofold experience.",
-    value: "For an invitation guests remember: animated designs, falling petals and gold shimmer, and music when they open it.",
+    value: "For an invitation guests remember: every world we make, each with its own opening, and your own song inside.",
     price: 99,
     priceNote: "One-time — no subscription",
     features: [
       "Everything in Celebration",
-      "All 26 studio designs and 6 animated classics",
-      "Petals, shimmer & animated type",
-      "Music on your invitation",
+      "All 26 invitation designs",
+      "Your own song on the invitation",
       "Marble, oak & noir table finishes",
     ],
   },
@@ -206,7 +205,7 @@ export const FEATURES: Record<Feature, { plan: Plan }> = {
 
 export const can = (plan: Plan, feature: Feature) => planRank(plan) >= planRank(FEATURES[feature].plan);
 
-/** The one invitation design included with the free plan. */
+/** The one classic design the free plan includes. Classic designs are no longer offered; couples who have one keep it. New weddings start on FREE_STUDIO. */
 export const FREE_DESIGN_ID = "tp13";
 
 /** whether a classic design is on a plan: Luxe designs need Luxe, the rest Celebration, one is free */

@@ -2,6 +2,7 @@
  * What the store holds (the plan's shape), the demo and empty plans, and the
  * offline copy kept in localStorage. The store itself is store.tsx.
  */
+import { FREE_STUDIO } from "../../api/_lib/studioDesigns";
 import type { DesignData } from "../../api/_lib/studioDesigns";
 import {
   BudgetCategory, CustomTemplate, Guest, Plan, RegistryItem, RsvpEntry, SeatTable, Task, Vendor, Wedding, FloorObject,
@@ -84,8 +85,20 @@ export const seedDb: Db = {
   registry: seedRegistry,
   plan: "celebration",
   invitation: {
-    templateId: "tp13",
+    templateId: "studio:art-deco",
     names: "Maya & Theo",
+    designData: {
+      dressCode: "Black tie", dressCodeNote: "Something you can dance in",
+      story1: "We met at a jazz bar on a night we had both nearly stayed home.",
+      story2: "Seven years later we still argue about who spoke first. Come and hear both sides.",
+      schedule: [
+        { time: "16:30", icon: "fa-ring", title: "The ceremony", venue: "The palm court" },
+        { time: "17:30", icon: "fa-champagne-glasses", title: "Cocktails", venue: "The terrace, over the river" },
+        { time: "19:00", icon: "fa-utensils", title: "Dinner", venue: "The glass hall" },
+        { time: "21:00", icon: "fa-music", title: "The band", venue: "Until late" },
+      ],
+      faq: [{ question: "Where can we stay?", answer: "There are hotels on every side of Hudson Yards; most are ten minutes on foot." }],
+    },
     line1: "Together with their families",
     line2: "request the pleasure of your company",
     venueLine: "The Glasshouse · Hudson Yards, New York",
@@ -104,7 +117,7 @@ export const seedDb: Db = {
 };
 
 const defaultInvitation = (names: string, venue: string): InvitationConfig => ({
-  templateId: "tp13", names,
+  templateId: FREE_STUDIO, names,
   line1: "Together with their families", line2: "request the pleasure of your company",
   venueLine: venue, rsvp: true, meal: true, notes: true,
   photo: null, colors: null, fontSerif: null,

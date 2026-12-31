@@ -135,7 +135,7 @@ describe("GuestInvite — a wedding using one of the owner's own designs (Block 
     payload = unpublished;
   });
 
-  it("stays on Twofold's own page when the plan no longer includes the design", async () => {
+  it("goes to the free design's page while the plan doesn't include theirs", async () => {
     payload = studio("celebration");
     leaveFor.mockClear();
     render(
@@ -143,8 +143,7 @@ describe("GuestInvite — a wedding using one of the owner's own designs (Block 
         <GuestInvite />
       </MemoryRouter>,
     );
-    expect(await screen.findByText("Will you join us?")).toBeTruthy();
-    expect(leaveFor).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(leaveFor).toHaveBeenCalledWith("/designs/red-thread/index.html?slug=ana-and-ben"));
     payload = unpublished;
   });
 });

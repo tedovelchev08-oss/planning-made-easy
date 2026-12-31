@@ -11,7 +11,7 @@ import { playChime, useChimeLoop } from "../lib/sound";
 import { leaveFor, siteHost } from "../lib/links";
 import { FREE_DESIGN_ID, can, designOnPlan } from "../lib/plans";
 import { Turnstile, type TurnstileHandle } from "../components/Turnstile";
-import { planAllows, studioDesignOf, studioInviteUrl } from "../../api/_lib/studioDesigns";
+import { guestDesign, studioInviteUrl } from "../../api/_lib/studioDesigns";
 import { goodToKnowOf, questionsOf } from "../../api/_lib/guestDetails";
 import { GoodToKnow, NO_ANSWERS, ReplyQuestions, answersOf, type AskState } from "../components/GuestDetails";
 import { InviteArt } from "../components/dashboard/InviteArt";
@@ -141,8 +141,8 @@ export default function GuestInvite() {
         if (!p) { setLoadState("missing"); return; }
         if (p.live === false) { setLoadState("closed"); return; }
         // the couple chose one of the owner's own designs (Block 18): that's a page of its own
-        const studio = studioDesignOf(p.invitation?.template_id);
-        if (studio && planAllows(p.plan, studio)) {
+        const studio = guestDesign(p.invitation?.template_id, p.plan);
+        if (studio) {
           leaveFor(studioInviteUrl(studio, { token, slug: token ? null : slug, src: srcParam }));
           return;
         }

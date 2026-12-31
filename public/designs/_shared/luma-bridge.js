@@ -33,6 +33,9 @@
   /* ?quiet=1: the preview inside the planner. It reloads after every edit,
      so the design's opening (envelope, curtain, intro) is skipped there;
      "See it as a guest" opens the full page without it. */
+  /* ?try=1: a design being looked at in the planner's showroom. It has a
+     copy of its own, so the chosen design's preview is left alone. */
+  var PREVIEW = params.get('try') === '1' ? 'luma.designTry' : 'luma.designPreview';
   var quiet = preview && params.get('quiet') === '1';
   /* ?edit=1 (with quiet): the planner's stage. The couple's words become
      editable on the design itself and every change is sent to the planner,
@@ -304,7 +307,7 @@
   function load() {
     if (preview) {
       try {
-        var saved = JSON.parse(window.localStorage.getItem('luma.designPreview') || 'null');
+        var saved = JSON.parse(window.localStorage.getItem(PREVIEW) || 'null');
         if (saved && saved.invitation) return Promise.resolve(saved.invitation);
       } catch (e) { /* storage blocked: fall through */ }
       return notice('Nothing to preview', 'Open the preview again from your planner.');
@@ -312,6 +315,9 @@
     var q = token ? 'token=' + encodeURIComponent(token) : slug ? 'slug=' + encodeURIComponent(slug) : '';
     if (!q) return notice('This invitation link is incomplete', 'Please open the link exactly as the couple sent it.');
 
+    // which design's page this is: a couple who has changed theirs sends the guest on to the new one
+    var here = /\/designs\/([a-z0-9-]+)\//.exec(window.location.pathname);
+    if (here) q += '&design=' + here[1];
     return fetch('/api/invitation?' + q, { headers: { Accept: 'application/json' } })
       .then(function (res) {
         if (res.status === 409) {
@@ -340,7 +346,7 @@
   if (preview) {
     var reloadSoon = null;
     window.addEventListener('storage', function (e) {
-      if (e.key !== 'luma.designPreview') return;
+      if (e.key !== PREVIEW) return;
       if (editing) {
         var a = document.activeElement;
         if ((a && a.classList && a.classList.contains('tf-editable')) || Date.now() - lastEdit < 2500) return;
@@ -451,6 +457,7 @@
 
     renderRegistry(d.registry);
     renderGoodToKnow(d.goodToKnow, d.faq);
+    putNotesAway(d);
     renderQuestions(d.questions);
     renderPlace(d);
     renderCredit();
@@ -899,6 +906,13 @@
   function fieldOf(el, form) {
     var n = el && el.closest('.field,.f-row,.line-field,[class$="-field"]');
     return n && form.contains(n) ? n : null;
+  }
+
+  /* on the free plan the reply has no note */
+  function putNotesAway(d) {
+    var form = document.getElementById('rsvp-form');
+    var notes = d.notes === false && form && form.querySelector('[name="notes"]');
+    if (notes) hide(fieldOf(notes, form) || notes.closest('label') || notes);
   }
 
   function renderQuestions(asks) {

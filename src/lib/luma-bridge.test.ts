@@ -147,7 +147,7 @@ describe("luma-bridge", () => {
     expect(document.documentElement.classList.contains("luma-loading")).toBe(true);
     const data = await w.lumaBoot;
     expect(data.partner1).toBe("Ana");
-    expect(network.mock.calls[0][0]).toBe(`/api/invitation?token=${TOKEN}`);
+    expect(network.mock.calls[0][0]).toBe(`/api/invitation?token=${TOKEN}&design=celestial`);
     w.lumaAfterRender(data);
     expect(document.documentElement.classList.contains("luma-loading")).toBe(false);
   });
