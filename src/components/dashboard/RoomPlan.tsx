@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import type { FloorObject, Guest, SeatTable } from "../../lib/data";
-import { SEAT, objectIn, roomSize, tableReach, tableSize } from "../../lib/floor";
+import { CHAIR_ROW, M, chairSpots, objectIn, roomSize, tableReach, tableSize, thingForm, turned } from "../../lib/floor";
+import { THINGS } from "../../lib/things";
 import { sitsAt } from "../../lib/seating";
 import { useT } from "../../lib/i18n";
-import { roomLayout } from "./SeatingParts";
+import { footprint, roomLayout } from "./SeatingParts";
 
 /** a name on at most two lines, and a size at which the longer one fits */
 function fit(name: string, width: number, size: number): { lines: string[]; size: number } {
@@ -27,10 +28,7 @@ function fit(name: string, width: number, size: number): { lines: string[]; size
 export function RoomPlan({ tables, objects, guests }: { tables: SeatTable[]; objects: FloorObject[]; guests: Guest[] }) {
   const { t } = useT();
   const room = useMemo(() => roomSize(tables, objects), [tables, objects]);
-  const placed = useMemo(() => roomLayout((sc) => tables.map((x) => {
-    const r = tableReach(x);
-    return { id: x.id, x: x.x, y: x.y, hw: r.hw * sc, hh: r.hh * sc, round: x.shape === "round" };
-  }), room, 1, 0.8), [tables, room]);
+  const placed = useMemo(() => roomLayout((sc) => tables.map((x) => footprint(x, sc)), room, 1, 0.8), [tables, room]);
   if (!tables.length) return null;
 
   const k = placed.scale;
@@ -63,25 +61,27 @@ export function RoomPlan({ tables, objects, guests }: { tables: SeatTable[]; obj
   return (
     <svg className="sheet-plan" viewBox={`${left} ${top} ${w} ${h}`} role="img" aria-label={t("se.sheet.room")} fill="none" stroke="none">
       <rect x={left + 1} y={top + 1} width={w - 2} height={h - 2} stroke="#000" strokeWidth={2} />
-      {things.map(({ o, x, y, w: ow, h: oh }) => (
-        <g key={o.id}>
-          <rect x={x - ow / 2} y={y - oh / 2} width={ow} height={oh} stroke="#555" strokeWidth={1.5} strokeDasharray="7 5" />
-          <g fill="#000">{label(o.label || t(`se.obj.${o.kind}`), x, y, ow * 0.92, text, undefined, true)}</g>
-        </g>
-      ))}
+      {things.map(({ o, x, y, w: ow }) => {
+        const f = thingForm(o), fw = f.w * M, fh = f.h * M, line = { stroke: "#555", strokeWidth: 1.5 }, k = THINGS[o.kind], turn = `translate(${x} ${y}) rotate(${o.angle ?? 0})`;
+        return (
+          <g key={o.id}>
+            <g transform={turn}>
+              {k.way === "rows" ? Array.from({ length: f.cols! * f.rows! }, (_, i) => (
+                <circle key={i} cx={((i % f.cols!) - (f.cols! - 1) / 2) * CHAIR_ROW.x * M} cy={(Math.floor(i / f.cols!) - (f.rows! - 1) / 2) * CHAIR_ROW.y * M} r={9} {...line} />
+              )) : k.hug ? <circle r={fw / 2} {...line} strokeDasharray="7 5" /> : <rect x={-fw / 2} y={-fh / 2} width={fw} height={fh} {...line} strokeDasharray="7 5" />}
+            </g>
+            {k.way !== "rows" && <g fill="#000">{label(o.label || t(`se.obj.${o.kind}`), x, y, Math.max(ow * 0.92, 40), text, undefined, true)}</g>}
+          </g>
+        );
+      })}
       {at.map(({ table, x, y, w: tw, h: th }) => {
-        const sweet = table.shape === "sweetheart", round = table.shape === "round", n = sweet ? 0 : table.capacity;
-        const taken = guests.filter((g) => sitsAt(g, table.id)).length, r = SEAT * k * 0.3, first = Math.ceil(n / 2);
-        const chair = (i: number) => {
-          if (round) { const a = (i / n) * Math.PI * 2 - Math.PI / 2, d = tw / 2 + r * 1.9; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; }
-          const up = i < first, of = up ? first : n - first, j = up ? i : i - first;
-          return [x - tw / 2 + ((j + 0.5) / of) * tw, y + (up ? -1 : 1) * (th / 2 + r * 1.9)];
-        };
+        const sweet = table.shape === "sweetheart", round = table.shape === "round";
+        const taken = guests.filter((g) => sitsAt(g, table.id)).length, [, up] = turned(tw, 0, table.angle), long = Math.abs(up) > tw * 0.7;
         return (
           <g key={table.id}>
-            {Array.from({ length: n }, (_, i) => { const [cx, cy] = chair(i); return <circle key={i} cx={cx} cy={cy} r={r} stroke="#000" strokeWidth={1.4} />; })}
-            {round ? <circle cx={x} cy={y} r={tw / 2} fill="#fff" stroke="#000" strokeWidth={2} /> : <rect x={x - tw / 2} y={y - th / 2} width={tw} height={th} rx={4} fill="#fff" stroke="#000" strokeWidth={2} />}
-            <g fill="#000">{label(table.name, x, y, tw * (round ? 0.84 : 0.94), text, sweet ? undefined : `${taken}/${table.capacity}`)}</g>
+            {chairSpots(table).map((p, i) => <circle key={i} cx={x + p.x * M * k} cy={y + p.y * M * k} r={13 * k} stroke="#000" strokeWidth={1.4} />)}
+            {round ? <circle cx={x} cy={y} r={tw / 2} fill="#fff" stroke="#000" strokeWidth={2} /> : <rect x={-tw / 2} y={-th / 2} width={tw} height={th} rx={4} transform={`translate(${x} ${y}) rotate(${table.angle ?? 0})`} fill="#fff" stroke="#000" strokeWidth={2} />}
+            <g fill="#000">{label(table.name, x, y, (long ? th : tw) * (round ? 0.84 : 0.94), text, sweet ? undefined : `${taken}/${table.capacity}`)}</g>
           </g>
         );
       })}

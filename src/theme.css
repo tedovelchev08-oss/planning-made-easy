@@ -50,6 +50,9 @@
   --pl-knob-on: #c9a86a;
   --pl-card-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 18px 40px -30px rgb(60 40 15 / .55);
 
+  /* under the pictures of the three rooms while they load: the same in both */
+  --floor-lawn: #6f7c46; --floor-barn: #a99c8b; --floor-hall: #c9a67c;
+
   /* the seating room: its floor and the four table tops */
   --floor: radial-gradient(120% 90% at 50% 0%, #fbf6ec, #f1e8d6);
   --table-shine: rgb(255 255 255 / .5);

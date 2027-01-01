@@ -13,6 +13,7 @@ import {
 } from "./data";
 import type { Db, InvitationConfig } from "./store";
 import type { Currency, FoundingOffer } from "./plans";
+import { LOOKS, readRoom, type Look } from "./looks";
 import { localPhoto } from "./images";
 import type { DesignData } from "../../api/_lib/studioDesigns";
 import type { ReplyDetails } from "../../api/_lib/guestDetails";
@@ -27,14 +28,16 @@ export const newId = () =>
 
 /* ------------------------------ mappers ------------------------------ */
 
-/** whether the database has 0029's column yet: see groupColumns below */
+/** whether the database has 0029's column yet, and 0030's: see groupColumns below */
 let runColumn = false;
+let roomColumns = false;
 
-export const rowToWedding = (r: WeddingRow): Wedding => (runColumn ||= "run_sheet" in r, {
+export const rowToWedding = (r: WeddingRow): Wedding => (runColumn ||= "run_sheet" in r, roomColumns ||= "room" in r, {
   names: r.names, partnerA: r.partner_a, partnerB: r.partner_b, date: r.date,
   venue: r.venue, location: r.location, timezone: r.timezone,
   locale: r.locale ?? "en-US", currency: r.currency ?? "USD", slug: r.slug,
   ...(r.run_sheet?.length ? { runSheet: r.run_sheet } : {}),
+  ...(readRoom(r.room) ? { room: readRoom(r.room) } : {}),
 });
 
 export const weddingToRow = (w: Wedding) => (runColumn ||= !!w.runSheet?.length, {
@@ -42,6 +45,7 @@ export const weddingToRow = (w: Wedding) => (runColumn ||= !!w.runSheet?.length,
   venue: w.venue, location: w.location, timezone: w.timezone,
   locale: w.locale, currency: w.currency, slug: w.slug,
   ...(runColumn ? { run_sheet: w.runSheet ?? [] } : {}),
+  ...(roomColumns ? { room: w.room ?? null } : {}),
 });
 
 /**
@@ -65,25 +69,31 @@ export const guestToRow = (g: Guest, weddingId: string, sort: number): GuestRow 
   ...(groupColumns ? { household: g.household || null, apart: g.apart ?? [] } : {}),
 });
 
-export const rowToTable = (r: { id: string; name: string; shape: SeatTable["shape"]; capacity: number; x: number; y: number; skin?: string | null }): SeatTable => ({
+/** how it is turned, and a look of its own (0030): named only when it has them, or the database is known to take them */
+const turnOf = (r: { angle?: number | null; look?: string | null }): Pick<SeatTable, "angle" | "look"> => ({
+  ...(Number(r.angle) ? { angle: Number(r.angle) } : {}), ...(LOOKS.includes(r.look as Look) ? { look: r.look as Look } : {}),
+});
+const turnToRow = (x: Pick<SeatTable, "angle" | "look">) => (roomColumns ? { angle: x.angle ?? 0, look: x.look ?? null } : {});
+
+export const rowToTable = (r: { id: string; name: string; shape: SeatTable["shape"]; capacity: number; x: number; y: number; skin?: string | null; angle?: number | null; look?: string | null }): SeatTable => ({
   id: r.id, name: r.name, shape: r.shape, capacity: r.capacity, x: Number(r.x), y: Number(r.y),
-  skin: (r.skin as SeatTable["skin"]) ?? "linen",
+  skin: (r.skin as SeatTable["skin"]) ?? "linen", ...turnOf(r),
 });
 
 export const rowToVenueObject = (r: {
-  id: string; kind: FloorObject["kind"]; label: string; x: number; y: number; w: number; h: number;
+  id: string; kind: FloorObject["kind"]; label: string; x: number; y: number; w: number; h: number; angle?: number | null; look?: string | null;
 }): FloorObject => ({
   id: r.id, kind: r.kind, label: r.label ?? "",
-  x: Number(r.x), y: Number(r.y), w: Number(r.w), h: Number(r.h),
+  x: Number(r.x), y: Number(r.y), w: Number(r.w), h: Number(r.h), ...turnOf(r),
 });
 
 export const venueObjectToRow = (o: FloorObject, weddingId: string, sort: number) => ({
-  id: o.id, wedding_id: weddingId, kind: o.kind, label: o.label, x: o.x, y: o.y, w: o.w, h: o.h, sort,
+  id: o.id, wedding_id: weddingId, kind: o.kind, label: o.label, x: o.x, y: o.y, w: o.w, h: o.h, sort, ...turnToRow(o),
 });
 
 export const tableToRow = (t: SeatTable, weddingId: string, sort: number) => ({
   id: t.id, wedding_id: weddingId, name: t.name, shape: t.shape, capacity: t.capacity, x: t.x, y: t.y,
-  skin: t.skin ?? "linen", sort,
+  skin: t.skin ?? "linen", sort, ...turnToRow(t),
 });
 
 export const rowToBudget = (r: { id: string; name: string; budget: number; manual_committed: number; manual_paid: number; color: string }): BudgetCategory => ({
