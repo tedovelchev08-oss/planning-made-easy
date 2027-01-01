@@ -11,7 +11,7 @@ The owner's own steps are in [GO-LIVE.md](GO-LIVE.md); the marketing groundwork 
 | 3 | **Emails** | All eight as a letter in five languages (`api/_lib/emails.ts`, `supabase/templates/`) | Paste the two into Supabase; the code that sends the other six, once the provider is chosen | Domain, email provider |
 | 4 | **Loading screen** | None: pages open on an empty screen | One short, light moment; never makes anyone wait longer; still for people who turn motion off | Owner: choose |
 | 5 | **404** | A plain page with petals, translated | A better one from the world of the invitations | Owner: choose |
-| 6 | **Dark mode** | Nothing | Plan first, see below | Owner: choose the look |
+| 6 | **Dark mode** | Nothing | **Built and live (2026-12-31): black silk** | Owner: try it on a real phone |
 | 7 | **Last planner fixes** | Ideas not built: Seating and Invitation in the phone's bottom bar, a shorter guest list on a phone, households, due dates in the budget | A full walk through every page on a phone and a laptop, then the fixes | |
 | 8 | **Marketing and social media** | A strategy, prices, real screen recordings (`marketing/recordings`) | See below | Domain, accounts made by the owner |
 
@@ -27,10 +27,30 @@ The château invitation is finished beside this; it must not hold up the launch.
 
 ## Dark mode, planned first
 
-- **Only the planner** (and sign-in). Invitations keep their own colours for guests; the home page is dark already; printed sheets stay white.
-- Colours are partly tokens and partly written by hand in about 27 files. Every colour becomes a token first, with no visible change. Only then the dark set.
-- Follows the phone's own setting, with a switch: light, dark, automatic. Remembered on the device (so it goes in the cookie policy), and set before the first paint, so no white flash.
-- Every page checked for contrast (4.5:1 for text) in both, on a phone and a laptop, with charts, the seating room, maps and pictures.
+**Built the same day: the owner chose 1, black silk (`src/theme.css`, end of DESIGN.md). What follows is the plan it was built from. The looks pictured:** 1 black silk, 2 midnight blue, 3 green velvet
+(`Desktop\Work\renders\previews\dark-1-black-silk.jpg`, `dark-2-midnight-blue.jpg`, `dark-3-green-velvet.jpg`).
+
+| | ground | card | raised | words | quiet words | gold words | main button |
+|---|---|---|---|---|---|---|---|
+| 1 silk | #0d0c0b | #1b1815 | #26221d | #f0e7d5 | #b2a691 | #ddbe82 | #c9a86a |
+| 2 blue | #0d1426 | #162038 | #202c49 | #eceae2 | #a4aec6 | #e8cd96 | #e2c892 |
+| 3 green | #0b1a15 | #132821 | #1c362d | #f1ead9 | #a4b8aa | #e2c484 | #d6b470 |
+
+**What turns dark:** the planner, its windows and sheets, setting up, and paying. **What stays as it is:** every invitation (also inside the planner's preview: guests see its real
+colours), the home page and sign-in (their own look already), printed sheets (always white), legal pages.
+
+**How it is chosen:** in the account menu, *Light, Dark, Automatic*. Everyone starts on Light, so nobody's planner changes by surprise; Automatic follows the phone. It is kept on the device,
+each partner has their own, and it is set before the first paint, so there is no white flash (a small file of our own: inline scripts are not allowed on app pages). Add it to the cookie policy's list.
+
+**Order of work** (each step is its own pull request, and the light planner must look exactly the same after 1 and 2):
+
+1. **Name the colours.** `planner.css` has nine; add raised, quiet words, words on the main button, yes, waiting, no, hover, shadow, input.
+2. **Replace the hand-written ones,** about 400 in 27 files (`Seating.tsx` has 67, then `Checkout`, `ui`, `Shell`, `CalendarCard`, `Guests`, `Vendors`). Pictures of every page before and after are compared dot by dot. A test then refuses new hand-written colours in the planner.
+3. **The dark set** for the chosen look, and the switch, in five languages.
+4. **The awkward corners by hand:** the four table skins and seats in the seating room, charts and progress lines, the ring marks on tasks, the date picker, the cookie note, the browser's own bar (`theme-color`), scroll bars and autofilled fields.
+5. **Check:** every page and window, phone and laptop, both modes; words at least 4.5 to 1 against what they stand on, marks and field edges 3 to 1; a real phone at night.
+
+**Traps found while picturing it:** black buttons vanish on black, so the main button turns gold; black parts of a progress line vanish too; the ring marks are drawn by `::before`, which a search for classes misses.
 
 ## Social media with little of the owner's time
 
@@ -49,7 +69,7 @@ Rules: real product only, no invented couples or reviews, AI-made pictures and v
 | What | Price | When | Why |
 |---|---|---|---|
 | Domain | see the registrar | 8 January | Emails and trust depend on it |
-| Vercel Pro (the site) | about $20 a month | Before selling | The free plan is for non-commercial use |
+| Vercel Pro (the site) | about $20 a month | **By the launch at the latest** | The free plan is for non-commercial use, and its 10 GB for old versions of the site ran full on 2026-12-31: over it, Vercel can refuse new versions |
 | Supabase Pro (accounts, weddings, photos) | $25 a month | Before real couples | Free projects pause after a quiet week and have no daily backups |
 | Emails (Resend, for example) | free to 3,000 a month and 100 a day; then about $20 a month | 8 January | Real couples get no sign-up email without it |
 | Stripe | nothing monthly; roughly 1.5% + €0.25 of a European card payment | When the business is registered | Taking money |

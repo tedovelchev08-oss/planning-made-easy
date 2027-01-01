@@ -126,6 +126,26 @@ As of 2026-12-28:
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
+- **2027-01-01 (Windows): the castle cut shorter, and five envelopes pictured.** The owner found the walk too long for an invitation and chose: **the orangery goes** (drinks move to the banquet) **and the front door is no stop of its own** (the gates film ends there and
+  the doors open into the hall). Seven stops: hall, gallery (only with photos or a story), suite, chapel, banquet, ballroom, garden. Legs of about 5 s, half of today's; Reply and Details always on the screen (they jump to the garden and the hall); the gates film can be skipped
+  and doesn't play again on a return. A room is left out with `skip-<room>` (`chateau_walk.py`, its first lines); pictures of the whole walk that still fit are linked in, so only the new doorway is rendered. Never delete the orangery's pictures.
+  **The short walk is made** (same private address): `chateau_short.mjs` shows every rendered picture once at 60 a second, so twice as fast and nothing made up in between; the ballroom to the garden keeps its own pace (12.7 s). Gates to hall 15.5 s, then 5 to 6 s a leg.
+  Page and test: `renders\walk-film\short\index.html`, `test-short.mjs <slowdown>`; files go up from `walk-film\page\short` (the only folder this chat may send). Envelopes wait: "leave the invitations for later go with the other stuff".
+  The gates film is rendered whole: `renders\opening\gates-film.mp4` (names for show; join again without `names` for the page).
+  **Five envelopes for the Celebration plan, for later; the owner chooses which is built first, and sees it whole before the other four** (`envelopes.py`, `renders\envelopes\sheet-full.jpg`): olive, vellum, royal blue, airmail, lace.
+  **Luxe rooms for the planner, pictured (the owner chooses; build none before it):** the first three (marble star, painted rose, lit floor) were thrown out: "very AI, very colorful ... candy crush". Made again from photos of real
+  receptions: **1 the lawn, 2 the stone barn, 3 the manor hall**, each by day and in the evening (`rooms.py -- <lawn|barn|hall> <day|evening> <out>`, 1 to 2 min each; `rooms_sheet.py` adds names and initials; `renders\luxe`).
+  What makes them real: one plain floor, white, wood and green only, scanned surfaces at true size, soft light, AgX base contrast, nothing exactly straight. Floors, grass and trees came with `blender-library\more4.py` (CC0).
+  **Owner, same day: no evening in the rooms; a preview to play with.** Made, outside the planner: `https://claude.ai/artifact/GCbjM7i56VxnzowL2ftELb` (source `rooms_play.html`; files in `renders\walk-film\page\rooms`).
+  **Owner then: "add more stuff", and resizing "directly if u drag them".** So: no buttons for size or turning. What is chosen shows dots (pull an end and the table grows and takes chairs, the other end stays put) and a round arrow
+  (turn); things are dragged in from the panel; 35 of them in six groups. Floors, stage, aisle and rugs are any width and depth, rows of chairs grow both ways. Keep this way of working when it goes into the planner.
+  How: `room_pieces.py -- <room> day <out> floor|set|things|surfaces` (a set is a room's tables in every size, 2 to 4 min a sheet) lays everything out on one sheet a room; `pack_rooms.py` writes the sheets, blurred copies for the
+  shadows (drawn by the page, so a piece can be turned on any floor) and `pieces.js` (where each lies). `rooms_play.html#test` opens `window.tf` for tests. A canvas one drags on needs `touchstart`/`touchmove` with `preventDefault`,
+  or the browser swallows the tap after a quick flick. Rooms saved by the first version still open (`OLD`). The still room is kept as a ready picture (`layer`) and only what is held
+  is drawn anew: 55 ms a frame became 7. A chosen table can become round, long, square or a top table
+  (owner's wish): it keeps its guests, and chairs that find no place come back when it is changed back (`want`). Wait for what the owner says works before building it into the planner. Plan and prices: `docs/PLANNER-REVIEW.md`.
+  **The short castle walk has its last doorway** (hall to suite, for couples without photos: `on-/back-hall-suite.mp4`, not on the private page yet). With the processor at a quarter of its speed: no picture dropped, either way.
+
 - **2027-01-01 (Windows): seven planner fixes** (owner's pick from a full test of the planner). **The menu is the couple's own**: `design_data.menu`, written in `MenuWindow.tsx` (Guests, and the Replies sheet), read with
   `menuOf()`; `src/lib/menu.ts` names a dish (the demo's four are the only translated ones). **Every studio design asks for a dish per person** (`renderQuestions` in the bridge; Celebration and up, only once a menu is written): guest and
   plus-one go to `meal` / `plus_one_meal`, three or more people are counted in the note. A design that keeps its own count sets `form.dataset.party`; one whose fields lie on a paper marks it `data-tf-asks`. The bridge's style comes last, so a
@@ -140,6 +160,12 @@ As of 2026-12-28:
   Lives in `weddings.run_sheet` (migration 0029), **never in `design_data`: guests are sent all of that**. `weddingToRow` names the column only once the database is known to have it.
   A wedding's row is saved whole, so two people changing the day at the same moment: the last one wins. Not checked on a real phone or in Safari.
 
+- **2026-12-31 (Windows, evening): merged, and the whole castle walk as a film.** The owner asked Claude to **merge finished pull requests itself from now on** (green, no conflicts,
+  a merge commit; never a push to main, never the drafts #131, #170, #199). #207 (with #206) and #205 (In Bloom, 26 studio designs now) are merged. Work goes on in `feat/chateau-film` (#208).
+  `chateau_walk.py -- <room>-tall <out> front p1296 s20`: the seven rooms before the ballroom, 2,204 pictures, one stop a room (`STOPS`, `legs()`), ending where `film` begins.
+  The ballroom film looked soft on a phone: it was 810 across and a phone shows about 1,400. Films are now `p1296 s20` (`layers-film-tall-p1296`, `layers-front-tall-p1296`; `join tall <out> front p1296`).
+  One Blender at a time at this size: two are no faster and fill the memory. If the run stopped, start the same commands again; finished pictures are skipped.
+
 - **2026-12-31 (Windows, last): the invitation's design page is a wall and a showroom** (owner's choice of three). `DesignWall.tsx`: every design as a picture under five moods (`src/lib/designMoods.ts`), a tap
   opens it live over the whole screen with the couple's own names; it has its own preview copy (`?preview=1&try=1`, `luma.designTry`), so the planner's stage is left alone. **The 24 classic designs are no longer offered**;
   a couple who has one keeps it (`seedTemplates` and `tp13` stay for them). **The Red Thread is free** (`FREE_STUDIO`, plan "essential") and every new wedding starts on it; the demo shows Art Deco. Guests of a couple trying
@@ -153,6 +179,26 @@ As of 2026-12-28:
 - **2026-12-31 (Windows, last): the 404 page is an empty place at a set table** (owner's choice of three; on a phone the buttons stand on the card, in the middle). `NotFound.tsx` + `not-found.css`: `--sw`/`--sh` are the
   picture's drawn size, so the card's words and buttons stay on the card at any size. Pictures `public/images/empty-place-*.webp`, from Dinner on the Shore's renders. **The three loading screens shown (rings, knot, castle
   doors) were turned down: build none of them.**
+  Three new ones are pictured, moving, in daylight (`art/blender/home/loading.py`, output `renders\loading`): the logo's own rings spin and settle as its two O's, two glasses
+  fill and touch, a cake builds itself. **Owner: too long; "two rings that load and when finish loading the diamond shine", about a second.** Four of those in real gold: `ring_loader.py`
+  (drawn, meet, turn, and the logo's O's), on nothing, so they lie on cream or black. **The owner chose the logo; built in #213.**
+  **Emails, three looks shown (2027-01-01):** the letter (sliding out of an envelope: `art/blender/home/letter.py`), gold on black (the rings), a room in the castle (one a mail, in its colour). Pictures, words and the page
+  that lays them out: `renders\mail` (`pics.py`, `mails.mjs`). **The owner chose the letter; built in #214:** `api/_lib/emails.ts` (`letter()` is the one page, `email()` the words of six, five languages),
+  `supabase/templates` written from it by `node scripts/mail-templates.mjs`, picture `public/mail/letter.jpg` (`letter.py`, then `mail_picture.py`).
+  Nothing sends the six yet (domain and provider first). Never put a guest's note, meal or allergies in one. Tried for real from abv.bg: it arrives whole, in Georgia. Gmail shows Georgia instead of our lettering; Apple Mail shows ours.
+
+- **2027-01-01 (Windows, early): emails signed, the castle walk whole as films.** Every email goes back into an envelope closed with a wax seal, signed "With love, the Twofold family" (#215, merged). The signature is part of
+  the picture, one a language (`public/mail/with-love-<lang>.jpg`; `seal.py`, `foot_picture.py`, `signature.py`), since mail apps swap our lettering for Georgia. **Never use padding in an email**: abv.bg's phone app strips it and the
+  `<style>` block, so all spacing is empty cells and borders (a test checks). Sent for real to abv.bg and looked at in its web mail. The two Supabase templates still have to be pasted into the dashboard (GO-LIVE step 2).
+  **Castle:** all 2,204 pictures before the ballroom are in and joined; `renders\walk-film` makes nine films on and nine back (`films.mjs`) and the page (`page\`, `test.mjs <slowdown>`), at the same private address as the ballroom test.
+  An artifact holds 256 MiB in all, so the films back are smaller (crf 23, 9.4 Mbit; the big ones are in `page\big-back`). One picture missed in over 10,000 at a quarter of the speed. Phone shape only.
+  Not tried on a real phone or in Safari. The owner said yes.
+  **Gates, three pictured, waiting for the owner's choice** (`chateau_gates.py -- royal|roses|sun <renders\gate-ideas> [test] [open<degrees>]`, 1 to 4 min each; `choose-gates.jpg`): A golden gates on the drive, B a round gate in roses,
+  C gates of golden rays standing in the lake, whose reflection makes the sun whole (recommended). Leaves are drawn from their hinge, so `open` swings them. **The owner chose A.**
+  **The opening film** is `chateau_opening.py` (how to run it: its first lines; output `renders\opening`): 9 s from the gates to the last fountain, every drop on its own throw (`Water`), then spray laid over the change (`spray`)
+  and 2.5 s up to the front door (`chateau_walk.py -- porch-tall <out> arrive`), ending on the walk's first picture. 60 rendered pictures a second, nothing in between. A rough one is made; the full one (`p1296 s20`, about 2 hours) waits for the owner's yes.
+  One Blender at a time here too: three at once took ten times as long a picture. Gold over water turns green and polished slabs mirror a small castle: see `pale` and `paving`. The film adds about 20 MB, and the walk's page is 2 MB under its limit: make room first.
+  The front door's roof railing hung in the air (the owner saw its shadows as dashes): it stands on stone now, and the walk's first 58 pictures, `on-0` and `back-0` are made again.
 
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
