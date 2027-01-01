@@ -1,6 +1,6 @@
 """The seating room in pieces, by day: three empty floors, and every table, chair and thing on a clear ground, so the page (rooms_play/) can put them anywhere.
-  blender -b --python-use-system-env -P room_pieces.py -- <lawn|barn|hall> day <out dir> <floor|set|things|surfaces> [test]     then pack_rooms.py
-set = that room's tables in every size (round-8 seats eight) and its chair; things and surfaces (floors to dance on, stage, rugs: cut to size by the page) are the same for all (say hall). Writes <room>-floor.png, or <name>.png with <name>.json: where each piece lies (metres from the
+  blender -b --python-use-system-env -P room_pieces.py -- <lawn|barn|hall> day <out dir> <floor|set|more|things|surfaces> [test]     then pack_rooms.py
+set = that room's tables in every size (round-8 seats eight) and its chair, more = its round tables for 14 and 16; things and surfaces (floors to dance on, stage, rugs: cut to size by the page) are the same for all (say hall). Writes <room>-floor.png, or <name>.png with <name>.json: where each piece lies (metres from the
 picture's middle). All pieces are lit alike and softly from above, without a shadow on the floor, so any goes with any floor and may be turned; the page lays the shadows."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -63,8 +63,8 @@ def dressed(room, M):
         else: drape(oblong(L, .86), .75, top, 5, .07, 2)
         flowers(M, q, [(q.uniform(-L / 2 + .1, L / 2 - .1), -.30 + q.normal(0, .07), .78, .11 * q.uniform(.6, 1.3)) for _ in range(int(7 * L))], green=5); tapers(M, [(x + q.uniform(-.1, .1), -.14) for x in np.arange(-L / 2 + .35, L / 2 - .2, .55)], z, False)
         for i in range(n): x = (i - (n - 1) / 2) * .8; again(place, (x, .19, z), (0, 0, math.pi)); again(gb, (x + .2, .04, z)); again(gb, (x + .27, .10, z), (0, 0, 0), .86)
-    R_ = {6: .75, 8: .90, 10: 1.05, 12: 1.25}; T = [("round-%d" % n, 2 * r + .3, 2 * r + .3, lambda n=n, r=r: round_(n, r), 0) for n, r in R_.items()]
-    T += [("long-%d" % n, .375 * n + .5, 1.3, lambda n=n: long_(n // 2), 90) for n in range(6, 21, 2)] + [("head-%d" % n, .8 * n + 1.0, 1.25, lambda n=n: head(n), 0) for n in (2, 4, 6, 8, 10)] + [("square-%d" % n, S + .25, S + .25, lambda n=n: square(n), 0) for n, S in ((4, 1.0), (8, 1.85), (12, 2.6))]
+    R_ = {14: 1.45, 16: 1.65} if WHAT == "more" else {6: .75, 8: .90, 10: 1.05, 12: 1.25}; T = [("round-%d" % n, 2 * r + .3, 2 * r + .3, lambda n=n, r=r: round_(n, r), 0) for n, r in R_.items()]
+    if WHAT != "more": T += [("long-%d" % n, .375 * n + .5, 1.3, lambda n=n: long_(n // 2), 90) for n in range(6, 21, 2)] + [("head-%d" % n, .8 * n + 1.0, 1.25, lambda n=n: head(n), 0) for n in (2, 4, 6, 8, 10)] + [("square-%d" % n, S + .25, S + .25, lambda n=n: square(n), 0) for n, S in ((4, 1.0), (8, 1.85), (12, 2.6))]
     return T + [("chair", .6, .75, ch, 0)]
 
 
@@ -188,7 +188,7 @@ def surfaces():
 if WHAT == "floor":
     sc = reset(*((1080, 720, 24) if TEST_ else (3840, 2560, 64))); w, name = W_, ROOM + "-floor"; M = Mats(); common(M); {"lawn": lawn_ground, "barn": barn_ground, "hall": hall_ground}[ROOM](M); sc.view_settings.exposure = {"lawn": .72, "barn": .62, "hall": .10}[ROOM]
 else:
-    sc = reset(100, 100, 32 if TEST_ else 128); w, h = {"set": set_, "things": things, "surfaces": surfaces}[WHAT](); k = PX if WHAT != "surfaces" else PX * .75; sc.render.resolution_x, sc.render.resolution_y = int(w * k), int(h * k); name = ROOM + "-set" if WHAT == "set" else WHAT; sc.render.film_transparent = True; sc.render.image_settings.color_mode = "RGBA"
+    sc = reset(100, 100, 32 if TEST_ else 128); w, h = {"set": set_, "more": set_, "things": things, "surfaces": surfaces}[WHAT](); k = PX if WHAT != "surfaces" else PX * .75; sc.render.resolution_x, sc.render.resolution_y = int(w * k), int(h * k); name = ROOM + "-" + WHAT if WHAT in ("set", "more") else WHAT; sc.render.film_transparent = True; sc.render.image_settings.color_mode = "RGBA"
     g = laid("ground", -60, 60, -60, 60, -.02, principled("g", (.35, .33, .29), .9)[0]); g.visible_camera = False; world((.86, .88, .92), .42); over(900 * 50 * 50 / 320, (1, .97, .93), 11, (50, 50)); C.sun("side", -135, 48, 1.1, 50, (1, .96, .90)); sc.view_settings.exposure = .1; json.dump({"w": w, "h": h, "cells": CELLS}, open(os.path.join(OUT_, name + ".json"), "w"))
 c = sc.cycles; c.max_bounces = 7; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 5; c.transparent_max_bounces = 16; c.adaptive_threshold = .04; c.use_light_tree = True; c.sample_clamp_indirect = 6; sc.view_settings.look = "AgX - Base Contrast"
 cam = bpy.data.cameras.new("top"); cam.clip_end = 200; cam.sensor_width = 36; o = bpy.data.objects.new("top", cam); o.location = (0, 0, 36); col().objects.link(o); sc.camera = o
