@@ -91,6 +91,10 @@ describe.each(kinds)("our own %s email", (kind) => {
 });
 
 describe("what goes into an email", () => {
+  it("no space in it is padding, which abv.bg's phone app takes away", () => {
+    for (const html of [supabaseLetter(), ...kinds.map((k) => write(k).html)]) expect(html).not.toMatch(/padding(?!="0")/);
+  });
+
   it("nobody can put their own page into one through a name", () => {
     const evil = '<a href="https://bad.example">x</a>"';
     const html = email("welcome", "en-GB", { you: evil, partner: evil }, SITE).html + email("reply", "en-GB", { ...DATA.reply, guest: evil }, SITE).html;
