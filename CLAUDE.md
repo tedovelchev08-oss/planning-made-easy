@@ -152,6 +152,13 @@ As of 2026-12-28:
   `supabase/templates` written from it by `node scripts/mail-templates.mjs`, picture `public/mail/letter.jpg` (`letter.py`, then `mail_picture.py`).
   Nothing sends the six yet (domain and provider first). Never put a guest's note, meal or allergies in one. Tried for real from abv.bg: it arrives whole, in Georgia. Gmail shows Georgia instead of our lettering; Apple Mail shows ours.
 
+- **2027-01-01 (Windows, early): emails signed, the castle walk whole as films.** Every email goes back into an envelope closed with a wax seal, signed "With love, the Twofold family" (#215, merged). The signature is part of
+  the picture, one a language (`public/mail/with-love-<lang>.jpg`; `seal.py`, `foot_picture.py`, `signature.py`), since mail apps swap our lettering for Georgia. **Never use padding in an email**: abv.bg's phone app strips it and the
+  `<style>` block, so all spacing is empty cells and borders (a test checks). Sent for real to abv.bg and looked at in its web mail. The two Supabase templates still have to be pasted into the dashboard (GO-LIVE step 2).
+  **Castle:** all 2,204 pictures before the ballroom are in and joined; `renders\walk-film` makes nine films on and nine back (`films.mjs`) and the page (`page\`, `test.mjs <slowdown>`), at the same private address as the ballroom test.
+  An artifact holds 256 MiB in all, so the films back are smaller (crf 23, 9.4 Mbit; the big ones are in `page\big-back`). One picture missed in over 10,000 at a quarter of the speed. Phone shape only.
+  Not tried on a real phone or in Safari. Next: the owner's yes, then the gates film (three pictures first), then the page.
+
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
   `theme.test.tsx` checks, and measures contrast. See the end of DESIGN.md. The light planner was compared dot by dot, before and after. Fixed on the way: "Let's set the date" had a button with no fill and a cut-off
