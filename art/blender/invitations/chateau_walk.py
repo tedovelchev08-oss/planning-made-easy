@@ -116,7 +116,7 @@ def lathe_urn(M, g, at, q):
     from chateau import lathe, rounded, flowers; lathe("urn", rounded([(0, 0), (.20, 0), (.20, .08), (.09, .14), (.12, .20), (.32, .42), (.35, .56), (0, .54)], .012), M.white, 48).location = at; flowers(M, q, [(at[0], at[1], at[2] + .72, .34)])
 
 
-def join(shape, out, test, sub="", film=False, front=False, wide_=""):
+def join(shape, out, test, sub="", film=False, front=False, wide_="", lane=(0, 1)):
     from PIL import Image, ImageFilter
     tail = ("-" + sub if sub else "") + ("-" + wide_ if wide_ else "") + ("-test" if test else ""); shape = "front-" + shape if front else "film-" + shape if film else shape; base = os.path.join(out, "layers-" + shape + tail); to = os.path.join(out, "walk-" + shape + tail); os.makedirs(to, exist_ok=True); F = reel(front) if film or front else []; W = [f[:2] for f in F] or way(PART.get(sub, 0)); K = [f[2] if f[0] != "garden" else 0.0 for f in F] or [doork(y, r) for r, y in W]; J = {}; lack = []; GL = {"garden": 1.0, "ballroom": 1.0, "banquet": 1.0}
     for f in os.listdir(base):
@@ -126,6 +126,7 @@ def join(shape, out, test, sub="", film=False, front=False, wide_=""):
         for m, v in ((1, .5), (3, .3), (9, .2)): s += v * np.asarray(im.filter(ImageFilter.GaussianBlur(w * r * m)), np.float32) / 255 * (1 + m * .35)
         return 1 - (1 - a) * (1 - np.clip(s * k, 0, 1))
     for i, (r, y) in enumerate(W):
+        if i % lane[1] != lane[0]: continue
         pa, pb = (os.path.join(base, ("%04d%s.png" if front else "%03d%s.png") % (i, l)) for l in "ab")
         if not os.path.exists(pa) or (K[i] > .002 and not os.path.exists(pb)): lack.append(i); continue
         fo = os.path.join(to, ("%04d.jpg" if front else "%03d.jpg") % i)
@@ -133,9 +134,9 @@ def join(shape, out, test, sub="", film=False, front=False, wide_=""):
         A = np.asarray(Image.open(pa).convert("RGBA"), np.float32) / 255; a, c = A[..., 3:], A[..., :3]
         if K[i] > .002: B = np.asarray(Image.open(pb).convert("RGBA"), np.float32) / 255; c = c * a + B[..., :3] * (1 - a)
         nx = ORDER[min(len(ORDER) - 1, ORDER.index(r) + 1)]; pv = ORDER[max(0, ORDER.index(r) - 1)]; e0, e1 = END[r]; k = GL.get(r, 0); k = k + (GL.get(nx, 0) - k) * .5 * smooth(1 - (e1 - .3 - y) / 3) + (GL.get(pv, 0) - k) * .5 * smooth(1 - (y - e0 + .3) / 3); g = c.mean(-1, keepdims=True); c = np.clip(g + (c - g) * 1.12, 0, 1); q = c * c * (3 - 2 * c); c = np.clip(c + (q - c) * .24, 0, 1); c = bloom(c, .55 * k) if k > .01 else c; Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).save(fo, quality=95)
-    json.dump({"rooms": {r: [i for i, w in enumerate(W) if w[0] == r][0] for r in ORDER if any(w[0] == r for w in W)}, "frames": J}, open(os.path.join(out, "walk-%s%s.json" % (shape, tail)), "w")); print("joined", len(W) - len(lack), "of", len(W), "missing", lack[:40])
+    json.dump({"rooms": {r: [i for i, w in enumerate(W) if w[0] == r][0] for r in ORDER if any(w[0] == r for w in W)}, "frames": J}, open(os.path.join(out, "walk-%s%s.json" % (shape, tail)), "w")); print("lane", lane, "missing", lack[:40])
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, part(sys.argv), "film" in sys.argv, "front" in sys.argv, next((a for a in sys.argv if a[0] == "p" and a[1:].isdigit()), ""))
+    if sys.argv[1:2] == ["join"]: join(sys.argv[2], sys.argv[3], "test" in sys.argv, part(sys.argv), "film" in sys.argv, "front" in sys.argv, next((a for a in sys.argv if a[0] == "p" and a[1:].isdigit()), ""), next((tuple(map(int, a[4:].split("/"))) for a in sys.argv if a.startswith("lane")), (0, 1)))
     else: sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); render()
