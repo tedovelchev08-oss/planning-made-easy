@@ -157,7 +157,9 @@ As of 2026-12-28:
   `<style>` block, so all spacing is empty cells and borders (a test checks). Sent for real to abv.bg and looked at in its web mail. The two Supabase templates still have to be pasted into the dashboard (GO-LIVE step 2).
   **Castle:** all 2,204 pictures before the ballroom are in and joined; `renders\walk-film` makes nine films on and nine back (`films.mjs`) and the page (`page\`, `test.mjs <slowdown>`), at the same private address as the ballroom test.
   An artifact holds 256 MiB in all, so the films back are smaller (crf 23, 9.4 Mbit; the big ones are in `page\big-back`). One picture missed in over 10,000 at a quarter of the speed. Phone shape only.
-  Not tried on a real phone or in Safari. Next: the owner's yes, then the gates film (three pictures first), then the page.
+  Not tried on a real phone or in Safari. The owner said yes.
+  **Gates, three pictured, waiting for the owner's choice** (`chateau_gates.py -- royal|roses|sun <renders\gate-ideas> [test] [open<degrees>]`, 1 to 4 min each; `choose-gates.jpg`): A golden gates on the drive, B a round gate in roses,
+  C gates of golden rays standing in the lake, whose reflection makes the sun whole (recommended). Leaves are drawn from their hinge, so `open` swings them. Build the film only once one is chosen, then the page.
 
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
