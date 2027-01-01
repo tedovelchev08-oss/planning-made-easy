@@ -129,8 +129,10 @@ As of 2026-12-28:
 - **2027-01-01 (Windows): the castle cut shorter, and five envelopes pictured.** The owner found the walk too long for an invitation and chose: **the orangery goes** (drinks move to the banquet) **and the front door is no stop of its own** (the gates film ends there and
   the doors open into the hall). Seven stops: hall, gallery (only with photos or a story), suite, chapel, banquet, ballroom, garden. Legs of about 5 s, half of today's; Reply and Details always on the screen (they jump to the garden and the hall); the gates film can be skipped
   and doesn't play again on a return. A room is left out with `skip-<room>` (`chateau_walk.py`, its first lines); pictures of the whole walk that still fit are linked in, so only the new doorway is rendered. Never delete the orangery's pictures.
+  **The short walk is made** (same private address): `chateau_short.mjs` shows every rendered picture once at 60 a second, so twice as fast and nothing made up in between; the ballroom to the garden keeps its own pace (12.7 s). Gates to hall 15.5 s, then 5 to 6 s a leg.
+  Page and test: `renders\walk-film\short\index.html`, `test-short.mjs <slowdown>`; files go up from `walk-film\page\short` (the only folder this chat may send). Envelopes wait: "leave the invitations for later go with the other stuff".
   The gates film is rendered whole: `renders\opening\gates-film.mp4` (names for show; join again without `names` for the page).
-  **Five envelopes for the Celebration plan, the owner chooses which is built first, and sees it whole before the other four** (`envelopes.py`, `renders\envelopes\sheet-full.jpg`): olive, vellum, royal blue, airmail, lace.
+  **Five envelopes for the Celebration plan, for later; the owner chooses which is built first, and sees it whole before the other four** (`envelopes.py`, `renders\envelopes\sheet-full.jpg`): olive, vellum, royal blue, airmail, lace.
   **Luxe ideas** for the planner (real floors, dance floors, tables, chairs, day and evening): `docs/PLANNER-REVIEW.md`; three pictured rooms first, then the owner chooses.
 
 - **2027-01-01 (Windows): seven planner fixes** (owner's pick from a full test of the planner). **The menu is the couple's own**: `design_data.menu`, written in `MenuWindow.tsx` (Guests, and the Replies sheet), read with

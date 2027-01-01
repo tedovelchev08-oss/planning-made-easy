@@ -17,10 +17,10 @@ dark look. **Sound:** no errors, nothing wider than the screen, no cut-off butto
 | 6 | The gold + button on a phone covers the last row's controls (answers, prices, calendar) | Wrong taps | Everyone |
 | 7 | The invitation page opens scrolled down, its title under the top bar, because the guide moves the page (`point()` in `Invitations.tsx`) | Looks broken on arrival | Everyone |
 | 8 | Esc, or a tap beside a window, throws away what was typed without asking | A whole vendor lost | Everyone |
-| 9 | Vendors: ten fixed kinds and no "Other" (cake, celebrant, jeweller) | | Everyone |
-| 10 | Payments are only seen one vendor at a time; no list of what is due when | | Everyone |
-| 11 | On a phone 129 guests are twelve screens long; small buttons in Budget and Vendors (31 to 35 px, should be 44) | | Everyone |
-| 12 | No running order for the day to hand to the band, the photographer and the venue | | Celebration, or Luxe |
+| 9 | **Done (#217).** Vendors: ten fixed kinds and no "Other" (cake, celebrant, jeweller) | | Everyone |
+| 10 | **Done (#217).** Payments are only seen one vendor at a time; no list of what is due when | | Everyone |
+| 11 | **Done (#217).** On a phone 129 guests are twelve screens long; small buttons in Budget and Vendors (31 to 35 px, should be 44) | | Everyone |
+| 12 | **Done (#217).** No running order for the day to hand to the band, the photographer and the venue | | Celebration, or Luxe |
 
 ## Luxe today
 
