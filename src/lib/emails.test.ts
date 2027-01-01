@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { LOCALES } from "./i18n";
+import { email, supabaseLetter, type EmailData } from "../../api/_lib/emails";
 
 /**
  * The emails Supabase sends (supabase/templates) are Go templates. This reads
@@ -24,6 +25,7 @@ function render(src: string, locale: string | undefined) {
     else if (tag === '$l := printf "%v" .Data.locale') continue;
     else if (set) { if (taken) vars[set[1]] = set[2]; }
     else if (tag === ".ConfirmationURL") { if (taken) out += "https://example.com/verify"; }
+    else if (tag === ".SiteURL") { if (taken) out += "https://example.com"; }
     else if (tag in vars) { if (taken) out += vars[tag]; }
     else throw new Error(`not understood: {{ ${tag} }}`);
   }
@@ -45,11 +47,72 @@ describe.each(["confirmation", "recovery"])("the %s email", (name) => {
     expect(render(file(`${name}.subject.txt`), undefined)).toBe(subjects[english]);
   });
 
-  it("carries the link twice, loads nothing, and repeats nothing typed at sign-up", () => {
+  it("carries the link twice, loads only our own picture and lettering, and repeats nothing typed at sign-up", () => {
     const html = file(`${name}.html`);
     expect(html.match(/href="\{\{ \.ConfirmationURL \}\}"/g)).toHaveLength(2);
-    expect(html).not.toMatch(/<img|<link|url\(|<script/);
+    expect(html).not.toMatch(/<link|<script/);
+    const loaded = [...html.matchAll(/(?:src="|url\(")([^"]+)"/g)].map((m) => m[1]);
+    expect(loaded).toHaveLength(3);
+    for (const from of loaded) expect(existsSync(`public${from.replace("{{ .SiteURL }}", "")}`)).toBe(true);
     // names typed by a stranger would let them write to anyone, in our name
     expect((html + file(`${name}.subject.txt`)).match(/\.Data\.\w+/g)).toEqual([".Data.locale", ".Data.locale"]);
+  });
+
+  it("is the same letter as all the others (node scripts/mail-templates.mjs writes it)", () => {
+    const html = file(`${name}.html`).replace(/\r\n/g, "\n");
+    expect(html.slice(html.indexOf("<!doctype html>"))).toBe(supabaseLetter());
+  });
+});
+
+const SITE = "https://example.com";
+const DATA: EmailData = {
+  welcome: { you: "Ana", partner: "Boris" },
+  partner: { from: "ana@example.com" },
+  reply: { guest: "Elena & Marco", coming: true, people: 2, comingSoFar: 64, invited: 101, note: true },
+  replyBy: { day: "2027-05-01", waiting: 23, answered: 78 },
+  receipt: { plan: "Luxe", amount: 99, currency: "EUR", paid: "2027-01-12T10:00:00Z", order: "TF-10482" },
+  deleted: { wedding: true, paid: true, support: "help@example.com" },
+};
+const kinds = Object.keys(DATA) as (keyof EmailData)[];
+const write = (kind: keyof EmailData, locale?: string) => email(kind, locale, DATA[kind] as never, SITE);
+
+describe.each(kinds)("our own %s email", (kind) => {
+  it("has its own words in every language, and English in one we don't speak", () => {
+    const mails = codes.map((c) => write(kind, c));
+    expect(new Set(mails.map((m) => m.subject)).size).toBe(codes.length);
+    expect(new Set(mails.map((m) => m.html.match(/<h1[^>]*>(.+)<\/h1>/)![1])).size).toBe(codes.length);
+    mails.forEach((m, i) => {
+      expect(m.html).toContain(`<html lang="${codes[i].slice(0, 2)}">`);
+      expect(m.html + m.text + m.subject).not.toMatch(/undefined|NaN|\[object/);
+    });
+    expect(write(kind, "nl-NL").subject).toBe(write(kind, "en-GB").subject);
+    expect(write(kind).subject).toBe(write(kind, "en-GB").subject);
+  });
+});
+
+describe("what goes into an email", () => {
+  it("nobody can put their own page into one through a name", () => {
+    const evil = '<a href="https://bad.example">x</a>"';
+    const html = email("welcome", "en-GB", { you: evil, partner: evil }, SITE).html + email("reply", "en-GB", { ...DATA.reply, guest: evil }, SITE).html;
+    expect(html).not.toContain("<a href=\"https://bad");
+    expect(email("reply", "en-GB", { ...DATA.reply, guest: "A\r\nBcc: b@example.com" }, SITE).subject).not.toMatch(/[\r\n]/);
+  });
+
+  it("writes days and money the way the couple's country does, and a bare day stays that day", () => {
+    expect(write("receipt", "fr-FR").text).toMatch(/99\s€/);
+    expect(write("receipt", "en-GB").text).toContain("€99");
+    expect(write("replyBy", "de-DE").text).toContain("1. Mai 2027");
+    expect(write("replyBy", "fr-FR").text).toContain("1er mai 2027");
+    expect(write("reply", "fr-FR").html).toContain("Marco&#160;: c’est oui.");
+    expect(write("replyBy", "en-US").text).toContain("May 1, 2027");
+    expect(email("receipt", "en-GB", { ...DATA.receipt, amount: 50.5 }, SITE).text).toContain("€50.50");
+  });
+
+  it("a no has no seats in it", () => {
+    expect(email("reply", "en-GB", { ...DATA.reply, coming: false }, SITE).text).not.toContain("Seats");
+  });
+
+  it("a partner who leaves isn't told the wedding is gone", () => {
+    expect(email("deleted", "en-GB", { ...DATA.deleted, wedding: false, paid: false }, SITE).text).toContain("It stays with your partner");
   });
 });
