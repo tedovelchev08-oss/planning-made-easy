@@ -47,6 +47,8 @@ As of 2026-12-28:
   **Plan:** the real rooms are Luxe (`premiumSkins`); anyone can try them for a visit (`trying`), the choice is saved in `weddings.room` and shown once the plan has it. Things, shapes, pulling and turning are for every plan.
   Migration 0030: `weddings.room`, `angle` and `look` on tables and things, square tables, more kinds; the columns are named only once the database is known to have them. Guests are never sent the room.
   Pictures `public/room` (5 MB in 123 files; only what stands in the room is loaded). To make them again: `art/blender/invitations` on `feat/chateau-film` (`room_pieces.py`, `pack_rooms.py`, `pack_planner.py`, 5 min).
+  **Owner, after trying it:** the buttons must never need a scroll, and "Whole room" means the full screen, not zooming out. So: Undo and zoom stand above the room (on a phone, on the tray), and the button opens
+  the room over everything (`full` in `Seating.tsx`; the same element, so nothing is drawn anew). Check screens as tall as a browser really leaves: 1366x620 and 390x664, not 768 and 812.
   In a room `tf-keep` keeps the labels light in the dark planner. Not checked on a real phone or in Safari. The first download is at 229 of 230 KB: the next thing added there needs something else taken out.
 
 - **Owner's rule, 2026-12-28: "always give me atleast 3 options before starting to do something".** Show at least three

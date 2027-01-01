@@ -767,6 +767,7 @@ const text: Record<string, string> = {
   "se.zoom": "Zoom",
   "se.zoom.in": "Closer",
   "se.zoom.out": "Further away",
+  "se.full.turn": "Turn your phone sideways or spread two fingers to see it larger.",
   "se.zoom.fit": "Whole room",
   "se.hint.floor": "Drag the floor to look around.",
   "se.short": "{n} chairs short",

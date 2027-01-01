@@ -4,6 +4,7 @@ import { AlertTriangle, ChevronDown, Lock, Plus, Printer, Search, Trash2, Undo2,
 import { FloorObject, Guest, SeatTable, TableShape, TABLE_SKINS, initials } from "../../lib/data";
 import { mealName as nameOfMeal } from "../../lib/menu";
 import { useApp } from "../../lib/store";
+import { useMediaQuery } from "../../lib/hooks";
 import { useT } from "../../lib/i18n";
 import { PLANS, can } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
@@ -70,9 +71,9 @@ function reseated(guests: Guest[], table: SeatTable): Guest[] {
 }
 
 function useIsPhone() {
-  const [phone, setPhone] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px)").matches);
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px), (max-height: 500px) and (pointer: coarse)").matches);
   useEffect(() => {
-    const mq = window.matchMedia?.("(max-width: 899px)");
+    const mq = window.matchMedia?.("(max-width: 899px), (max-height: 500px) and (pointer: coarse)");
     if (!mq) return;
     const on = () => setPhone(mq.matches);
     mq.addEventListener?.("change", on);
@@ -97,7 +98,27 @@ export default function Seating() {
   const canvasRef = useRef<HTMLDivElement>(null);
   /** the room at 100%: it grows with the tables, and is the same on every screen */
   const floor: Size = useMemo(() => roomSize(db.tables, db.venueObjects ?? []), [db.tables, db.venueObjects]);
-  const win = useFloorView(floor, phone, view === "room");
+  /** the room over the full screen */
+  const [full, setFull] = useState(false);
+  /** a phone on its side: the buttons lie beside the room, which takes the whole height */
+  const low = useMediaQuery("(orientation: landscape) and (max-height: 500px)") && phone;
+  const win = useFloorView(floor, phone, view === "room", full);
+  const fullRef = useRef<HTMLDivElement>(null), before = useRef(() => {});
+  const openFull = () => { before.current = win.back(); setChosen(null); setFull(true); win.zoomTo("fit"); };
+  const closeFull = () => { setFull(false); before.current(); };
+  useEffect(() => {
+    if (!full) return;
+    const el = fullRef.current, was = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    el?.querySelector<HTMLElement>("[data-close]")?.focus();
+    return () => { document.body.style.overflow = was; window.setTimeout(() => document.querySelector<HTMLElement>("[data-full]")?.focus({ preventScroll: true }), 0); };
+  }, [full]);
+  /** the page behind it can't be reached with Tab */
+  const stay = (e: React.KeyboardEvent) => {
+    if (!full || e.key !== "Tab") return;
+    const all = [...(fullRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"]),[tabindex="0"]') ?? [])], edge = e.shiftKey ? all[0] : all[all.length - 1];
+    if (edge && e.target === edge) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus(); }
+  };
   const { zoom, lookAt } = win;
   const [q, setQ] = useState("");
   /** the guest picked to seat next: then tap a seat or a table */
@@ -398,7 +419,7 @@ export default function Seating() {
   };
   const choose = (id: string, key: boolean) => { byKey.current = key; setChosen(id); if (key && chosen === id) barRef.current?.focus(); };
   useEffect(() => { if (chosen && byKey.current) { byKey.current = false; barRef.current?.focus(); } }, [chosen]);
-  useEffect(() => { if (view !== "room") setChosen(null); }, [view]);
+  useEffect(() => { if (view !== "room") { setChosen(null); setFull(false); } }, [view]);
   const chooseRoom = (r: RoomLook | undefined) => {
     if (r && !luxe) { trying = true; setTried(true); }
     if (JSON.stringify(r) !== JSON.stringify(db.wedding.room)) apply({ room: { to: r } });
@@ -412,7 +433,8 @@ export default function Seating() {
         // back to what it was, if the bar had the focus
         if (document.activeElement?.closest("[role=toolbar]")) canvasRef.current?.querySelector<HTMLElement>(`[data-table="${chosen}"],[data-thing="${chosen}"]`)?.focus();
         setChosen(null);
-      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && steps.current.length) { e.preventDefault(); stepBack(steps.current[steps.current.length - 1]); }
+      } else if (e.key === "Escape" && full) closeFull();
+      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && steps.current.length) { e.preventDefault(); stepBack(steps.current[steps.current.length - 1]); }
       else if (e.key === "Delete" && chosenItem) { if (chosenItem.table) removeTable(chosenItem.table); else removeThing(chosenItem.thing); }
     };
     window.addEventListener("keydown", key);
@@ -569,8 +591,17 @@ export default function Seating() {
   const barOnTop = !!chosenItem && (placeOf(chosenItem).y / 100) * floor.h * zoom - (win.frameRef.current?.scrollTop ?? 0) > (win.frameRef.current?.clientHeight ?? 600) * 0.6;
   const downAt = useRef({ x: 0, y: 0 });
 
+  const legend = (
+    <p className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--pl-ink-2)]">
+      <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat" aria-hidden="true" /> {t("se.legend.seated")}</span>
+      {!look && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-bronze/60" aria-hidden="true" /> {t("se.legend.empty")}</span>}
+      <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat ring-2 ring-plus-one" aria-hidden="true" /> {t("se.plusOne")}</span>
+      {bad.size > 0 && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-2 ring-no-dot" aria-hidden="true" /> {t("se.legend.touch")}</span>}
+    </p>
+  );
+
   const room = (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:h-[calc(100dvh-210px)] lg:min-h-[600px] lg:grid-cols-[290px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:h-[calc(100dvh-210px)] lg:min-h-[420px] lg:grid-cols-[290px_minmax(0,1fr)]">
       <div className="hidden min-h-0 flex-col lg:flex">
         {tabs}
         {tab === "guests" ? <div className="flex min-h-0 flex-1 [&>section]:w-full">{toPlaceList}</div> : (
@@ -579,8 +610,21 @@ export default function Seating() {
           </section>
         )}
       </div>
-      <div className="flex min-h-0 min-w-0 flex-col gap-3">
-        <div className={`pl-card relative min-h-0 overflow-hidden ${phone ? "h-[calc(100svh-448px)] min-h-[300px] flex-none" : "flex-1"}`}>
+      <div ref={fullRef} onKeyDown={stay} {...(full ? { role: "dialog", "aria-modal": true, "aria-label": t("se.zoom.fit") } : {})}
+        className={full ? "fixed inset-0 z-[60] flex flex-col bg-floor-edge pt-[env(safe-area-inset-top)]" : "flex min-h-0 min-w-0 flex-col gap-3"}>
+        {/* above the room, so the whole-room button is never below the edge of the screen */}
+        {(!phone || full) && (
+          <div className={`flex items-center justify-between gap-2 sm:gap-5 ${full ? "shrink-0 bg-[var(--pl-card)] px-3 py-2 text-[var(--pl-ink)] sm:px-5" : ""} ${full && low ? "pointer-events-none absolute inset-x-0 z-50 !bg-transparent [&_:is(button,[role=group])]:pointer-events-auto" : ""}`}>
+            {!phone && legend}
+            <div className={`flex items-center gap-2 ${full && phone ? "flex-1 [&>:last-child]:ml-auto" : "shrink-0"} ${low ? "[&>:last-child]:!ml-0" : ""}`}>
+              {full && phone && <FloorControls view={win} floating={false} short={low} />}
+              <button type="button" disabled={!canUndo} onClick={() => stepBack(steps.current[steps.current.length - 1])} className={`flex h-11 items-center gap-2 rounded-full bg-[var(--pl-card)] px-4 text-[13.5px] text-[var(--pl-ink)] ring-1 ring-[var(--pl-line)] transition enabled:hover:bg-tint/6 enabled:cursor-pointer disabled:opacity-40 ${full && low ? "ml-auto" : ""}`}><Undo2 size={15} strokeWidth={1.6} aria-hidden="true" /> <span className={full && phone ? "sr-only" : ""}>{t("se.undo")}</span></button>
+              {!(full && phone) && <FloorControls view={win} floating={false} onFull={full ? undefined : openFull} />}
+              {full && <button type="button" data-close="" onClick={closeFull} className="flex h-11 items-center gap-2 rounded-full bg-act px-4 text-[13.5px] text-on-act transition hover:bg-act-2 cursor-pointer"><X size={16} strokeWidth={1.7} aria-hidden="true" /> {t("se.close")}</button>}
+            </div>
+          </div>
+        )}
+        <div className={`relative min-h-0 overflow-hidden ${full ? "" : "pl-card"} ${phone && !full ? "h-[calc(100svh-448px)] min-h-[260px] flex-none" : "flex-1"}`}>
         <div ref={win.frameRef} data-floor="" onPointerDown={(e) => { downAt.current = { x: e.clientX, y: e.clientY }; win.onPointerDown(e); }}
           onClick={(e) => { if ((e.target as HTMLElement).hasAttribute("data-floor") && Math.hypot(e.clientX - downAt.current.x, e.clientY - downAt.current.y) < 5) setChosen(null); }}
           tabIndex={win.larger ? 0 : -1} role="region" aria-label={t("se.room")}
@@ -595,7 +639,7 @@ export default function Seating() {
               e.preventDefault();
               addPiece(p, { x: snapPct(((e.clientX - c.left) / c.width) * 100), y: snapPct(((e.clientY - c.top) / c.height) * 100) });
             }}
-            className={`relative shrink-0 ${look ? "tf-keep text-[var(--pl-ink)]" : ""} ${phone ? "mx-auto mb-auto" : "m-auto"}`}
+            className={`relative shrink-0 ${look ? "tf-keep text-[var(--pl-ink)]" : ""} ${win.top ? "mx-auto mb-auto" : "m-auto"}`}
             style={{ width: floor.w * zoom, height: floor.h * zoom, ...(look ? { backgroundColor: `var(--floor-${look.floor})`, backgroundImage: `url(${floorPicture(look.floor)})`, backgroundSize: "100% 100%" } : { backgroundColor: "transparent", backgroundImage: "radial-gradient(rgb(122 92 40 / .12) 1px, transparent 1.2px), var(--floor)", backgroundSize: "22px 22px, auto" }) }}
           >
             <p className="sr-only" role="status" aria-live="polite">{liveMsg}</p>
@@ -611,25 +655,12 @@ export default function Seating() {
             {chosenItem && <Handles key={chosen} item={chosenItem} room={look} floor={floor} s={M * (chosenItem.table ? scale : zoom)} seated={chosen ? sitting(chosen) : 0} red={!!chosen && bad.has(chosen)} draft={draft} carry={carry} canvasRef={canvasRef} onDone={pulledTo} />}
           </div>
         </div>
-        {phone && <FloorControls view={win} floating />}
-        {phone && canUndo && <button type="button" onClick={() => stepBack(steps.current[steps.current.length - 1])} aria-label={t("se.undo")} className="absolute bottom-3 right-3 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pl-card)] text-[var(--pl-ink)] shadow-[0_12px_26px_-14px_rgb(60_40_15/.7)] ring-1 ring-[var(--pl-line)] cursor-pointer"><Undo2 size={17} strokeWidth={1.6} /></button>}
+        {full && phone && bar && <div className="absolute inset-x-0 bottom-0 z-40 border-t border-[var(--pl-line)] bg-[var(--pl-card)] pb-[env(safe-area-inset-bottom)] text-[var(--pl-ink)]">{bar}</div>}
+        {full && phone && !bar && <p className="pointer-events-none absolute inset-x-6 bottom-[max(1rem,env(safe-area-inset-bottom))] text-center text-[13.5px] text-[var(--pl-ink-2)] landscape:hidden">{t("se.full.turn")}</p>}
         {!phone && bar && <div className={`absolute left-1/2 z-40 -translate-x-1/2 ${barOnTop ? "top-3" : "bottom-3"}`}>{bar}</div>}
         </div>
-        <div className="flex items-center justify-between gap-5">
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--pl-ink-2)]">
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat" aria-hidden="true" /> {t("se.legend.seated")}</span>
-          {!look && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-bronze/60" aria-hidden="true" /> {t("se.legend.empty")}</span>}
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat ring-2 ring-plus-one" aria-hidden="true" /> {t("se.plusOne")}</span>
-          {bad.size > 0 && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-2 ring-no-dot" aria-hidden="true" /> {t("se.legend.touch")}</span>}
-          <span>{phone ? t("se.hint.phone") : t("se.hint.laptop")}{!phone && win.larger && <> {t("se.hint.floor")}</>}</span>
-        </p>
-        {!phone && (
-          <div className="flex shrink-0 items-center gap-2">
-            <button type="button" disabled={!canUndo} onClick={() => stepBack(steps.current[steps.current.length - 1])} className="flex h-12 items-center gap-2 rounded-full bg-[var(--pl-card)] px-4 text-[13.5px] text-[var(--pl-ink)] ring-1 ring-[var(--pl-line)] transition enabled:hover:bg-tint/6 enabled:cursor-pointer disabled:opacity-40"><Undo2 size={15} strokeWidth={1.6} aria-hidden="true" /> {t("se.undo")}</button>
-            <FloorControls view={win} floating={false} />
-          </div>
-        )}
-        </div>
+        {phone && !full && legend}
+        {!full && <p className="text-[12.5px] text-[var(--pl-ink-2)]">{phone ? t("se.hint.phone") : t("se.hint.laptop")}{!phone && win.larger && <> {t("se.hint.floor")}</>}</p>}
       </div>
     </div>
   );
@@ -829,8 +860,11 @@ export default function Seating() {
       {view === "room" ? room : view === "tables" ? tables : board}
 
       {/* phone: who's still to place, always at hand above the tabs */}
-      {phone && (view === "room" || (view === "tables" && toPlace.length > 0)) && (
+      {phone && !full && (view === "room" || (view === "tables" && toPlace.length > 0)) && (
         <div className="fixed inset-x-0 bottom-[68px] z-30 border-t border-[var(--pl-line)] bg-[var(--pl-card)] shadow-[0_-12px_30px_-18px_rgb(0_0_0/.45)]" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+          {/* they stand on the tray, so they are in sight however short the screen */}
+          {view === "room" && <FloorControls view={win} floating onFull={openFull} />}
+          {view === "room" && canUndo && <button type="button" onClick={() => stepBack(steps.current[steps.current.length - 1])} aria-label={t("se.undo")} className="absolute bottom-full right-3 mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pl-card)] text-[var(--pl-ink)] shadow-[0_12px_26px_-14px_rgb(60_40_15/.7)] ring-1 ring-[var(--pl-line)] cursor-pointer"><Undo2 size={17} strokeWidth={1.6} /></button>}
           {view === "room" && bar ? bar : view === "room" && !pickedGuest ? <div className="px-4 pt-2.5">{tabs}</div> : <p className="px-4 pt-2.5 text-[13px] text-[var(--pl-ink-2)]">
             {pickedGuest ? <>{t(view === "room" ? "se.tray.seat" : "se.tray.table", { name: pickedGuest.name })} <button onClick={() => setPicked(null)} className="text-bronze underline underline-offset-4">{t("pl.cancel")}</button></> : t("se.tray.idle", { n: toPlace.length })}
           </p>}

@@ -167,7 +167,7 @@ html[data-theme="dark"] .tf-keep {
   --color-lav: #cfc6b4; --color-lav-deep: #8c826f; --color-lav-soft: #efebe3;
   --color-gold-deep: #9a7a3f; --color-gold-soft: #efe3c8;
   --color-act: #0f0e0d; --color-act-2: #2a2622; --color-on-act: #ede3cf; --color-tint: #1c1a17;
-  --color-bronze: #7a5c28; --color-lit: #ffffff; --color-field: #fbf7ef;
+  --color-bronze: #7a5c28; --color-lit: #ffffff; --color-field: #fbf7ef; --color-patch-ink: #5c4a2e;
 }
 
 /* paper is white, whatever the screen */

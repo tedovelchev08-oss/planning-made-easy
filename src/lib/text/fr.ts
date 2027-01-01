@@ -1448,6 +1448,7 @@ const text: Record<string, string> = {
   "se.zoom": "Zoom",
   "se.zoom.in": "Plus près",
   "se.zoom.out": "Plus loin",
+  "se.full.turn": "Tournez votre téléphone à l’horizontale ou écartez deux doigts pour la voir en plus grand.",
   "se.zoom.fit": "Toute la salle",
   "se.hint.floor": "Faites glisser le sol pour parcourir la salle.",
   "se.short": "Il manque {n} chaises",
