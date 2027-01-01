@@ -51,6 +51,9 @@ export interface GuestRow {
   notes: string;
   rsvp_token: string;
   sort: number;
+  /** 0028 */
+  household?: string | null;
+  apart?: string[] | null;
 }
 
 export interface VenueObjectRow {

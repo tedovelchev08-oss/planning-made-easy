@@ -84,12 +84,25 @@ export function Pill({ tone, children, className = "" }: { tone: string; childre
 /* ------------------------------ modal / drawer ------------------------------ */
 
 export function Modal({
-  open, onClose, children, wide = false, label, onEnter,
+  open, onClose, children, wide = false, label, onEnter, unsaved = false, guard = false,
 }: {
   open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; label: string;
   /** Enter in a one-line field saves the form */
   onEnter?: () => void;
+  /** ask before closing by Esc, the X or a tap beside it: `guard` once something was typed, `unsaved` whenever it's true */
+  guard?: boolean;
+  unsaved?: boolean;
 }) {
+  const typed = useRef(false);
+  const [asking, setAsking] = useState(false);
+  const leave = () => {
+    if (asking) setAsking(false);
+    else if (unsaved || (guard && typed.current)) setAsking(true);
+    else onClose();
+  };
+  const leaveRef = useRef(leave);
+  leaveRef.current = leave;
+  useEffect(() => { typed.current = false; setAsking(false); }, [open]);
   const dlgRef = useRef<HTMLDivElement>(null);
   /** what had the focus before: read as it opens, since a field inside may take it at once */
   const trigger = useRef<HTMLElement | null>(null);
@@ -102,12 +115,12 @@ export function Modal({
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && leaveRef.current();
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
-  }, [open, onClose]);
+  }, [open]);
 
   // move focus into the dialog on open, restore it to the trigger on close
   useEffect(() => {
@@ -130,9 +143,10 @@ export function Modal({
           className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}
         >
-          <button aria-label={t("ui.closeDialog")} className="absolute inset-0 bg-onyx/45 backdrop-blur-[3px] cursor-default" onClick={onClose} />
+          <button aria-label={t("ui.closeDialog")} className="absolute inset-0 bg-onyx/45 backdrop-blur-[3px] cursor-default" onClick={leave} />
           <m.div
-            ref={dlgRef} tabIndex={-1}
+            ref={dlgRef} tabIndex={-1} data-window=""
+            onInputCapture={() => { typed.current = true; }}
             role="dialog" aria-modal="true" aria-label={label}
             onKeyDown={(e) => {
               const el = e.target as HTMLInputElement;
@@ -147,12 +161,22 @@ export function Modal({
             className={`relative w-full ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-[10px] sm:rounded-[3px] bg-[var(--pl-card)] shadow-[0_40px_80px_-30px_rgb(0_0_0/.55)]`}
           >
             <button
-              onClick={onClose} aria-label={t("ui.close")}
+              onClick={leave} aria-label={t("ui.close")}
               className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full text-ink-2 transition hover:bg-ink/5 hover:text-ink cursor-pointer"
             >
               <X size={18} strokeWidth={1.6} />
             </button>
             {children}
+            {asking && (
+              <div role="alertdialog" aria-label={t("ui.unsaved")} className="sticky bottom-0 z-20 border-t border-[var(--pl-line)] bg-[var(--pl-card)] px-7 py-5 shadow-[0_-18px_40px_-20px_rgb(0_0_0/.5)] sm:px-8">
+                <p className="text-[15px] text-ink">{t("ui.unsaved")}</p>
+                <p className="mt-0.5 text-[13.5px] text-ink-2">{t("ui.unsaved.body")}</p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <button type="button" autoFocus onClick={() => setAsking(false)} className="inline-flex h-11 items-center rounded-[2px] bg-act px-5 text-[14px] text-on-act transition hover:bg-act-2 cursor-pointer">{t("ui.unsaved.keep")}</button>
+                  <button type="button" onClick={onClose} className="inline-flex h-11 items-center rounded-[2px] px-3 text-[14px] text-no underline underline-offset-4 cursor-pointer">{t("ui.unsaved.leave")}</button>
+                </div>
+              </div>
+            )}
           </m.div>
         </m.div>
       )}

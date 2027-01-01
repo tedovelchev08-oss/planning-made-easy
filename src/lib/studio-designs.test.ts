@@ -59,6 +59,14 @@ describe("studio designs: the catalogue", () => {
     expect(d.gallery).toEqual([]);
   });
 
+  it("sends the couple's menu to guests only when they ask for it, and only on a plan that includes it", () => {
+    const rt = studioDesignOf("studio:red-thread")!;
+    const of = (plan: string, collect_meal?: boolean) => toInvitationData({ slug: "a", names: "A & B", date: "2027-06-12T14:00:00Z", plan, invitation: { template_id: "studio:red-thread", collect_meal, design_data: { menu: ["Lamb", " "] } } }, rt).menu;
+    expect(of("celebration", true)).toEqual(["Lamb"]);
+    expect(of("celebration", false)).toEqual([]);
+    expect(of("essential", true)).toEqual([]);
+  });
+
   it("Riviera is part of Luxe, with a postcard gallery and its contact line", () => {
     const rv = studioDesignOf("studio:riviera")!;
     expect(planAllows("luxe", rv)).toBe(true);

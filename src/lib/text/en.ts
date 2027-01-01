@@ -414,7 +414,7 @@ const text: Record<string, string> = {
   "feat.personalLinks": "Personal RSVP links",
   "feat.personalLinks.body": "Send each guest their own link. Their name arrives pre-filled, and you see exactly who has replied.",
   "feat.rsvpDetails": "Questions & notes on replies",
-  "feat.rsvpDetails.body": "Ask about drinks, transfers and allergies, and read a personal note with every reply.",
+  "feat.rsvpDetails.body": "Ask about the menu, drinks, transfers and allergies, and read a personal note with every reply.",
   "feat.exports": "Printable seating chart & guest export",
   "feat.exports.body": "The seating sheet your venue and caterer will ask for, and your guest list as a spreadsheet.",
   "feat.shareKit": "Share kit",
@@ -713,6 +713,12 @@ const text: Record<string, string> = {
   "sw.gifts": "Having you there is the present. If you'd still like to bring something, there's a short list here.",
   "sw.gift1": "A picnic basket for two",
   "sw.gift2": "Linen for a long table",
+
+  // the menu, families, who sits apart, and closing a window unsaved
+  "ui.unsaved": "Close without saving?",
+  "ui.unsaved.body": "What you changed here will be lost.",
+  "ui.unsaved.keep": "Keep editing",
+  "ui.unsaved.leave": "Close without saving",
 };
 
 export default text;

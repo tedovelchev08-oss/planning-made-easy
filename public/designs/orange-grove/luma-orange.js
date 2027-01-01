@@ -486,6 +486,7 @@
   function first(s) { return String(s || '').trim().split(/\s+/)[0] || ''; }
   function setSeats(k) {
     seats = Math.max(1, Math.min(seatsMax, k));
+    form.dataset.party = seats; // how many dishes the bridge asks for
     numEl.textContent = LOCAL ? String(seats) : WORDS[seats - 1];
     numEl.classList.remove('flip'); void numEl.offsetWidth; numEl.classList.add('flip');
     var rows = party.children;

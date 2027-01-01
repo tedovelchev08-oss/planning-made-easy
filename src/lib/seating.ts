@@ -42,6 +42,44 @@ export function seatGuests(guests: Guest[], tables: SeatTable[], ids: string[], 
   return { guests: next, left };
 }
 
+/** who a guest comes with: their own family, or for a plus-one their host's */
+export const familyOf = (g: Guest, guests: Guest[]): string =>
+  (g.household?.trim() || (g.plusOneOf ? guests.find((x) => x.id === g.plusOneOf)?.household?.trim() : "") || "");
+
+/** The others of a guest's family, and their plus-one or host: everyone who would rather sit with them. */
+export function companions(g: Guest, guests: Guest[]): Guest[] {
+  const family = familyOf(g, guests).toLowerCase();
+  return guests.filter((x) => x.id !== g.id && (x.plusOneOf === g.id || g.plusOneOf === x.id || (!!family && familyOf(x, guests).toLowerCase() === family)));
+}
+
+/** Everyone to keep at another table from this guest, whichever of the two it was written on. */
+export const keptApart = (g: Guest, guests: Guest[]): Guest[] =>
+  guests.filter((x) => x.id !== g.id && (g.apart?.includes(x.id) || x.apart?.includes(g.id)));
+
+/** Write who a guest is kept apart from, on that guest only, so taking someone off really does. */
+export const setApart = (guests: Guest[], id: string, apart: string[]): Guest[] =>
+  guests.map((x) => (x.id === id ? { ...x, apart } : x.apart?.includes(id) ? { ...x, apart: x.apart.filter((y) => y !== id) } : x));
+
+/** What the couple asked for and the room doesn't show yet: two people at one table who shouldn't be, families at several. */
+export function seatingNotes(tables: SeatTable[], guests: Guest[]): { clashes: { a: Guest; b: Guest; table: SeatTable }[]; split: { family: string; tables: SeatTable[] }[] } {
+  const seated = guests.filter((g) => g.table && g.rsvp !== "declined");
+  const at = (g: Guest) => tables.find((t) => t.id === g.table);
+  const clashes: { a: Guest; b: Guest; table: SeatTable }[] = [];
+  seated.forEach((a, i) => seated.slice(i + 1).forEach((b) => {
+    const table = a.table === b.table ? at(a) : undefined;
+    if (table && (a.apart?.includes(b.id) || b.apart?.includes(a.id))) clashes.push({ a, b, table });
+  }));
+  const families = new Map<string, { family: string; tables: Set<SeatTable> }>();
+  for (const g of seated) {
+    const family = familyOf(g, guests), table = at(g);
+    if (!family || !table) continue;
+    const f = families.get(family.toLowerCase()) ?? { family, tables: new Set<SeatTable>() };
+    f.tables.add(table);
+    families.set(family.toLowerCase(), f);
+  }
+  return { clashes, split: [...families.values()].filter((f) => f.tables.size > 1).map((f) => ({ family: f.family, tables: [...f.tables] })) };
+}
+
 /**
  * The seating chart as a caterer or venue actually needs it.
  *

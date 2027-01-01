@@ -47,6 +47,7 @@ export function previewData(db: Db, design: StudioDesign): Record<string, unknow
       template_id: cfg.templateId,
       photo: cfg.photo,
       collect_rsvp: cfg.rsvp,
+      collect_meal: cfg.meal,
       music: { track: cfg.music.track, uploadName: cfg.music.uploadName, url: cfg.music.uploadUrl },
       design_data: cfg.designData ?? {},
     },

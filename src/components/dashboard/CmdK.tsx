@@ -10,7 +10,8 @@ import {
 import { useApp } from "../../lib/store";
 import { guestLink } from "../../lib/links";
 import { go } from "../../lib/go";
-import { MEALS, VENDOR_CATEGORIES } from "../../lib/data";
+import { VENDOR_CATEGORIES } from "../../lib/data";
+import { mealName as nameOfMeal } from "../../lib/menu";
 import { useT } from "../../lib/i18n";
 import { playChime } from "../../lib/sound";
 
@@ -67,7 +68,7 @@ export default function CmdK({ open, onClose }: { open: boolean; onClose: () => 
     const out: Item[] = [];
     // stored in English, shown in the couple's language
     const rsvpName = { confirmed: t("inv.one.coming"), pending: t("gu.waiting"), declined: t("inv.one.cant") };
-    const mealName = (m: string) => (MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m);
+    const mealName = (m: string | null | undefined) => nameOfMeal(m, t);
     const catName = (c: string) => (VENDOR_CATEGORIES.includes(c) ? t(`vc.${VENDOR_CATEGORIES.indexOf(c)}`) : c);
 
     // quick actions — always useful

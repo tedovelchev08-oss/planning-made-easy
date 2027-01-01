@@ -3,7 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Heart, Loader2, Play, Sparkles, StopCircle } from "lucide-react";
 import { browserLocale, translate, useLocale, errorText } from "../lib/i18n";
-import { MEALS, RsvpSource, configureFormat, fmtDate, seedTemplates } from "../lib/data";
+import { mealName } from "../lib/menu";
+import { RsvpSource, configureFormat, fmtDate, seedTemplates } from "../lib/data";
 import { useApp, type InvitationConfig } from "../lib/store";
 import { usePrefersReducedMotion } from "../lib/hooks";
 import { getGuestByToken, getPublicInvitation, submitRsvp, type PublicInvitation } from "../lib/api";
@@ -12,7 +13,7 @@ import { leaveFor, siteHost } from "../lib/links";
 import { FREE_DESIGN_ID, can, designOnPlan } from "../lib/plans";
 import { Turnstile, type TurnstileHandle } from "../components/Turnstile";
 import { guestDesign, studioInviteUrl } from "../../api/_lib/studioDesigns";
-import { goodToKnowOf, questionsOf } from "../../api/_lib/guestDetails";
+import { goodToKnowOf, menuOf, questionsOf } from "../../api/_lib/guestDetails";
 import { GoodToKnow, NO_ANSWERS, ReplyQuestions, answersOf, type AskState } from "../components/GuestDetails";
 import { InviteArt } from "../components/dashboard/InviteArt";
 import { DesignFrame, Logo, SafeImg } from "../components/ui";
@@ -187,7 +188,7 @@ export default function GuestInvite() {
   // rather than trusting the saved toggles.
   const cfg: InvitationConfig = {
     ...savedCfg,
-    meal: savedCfg.meal && can(plan, "rsvpDetails"),
+    meal: savedCfg.meal && can(plan, "rsvpDetails") && menuOf(savedCfg.designData?.menu).length > 0,
     notes: savedCfg.notes && can(plan, "rsvpDetails"),
   };
   // the couple's extra questions are part of the same feature; "Good to know" is on every plan
@@ -199,7 +200,8 @@ export default function GuestInvite() {
   const locale = (pub ? pub.locale : db.wedding.locale) || "en-US";
   useLocale(locale);
   const t = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
-  const mealLabel = (m: string | null) => (m ? t(`meal.${MEALS.indexOf(m)}`) : "");
+  const menu = menuOf(cfg.designData?.menu);
+  const mealLabel = (m: string | null) => mealName(m, t);
   const dateIso = pub ? pub.date : db.wedding.date;
   /** the couple's registry, shown under the reply (0021: on every live invitation) */
   const gifts = (pub ? pub.registry ?? [] : db.registry).map((r) => ({
@@ -245,7 +247,7 @@ export default function GuestInvite() {
   /* ------------------------------ rsvp form ------------------------------ */
   const [name, setName] = useState("");
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
-  const [meal, setMeal] = useState(MEALS[0]);
+  const [meal, setMeal] = useState<string | null>(null); // never chosen for them
   const [note, setNote] = useState("");
   const [plusOne, setPlusOne] = useState("");
   const [plusOneMeal, setPlusOneMeal] = useState<string | null>(null);
@@ -286,7 +288,7 @@ export default function GuestInvite() {
     if (!answer) { toast(t("guest.t.tap"), t("guest.t.tapBody"), "warn"); return; }
 
     const po = answer === "yes" && plusOne.trim() ? plusOne.trim() : null;
-    const poMeal = po ? (plusOneMeal ?? meal) : null;
+    const poMeal = po ? plusOneMeal : null;
     const details = answer === "yes" ? answersOf(asked, asks, po ? 2 : 1) : null;
 
     if (pub) {
@@ -447,7 +449,7 @@ export default function GuestInvite() {
                   <motion.div initial={reduced ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="overflow-hidden">
                     <p className="mb-1.5 mt-4 text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.meal")}</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {MEALS.map((m) => (
+                      {menu.map((m) => (
                         <button key={m} type="button" onClick={() => setMeal(m)} aria-pressed={meal === m}
                           className={`rounded-full border px-3.5 py-1.5 text-caption font-bold transition cursor-pointer ${meal === m ? "" : "opacity-55 hover:opacity-90"}`}
                           style={meal === m ? { background: colors.accent, color: colors.bg, borderColor: colors.accent } : { borderColor: `${colors.accent}55` }}>
@@ -473,7 +475,7 @@ export default function GuestInvite() {
                       <div className="mt-3">
                         <p className="mb-1.5 text-caption font-extrabold uppercase tracking-label opacity-60">{t("guest.plusOneMeal", { name: plusOne.trim().split(" ")[0] })}</p>
                         <div className="flex flex-wrap gap-1.5">
-                          {MEALS.map((m) => (
+                          {menu.map((m) => (
                             <button key={m} type="button" onClick={() => setPlusOneMeal(m)} aria-pressed={plusOneMeal === m}
                               className={`rounded-full border px-3.5 py-1.5 text-caption font-bold transition cursor-pointer ${plusOneMeal === m ? "" : "opacity-55 hover:opacity-90"}`}
                               style={plusOneMeal === m ? { background: colors.ink, color: colors.bg, borderColor: colors.ink } : { borderColor: `${colors.accent}55` }}>
@@ -542,7 +544,7 @@ export default function GuestInvite() {
                         plusOne.trim()
                           ? t("guest.done.seatPlus", { name: name.split(" ")[0], plus: plusOne.trim().split(" ")[0] })
                           : t("guest.done.seat", { name: name.split(" ")[0] }),
-                        cfg.meal ? t("guest.done.meal", { meal: mealLabel(meal) }) : "",
+                        cfg.meal && meal ? t("guest.done.meal", { meal: mealLabel(meal) }) : "",
                         t("guest.done.moon", { couple: names.split("&")[0]?.trim() ?? "" }),
                       ].filter(Boolean).join(" ")
                     : t("guest.done.noBody")}

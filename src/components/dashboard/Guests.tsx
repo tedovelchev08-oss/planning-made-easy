@@ -1,16 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Copy, Download, Mail, MessageSquare, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
-import { Guest, MEALS, Rsvp } from "../../lib/data";
+import { Guest, Rsvp } from "../../lib/data";
+import { dishes, mealName as nameOfMeal } from "../../lib/menu";
+import { menuOf } from "../../../api/_lib/guestDetails";
 import { useApp } from "../../lib/store";
 import { csvSeparator, parseCsvLine, toCsvRow } from "../../lib/csv";
-import { freeChairs, seatGuests } from "../../lib/seating";
+import { familyOf, freeChairs, keptApart, seatGuests, setApart } from "../../lib/seating";
 import { putBack } from "../../lib/storeData";
 import { FREE_GUEST_WARN_AT, PLANS, can, formatPrice, guestLimit } from "../../lib/plans";
 import { useCurrency } from "../../lib/currency";
 import { EmptyState, Field, Modal, btn, inputCls, selectCls } from "../ui";
 import { track } from "../../lib/report";
 import { useT } from "../../lib/i18n";
+import { MenuWindow } from "./MenuWindow";
 
 const RSVPS: Rsvp[] = ["confirmed", "pending", "declined"];
 
@@ -21,8 +24,12 @@ const emptyForm = (): Guest => ({
 export default function Guests() {
   const { db, setDb, toast, openUpgrade } = useApp();
   const { t } = useT();
-  /** a meal's name in the couple's language; the stored value stays English */
-  const mealName = (m: string | null) => (m && MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m ?? "");
+  const mealName = (m: string | null) => nameOfMeal(m, t);
+  const menu = useMemo(() => dishes(db), [db]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  /** the families already named, to choose from as you type */
+  const families = useMemo(() => [...new Map(db.guests.flatMap((g) => (g.household?.trim() ? [[g.household.trim().toLowerCase(), g.household.trim()] as const] : []))).values()].sort((a, b) => a.localeCompare(b)), [db.guests]);
+  const [groupName, setGroupName] = useState("");
   const [currency] = useCurrency();
   // room left on the free plan's guest list (Infinity once paid)
   const limit = guestLimit(db.plan);
@@ -44,7 +51,7 @@ export default function Guests() {
   /** filtered rows, with each plus-one tucked directly under its host */
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const found = (g: Guest) => !needle || g.name.toLowerCase().includes(needle) || g.notes.toLowerCase().includes(needle) || (g.dietary ?? "").toLowerCase().includes(needle);
+    const found = (g: Guest) => !needle || g.name.toLowerCase().includes(needle) || g.notes.toLowerCase().includes(needle) || (g.dietary ?? "").toLowerCase().includes(needle) || familyOf(g, db.guests).toLowerCase().includes(needle);
     const answered = (g: Guest) => filter === "all" || g.rsvp === filter;
     const ids = new Set(db.guests.map((g) => g.id));
     const companion = new Map(db.guests.filter((g) => g.plusOneOf).map((g) => [g.plusOneOf as string, g]));
@@ -152,7 +159,7 @@ export default function Guests() {
     if (isNew) {
       const id = `g-${Date.now()}`;
       const host = { ...editing, id };
-      setDb((d) => ({ ...d, guests: reconcilePlusOne(seatGuests([host, ...d.guests], d.tables, [id], host.table).guests, id, host) }));
+      setDb((d) => ({ ...d, guests: setApart(reconcilePlusOne(seatGuests([host, ...d.guests], d.tables, [id], host.table).guests, id, host), id, host.apart ?? []) }));
       track("first_guest"); // recorded once per browser
       toast(t("gu.added", { name: editing.name }), plusOneDraft.name.trim() ? t("gu.added.po") : t("gu.added.body"));
     } else {
@@ -161,7 +168,7 @@ export default function Guests() {
         // a plus-one follows the answer; a new table means a new chair, never someone else's
         let guests = d.guests.map((x) => (x.id === editing.id ? editing : x));
         if (was?.table !== editing.table) guests = seatGuests(guests, d.tables, [editing.id], editing.table).guests;
-        return { ...d, guests: editing.plusOneOf ? guests : reconcilePlusOne(guests, editing.id, editing) };
+        return { ...d, guests: setApart(editing.plusOneOf ? guests : reconcilePlusOne(guests, editing.id, editing), editing.id, editing.apart ?? []) };
       });
       toast(t("gu.updated"));
     }
@@ -170,7 +177,7 @@ export default function Guests() {
 
   const openEdit = (g: Guest, fresh: boolean) => {
     setIsNew(fresh);
-    setEditing({ ...g });
+    setEditing({ ...g, apart: keptApart(g, db.guests).map((x) => x.id) });
     const po = fresh ? null : db.guests.find((x) => x.plusOneOf === g.id);
     setPlusOneDraft({ name: po?.name ?? "", meal: po?.meal ?? null });
   };
@@ -195,9 +202,9 @@ export default function Guests() {
   };
 
   const exportCsv = () => {
-    const header = "name,party,rsvp,meal,plus_one_of,table,dietary,notes";
+    const header = "name,party,rsvp,meal,plus_one_of,table,dietary,notes,family";
     const lines = rows.map((g) =>
-      toCsvRow([g.name, g.party, g.rsvp, g.meal, hostOf(g)?.name, tableName(g.table), g.dietary, g.notes]));
+      toCsvRow([g.name, g.party, g.rsvp, g.meal, hostOf(g)?.name, tableName(g.table), g.dietary, g.notes, g.household]));
     const blob = new Blob(["\ufeff" + [header, ...lines].join("\n")], { type: "text/csv;charset=utf-8" }) // the mark tells Excel the accents are UTF-8;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -216,7 +223,7 @@ export default function Guests() {
     const tableId = (name: string) => db.tables.find((x) => x.name.trim().toLowerCase() === name.toLowerCase() || x.id === name)?.id ?? null;
     const wants = new Map<string, string[]>();
     for (const line of lines.slice(start)) {
-      const [name, party, rsvp, meal, plusOneOf, table, dietary, notes] = parseCsvLine(line, sep);
+      const [name, party, rsvp, meal, plusOneOf, table, dietary, notes, family] = parseCsvLine(line, sep);
       if (!name) continue;
       const tbl = table ? tableId(table) : null;
       const id = `g-${Date.now()}-${added.length}`;
@@ -229,6 +236,7 @@ export default function Guests() {
         party: party === "B" ? "B" : party === "S" ? "S" : "A",
         rsvp: (["confirmed", "pending", "declined"] as Rsvp[]).includes(rsvp as Rsvp) ? (rsvp as Rsvp) : "pending",
         meal: meal || null, table: null, seat: null, plusOneOf: host?.id ?? null, dietary: dietary || null, notes: notes || "",
+        ...(family?.trim() ? { household: family.trim().slice(0, 80) } : {}),
       });
     }
     if (!added.length) { toast(t("gu.nothing"), t("gu.nothing.body"), "warn"); return; }
@@ -331,12 +339,13 @@ export default function Guests() {
       </div>
 
       {/* plates the kitchen needs: confirmed guests, plus-ones included */}
-      {mealTally.length > 0 && (
+      {db.guests.length > 0 && (
         <p className="text-[13.5px] text-[var(--pl-ink-2)]" aria-label={t("gu.kitchen.label")}>
-          {t("gu.kitchen")}{" "}
+          {mealTally.length > 0 ? t("gu.kitchen") : menu.length === 0 ? t("gu.menu.none") : null}{" "}
           {mealTally.map(([meal, n], k) => (
             <span key={meal}>{k > 0 && " · "}<span className="text-[var(--pl-ink)]">{mealName(meal)}</span> <span className="tabular-nums">{n}</span></span>
-          ))}
+          ))}{" "}
+          <button type="button" onClick={() => setMenuOpen(true)} className="inline-flex min-h-8 items-center text-bronze underline underline-offset-4 cursor-pointer">{t(menuOf(db.invitation.designData?.menu).length ? "gu.menu.edit" : "gu.menu.write")}</button>
         </p>
       )}
 
@@ -356,6 +365,14 @@ export default function Guests() {
               {tableOptions(null)}
             </select>
             <button disabled={!bulkTable} onClick={() => { if (!seat(chosen, bulkTable)) toast(t("gu.seated"), t("gu.updatedN", { n: chosen.length })); setSelected([]); setBulkTable(""); }} className={`${quiet} disabled:opacity-40`}>{t("gu.seat")}</button>
+            <input value={groupName} onChange={(e) => setGroupName(e.target.value)} list="guest-families" maxLength={80} placeholder={t("gu.family.ph")} aria-label={t("gu.family")}
+              className="h-10 w-40 rounded-[2px] border border-[var(--pl-line)] bg-transparent px-3 text-[13.5px] outline-none placeholder:text-tint/50 focus-visible:border-bronze" />
+            <button disabled={!groupName.trim()} onClick={() => {
+              const household = groupName.trim();
+              setDb((d) => ({ ...d, guests: d.guests.map((x) => (chosen.includes(x.id) ? { ...x, household } : x)) }));
+              toast(t("gu.grouped", { name: household }), t("gu.updatedN", { n: chosen.length }));
+              setSelected([]); setGroupName("");
+            }} className={`${quiet} disabled:opacity-40`}>{t("gu.group")}</button>
             <button onClick={() => remove(chosen)} className={`${quiet} text-no`}>{t("gu.remove")}</button>
             <button onClick={() => setSelected([])} aria-label={t("gu.clear")} className="ml-auto rounded-full p-2 text-[var(--pl-ink-2)] hover:text-[var(--pl-ink)] cursor-pointer"><X size={16} /></button>
           </motion.div>
@@ -383,7 +400,7 @@ export default function Guests() {
                 <button onClick={() => openEdit(g, false)} className="min-w-0 flex-1 py-1 text-left cursor-pointer" aria-label={t("gu.edit", { name: g.name })}>
                   <span className="block truncate text-[15.5px]">{g.name}</span>
                   <span className="block truncate text-[12.5px] text-[var(--pl-ink-2)]">
-                    {[isPlusOne ? t("gu.with", { name: host?.name.split(" ")[0] ?? t("gu.aGuest") }) : null, mealName(g.meal) || null, table ?? (g.rsvp === "confirmed" ? t("gu.notSeated") : null), g.dietary].filter(Boolean).join(" · ") || side(g)}
+                    {[isPlusOne ? t("gu.with", { name: host?.name.split(" ")[0] ?? t("gu.aGuest") }) : null, mealName(g.meal) || null, table ?? (g.rsvp === "confirmed" ? t("gu.notSeated") : null), g.dietary, g.household].filter(Boolean).join(" · ") || side(g)}
                   </span>
                 </button>
                 {answerChip(g)}
@@ -421,14 +438,14 @@ export default function Guests() {
                     <td className={`px-3 py-3 ${isPlusOne ? "pl-8" : ""}`}>
                       <span className="block">{g.name}</span>
                       <span className="block text-[12.5px] text-[var(--pl-ink-2)]">
-                        {[isPlusOne ? t("gu.plusOneOf", { name: host?.name.split(" ")[0] ?? t("gu.aGuest") }) : side(g), g.dietary].filter(Boolean).join(" · ")}
+                        {[isPlusOne ? t("gu.plusOneOf", { name: host?.name.split(" ")[0] ?? t("gu.aGuest") }) : side(g), g.household, g.dietary].filter(Boolean).join(" · ")}
                       </span>
                     </td>
                     <td className="px-3 py-3">{answerChip(g)}</td>
                     <td className="px-3 py-3">
                       <select value={g.meal ?? ""} onChange={(e) => updateGuest({ ...g, meal: e.target.value || null })} className={plSelect} aria-label={t("gu.mealFor", { name: g.name })}>
                         <option value="">{t("gu.notChosen")}</option>
-                        {MEALS.map((m) => <option key={m} value={m}>{mealName(m)}</option>)}
+                        {menu.map((m) => <option key={m} value={m}>{mealName(m)}</option>)}
                       </select>
                     </td>
                     <td className="px-3 py-3">
@@ -456,8 +473,11 @@ export default function Guests() {
 
       <p className="text-[13px] text-[var(--pl-ink-2)]">{t("gu.showing", { shown: rows.length, n: db.guests.length })}</p>
 
+      <datalist id="guest-families">{families.map((f) => <option key={f} value={f} />)}</datalist>
+      <MenuWindow open={menuOpen} onClose={() => setMenuOpen(false)} />
+
       {/* add / edit modal */}
-      <Modal open={!!editing} onClose={() => setEditing(null)} onEnter={saveEditing} label={isNew ? t("gu.addBtn") : t("gu.editModal")}>
+      <Modal guard open={!!editing} onClose={() => setEditing(null)} onEnter={saveEditing} label={isNew ? t("gu.addBtn") : t("gu.editModal")}>
         {editing && (
           <div className="p-7 sm:p-8">
             <h2 className="font-display text-2xl text-ink">{isNew ? t("gu.addTitle") : t("gu.edit", { name: editing.name })}</h2>
@@ -480,7 +500,7 @@ export default function Guests() {
               <Field label={t("gu.meal")}>
                 <select className={`${selectCls} w-full`} value={editing.meal ?? ""} onChange={(e) => setEditing({ ...editing, meal: e.target.value || null })}>
                   <option value="">{t("gu.notChosen")}</option>
-                  {MEALS.map((m) => <option key={m} value={m}>{mealName(m)}</option>)}
+                  {menu.map((m) => <option key={m} value={m}>{mealName(m)}</option>)}
                 </select>
               </Field>
               <Field label={t("gu.table")}>
@@ -490,6 +510,27 @@ export default function Guests() {
                 </select>
               </Field>
               <Field label={t("gu.dietary")}><input className={inputCls} value={editing.dietary ?? ""} onChange={(e) => setEditing({ ...editing, dietary: e.target.value || null })} placeholder={t("gu.dietary.ph")} /></Field>
+              <Field label={t("gu.family")}><input className={inputCls} list="guest-families" maxLength={80} value={editing.household ?? ""} onChange={(e) => setEditing({ ...editing, household: e.target.value || null })} placeholder={t("gu.family.ph")} /></Field>
+              <div className="sm:col-span-2">
+                <Field label={t("gu.apart")}>
+                  <select className={`${selectCls} w-full`} value="" onChange={(e) => e.target.value && setEditing({ ...editing, apart: [...(editing.apart ?? []), e.target.value] })}>
+                    <option value="">{t("gu.apart.add")}</option>
+                    {db.guests.filter((x) => x.id !== editing.id && !editing.apart?.includes(x.id)).sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                  </select>
+                </Field>
+                {!!editing.apart?.length && (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {editing.apart.map((id) => {
+                      const name = db.guests.find((x) => x.id === id)?.name;
+                      return name && (
+                        <li key={id} className="inline-flex items-center rounded-full border border-[var(--pl-line)] pl-3.5 text-[13.5px]">{name}
+                          <button type="button" onClick={() => setEditing({ ...editing, apart: editing.apart?.filter((x) => x !== id) })} aria-label={t("gu.apart.remove", { name })} className="flex h-10 w-10 items-center justify-center rounded-full text-ink-2 hover:text-no cursor-pointer"><X size={14} /></button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
               <div className="sm:col-span-2">
                 <Field label={t("gu.notes")}><textarea className={`${inputCls} min-h-[80px]`} value={editing.notes} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} placeholder={t("gu.notes.ph")} /></Field>
               </div>
@@ -500,7 +541,7 @@ export default function Guests() {
                     <input className={inputCls} value={plusOneDraft.name} onChange={(e) => setPlusOneDraft({ ...plusOneDraft, name: e.target.value })} placeholder={t("gu.po.ph")} aria-label={t("gu.po.name")} />
                     <select className={`${selectCls} w-full`} value={plusOneDraft.meal ?? ""} onChange={(e) => setPlusOneDraft({ ...plusOneDraft, meal: e.target.value || null })} aria-label={t("gu.po.meal")}>
                       <option value="">{t("gu.po.mealNone")}</option>
-                      {MEALS.map((m) => <option key={m} value={m}>{mealName(m)}</option>)}
+                      {menu.map((m) => <option key={m} value={m}>{mealName(m)}</option>)}
                     </select>
                   </div>
                   <p className="mt-2 text-[12.5px] text-ink-2">{t("gu.po.help")}</p>
@@ -523,7 +564,7 @@ export default function Guests() {
       </Modal>
 
       {/* message modal */}
-      <Modal open={!!messaging} onClose={() => setMessaging(null)} label={t("gu.msg.modal")}>
+      <Modal guard open={!!messaging} onClose={() => setMessaging(null)} label={t("gu.msg.modal")}>
         {messaging && (
           <div className="p-7 sm:p-8">
             <h2 className="flex items-center gap-2.5 font-display text-2xl text-ink"><Mail size={20} className="text-lav-deep" /> {t("gu.msg.title", { name: messaging.name.split(" ")[0] })}</h2>
