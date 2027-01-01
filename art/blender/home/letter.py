@@ -1,5 +1,6 @@
 """The emails' envelope, seen from above in daylight, its mouth at the bottom: the letter slides out of it
 and the email's own words go on below. On nothing (shadow only), so it lies on any page colour.
+The two rings on it are ring_loader.py's own, laid on afterwards with their shadow (mail_picture.py).
 args: <out dir> <width> <samples>"""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "concepts"))
@@ -53,15 +54,7 @@ sheet("Flap", rounded([(hw, mouth + .001), (-hw, mouth + .001), (-0.012, mouth -
 sheet("Lining", [(hw * .955, top - .01), (-hw * .955, top - .01), (-hw * .955, mouth), (-0.010, mouth - FLAP * .95), (0.010, mouth - FLAP * .95), (hw * .955, mouth)], 0.0008, lin, .0001)
 sheet("LetterSheet", [(-CW / 2, -0.4), (CW / 2, -0.4), (CW / 2, top - .02), (-CW / 2, top - .02)], 0.0019, letter, .0006)
 f = sheet("Pocket", [(hw, top), (-hw, top), (-hw, mouth), (0, mouth + NOTCH), (hw, mouth)], 0.0032, paper, .0005, [[0, 1, 3], [1, 2, 3], [0, 3, 4]])
-# our two rings in gold foil
-foil = gold_foil()
-for x, r, t in ((-.0066, .0094, .00062), (.0066, .0094, .00095)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=t, major_segments=128, minor_segments=16, location=(x, mouth + NOTCH + .029, .0033))
-    o = bpy.context.active_object; o.scale.z = .35; o.data.materials.append(foil)
-    o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.0021, location=(-.0066, mouth + NOTCH + .029 + .0115, .0036))
-bpy.context.active_object.data.materials.append(principled("Stone", (.97, .98, 1), .04, 1.0)[0])
-area("FoilGlow", (.05, .25, .5), (0, 0, 0), size=(.3, .12), energy=2.6, color=(1, .92, .8))
+area("Fill", (.05, .25, .5), (0, 0, 0), size=(.3, .12), energy=2.6, color=(1, .92, .8))
 
 # a branch outside the picture: only its shadow falls in
 rng = np.random.default_rng(7); leaf = principled("Leaf", (.1, .2, .05), .8)[0]
