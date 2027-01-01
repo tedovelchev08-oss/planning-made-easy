@@ -133,7 +133,11 @@ As of 2026-12-28:
   Page and test: `renders\walk-film\short\index.html`, `test-short.mjs <slowdown>`; files go up from `walk-film\page\short` (the only folder this chat may send). Envelopes wait: "leave the invitations for later go with the other stuff".
   The gates film is rendered whole: `renders\opening\gates-film.mp4` (names for show; join again without `names` for the page).
   **Five envelopes for the Celebration plan, for later; the owner chooses which is built first, and sees it whole before the other four** (`envelopes.py`, `renders\envelopes\sheet-full.jpg`): olive, vellum, royal blue, airmail, lace.
-  **Luxe ideas** for the planner (real floors, dance floors, tables, chairs, day and evening): `docs/PLANNER-REVIEW.md`; three pictured rooms first, then the owner chooses.
+  **Luxe rooms for the planner, pictured (the owner chooses; build none before it):** the first three (marble star, painted rose, lit floor) were thrown out: "very AI, very colorful ... candy crush". Made again from photos of real
+  receptions: **1 the lawn, 2 the stone barn, 3 the manor hall**, each by day and in the evening (`rooms.py -- <lawn|barn|hall> <day|evening> <out>`, 1 to 2 min each; `rooms_sheet.py` adds names and initials; `renders\luxe`).
+  What makes them real: one plain floor, white, wood and green only, scanned surfaces at true size, soft light, AgX base contrast, nothing exactly straight. Floors, grass and trees came with `blender-library\more4.py` (CC0).
+  The day and the evening of a table would be two pictures of each object. Plan and prices: `docs/PLANNER-REVIEW.md`.
+  **The short castle walk has its last doorway** (hall to suite, for couples without photos: `on-/back-hall-suite.mp4`, not on the private page yet). With the processor at a quarter of its speed: no picture dropped, either way.
 
 - **2027-01-01 (Windows): seven planner fixes** (owner's pick from a full test of the planner). **The menu is the couple's own**: `design_data.menu`, written in `MenuWindow.tsx` (Guests, and the Replies sheet), read with
   `menuOf()`; `src/lib/menu.ts` names a dish (the demo's four are the only translated ones). **Every studio design asks for a dish per person** (`renderQuestions` in the bridge; Celebration and up, only once a menu is written): guest and
