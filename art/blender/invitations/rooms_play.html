@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three rooms to play with</title>
+<meta name="claude:search" content="A wedding seating room seen from above, to play with: choose a lawn, a stone barn or a manor hall, add round and long tables, a dance floor, piano, bar, cake and trees, and drag, turn and mix them. A floor plan or seating chart toy.">
+<!-- Pieces: room_pieces.py (Blender) then pack_rooms.py. Everything is in metres, the room is 24 x 16 with its middle at 0, 0; y goes down. -->
+<style>
+@font-face{font-family:Corm;src:url(cormorant-garamond-latin-300-normal.woff2);font-weight:300}
+@font-face{font-family:Jost;src:url(jost-latin-400-normal.woff2)}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#f8f4ec;color:#2a231c;font:15px/1.35 Jost,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100dvh;overflow:hidden;color-scheme:light}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid #9a6f33;outline-offset:2px}
+main{position:relative;overflow:hidden;background:#3b3026}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.pill{background:rgba(250,246,238,.94);border-radius:22px;box-shadow:0 2px 14px rgba(20,12,4,.22);display:flex;align-items:center}
+.pill button{min-height:44px;padding:0 14px;white-space:nowrap}.pill button+button{border-left:1px solid rgba(42,35,28,.1)}.pill button:disabled{opacity:.35;cursor:default}
+#count{position:absolute;left:12px;top:12px;padding:0 16px;min-height:44px;gap:10px}#count b{font:300 23px/1 Corm,serif}#warn{color:#a23a1c}
+#tools{position:absolute;right:12px;top:12px}#sel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 16px)}#sel[hidden]{display:none}#sel span{padding:0 4px 0 16px;white-space:nowrap}
+#say{position:absolute;left:50%;top:68px;transform:translateX(-50%);padding:11px 18px;transition:opacity .3s;pointer-events:none;text-align:center;width:max-content;max-width:88%}#say.off{opacity:0}
+aside{overflow-y:auto;padding:22px 20px 28px;display:flex;flex-direction:column;gap:24px}
+h1{font:300 31px/1.05 Corm,serif;margin:0}h2{font:300 23px/1.1 Corm,serif;margin:0 0 10px}aside p{margin:6px 0 0;color:#6b5f51}
+nav{display:none}.rooms,.add,.row{display:grid;gap:8px}.rooms{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rooms button{border-radius:10px;overflow:hidden;text-align:center;padding-bottom:7px;background:#efe8db}.rooms i{display:block;height:74px;background-size:cover;background-position:50% 30%;margin-bottom:6px}
+[aria-pressed=true]{box-shadow:inset 0 0 0 2px #8a6230}
+.add{grid-template-columns:repeat(3,minmax(0,1fr))}.add button{background:#efe8db;border-radius:10px;padding:8px 4px;min-height:92px;display:grid;grid-template-rows:54px auto;gap:4px;place-items:center;font-size:14px;line-height:1.15}.add button:hover,.chips button:hover{background:#e7ddcb}
+.add img{max-width:84%;max-height:54px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(40,25,10,.3))}
+.mix{display:grid;gap:10px}.mix div{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}.chips{display:flex;gap:6px}.chips button{flex:1;min-height:44px;border-radius:9px;background:#efe8db;padding:0 4px}
+.mix input{width:90px;height:44px;border-radius:9px;border:1px solid #cdbfa8;background:#fff;text-align:center;font-size:17px;text-transform:uppercase}
+@media(max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}aside{padding:0 0 env(safe-area-inset-bottom);gap:0;overflow:visible}aside>section{display:none;padding:10px 12px;height:134px;overflow-y:auto}aside>section.on{display:block}aside h1,aside h2,aside header{display:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #e0d6c5}nav button{min-height:46px}nav [aria-pressed=true]{box-shadow:inset 0 -2px #8a6230}
+.add{display:flex;overflow-x:auto;margin:0 -12px;padding:0 12px 4px}.add button{flex:0 0 92px;min-height:108px}.mix{gap:6px}#count{left:8px;top:8px;padding:0 13px}#tools{right:8px;top:8px}.pill button{padding:0 11px}#warnt{display:none}#sel{bottom:8px}#sel span{display:none}aside p{margin:8px 0 0;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main><canvas id="c" tabindex="0" aria-label="The room from above. Drag tables to move them."></canvas>
+<div id="count" class="pill" aria-live="polite"><b id="n"></b><span id="warn"></span></div>
+<div id="tools" class="pill"><button id="undo">Undo</button><button id="whole">Whole room</button></div>
+<div id="say" class="pill off" role="status"></div>
+<div id="sel" class="pill" hidden><span id="what"></span><button id="turn">Turn</button><button id="look">Look</button><button id="size">Size</button><button id="copy">Copy</button><button id="del">Remove</button></div></main>
+<aside><header><h1>Three rooms to play with</h1><p>Drag a table to move it. Tap it, then tap a chair to take it away or bring it back.</p></header>
+<nav id="nav"></nav>
+<section id="s-room"><h2>The room</h2><div class="rooms" id="rooms"></div><p>Your tables stay where they are.</p></section>
+<section id="s-add"><h2>Add</h2><div class="add" id="add"></div></section>
+<section id="s-mix"><h2>Mix the rooms</h2><div class="mix" id="mix"></div></section>
+<section id="s-start"><h2>Start again</h2><div class="chips" id="start"></div><p>Undo brings your own room back. The guests' initials are made up.</p><div class="chips" style="margin-top:10px"><button id="ini" aria-pressed="true">Initials and names</button><button id="tell">Copy my room</button></div></section></aside>
+<script src="pieces.js"></script>
+<script>{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,R={lawn:'The lawn',barn:'The barn',hall:'The hall'},W=24,H=16;
+const DANCE={lawn:'dance-white',barn:'dance-oak',hall:'dance-marble'};
+const T={round8:['Round for 8',8],round10:['Round for 10',10],long8:['Long for 8',8],long12:['Long for 12',12],long16:['Long for 16',16],sweet:['For the couple',2]};
+const X={dance:'Dance floor',piano:'Piano',bar:'Bar',cake:'Cake',lounge:'Sofas',olive:'Olive tree'};
+const WHO='AB MK JT SL DR EV NP CH IG TO LM RW KS FA YB PD VZ OC HN GE'.split(' ');
+// how the light falls: where a shadow lands for something a metre high, and how dark
+const SUN={lawn:[.34,-.27,.46,.34],barn:[.10,.10,.34,.44],hall:[.12,.08,.20,.30]};
+let st={room:'hall',floor:'hall',table:'hall',chair:'hall',dance:'hall',ini:1,let:'MT',items:[]},past=[],sel=null,v={x:0,y:0,s:30},dpr=1,cw=0,ch=0,dirty=1,id=1;
+const c=$('c'),g=c.getContext('2d');
+/* pictures, each also kept at half and quarter size so nothing shimmers from afar */
+const P={};
+function pic(n){let p=P[n];if(!p){p=P[n]={im:new Image,mip:[]};p.im.onload=()=>{p.ok=1;dirty=1};p.im.src=n+'.webp'}return p}
+function mip(p,px){if(!p.ok)return null;let k=0,w=p.im.naturalWidth;while(w/2>=px&&k<5){w/=2;k++}for(let i=1;i<=k;i++)if(!p.mip[i]){const a=i>1?p.mip[i-1]:p.im,z=document.createElement('canvas');z.width=Math.max(1,(a.width||1)>>1);z.height=Math.max(1,(a.height||1)>>1);const q=z.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(a,0,0,z.width,z.height);p.mip[i]=z}return k?p.mip[k]:p.im}
+function put(n,x,y,w,h,a=0,al=1){const im=mip(pic(n),w*v.s*dpr);if(!im)return;g.save();g.globalAlpha=al;g.translate(x,y);if(a)g.rotate(a);g.drawImage(im,-w/2,-h/2,w,h);g.restore()}
+/* what stands where */
+const isT=i=>i.k in T,look=i=>i.look||(i.k==='dance'?st.dance:st.table),nameOf=i=>i.k==='dance'?DANCE[look(i)]:isT(i)?look(i)+'-'+i.k:i.k;
+const turn=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+function seats(i){const o=[],n=T[i.k][1];if(i.k[0]==='r'){const r=i.k==='round8'?1.27:1.42;for(let j=0;j<n;j++){const a=TAU*j/n-TAU/4;o.push([r*Math.cos(a),r*Math.sin(a),a-TAU/4])}}
+else if(i.k==='sweet')o.push([-.46,-.78,TAU/2],[.46,-.78,TAU/2]);
+else{const d=look(i)==='barn'?.80:.84;for(const s of[-1,1])for(let j=0;j<n/2;j++)o.push([(j-(n/2-1)/2)*.75,s*d,s<0?TAU/2:0])}
+return o.map(([x,y,a],j)=>{const w=((i.id*7+j*13)%9-4)*.011,[X_,Y_]=turn(x,y,i.a);return{x:i.x+X_,y:i.y+Y_,a:a+i.a+w,j,off:(i.off||[]).includes(j)}})}
+function half(i){const p=PIECES[nameOf(i)]||[1,1],k=i.z||1;return[p[0]/2*k,p[1]/2*k]}
+function discs(i){const[a,b]=half(i),o=[];if(i.k==='dance')return o;if(i.k[0]==='r'||i.k==='cake'||i.k==='olive')o.push([i.x,i.y,Math.min(a,b)*(i.k==='olive'?.5:.92)]);else{const l=a>b,r=Math.min(a,b)*.9,L=Math.max(a,b)-r,n=Math.max(1,Math.ceil(L/r));for(let j=-n;j<=n;j++){const[x,y]=turn(l?L*j/n:0,l?0:L*j/n,i.a);o.push([i.x+x,i.y+y,r])}}
+if(isT(i))for(const s of seats(i))s.off||o.push([s.x,s.y,.23]);return o}
+function touching(){const D=st.items.map(discs),bad=new Set;for(let a=0;a<D.length;a++)for(let b=0;b<a;b++)for(const p of D[a])for(const q of D[b])if(Math.hypot(p[0]-q[0],p[1]-q[1])<p[2]+q[2]-.03){bad.add(a);bad.add(b)}return bad}
+const fit=i=>{const[a,b]=half(i),s=Math.abs(Math.sin(i.a)),k=Math.abs(Math.cos(i.a)),e=isT(i)&&i.k!=='sweet'?.55:0,w=a*k+b*s+e,h=a*s+b*k+e;i.x=Math.max(-11.8+w,Math.min(11.8-w,i.x));i.y=Math.max(-7.8+h,Math.min(7.8-h,i.y));if(w>11.8)i.x=0;if(h>7.8)i.y=0};
+/* drawing */
+const ORDER=i=>i.k==='dance'?0:i.k==='lounge'?1:i.k==='olive'?3:2;
+function shade(n,x,y,a,tall,k=1){const p=PIECES[n],[sx,sy,al,near]=SUN[st.floor];put(n+'-s',x,y,p[2]*k*1.02,p[3]*k*1.02,a,near);put(n+'-s',x+sx*tall,y+sy*tall,p[2]*k,p[3]*k,a,al)}
+function draw(){if(dirty){dirty=0;paint()}requestAnimationFrame(draw)}
+function paint(){const k=v.s*dpr;g.setTransform(1,0,0,1,0,0);g.fillStyle='#3b3026';g.fillRect(0,0,c.width,c.height);g.setTransform(k,0,0,k,cw*dpr/2-v.x*k,ch*dpr/2-v.y*k);g.imageSmoothingQuality='high';
+put(st.floor+'-floor',0,0,W,H);const L=[...st.items].sort((a,b)=>ORDER(a)-ORDER(b)),tall={dance:.04,lounge:.45,olive:1.7,piano:.95,bar:.9,cake:.8};
+for(const i of L){const n=nameOf(i),p=PIECES[n],z=i.z||1;if(isT(i)){const S=seats(i),cn=st.chair+'-chair',q=PIECES[cn];for(const s of S)if(!s.off)shade(cn,s.x,s.y,s.a,.55);shade(n,i.x,i.y,i.a,.75);for(const s of S){if(!s.off)put(cn,s.x,s.y,q[0],q[1],s.a);else if(sel===i.id){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.02;g.setLineDash([.07,.06]);g.beginPath();g.arc(s.x,s.y,.2,0,TAU);g.stroke();g.setLineDash([])}}}else shade(n,i.x,i.y,i.a,tall[i.k]||.7,z);
+put(n,i.x,i.y,p[0]*z,p[1]*z,i.a);if(n==='dance-white')letters(i,z)}
+if(st.ini){let t=0,w=0;g.textAlign='center';g.textBaseline='middle';for(const i of st.items)if(isT(i)){const sw=i.k==='sweet';if(!sw)t++;for(const s of seats(i)){if(s.off)continue;w++;const r=Math.min(.19,Math.max(.155,5/v.s));g.fillStyle='rgba(252,249,243,.94)';g.beginPath();g.arc(s.x,s.y,r,0,TAU);g.fill();if(v.s>26){g.fillStyle='#2c241c';txt(sw?(st.let[s.j]||''):WHO[w*7%20],s.x,s.y+.008,.155,'Jost')}}
+if(v.s>17){const s=sw?'The couple':'Table '+t,f=Math.max(.27,7.5/v.s);g.font=`300 ${f*100}px Corm`;const wd=g.measureText(s).width/100/2+f*.5;const[x,y]=sw?turn(0,.12,i.a):[0,0];g.fillStyle='rgba(30,24,18,.82)';g.beginPath();g.roundRect(i.x+x-wd,i.y+y-f*.66,wd*2,f*1.32,f*.66);g.fill();g.fillStyle='#fbf5e9';txt(s,i.x+x,i.y+y,f,'Corm',300)}}}
+const bad=touching(),me=st.items.find(i=>i.id===sel);st.items.forEach((i,n)=>{if(bad.has(n))ring(i,'#e2603a',[.12,.1])});if(me)ring(me,'#fff',[]);
+const ppl=st.items.reduce((a,i)=>a+(isT(i)?seats(i).filter(s=>!s.off).length:0),0);$('n').textContent=ppl+(ppl===1?' chair':' chairs');$('warn').innerHTML=bad.size?bad.size+' <span id="warnt">things </span>touching':'';
+$('undo').disabled=!past.length;$('sel').hidden=!me;if(me){$('what').textContent=(T[me.k]||[X[me.k]])[0];$('size').hidden=me.k!=='dance';$('look').hidden=!(isT(me)||me.k==='dance')}}
+function txt(s,x,y,f,fam,w=400){g.save();g.translate(x,y);g.scale(.01,.01);g.font=`${w} ${f*100}px ${fam}`;g.fillText(s,0,0);g.restore()}
+function letters(i,z){const a=(st.let||'').toUpperCase();if(!a)return;g.save();g.translate(i.x,i.y);g.rotate(i.a);g.scale(z,z);g.fillStyle='#a98345';g.textBaseline='alphabetic';if(a.length>1){g.textAlign='right';txt(a[0],-.2,.2,1.5,'Corm',300);g.textAlign='left';txt(a[1],.2,.62,1.5,'Corm',300);g.strokeStyle='#a98345';g.lineWidth=.014;g.beginPath();g.moveTo(-.3,.8);g.lineTo(.32,-.75);g.stroke()}else{g.textAlign='center';txt(a,0,.45,1.6,'Corm',300)}g.restore()}
+function ring(i,col,d){const[a,b]=half(i),e=isT(i)?i.k==='sweet'?.1:.62:.12;g.save();g.translate(i.x,i.y);g.rotate(i.a);g.strokeStyle=col;g.lineWidth=2/v.s;g.setLineDash(d);g.beginPath();if(i.k[0]==='r')g.arc(0,0,a+e,0,TAU);else{const top=i.k==='sweet'?.72:0,ex=isT(i)&&i.k!=='sweet'?.08:e;g.roundRect(-a-ex,-b-e-top,2*(a+ex),2*(b+e)+top,.2)}g.stroke();g.restore()}
+/* changes */
+const keep=()=>{dirty=1;try{localStorage.setItem('tf-rooms-1',JSON.stringify(st))}catch{}};
+const mark=()=>{past.push(JSON.stringify(st));if(past.length>60)past.shift()};
+const change=f=>{mark();f();keep();panel()};
+const say=s=>{$('say').textContent=s;$('say').classList.remove('off');clearTimeout(say.t);say.t=setTimeout(()=>$('say').classList.add('off'),3200)};
+function add(k,x,y,a=0,o={}){const i={id:id++,k,x,y,a,...o};st.items.push(i);return i}
+function spot(i){const old=st.items.slice();let best=null;const t=[];for(let y=-6.5;y<=6.5;y+=.5)for(let x=-10.5;x<=10.5;x+=.5)t.push([Math.hypot(x-v.x,y-v.y),x,y]);t.sort((a,b)=>a[0]-b[0]);const D=old.map(discs).flat(),F=old.filter(o=>o.k==='dance');for(const[,x,y]of t){i.x=x;i.y=y;fit(i);if(i.x!==x||i.y!==y)continue;const m=i.k==='dance'?[[x,y,2.7]]:discs(i);if(m.every(p=>D.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>p[2]+q[2]+.3)&&F.every(f=>{const[a,b]=half(f);return Math.abs(p[0]-f.x)>a+p[2]||Math.abs(p[1]-f.y)>b+p[2]}))){best=[x,y];break}}if(best)[i.x,i.y]=best;else{i.x=v.x;i.y=v.y;fit(i)}return!!best}
+function fill(n){st.items=[];sel=null;if(!n)return;const B=st.table;add('dance',0,.4);
+if(B==='hall'){const C=[-9.6,-6.1,6.1,9.6],Y=n<80?[-1.5,2]:n<130?[-3.3,.4,4.1]:[-5,-1.5,2,5.5];for(const y of Y)for(const x of C)add('round8',x,y);if(n>130)add('round8',-1.85,5.5),add('round8',1.85,5.5)}
+else if(B==='barn'){const r=n<80?2:n<130?3:5;for(let j=0;j<r;j++)for(const s of[-1,1])add('long16',s*7.4,(r<5?.4:0)+(j-(r-1)/2)*(r<5?3.3:2.75))}
+else if(n<130){for(const x of n<80?[-7.9,-4.9,4.9,7.9]:[-10.1,-7.4,-4.7,4.7,7.4,10.1])add('long16',x,.5,TAU/4)}
+else for(const y of[-3.1,2.9])for(const x of[-10.1,-7.4,-4.7,4.7,7.4,10.1])add('long12',x,y,TAU/4);
+add('sweet',0,-5.3);if(B!=='lawn'||n<130){if(n<130)add('bar',0,6.1);add('cake',2.6,-5.9);add('piano',-3.1,-5.3,0)}else{add('cake',0,5.9)}if(B!=='lawn')for(const[x,y]of n<80||(n<130&&B==='hall')?[[-10.6,-6.2],[10.6,-6.2]]:[])add('olive',x,y,x);st.items.forEach(fit)}
+/* the panel */
+const pic1=n=>`<img alt="" src="${n}.webp">`;
+function panel(){$('rooms').innerHTML=Object.entries(R).map(([k,n])=>`<button data-room="${k}" aria-pressed="${st.room===k&&['floor','table','chair','dance'].every(x=>st[x]===k)}"><i style="background-image:url(${k}-thumb.webp)"></i>${n}</button>`).join('');
+$('add').innerHTML=Object.entries(T).map(([k,[n]])=>`<button data-add="${k}">${pic1(st.table+'-'+k)}${n}</button>`).join('')+Object.entries(X).map(([k,n])=>`<button data-add="${k}">${pic1(k==='dance'?DANCE[st.dance]:k)}${n}</button>`).join('');
+const rows={floor:['Floor',{lawn:'Grass',barn:'Dark oak',hall:'Pale oak'}],table:['Tables',{lawn:'Garland',barn:'Wood',hall:'Linen'}],chair:['Chairs',{lawn:'White',barn:'Dark wood',hall:'Padded'}],dance:['Dancing',{lawn:'White',barn:'Oak',hall:'Marble'}]};
+$('mix').innerHTML=Object.entries(rows).map(([k,[n,o]])=>`<div>${n}<span class="chips">${Object.entries(o).map(([r,t])=>`<button data-mix="${k}" data-v="${r}" aria-pressed="${st[k]===r}">${t}</button>`).join('')}</span></div>`).join('')+`<div><label for="let">Initials</label><input id="let" maxlength="2" autocomplete="off" aria-label="The couple's initials, on the white dance floor"></div>`;$('let').value=st.let;
+$('ini').setAttribute('aria-pressed',!!st.ini)}
+$('start').innerHTML=[[60,'60 guests'],[100,'100'],[150,'150'],[0,'Empty']].map(([n,t])=>`<button data-fill="${n}">${t}</button>`).join('');
+$('nav').innerHTML=[['room','Room'],['add','Add'],['mix','Mix'],['start','Start']].map(([k,t])=>`<button data-tab="${k}">${t}</button>`).join('');
+const tab=k=>{for(const s of document.querySelectorAll('aside>section'))s.classList.toggle('on',s.id==='s-'+k);for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.tab===k)};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab)tab(d.tab);
+if(d.room)change(()=>{for(const k of['room','floor','table','chair','dance'])st[k]=d.room;for(const i of st.items)delete i.look});
+if(d.mix)change(()=>{st[d.mix]=d.v;if(d.mix==='table'||d.mix==='dance')for(const i of st.items)if((d.mix==='dance')===(i.k==='dance'))delete i.look});
+if(d.add){let ok;change(()=>{const i=add(d.add,0,0);st.items.pop();ok=spot(i);st.items.push(i);sel=i.id});if(!ok)say('The room is full here, so it landed on top. Drag it where you like.')}
+if(d.fill!==undefined){change(()=>fill(+d.fill));first()}
+if(b.id==='ini')change(()=>{st.ini=st.ini?0:1});
+if(b.id==='tell'){const n={};for(const i of st.items)n[i.k]=(n[i.k]||0)+1;const s=`My room: floor ${st.floor}, tables ${st.table}, chairs ${st.chair}, dance floor ${st.dance}, ${$('n').textContent}. `+Object.entries(n).map(([k,q])=>q+' x '+(T[k]?T[k][0]:X[k])).join(', ')+'\n'+JSON.stringify(st.items.map(({k,x,y,a,look,z,off})=>({k,x:+x.toFixed(2),y:+y.toFixed(2),a:+a.toFixed(2),look,z,off})));navigator.clipboard.writeText(s).then(()=>say('Copied. Paste it into our chat.'),()=>say('The browser would not copy it.'))}});
+$('mix').addEventListener('input',e=>{if(e.target.id==='let'){st.let=e.target.value.toUpperCase();keep()}});
+const mine=()=>st.items.find(i=>i.id===sel);
+const act={turn:i=>{i.a=(i.a+(isT(i)&&i.k[0]==='r'?TAU/16:TAU/8))%TAU;fit(i)},look:i=>{const o=['lawn','barn','hall'];i.look=o[(o.indexOf(look(i))+1)%3]},size:i=>{i.z={1:1.25,1.25:.75,.75:1}[i.z||1];fit(i)},copy:i=>{const n={...i,id:id++,off:[...(i.off||[])]};spot(n);st.items.push(n);sel=n.id},del:i=>{st.items=st.items.filter(x=>x!==i);sel=null}};
+for(const k in act)$(k).onclick=()=>{const i=mine();if(i)change(()=>act[k](i))};
+$('undo').onclick=()=>{if(past.length){st=JSON.parse(past.pop());sel=null;keep();panel()}};
+/* the view */
+const wholeS=()=>Math.min(cw/W,ch/H),lim=()=>{v.s=Math.max(wholeS()*.95,Math.min(230,v.s));const mx=Math.max(0,W/2-cw/2/v.s),my=Math.max(0,H/2-ch/2/v.s);v.x=Math.max(-mx,Math.min(mx,v.x));v.y=Math.max(-my,Math.min(my,v.y));dirty=1};
+const whole=()=>{v={x:0,y:0,s:wholeS()};lim()};$('whole').onclick=()=>{if(v.s>wholeS()*1.05)whole();else{v.s=Math.max(cw/W,ch/H)*1.6;lim()}};
+const first=()=>{v=cw<700?{x:-6.3,y:0,s:Math.max(cw/W,ch/H)}:{x:0,y:0,s:wholeS()};lim()};
+const at=(px,py)=>[(px-cw/2)/v.s+v.x,(py-ch/2)/v.s+v.y];
+const zoom=(px,py,k)=>{const[a,b]=at(px,py);v.s*=k;v.s=Math.max(wholeS()*.95,Math.min(230,v.s));v.x=a-(px-cw/2)/v.s;v.y=b-(py-ch/2)/v.s;lim()};
+new ResizeObserver(()=>{const f=!cw,r=c.getBoundingClientRect();cw=r.width;ch=r.height;dpr=Math.min(3,devicePixelRatio||1);c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);if(f)first();lim()}).observe(c);
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(e.offsetX,e.offsetY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
+function hit(x,y){for(const i of[...st.items].sort((a,b)=>ORDER(b)-ORDER(a))){const[a,b]=half(i),[lx,ly]=turn(x-i.x,y-i.y,-i.a);if(isT(i)){const s=seats(i).find(s=>(!s.off||sel===i.id)&&Math.hypot(s.x-x,s.y-y)<.27);if(s)return[i,s.j]}if(i.k[0]==='r'||i.k==='olive'?Math.hypot(lx,ly)<a:Math.abs(lx)<a&&Math.abs(ly)<b)return[i,-1]}return null}
+const F=new Map;let drag=null;
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);c.focus({preventScroll:true});F.set(e.pointerId,[e.offsetX,e.offsetY]);if(F.size===2){if(drag?.moved&&drag.i)keep();drag=null;return}if(F.size>1)return;const[x,y]=at(e.offsetX,e.offsetY),h=hit(x,y);drag={i:h&&h[0],seat:h?h[1]:-1,was:sel,sx:e.offsetX,sy:e.offsetY,dx:h?h[0].x-x:0,dy:h?h[0].y-y:0,vx:v.x,vy:v.y};c.style.cursor='grabbing'});
+c.addEventListener('pointermove',e=>{if(!F.has(e.pointerId)){const[x,y]=at(e.offsetX,e.offsetY);c.style.cursor=hit(x,y)?'move':'grab';return}const was=[...F.values()];F.set(e.pointerId,[e.offsetX,e.offsetY]);const now=[...F.values()];
+if(F.size===2){const d=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),m=p=>[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],a=m(was),b=m(now);v.x-=(b[0]-a[0])/v.s;v.y-=(b[1]-a[1])/v.s;zoom(b[0],b[1],d(now)/Math.max(1,d(was)));return}
+if(!drag)return;const mx=e.offsetX-drag.sx,my=e.offsetY-drag.sy;if(!drag.moved&&Math.hypot(mx,my)<6)return;
+if(drag.i){if(!drag.moved){mark();sel=drag.i.id}drag.moved=1;const[x,y]=at(e.offsetX,e.offsetY);drag.i.x=x+drag.dx;drag.i.y=y+drag.dy;fit(drag.i);for(const o of st.items)if(o!==drag.i&&ORDER(o)===2&&ORDER(drag.i)===2){if(Math.abs(o.x-drag.i.x)<5/v.s)drag.i.x=o.x;if(Math.abs(o.y-drag.i.y)<5/v.s)drag.i.y=o.y}dirty=1}
+else{drag.moved=1;v.x=drag.vx-mx/v.s;v.y=drag.vy-my/v.s;lim()}});
+const up=e=>{F.delete(e.pointerId);c.style.cursor='grab';if(!drag)return;const d=drag;drag=null;if(d.moved){if(d.i){keep();panel()}return}if(e.type!=='pointerup')return;if(d.i&&d.was===d.i.id&&d.seat>=0)change(()=>{const i=d.i,o=i.off||[];i.off=o.includes(d.seat)?o.filter(x=>x!==d.seat):[...o,d.seat]});else{sel=d.i?d.i.id:null;dirty=1}};
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click();return}const i=mine();if(!i)return;const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m&&document.activeElement===c){e.preventDefault();change(()=>{i.x+=m[0];i.y+=m[1];fit(i)})}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('del').click()}else if(e.key==='r'&&!e.ctrlKey)$('turn').click();else if(e.key==='Escape'){sel=null;dirty=1}});
+try{const o=JSON.parse(localStorage.getItem('tf-rooms-1'));if(o&&Array.isArray(o.items)&&o.floor in R)st=o}catch{}
+if(!st.items.length)fill(100);id=1+Math.max(0,...st.items.map(i=>i.id));panel();tab('room');document.fonts.load('300 20px Corm').then(()=>dirty=1);document.fonts.load('20px Jost').then(()=>dirty=1);draw();if(innerWidth<821)say('Drag a table. Tap it, then tap a chair.');
+}</script></body></html>

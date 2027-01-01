@@ -136,7 +136,9 @@ As of 2026-12-28:
   **Luxe rooms for the planner, pictured (the owner chooses; build none before it):** the first three (marble star, painted rose, lit floor) were thrown out: "very AI, very colorful ... candy crush". Made again from photos of real
   receptions: **1 the lawn, 2 the stone barn, 3 the manor hall**, each by day and in the evening (`rooms.py -- <lawn|barn|hall> <day|evening> <out>`, 1 to 2 min each; `rooms_sheet.py` adds names and initials; `renders\luxe`).
   What makes them real: one plain floor, white, wood and green only, scanned surfaces at true size, soft light, AgX base contrast, nothing exactly straight. Floors, grass and trees came with `blender-library\more4.py` (CC0).
-  The day and the evening of a table would be two pictures of each object. Plan and prices: `docs/PLANNER-REVIEW.md`.
+  **Owner, same day: no evening in the rooms; a preview to play with.** Made, outside the planner: `https://claude.ai/artifact/GCbjM7i56VxnzowL2ftELb` (source `rooms_play.html`; files in `renders\walk-film\page\rooms`).
+  Every table, chair and thing is one picture on a clear ground without a shadow (`room_pieces.py -- <room> day <out> floor|set|things|dance`, 15 to 45 s each), cut by `pack_rooms.py`; the page lays the shadows, so a piece can be
+  turned and stand on any floor. 29 pieces and 3 floors are 6 MB. Floors, tables, chairs and dance floors mix. Wait for what the owner says works before building it into the planner. Plan and prices: `docs/PLANNER-REVIEW.md`.
   **The short castle walk has its last doorway** (hall to suite, for couples without photos: `on-/back-hall-suite.mp4`, not on the private page yet). With the processor at a quarter of its speed: no picture dropped, either way.
 
 - **2027-01-01 (Windows): seven planner fixes** (owner's pick from a full test of the planner). **The menu is the couple's own**: `design_data.menu`, written in `MenuWindow.tsx` (Guests, and the Replies sheet), read with
