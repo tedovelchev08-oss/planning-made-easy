@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ChevronDown, Lock, Plus, Printer, Search, Trash2, X } from "lucide-react";
-import { FloorObject, FloorObjectKind, Guest, SeatTable, TableShape, TABLE_SKINS, VENUE_KINDS, initials, venueKind } from "../../lib/data";
+import { AnimatePresence, motion, useMotionValue } from "framer-motion";
+import { AlertTriangle, ChevronDown, Lock, Plus, Printer, Search, Trash2, Undo2, X } from "lucide-react";
+import { FloorObject, Guest, SeatTable, TableShape, TABLE_SKINS, initials } from "../../lib/data";
 import { mealName as nameOfMeal } from "../../lib/menu";
 import { useApp } from "../../lib/store";
 import { useT } from "../../lib/i18n";
@@ -9,10 +9,19 @@ import { PLANS, can } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
 import { chairs, companions, familyOf, freeChairs, keptApart, seatGuests, seatingNotes, sitsAt } from "../../lib/seating";
 import { putBack } from "../../lib/storeData";
-import { SEAT, newTables, freeSpot, objectIn, roomSize, tableReach, tableSize, ROOM } from "../../lib/floor";
+import { newId } from "../../lib/api";
+import { M, asSaved, freeSpot, mostAt, newTables, objectIn, roomSize, tableReach, thingForm, touching, type Size } from "../../lib/floor";
+import { keptIn, placeOf, resized, sizeOf, type Item } from "../../lib/pulling";
+import { floorPicture } from "../../lib/roomArt";
+import { LOOKS, type RoomLook } from "../../lib/looks";
+import { THINGS } from "../../lib/things";
 import { Field, Modal, inputCls, selectCls } from "../ui";
 import { FAR, FloorControls, useFloorView } from "./SeatingRoom";
 import SeatingSheet from "./SeatingSheet";
+import { Handles, turnedBy, useDraft } from "./RoomItem";
+import { LookPanel, ThingsPanel, readPiece, type Piece } from "./RoomPanel";
+import { RoomBar } from "./RoomBar";
+import { RoomTable } from "./RoomTable";
 
 /**
  * Seating: the room coming together.
@@ -24,9 +33,41 @@ import SeatingSheet from "./SeatingSheet";
  * table: no dragging needed, so it works the same with a thumb, a mouse
  * or a keyboard (dragging still works on a laptop).
  */
-import { CoupleRings, SHAPES, SKIN, TableName, TableNode, VenueNode, firstName, roomLayout, skinOf, snapPct } from "./SeatingParts";
+import { CoupleRings, SHAPES, SKIN, TableName, VenueNode, firstName, footprint, roomLayout, skinOf, snapPct } from "./SeatingParts";
 
 type View = "room" | "tables" | "board";
+
+/** a real room tried on a plan without it: for this visit only, so nobody finds their plan changed tomorrow */
+let trying = false;
+
+/** one thing done in the room, and how everything it touched was before */
+interface Step {
+  tables: Map<string, SeatTable | null>;
+  things: Map<string, FloorObject | null>;
+  /** the lists as they stood, for the order */
+  all: { tables: SeatTable[]; things: FloorObject[] };
+  seats: { id: string; table: string | null; seat: number | null }[];
+  room?: { was: RoomLook | undefined };
+}
+
+/** what differs between two lists, by id: as it is in the second, or null where it isn't */
+function differs<T extends { id: string }>(from: T[], to: T[]): Map<string, T | null> {
+  const a = new Map(from.map((x) => [x.id, x])), b = new Map(to.map((x) => [x.id, x]));
+  const out = new Map<string, T | null>();
+  for (const x of to) { const y = a.get(x.id); if (!y || (y !== x && JSON.stringify(y) !== JSON.stringify(x))) out.set(x.id, x); }
+  for (const x of from) if (!b.has(x.id)) out.set(x.id, null);
+  return out;
+}
+/** the list with only those changed, so whatever a partner did meanwhile stays */
+function changed<T extends { id: string }>(list: T[], by: Map<string, T | null>): T[] {
+  const there = new Set(list.map((x) => x.id));
+  return [...list.filter((x) => by.get(x.id) !== null).map((x) => by.get(x.id) ?? x), ...[...by.values()].filter((x): x is T => !!x && !there.has(x.id))];
+}
+/** guests whose chair a table no longer has move to a free one */
+function reseated(guests: Guest[], table: SeatTable): Guest[] {
+  const at = chairs(table, guests);
+  return guests.map((g) => { const i = g.table === table.id ? at.indexOf(g) : -1; return i >= 0 && i < table.capacity && g.seat !== i ? { ...g, seat: i } : g; });
+}
 
 function useIsPhone() {
   const [phone, setPhone] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px)").matches);
@@ -40,6 +81,12 @@ function useIsPhone() {
   return phone;
 }
 
+/** a tree or a parasol over a table */
+const hangsOver = (o: FloorObject, tables: SeatTable[], floor: Size) => {
+  const f = thingForm(o), r = (Math.max(f.w, f.h) / 2) * M;
+  return tables.some((x) => { const z = tableReach(x); return Math.hypot(((x.x - o.x) / 100) * floor.w, ((x.y - o.y) / 100) * floor.h) < r + Math.min(z.hw, z.hh) * 0.7; });
+};
+
 export default function Seating() {
   const { db, setDb, toast, openUpgrade } = useApp();
   const { t } = useT();
@@ -49,7 +96,7 @@ export default function Seating() {
   const [view, setView] = useState<View>(() => (typeof window !== "undefined" && window.matchMedia?.("(max-width: 899px)").matches ? "tables" : "room"));
   const canvasRef = useRef<HTMLDivElement>(null);
   /** the room at 100%: it grows with the tables, and is the same on every screen */
-  const floor = useMemo(() => roomSize(db.tables, db.venueObjects ?? []), [db.tables, db.venueObjects]);
+  const floor: Size = useMemo(() => roomSize(db.tables, db.venueObjects ?? []), [db.tables, db.venueObjects]);
   const win = useFloorView(floor, phone, view === "room");
   const { zoom, lookAt } = win;
   const [q, setQ] = useState("");
@@ -62,7 +109,20 @@ export default function Seating() {
   const [venueEdit, setVenueEdit] = useState<FloorObject | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   /** a removed table, kept for a few seconds so it can come back */
-  const [undo, setUndo] = useState<{ table: SeatTable; seats: { id: string; seat: number | null }[] } | null>(null);
+  const [undo, setUndo] = useState<{ table: SeatTable; n: number; step: Step } | null>(null);
+  /** what was done in the room, the last one first to go back */
+  const steps = useRef<Step[]>([]);
+  const [canUndo, setCanUndo] = useState(false);
+  /** the table or thing chosen in the room */
+  const [chosen, setChosen] = useState<string | null>(null);
+  const byKey = useRef(false);
+  const barRef = useRef<HTMLButtonElement>(null);
+  const draft = useDraft();
+  const cx = useMotionValue(0), cy = useMotionValue(0);
+  const carry = useMemo(() => ({ x: cx, y: cy }), [cx, cy]);
+  const [tab, setTab] = useState<"guests" | "things" | "room">("guests");
+  /** how many sat at a table, and where it stood, before its shape was changed: it comes back with its old shape */
+  const wants = useRef(new Map<string, { n: number; x: number; y: number }>());
   const [liveMsg, setLiveMsg] = useState("");
   /** the seat just filled, for its small settling moment */
   const [justSeated, setJustSeated] = useState<string | null>(null);
@@ -72,6 +132,12 @@ export default function Seating() {
     return () => window.clearTimeout(t);
   }, [justSeated]);
   const { partnerA, partnerB } = db.wedding;
+  const objects = useMemo(() => db.venueObjects ?? [], [db.venueObjects]);
+  const luxe = can(db.plan, "premiumSkins");
+  const [tried, setTried] = useState(trying);
+  /** the room it is drawn as; nothing is the plain plan */
+  const look = luxe || tried ? db.wedding.room : undefined;
+  const letters = `${initials(partnerA).slice(0, 1)}${initials(partnerB).slice(0, 1)}`;
 
   useEffect(() => {
     if (!undo) return;
@@ -140,93 +206,218 @@ export default function Seating() {
     });
   };
 
-  const addTable = (shape: TableShape) => {
-    // the name is the couple's from here on: written in their language, then theirs to change
-    const [tb] = newTables(1, shape, drawnTables, db.venueObjects ?? [], (n) => (shape === "round" || shape === "rect" ? t("se.new.table", { n }) : shape === "head" ? t("se.new.head") : t("se.new.sweetheart")));
-    setDb((d) => ({ ...d, tables: [...d.tables, tb] }));
+  /** Everything done in the room goes through here, so that everything can be undone. */
+  const apply = (next: { tables?: SeatTable[]; things?: FloorObject[]; room?: { to: RoomLook | undefined } }): Step | null => {
+    const tables = differs(db.tables, next.tables ?? db.tables), things = differs(objects, next.things ?? objects);
+    if (!tables.size && !things.size && !next.room) return null;
+    const step: Step = {
+      tables: new Map([...tables.keys()].map((id) => [id, db.tables.find((x) => x.id === id) ?? null])),
+      things: new Map([...things.keys()].map((id) => [id, objects.find((x) => x.id === id) ?? null])),
+      all: { tables: db.tables, things: objects },
+      seats: db.guests.filter((g) => g.table && tables.has(g.table)).map((g) => ({ id: g.id, table: g.table, seat: g.seat })),
+      ...(next.room ? { room: { was: db.wedding.room } } : {}),
+    };
+    const smaller = [...tables.values()].filter((x): x is SeatTable => !!x && (db.tables.find((y) => y.id === x.id)?.capacity ?? 0) > x.capacity);
+    setDb((d) => ({
+      ...d,
+      ...(next.room ? { wedding: { ...d.wedding, room: next.room.to } } : {}),
+      tables: changed(d.tables, tables),
+      venueObjects: changed(d.venueObjects ?? [], things),
+      guests: smaller.reduce(reseated, d.guests.map((g) => (g.table && tables.get(g.table) === null ? { ...g, table: null, seat: null } : g))),
+    }));
+    steps.current = [...steps.current.slice(-39), step];
+    setCanUndo(true);
+    return step;
+  };
+  const stepBack = (step: Step | undefined) => {
+    if (!step) return;
+    const seats = new Map(step.seats.map((x) => [x.id, x]));
+    setDb((d) => {
+      const tables = putBack(changed(d.tables, new Map([...step.tables].filter(([id, x]) => !x || d.tables.some((y) => y.id === id)))), step.all.tables, new Set(step.tables.keys()));
+      return {
+        ...d,
+        ...(step.room ? { wedding: { ...d.wedding, room: step.room.was } } : {}),
+        tables,
+        venueObjects: putBack(changed(d.venueObjects ?? [], new Map([...step.things].filter(([id, x]) => !x || (d.venueObjects ?? []).some((y) => y.id === id)))), step.all.things, new Set(step.things.keys())),
+        guests: d.guests.map((g) => {
+          const was = seats.get(g.id);
+          // whoever was seated somewhere else since stays there
+          if (was && (!g.table || g.table === was.table)) return { ...g, table: was.table, seat: was.seat };
+          return g.table && step.tables.get(g.table) === null ? { ...g, table: null, seat: null } : g;
+        }),
+      };
+    });
+    steps.current = steps.current.filter((x) => x !== step);
+    setCanUndo(steps.current.length > 0);
+    setUndo((u) => (u?.step === step ? null : u));
+  };
+
+  const nameFor = (shape: TableShape) => (n: number) => (shape === "head" ? t("se.new.head") : shape === "sweetheart" ? t("se.new.sweetheart") : t("se.new.table", { n }));
+  const freeFor = (o: FloorObject) => { const room = roomSize(db.tables, [...objects, o]), z = objectIn(o, room); return freeSpot({ w: (z.w / 100) * room.w, h: (z.h / 100) * room.h }, drawnTables, objects, room); };
+
+  /** something new in the room: where it was dropped, or in a clear place */
+  const addPiece = (p: Piece, at?: { x: number; y: number }) => {
+    let id: string, name: string, place: { x: number; y: number };
+    if ("shape" in p) {
+      // the name is the couple's from here on: written in their language, then theirs to change
+      const [made] = newTables(1, p.shape, drawnTables, objects, nameFor(p.shape));
+      const tb = { ...made, id: newId(), ...(at ?? {}) };
+      apply({ tables: at ? arrange([...drawnTables, tb], tb.id) : [...db.tables, tb] });
+      ({ id, name } = tb); place = tb;
+    } else {
+      const k = THINGS[p.kind], bare: FloorObject = { id: newId(), kind: p.kind, label: "", x: 50, y: 50, ...asSaved(k.w, k.h) };
+      const o = at ? keptIn({ thing: { ...bare, ...at } }, look, floor).thing : { ...bare, ...freeFor(bare) };
+      apply({ things: [...objects, o] });
+      id = o.id; name = t(`se.obj.${p.kind}`); place = o;
+    }
     setAddOpen(false);
-    lookAt(tb.x, tb.y);
-    toast(t("se.added", { name: tb.name }), view === "room" ? t("se.added.table") : undefined);
+    if (view === "tables" && !("shape" in p)) setView("room");
+    if (!at) lookAt(place.x, place.y);
+    if (view === "room") { setChosen(id); setLiveMsg(t("se.added", { name })); }
+    else toast(t("se.added", { name }));
   };
 
   /** as many round tables as the guests without a chair need */
   const addMissing = () => {
-    const more = newTables(missing, "round", drawnTables, db.venueObjects ?? [], (n) => t("se.new.table", { n }));
-    const ids = new Set(more.map((x) => x.id));
-    // told apart by place, since a saved table is given a new id
-    const isNew = (x: SeatTable) => ids.has(x.id) || more.some((m) => m.name === x.name && m.x === x.x && m.y === x.y);
-    setDb((d) => ({ ...d, tables: [...d.tables, ...more] }));
-    toast(more.length === 1 ? t("se.added", { name: more[0].name }) : t("se.added.n", { n: more.length }), undefined, "success", {
-      label: t("se.undo"),
-      run: () => setDb((d) => ({ ...d, tables: d.tables.filter((x) => !isNew(x) || d.guests.some((g) => g.table === x.id)) })),
-    });
-  };
-
-  const addVenueObject = (kind: FloorObjectKind) => {
-    const meta = venueKind(kind);
-    const o: FloorObject = { id: `vo-${Date.now()}`, kind, label: "", w: meta.w, h: meta.h, ...freeSpot({ w: (meta.w / 100) * ROOM.w, h: (meta.h / 100) * ROOM.h }, drawnTables, db.venueObjects ?? [], roomSize(db.tables, [...(db.venueObjects ?? []), meta])) };
-    setDb((d) => ({ ...d, venueObjects: [...(d.venueObjects ?? []), o] }));
-    setAddOpen(false);
-    if (view !== "room") setView("room");
-    lookAt(o.x, o.y);
-    toast(t("se.added", { name: t(`se.obj.${kind}`) }), t("se.added.object"));
+    const more = newTables(missing, "round", drawnTables, objects, nameFor("round")).map((x) => ({ ...x, id: newId() }));
+    const step = apply({ tables: [...db.tables, ...more] });
+    toast(more.length === 1 ? t("se.added", { name: more[0].name }) : t("se.added.n", { n: more.length }), undefined, "success", step ? { label: t("se.undo"), run: () => stepBack(step) } : undefined);
   };
 
   const removeTable = (tb: SeatTable) => {
-    const seats = db.guests.filter((g) => g.table === tb.id).map((g) => ({ id: g.id, seat: g.seat }));
-    setDb((d) => ({ ...d, tables: d.tables.filter((x) => x.id !== tb.id), guests: d.guests.map((g) => (g.table === tb.id ? { ...g, table: null, seat: null } : g)) }));
-    setUndo({ table: tb, seats });
+    const step = apply({ tables: db.tables.filter((x) => x.id !== tb.id) });
+    if (step) setUndo({ table: tb, n: step.seats.length, step });
     setSettings(null);
     setTableOpen(null);
+    setChosen(null);
   };
   const restoreTable = () => {
     if (!undo) return;
-    const back = new Map(undo.seats.map((s) => [s.id, s.seat]));
-    setDb((d) => ({
-      ...d,
-      tables: [...d.tables, undo.table],
-      guests: d.guests.map((g) => (back.has(g.id) && !g.table ? { ...g, table: undo.table.id, seat: back.get(g.id) ?? null } : g)),
-    }));
+    stepBack(undo.step);
     toast(t("se.isBack", { name: undo.table.name }));
-    setUndo(null);
+  };
+  const removeThing = (o: FloorObject) => {
+    const step = apply({ things: objects.filter((x) => x.id !== o.id) });
+    setChosen(null);
+    if (step) toast(t("se.removed", { name: o.label || t(`se.obj.${o.kind}`) }), undefined, "info", { label: t("se.undo"), run: () => stepBack(step) });
   };
 
-  const moveVenueObject = (id: string) => (x: number, y: number) =>
-    !win.pinching.current && setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === id ? { ...o, x, y } : o)) }));
+  // the floor has room for its tables; only a corner crammed by hand draws them a little smaller
+  const baseScale = 1, minScale = 0.8;
+  const layout = useMemo(() => roomLayout((sc) => db.tables.map((x) => footprint(x, sc)), floor, baseScale, minScale), [db.tables, floor]);
+  const scale = layout.scale * zoom;
+  const placed = layout.at;
+  /** the tables where they are drawn, which is where a new one must fit in */
+  const drawnTables = useMemo(() => db.tables.map((x) => ({ ...x, ...(placed.get(x.id) ?? {}) })), [db.tables, placed]);
+  /** the whole of a big room at once: a map of table names, its chairs dots */
+  const far = zoom < FAR;
+  const bad = useMemo(() => touching(drawnTables, objects, floor), [drawnTables, objects, floor]);
+
   /**
    * A table stays where it's put down. The room is drawn with its tables
    * nudged apart, so what is saved is the room as it then looks, every table
    * that made way included: otherwise the next move starts from places nobody
    * has seen, and the whole room shifts.
    */
-  const moveTable = (id: string) => (x: number, y: number) => {
+  function arrange(list: SeatTable[], held: string): SeatTable[] {
+    const { at } = roomLayout((sc) => list.map((x) => footprint(x, sc)), roomSize(list, objects), baseScale, minScale, held);
+    return list.map((x) => {
+      const p = at.get(x.id), was = db.tables.find((y) => y.id === x.id);
+      if (!p) return x;
+      // not a hair's breadth: that isn't a move
+      if (was && Math.abs(p.x - was.x) < 0.05 && Math.abs(p.y - was.y) < 0.05) return { ...x, x: was.x, y: was.y };
+      return { ...x, x: snapPct(p.x), y: snapPct(p.y) };
+    });
+  }
+  /** in line with a neighbour when it is nearly so already */
+  const inLine = (id: string, x: number, y: number) => {
+    const near = (v: number, key: "x" | "y", of: number) => {
+      const all = [...drawnTables, ...objects].filter((o) => o.id !== id).map((o) => o[key]).sort((a, b) => Math.abs(a - v) - Math.abs(b - v));
+      return all.length && (Math.abs(all[0] - v) / 100) * of < 7 ? all[0] : v;
+    };
+    return { x: near(x, "x", floor.w), y: near(y, "y", floor.h) };
+  };
+  const moveThing = (id: string) => (x: number, y: number, exact?: boolean) => {
+    if (win.pinching.current) return;
+    apply({ things: objects.map((o) => (o.id === id ? { ...o, ...(exact ? { x, y } : inLine(id, x, y)) } : o)) });
+  };
+  const moveTable = (id: string) => (x: number, y: number, exact?: boolean) => {
     if (win.pinching.current) return; // two fingers on a table zoom, they don't carry it off
-    const { at } = roomLayout((sc) => footprints(sc, new Map(placed).set(id, { x, y })), floor, baseScale, minScale, id);
-    setDb((d) => ({
-      ...d,
-      tables: d.tables.map((t) => {
-        const p = at.get(t.id);
-        if (!p || (Math.abs(p.x - t.x) < 0.05 && Math.abs(p.y - t.y) < 0.05)) return t;
-        return { ...t, x: snapPct(p.x), y: snapPct(p.y) };
-      }),
-    }));
+    wants.current.delete(id);
+    apply({ tables: arrange(drawnTables.map((x2) => (x2.id === id ? { ...x2, ...(exact ? { x, y } : inLine(id, x, y)) } : x2)), id) });
   };
 
-  const footprints = (sc: number, at?: Map<string, { x: number; y: number }>) => db.tables.map((t) => {
-    const r = tableReach(t), p = at?.get(t.id) ?? t;
-    return { id: t.id, x: p.x, y: p.y, hw: r.hw * sc, hh: r.hh * sc, round: t.shape === "round" };
+  const itemOf = (id: string | null): Item | null => {
+    const tb = drawnTables.find((x) => x.id === id), o = objects.find((x) => x.id === id);
+    return tb ? { table: tb } : o ? { thing: o } : null;
+  };
+  const chosenItem = itemOf(chosen);
+  const sitting = (id: string) => (drawnTables.find((x) => x.id === id)?.shape === "sweetheart" ? 0 : guestsAt(id).length);
+  /** pulled, turned or given another shape */
+  const change = (next: Item) => {
+    if (next.table) apply({ tables: arrange(drawnTables.map((x) => (x.id === next.table.id ? next.table : x)), next.table.id) });
+    else apply({ things: objects.map((o) => (o.id === next.thing.id ? next.thing : o)) });
+  };
+  const pulledTo = (next: Item) => { wants.current.delete(placeOf(next).id); change(next); };
+  const keyed = (id: string) => (key: "+" | "-" | "r") => {
+    const it = itemOf(id);
+    if (!it) return;
+    const next = key === "r" ? keptIn(turnedBy(it, 15), look, floor) : resized(it, key === "+" ? 1 : -1, { room: look, floor, seated: sitting(id) });
+    pulledTo(next);
+    const z = sizeOf(next, look);
+    setLiveMsg(key === "r" ? `${placeOf(next).angle ?? 0}°` : t(`se.size.${z.unit}`, { n: z.n, m: z.m ?? "" }));
+  };
+  const reshape = (tb: SeatTable, shape: TableShape) => {
+    if (tb.shape === shape) return;
+    const most = mostAt(shape), n = sitting(tb.id);
+    if (n > most) { toast(t("se.shape.few", { shape: t(`se.shape.${shape}`), n: most }), t("se.shape.few.body", { table: tb.name, n }), "warn"); return; }
+    const want = wants.current.get(tb.id) ?? { n: tb.capacity, x: tb.x, y: tb.y };
+    wants.current.set(tb.id, want);
+    change(keptIn({ table: { ...tb, x: want.x, y: want.y, shape, capacity: Math.min(most, want.n) } }, look, floor));
+  };
+  /** the next of the three rooms, for this one table or dance floor */
+  const relook = (it: Item) => {
+    if (!look) return;
+    const usual = it.table ? look.table : look.dance, next = LOOKS[(LOOKS.indexOf(placeOf(it).look ?? usual) + 1) % LOOKS.length], l = next === usual ? undefined : next;
+    change(it.table ? { table: { ...it.table, look: l } } : { thing: { ...it.thing, look: l } });
+  };
+  const copy = (it: Item) => {
+    const id = newId();
+    if (it.table) {
+      const [made] = newTables(1, it.table.shape, drawnTables, objects, nameFor(it.table.shape));
+      const tb: SeatTable = { ...it.table, id, name: made.name }, room = roomSize([...db.tables, tb], objects), z = tableReach(tb);
+      const o = { ...tb, ...freeSpot({ w: z.hw * 2, h: z.hh * 2 }, drawnTables, objects, room, tb.shape === "round") };
+      apply({ tables: [...db.tables, o] });
+      lookAt(o.x, o.y);
+    } else {
+      const o = { ...it.thing, id, ...freeFor(it.thing) };
+      apply({ things: [...objects, o] });
+      lookAt(o.x, o.y);
+    }
+    setChosen(id);
+  };
+  const choose = (id: string, key: boolean) => { byKey.current = key; setChosen(id); if (key && chosen === id) barRef.current?.focus(); };
+  useEffect(() => { if (chosen && byKey.current) { byKey.current = false; barRef.current?.focus(); } }, [chosen]);
+  useEffect(() => { if (view !== "room") setChosen(null); }, [view]);
+  const chooseRoom = (r: RoomLook | undefined) => {
+    if (r && !luxe) { trying = true; setTried(true); }
+    if (JSON.stringify(r) !== JSON.stringify(db.wedding.room)) apply({ room: { to: r } });
+  };
+  const modal = !!tableOpen || !!settings || !!venueEdit || !!seatPicker;
+  useEffect(() => {
+    if (view !== "room" || modal) return;
+    const key = (e: KeyboardEvent) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+      if (e.key === "Escape" && chosen) {
+        // back to what it was, if the bar had the focus
+        if (document.activeElement?.closest("[role=toolbar]")) canvasRef.current?.querySelector<HTMLElement>(`[data-table="${chosen}"],[data-thing="${chosen}"]`)?.focus();
+        setChosen(null);
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && steps.current.length) { e.preventDefault(); stepBack(steps.current[steps.current.length - 1]); }
+      else if (e.key === "Delete" && chosenItem) { if (chosenItem.table) removeTable(chosenItem.table); else removeThing(chosenItem.thing); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
   });
-  // the floor has room for its tables; only a corner crammed by hand draws them a little smaller
-  const baseScale = 1, minScale = 0.8;
-  const layout = useMemo(() => roomLayout((sc) => footprints(sc), floor, baseScale, minScale),
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  [db.tables, floor.w, floor.h]);
-  const scale = layout.scale * zoom;
-  const placed = layout.at;
-  /** the tables where they are drawn, which is where a new one must fit in */
-  const drawnTables = db.tables.map((t) => ({ ...t, ...(placed.get(t.id) ?? {}) }));
-  /** the whole of a big room at once: a map of table names, its chairs dots */
-  const far = zoom < FAR;
 
   // a room wider than the screen opens on its tables, not on an empty corner of the floor
   const framed = useRef(false);
@@ -237,22 +428,6 @@ export default function Seating() {
     lookAt(pts.reduce((a, p) => a + p.x, 0) / pts.length, pts.reduce((a, p) => a + p.y, 0) / pts.length);
     framed.current = true;
   }, [view, placed, lookAt]);
-
-  const seatPositions = (t: SeatTable, size: { w: number; h: number }, n: number) => {
-    const pts: { x: number; y: number }[] = [];
-    if (t.shape === "round") {
-      const r = size.w / 2 + 16 + SEAT / 2 - 2;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-        pts.push({ x: size.w / 2 + Math.cos(a) * r - SEAT / 2, y: size.h / 2 + Math.sin(a) * r - SEAT / 2 });
-      }
-    } else {
-      const top = Math.ceil(n / 2);
-      for (let i = 0; i < top; i++) pts.push({ x: ((i + 0.5) / top) * size.w - SEAT / 2, y: -SEAT - 4 });
-      for (let i = 0; i < n - top; i++) pts.push({ x: ((i + 0.5) / (n - top)) * size.w - SEAT / 2, y: size.h + 4 });
-    }
-    return pts;
-  };
 
   const pickerTable = seatPicker ? db.tables.find((t) => t.id === seatPicker.tableId) : null;
   const openTable = tableOpen ? db.tables.find((t) => t.id === tableOpen) ?? null : null;
@@ -360,109 +535,100 @@ export default function Seating() {
     </section>
   );
 
-  /** a table drawn on the floor */
-  const tableOnFloor = (t: SeatTable) => {
-    const at = guestsAt(t.id);
-    const size = tableSize(t);
-    const sweet = isSweet(t);
-    const over = at.length > t.capacity;
-    // everyone sat here gets a chair to be seen in, numbered or not
-    const sat = sweet ? [] : chairs(t, db.guests);
-    const seats = seatPositions(t, size, sat.length);
-    const skin = SKIN[skinOf(t)];
-    const hot = !!pickedGuest && !sweet && at.length < t.capacity;
-    return (
-      <TableNode key={t.id} table={{ ...t, ...(placed.get(t.id) ?? {}) }} pinching={win.pinching} canvasRef={canvasRef} onMove={moveTable(t.id)} announce={setLiveMsg}>
-        <div style={{ width: size.w * scale, height: size.h * scale }}>
-          <div style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) assign(id, t.id); }}
-            className={`relative transition-shadow ${t.shape === "round" ? "rounded-full" : "rounded-[6px]"}`}
-            style={{
-              width: size.w, height: size.h,
-              background: sweet ? "linear-gradient(145deg,#1c1a17,#0f0e0d)" : skin.surface,
-              boxShadow: `0 0 0 ${hot ? 2 : 1}px ${hot ? "#c9a86a" : over ? "var(--color-no-dot)" : sweet ? "rgb(201 168 106 / .55)" : skin.ring}, 0 16px 26px -18px rgb(60 40 15 / .55), inset 0 1px 0 var(--table-shine)`,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => (pickedGuest && !sweet ? assign(pickedGuest.id, t.id) : setTableOpen(t.id))}
-              aria-label={pickedGuest && !sweet ? tr("se.seatAt", { guest: pickedGuest.name, table: t.name }) : tr(over ? "se.openTable.over" : "se.openTable", { table: t.name, n: at.length, cap: t.capacity })}
-              className={`absolute flex flex-col ${far ? "inset-1" : "inset-3"} items-center justify-center text-center cursor-pointer ${t.shape === "round" ? "rounded-full" : "rounded-[4px]"}`}
-            >
-              {sweet ? (
-                <>
-                  <CoupleRings a={partnerA} b={partnerB} />
-                  <span className="mt-1 font-accent text-[13px] italic text-[var(--pl-gold)]">{partnerA} &amp; {partnerB}</span>
-                </>
-              ) : (
-                <>
-                  <span className="max-w-full truncate font-display leading-tight" style={{ color: skin.ink, fontSize: far ? 27 : 19 }}><TableName name={t.name} /></span>
-                  <span className="mt-0.5 flex items-center gap-1 tabular-nums" style={{ color: over ? "var(--color-no)" : skin.sub, fontSize: far ? 22 : Math.max(12, Math.min(16, 12 / scale)) }}>
-                    {over && <AlertTriangle size={11} aria-hidden="true" />}
-                    {tr("se.nOf", { n: at.length, cap: t.capacity })}{over && <span> · {tr("se.tooMany")}</span>}
-                  </span>
-                </>
-              )}
-            </button>
-            {seats.map((pos, i) => {
-              const g = sat[i];
-              const extra = i >= t.capacity;
-              return (
-                <button
-                  key={i} type="button"
-                  onClick={() => onSeat(t, i, g)}
-                  aria-label={g ? `${tr("se.seat.taken", { i: i + 1, table: t.name, name: g.name })}${g.plusOneOf ? ` ${tr("se.seat.plusOne")}` : ""}${g.dietary ? `, ${g.dietary}` : ""}` : pickedGuest ? tr("se.seat.pick", { guest: pickedGuest.name, i: i + 1, table: t.name }) : tr("se.seat.empty", { i: i + 1, table: t.name })}
-                  title={g ? `${g.name}${g.dietary ? ` · ${g.dietary}` : ""}` : undefined}
-                  className={`absolute z-10 flex items-center justify-center rounded-full text-[11.5px] font-medium transition-transform hover:scale-110 ${g && g.id === justSeated ? "pl-seat-in" : ""} ${phone ? "before:absolute before:-inset-[5px] before:content-['']" : ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze cursor-pointer ${
-                    g
-                      ? `${extra ? "bg-[#7c2f22] text-[#f6e3dc]" : "bg-seat text-on-seat"} ${g.plusOneOf ? "ring-2 ring-plus-one" : ""}`
-                      : hot ? "bg-[rgb(201_168_106/.2)] ring-2 ring-[var(--pl-gold)]" : "bg-seat-free ring-[1.4px] ring-bronze/60"
-                  }`}
-                  style={{ left: pos.x, top: pos.y, width: SEAT, height: SEAT }}
-                >
-                  {far ? null : g ? (g.plusOneOf ? "+1" : initials(g.name)) : <Plus size={12} className="text-bronze" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-          </div>
-        </div>
-      </TableNode>
-    );
-  };
+  /** the same seat chips, things and rooms: beside the floor on a laptop, under it on a phone */
+  const tabs = (
+    <div role="tablist" aria-label={t("se.tabs")} className={`flex shrink-0 rounded-full bg-[var(--pl-card)] p-1 ring-1 ring-[var(--pl-line)] ${phone ? "" : "mb-3"}`}>
+      {(["guests", "things", "room"] as const).map((v) => (
+        <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={`h-9 min-w-0 flex-1 truncate rounded-full px-2 text-[13.5px] transition cursor-pointer ${tab === v ? "bg-act text-on-act" : "hover:bg-tint/5"}`}>
+          {t(`se.tab.${v}`)}{v === "guests" && toPlace.length > 0 && <span className={`ml-1.5 tabular-nums ${tab === v ? "text-count" : "text-[var(--pl-ink-2)]"}`}>{toPlace.length}</span>}
+        </button>
+      ))}
+    </div>
+  );
+  const keep = !luxe && db.wedding.room && (
+    <div className={`text-[13.5px] leading-snug ${phone ? "px-4 pt-2" : "mb-4 border-b border-[var(--pl-line)] pb-4"}`}>
+      <p>{t(look ? "se.room.trying" : "se.room.kept", { plan: PLANS.luxe.name })}</p>
+      <p className="flex flex-wrap gap-x-5">
+        <button type="button" onClick={() => openUpgrade("premiumSkins")} className="min-h-11 text-bronze underline underline-offset-4 cursor-pointer sm:min-h-8">{t("se.room.keep", { plan: PLANS.luxe.name })}</button>
+        {!look && <button type="button" onClick={() => { trying = true; setTried(true); }} className="min-h-11 text-bronze underline underline-offset-4 cursor-pointer sm:min-h-8">{t("se.room.show")}</button>}
+      </p>
+    </div>
+  );
+  const bar = chosenItem && (
+    <RoomBar
+      item={chosenItem} room={look} phone={phone} refit={barRef}
+      name={chosenItem.table ? chosenItem.table.name : chosenItem.thing.label || t(`se.obj.${chosenItem.thing.kind}`)}
+      onShape={(s) => chosenItem.table && reshape(chosenItem.table, s)}
+      onOpen={() => (chosenItem.table ? setTableOpen(chosenItem.table.id) : setVenueEdit({ ...chosenItem.thing }))}
+      onLook={() => relook(chosenItem)} onCopy={() => copy(chosenItem)}
+      onRemove={() => (chosenItem.table ? removeTable(chosenItem.table) : removeThing(chosenItem.thing))}
+      onClose={() => setChosen(null)}
+    />
+  );
+  /** the bar keeps out of the way of what is chosen */
+  const barOnTop = !!chosenItem && (placeOf(chosenItem).y / 100) * floor.h * zoom - (win.frameRef.current?.scrollTop ?? 0) > (win.frameRef.current?.clientHeight ?? 600) * 0.6;
+  const downAt = useRef({ x: 0, y: 0 });
 
   const room = (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:h-[calc(100dvh-210px)] lg:min-h-[600px] lg:grid-cols-[290px_minmax(0,1fr)]">
-      <div className="hidden min-h-0 lg:flex">{toPlaceList}</div>
+      <div className="hidden min-h-0 flex-col lg:flex">
+        {tabs}
+        {tab === "guests" ? <div className="flex min-h-0 flex-1 [&>section]:w-full">{toPlaceList}</div> : (
+          <section className="pl-card flex min-h-0 flex-1 flex-col" aria-label={t(`se.tab.${tab}`)}>
+            {tab === "things" ? <ThingsPanel room={look} phone={false} onAdd={(p) => addPiece(p)} /> : <LookPanel room={look} phone={false} note={keep} onRoom={chooseRoom} />}
+          </section>
+        )}
+      </div>
       <div className="flex min-h-0 min-w-0 flex-col gap-3">
         <div className={`pl-card relative min-h-0 overflow-hidden ${phone ? "h-[calc(100svh-448px)] min-h-[300px] flex-none" : "flex-1"}`}>
-        <div ref={win.frameRef} data-floor="" onPointerDown={win.onPointerDown} tabIndex={win.larger ? 0 : -1} role="region" aria-label={t("se.room")}
+        <div ref={win.frameRef} data-floor="" onPointerDown={(e) => { downAt.current = { x: e.clientX, y: e.clientY }; win.onPointerDown(e); }}
+          onClick={(e) => { if ((e.target as HTMLElement).hasAttribute("data-floor") && Math.hypot(e.clientX - downAt.current.x, e.clientY - downAt.current.y) < 5) setChosen(null); }}
+          tabIndex={win.larger ? 0 : -1} role="region" aria-label={t("se.room")}
           className={`no-scrollbar flex h-full w-full overflow-auto overscroll-contain bg-floor-edge ${win.larger ? "cursor-grab active:cursor-grabbing" : ""}`}>
           <div
             ref={canvasRef}
             data-floor=""
-            className={`relative shrink-0 ${phone ? "mx-auto mb-auto" : "m-auto"}`}
-            style={{ width: floor.w * zoom, height: floor.h * zoom, background: "var(--floor)", backgroundImage: "radial-gradient(rgb(122 92 40 / .12) 1px, transparent 1.2px), var(--floor)", backgroundSize: "22px 22px, auto" }}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              const p = readPiece(e.dataTransfer), c = canvasRef.current?.getBoundingClientRect();
+              if (!p || !c) return;
+              e.preventDefault();
+              addPiece(p, { x: snapPct(((e.clientX - c.left) / c.width) * 100), y: snapPct(((e.clientY - c.top) / c.height) * 100) });
+            }}
+            className={`relative shrink-0 ${look ? "tf-keep text-[var(--pl-ink)]" : ""} ${phone ? "mx-auto mb-auto" : "m-auto"}`}
+            style={{ width: floor.w * zoom, height: floor.h * zoom, ...(look ? { backgroundColor: `var(--floor-${look.floor})`, backgroundImage: `url(${floorPicture(look.floor)})`, backgroundSize: "100% 100%" } : { backgroundColor: "transparent", backgroundImage: "radial-gradient(rgb(122 92 40 / .12) 1px, transparent 1.2px), var(--floor)", backgroundSize: "22px 22px, auto" }) }}
           >
             <p className="sr-only" role="status" aria-live="polite">{liveMsg}</p>
-            {(db.venueObjects ?? []).map((o) => (
-              <VenueNode key={o.id} obj={o} size={objectIn(o, floor)} zoom={zoom} pinching={win.pinching} canvasRef={canvasRef} onMove={moveVenueObject(o.id)} onOpen={() => setVenueEdit({ ...o })} announce={setLiveMsg} />
+            {objects.map((o) => (
+              <VenueNode key={o.id} obj={o} zoom={zoom} room={look} letters={letters} draft={draft} faint={THINGS[o.kind].z === 3 && hangsOver(o, drawnTables, floor)}
+                pinching={win.pinching} canvasRef={canvasRef} carry={carry} onGrab={() => setChosen(o.id)} onMove={moveThing(o.id)} onKey={keyed(o.id)} onOpen={(key) => choose(o.id, key)} announce={setLiveMsg} />
             ))}
-            {db.tables.map(tableOnFloor)}
+            {drawnTables.map((x) => (
+              <RoomTable key={x.id} table={x} guests={db.guests} room={look} draft={draft} scale={scale} far={far} phone={phone} picked={pickedGuest} justSeated={justSeated} couple={[partnerA, partnerB]} red={bad.has(x.id)} chosen={chosen === x.id}
+                pinching={win.pinching} canvasRef={canvasRef} carry={carry} onGrab={() => setChosen(x.id)} onMove={moveTable(x.id)} onKey={keyed(x.id)} announce={setLiveMsg}
+                onTable={(key) => (pickedGuest && !isSweet(x) ? assign(pickedGuest.id, x.id) : choose(x.id, key))} onSeat={(i, g) => onSeat(x, i, g)} onGuestDrop={(id) => assign(id, x.id)} />
+            ))}
+            {chosenItem && <Handles key={chosen} item={chosenItem} room={look} floor={floor} s={M * (chosenItem.table ? scale : zoom)} seated={chosen ? sitting(chosen) : 0} red={!!chosen && bad.has(chosen)} draft={draft} carry={carry} canvasRef={canvasRef} onDone={pulledTo} />}
           </div>
         </div>
         {phone && <FloorControls view={win} floating />}
+        {phone && canUndo && <button type="button" onClick={() => stepBack(steps.current[steps.current.length - 1])} aria-label={t("se.undo")} className="absolute bottom-3 right-3 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pl-card)] text-[var(--pl-ink)] shadow-[0_12px_26px_-14px_rgb(60_40_15/.7)] ring-1 ring-[var(--pl-line)] cursor-pointer"><Undo2 size={17} strokeWidth={1.6} /></button>}
+        {!phone && bar && <div className={`absolute left-1/2 z-40 -translate-x-1/2 ${barOnTop ? "top-3" : "bottom-3"}`}>{bar}</div>}
         </div>
         <div className="flex items-center justify-between gap-5">
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--pl-ink-2)]">
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat" aria-hidden="true" /> {t("se.legend.seated")}</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-bronze/60" aria-hidden="true" /> {t("se.legend.empty")}</span>
+          {!look && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-[1.4px] ring-bronze/60" aria-hidden="true" /> {t("se.legend.empty")}</span>}
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-seat ring-2 ring-plus-one" aria-hidden="true" /> {t("se.plusOne")}</span>
+          {bad.size > 0 && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full ring-2 ring-no-dot" aria-hidden="true" /> {t("se.legend.touch")}</span>}
           <span>{phone ? t("se.hint.phone") : t("se.hint.laptop")}{!phone && win.larger && <> {t("se.hint.floor")}</>}</span>
         </p>
-        {!phone && <FloorControls view={win} floating={false} />}
+        {!phone && (
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" disabled={!canUndo} onClick={() => stepBack(steps.current[steps.current.length - 1])} className="flex h-12 items-center gap-2 rounded-full bg-[var(--pl-card)] px-4 text-[13.5px] text-[var(--pl-ink)] ring-1 ring-[var(--pl-line)] transition enabled:hover:bg-tint/6 enabled:cursor-pointer disabled:opacity-40"><Undo2 size={15} strokeWidth={1.6} aria-hidden="true" /> {t("se.undo")}</button>
+            <FloorControls view={win} floating={false} />
+          </div>
+        )}
         </div>
       </div>
     </div>
@@ -612,9 +778,8 @@ export default function Seating() {
                   <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                     className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-[3px] bg-[var(--pl-card)] py-1.5 shadow-[0_18px_40px_-16px_rgb(0_0_0/.45)] ring-1 ring-[var(--pl-line)]">
                     <p className="px-4 pb-1 pt-1.5 text-[12.5px] text-[var(--pl-ink-2)]">{t("se.add.table")}</p>
-                    {SHAPES.map((s) => <button key={s} onClick={() => addTable(s)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-tint/5 cursor-pointer">{t(`se.shape.${s}`)}</button>)}
-                    <p className="mt-1 border-t border-[var(--pl-line)] px-4 pb-1 pt-2.5 text-[12.5px] text-[var(--pl-ink-2)]">{t("se.add.object")}</p>
-                    {VENUE_KINDS.map((v) => <button key={v.id} onClick={() => addVenueObject(v.id)} title={t(`se.obj.${v.id}.hint`)} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-tint/5 cursor-pointer">{t(`se.obj.${v.id}`)}</button>)}
+                    {SHAPES.map((s) => <button key={s} onClick={() => addPiece({ shape: s })} className="block w-full px-4 py-2.5 text-left text-[14px] hover:bg-tint/5 cursor-pointer">{t(`se.shape.${s}`)}</button>)}
+                    <button onClick={() => { setAddOpen(false); setView("room"); setChosen(null); setTab("things"); }} className="mt-1 block w-full border-t border-[var(--pl-line)] px-4 py-2.5 text-left text-[14px] hover:bg-tint/5 cursor-pointer">{t("se.add.object")}</button>
                   </motion.div>
                 </>
               )}
@@ -643,7 +808,7 @@ export default function Seating() {
 
       {undo && (
         <div className="pl-card flex items-center gap-3 px-5 py-3 text-[14.5px]" role="status">
-          <span className="flex-1">{t(undo.seats.length === 0 ? "se.undo.removed" : undo.seats.length === 1 ? "se.undo.removed1" : "se.undo.removedN", { table: undo.table.name, n: undo.seats.length })}</span>
+          <span className="flex-1">{t(undo.n === 0 ? "se.undo.removed" : undo.n === 1 ? "se.undo.removed1" : "se.undo.removedN", { table: undo.table.name, n: undo.n })}</span>
           <button onClick={restoreTable} className="h-10 rounded-[2px] px-3 text-[14px] text-bronze underline underline-offset-4 cursor-pointer">{t("se.undo")}</button>
         </div>
       )}
@@ -664,11 +829,14 @@ export default function Seating() {
       {view === "room" ? room : view === "tables" ? tables : board}
 
       {/* phone: who's still to place, always at hand above the tabs */}
-      {phone && view !== "board" && toPlace.length > 0 && (
+      {phone && (view === "room" || (view === "tables" && toPlace.length > 0)) && (
         <div className="fixed inset-x-0 bottom-[68px] z-30 border-t border-[var(--pl-line)] bg-[var(--pl-card)] shadow-[0_-12px_30px_-18px_rgb(0_0_0/.45)]" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
-          <p className="px-4 pt-2.5 text-[13px] text-[var(--pl-ink-2)]">
+          {view === "room" && bar ? bar : view === "room" && !pickedGuest ? <div className="px-4 pt-2.5">{tabs}</div> : <p className="px-4 pt-2.5 text-[13px] text-[var(--pl-ink-2)]">
             {pickedGuest ? <>{t(view === "room" ? "se.tray.seat" : "se.tray.table", { name: pickedGuest.name })} <button onClick={() => setPicked(null)} className="text-bronze underline underline-offset-4">{t("pl.cancel")}</button></> : t("se.tray.idle", { n: toPlace.length })}
-          </p>
+          </p>}
+          {view === "room" && bar ? null : view === "room" && !pickedGuest && tab === "things" ? <ThingsPanel room={look} phone onAdd={(p) => addPiece(p)} />
+          : view === "room" && !pickedGuest && tab === "room" ? <LookPanel room={look} phone note={keep} onRoom={chooseRoom} />
+          : toPlace.length === 0 ? <p className="px-4 py-4 text-[14px] text-[var(--pl-ink-2)]">{t("se.list.allSeated")}</p> : <>
           <div className="flex items-center gap-2 px-4 pt-2">
             <div className="relative min-w-0 flex-1">
               <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--pl-ink-2)]" />
@@ -679,9 +847,10 @@ export default function Seating() {
           <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3 pt-2">
             {shown.length ? shown.map((g) => guestChip(g, true)) : <span className="py-3 text-[14px] text-[var(--pl-ink-2)]">{t("se.list.noMatch")}</span>}
           </div>
+          </>}
         </div>
       )}
-      {phone && view !== "board" && toPlace.length > 0 && <div className="h-40" aria-hidden="true" />}
+      {phone && (view === "room" || (view === "tables" && toPlace.length > 0)) && <div className="h-40" aria-hidden="true" />}
 
       {/* one table, opened: who sits there */}
       <Modal open={!!openTable} onClose={() => setTableOpen(null)} label={openTable?.name ?? t("se.table")}>
@@ -755,7 +924,7 @@ export default function Seating() {
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <Field label={t("se.f.name")}><input className={inputCls} value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} /></Field>
               <Field label={t("se.f.shape")}>
-                <select className={`${selectCls} w-full`} value={settings.shape} onChange={(e) => setSettings({ ...settings, shape: e.target.value as TableShape })}>
+                <select className={`${selectCls} w-full`} value={settings.shape} onChange={(e) => { const shape = e.target.value as TableShape; setSettings({ ...settings, shape, capacity: shape === "sweetheart" ? 2 : Math.min(mostAt(shape), settings.capacity) }); }}>
                   {SHAPES.map((s) => <option key={s} value={s}>{t(`se.shape.${s}`)}</option>)}
                 </select>
               </Field>
@@ -764,12 +933,12 @@ export default function Seating() {
                   <div className="flex items-center gap-3">
                     <button type="button" aria-label={t("se.fewer")} onClick={() => setSettings({ ...settings, capacity: Math.max(2, settings.capacity - 1) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">−</button>
                     <span className="w-8 text-center text-[20px] tabular-nums text-ink">{settings.capacity}</span>
-                    <button type="button" aria-label={t("se.more")} onClick={() => setSettings({ ...settings, capacity: Math.min(16, settings.capacity + 1) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">+</button>
+                    <button type="button" aria-label={t("se.more")} onClick={() => setSettings({ ...settings, capacity: Math.max(settings.capacity, Math.min(mostAt(settings.shape), settings.capacity + 1)) })} className="h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer">+</button>
                   </div>
                 </Field>
               )}
             </div>
-            <div className="mt-7">
+            {!look && <div className="mt-7">
               <p className="text-[14px] font-medium text-ink-2">{t("se.linen")}</p>
               <div className="mt-3 grid grid-cols-4 gap-2.5">
                 {TABLE_SKINS.map((sk) => {
@@ -787,7 +956,7 @@ export default function Seating() {
                 })}
               </div>
               {!can(db.plan, "premiumSkins") && <p className="mt-2.5 text-[13px] text-ink-2">{t("se.luxeSkins", { plan: PLANS.luxe.name })}</p>}
-            </div>
+            </div>}
             <div className="mt-7 flex justify-between">
               <button onClick={() => removeTable(settings)} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-no hover:bg-no-dot/10 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("se.removeTable")}</button>
               <div className="flex gap-3">
@@ -819,30 +988,35 @@ export default function Seating() {
         {venueEdit && (
           <div className="p-7 sm:p-8">
             <h2 className="font-display text-[28px] leading-none text-ink">{venueEdit.label || t(`se.obj.${venueEdit.kind}`)}</h2>
-            <p className="mt-2 text-[14px] text-ink-2">{t(`se.obj.${venueEdit.kind}.hint`)}</p>
             <div className="mt-6"><Field label={t("se.f.name")}><input className={inputCls} placeholder={t(`se.obj.${venueEdit.kind}`)} value={venueEdit.label} onChange={(e) => setVenueEdit({ ...venueEdit, label: e.target.value })} /></Field></div>
-            <div className="mt-5 grid grid-cols-2 gap-4">
-              <Field label={t("se.f.width")}><input type="range" min={6} max={60} step={1} className="w-full accent-bronze" value={venueEdit.w} onChange={(e) => setVenueEdit({ ...venueEdit, w: Number(e.target.value) })} /></Field>
-              <Field label={t("se.f.depth")}><input type="range" min={5} max={50} step={1} className="w-full accent-bronze" value={venueEdit.h} onChange={(e) => setVenueEdit({ ...venueEdit, h: Number(e.target.value) })} /></Field>
-            </div>
+            {(() => {
+              const f = thingForm(venueEdit), z = sizeOf({ thing: venueEdit }, look), text = t(`se.size.${z.unit}`, { n: z.n, m: z.m ?? "" });
+              const slide = (key: "w" | "h") => (
+                <Field label={`${t(key === "w" ? "se.f.width" : "se.f.depth")} · ${f[key].toFixed(1)} m`}><input type="range" min={venueEdit.kind === "aisle" ? 0.8 : 1} max={16} step={0.1} className="w-full accent-bronze" value={f[key]} onChange={(e) => setVenueEdit({ ...venueEdit, ...asSaved(key === "w" ? Number(e.target.value) : f.w, key === "h" ? Number(e.target.value) : f.h) })} /></Field>
+              );
+              if (THINGS[venueEdit.kind].way === "flat") return <div className="mt-5 grid grid-cols-2 gap-4">{slide("w")}{slide("h")}</div>;
+              const by = (d: 1 | -1) => setVenueEdit({ ...venueEdit, ...(({ w, h }) => ({ w, h }))(resized({ thing: venueEdit }, d, { room: look, floor }).thing!) });
+              const step = "h-11 w-11 rounded-full border border-ink/15 text-lg text-ink transition hover:border-ink/40 cursor-pointer";
+              return (
+                <div className="mt-5"><Field label={t("se.f.size")}>
+                  <div className="flex items-center gap-4">
+                    <button type="button" aria-label={t("se.smaller")} onClick={() => by(-1)} className={step}>−</button>
+                    <span className="min-w-[110px] text-center text-[15px] tabular-nums text-ink" aria-live="polite">{text}</span>
+                    <button type="button" aria-label={t("se.bigger")} onClick={() => by(1)} className={step}>+</button>
+                  </div>
+                </Field></div>
+              );
+            })()}
             <div className="mt-7 flex justify-between">
               <button
-                onClick={() => {
-                  const before = db.venueObjects;
-                  const id = venueEdit.id;
-                  setDb((d) => ({ ...d, venueObjects: d.venueObjects.filter((o) => o.id !== id) }));
-                  toast(t("se.removed", { name: venueEdit.label || t(`se.obj.${venueEdit.kind}`) }), undefined, "info", {
-                    label: t("se.undo"), run: () => setDb((d) => ({ ...d, venueObjects: putBack(d.venueObjects, before, new Set([id])) })),
-                  });
-                  setVenueEdit(null);
-                }}
+                onClick={() => { removeThing(venueEdit); setVenueEdit(null); }}
                 className="inline-flex h-10 items-center gap-1.5 rounded-[2px] px-3 text-[14px] text-no hover:bg-no-dot/10 cursor-pointer"
               >
                 <Trash2 size={15} strokeWidth={1.6} /> {t("se.remove")}
               </button>
               <div className="flex gap-3">
                 <button onClick={() => setVenueEdit(null)} className="inline-flex h-11 items-center rounded-[2px] px-4 text-[14px] text-bronze underline underline-offset-4 cursor-pointer">{t("pl.cancel")}</button>
-                <button onClick={() => { setDb((d) => ({ ...d, venueObjects: d.venueObjects.map((o) => (o.id === venueEdit.id ? venueEdit : o)) })); setVenueEdit(null); }} className="inline-flex h-11 items-center rounded-[2px] bg-act px-5 text-[14px] text-on-act transition hover:bg-act-2 cursor-pointer">{t("se.save")}</button>
+                <button onClick={() => { change(keptIn({ thing: venueEdit }, look, floor)); setVenueEdit(null); }} className="inline-flex h-11 items-center rounded-[2px] bg-act px-5 text-[14px] text-on-act transition hover:bg-act-2 cursor-pointer">{t("se.save")}</button>
               </div>
             </div>
           </div>

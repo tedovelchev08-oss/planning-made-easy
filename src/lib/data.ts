@@ -1,6 +1,7 @@
 import { IMAGES } from "./images";
 import { PLANS, PLAN_ORDER, type Plan } from "./plans";
 import type { ReplyDetails } from "../../api/_lib/guestDetails";
+import type { Look, RoomLook } from "./looks";
 
 /* ------------------------------------------------------------------ */
 /* Twofold — types & seed data                                            */
@@ -30,6 +31,8 @@ export interface Wedding {
   slug: string;
   /** the day hour by hour, for the couple and who works that day (0029); never sent to guests */
   runSheet?: RunStep[];
+  /** the seating room as a real place (0030): kept on any plan, shown with Luxe; never sent to guests */
+  room?: RoomLook;
 }
 
 export interface RunStep {
@@ -124,7 +127,7 @@ export interface Vendor {
 export const paidSum = (v: Vendor) =>
   v.payments.filter((p) => p.paid).reduce((s, p) => s + p.amount, 0);
 
-export type TableShape = "round" | "rect" | "head" | "sweetheart";
+export type TableShape = "round" | "rect" | "square" | "head" | "sweetheart";
 
 /** Surface treatment for a table on the floor plan. */
 export type TableSkin = "linen" | "marble" | "oak" | "noir";
@@ -150,12 +153,20 @@ export interface SeatTable {
   y: number;
   /** Optional so rows written before skins existed still load as linen. */
   skin?: TableSkin;
+  /** turned by, in degrees (0030) */
+  angle?: number;
+  /** drawn as another room's tables than the rest (0030) */
+  look?: Look;
 }
 
 /* ------------------------------ venue objects ------------------------------ */
 
 /** Things on the floor that are not tables: nobody sits at them. */
-export type FloorObjectKind = "dance" | "stage" | "bar" | "entrance" | "cake" | "photo";
+export type FloorObjectKind =
+  | "dance" | "stage" | "bar" | "entrance" | "cake" | "photo"
+  | "high" | "dj" | "band" | "piano" | "speaker" | "buffet" | "sweets" | "tower" | "icecream"
+  | "rows" | "aisle" | "arch" | "book" | "gifts" | "pedestal" | "roses" | "hedge" | "olive" | "topiary" | "lanterns"
+  | "lounge" | "pair" | "bench" | "rug" | "parasol" | "column";
 
 export interface FloorObject {
   id: string;
@@ -164,26 +175,12 @@ export interface FloorObject {
   label: string;
   x: number; // centre, % of floor
   y: number;
-  w: number; // size, % of floor
+  w: number; // size, % of the smallest room; what it is and how it grows: things.ts
   h: number;
+  /** turned by, in degrees (0030) */
+  angle?: number;
+  look?: Look;
 }
-
-/**
- * The palette of objects, with the footprint each one starts at. Sizes are
- * percentages so an object keeps its proportion of the room on any screen.
- */
-export const VENUE_KINDS: {
-  id: FloorObjectKind; label: string; w: number; h: number; hint: string;
-}[] = [
-  { id: "dance", label: "Dance floor", w: 26, h: 26, hint: "Where the night actually happens" },
-  { id: "stage", label: "Stage", w: 24, h: 11, hint: "Band, DJ or speeches" },
-  { id: "bar", label: "Bar", w: 20, h: 9, hint: "Keep it away from the top table" },
-  { id: "entrance", label: "Entrance", w: 14, h: 7, hint: "How guests arrive" },
-  { id: "cake", label: "Cake table", w: 11, h: 8, hint: "Somewhere everyone can see" },
-  { id: "photo", label: "Photo corner", w: 15, h: 12, hint: "Backdrop and props" },
-];
-
-export const venueKind = (k: FloorObjectKind) => VENUE_KINDS.find((v) => v.id === k)!;
 
 /** A plausible room, so the demo floor reads as a venue rather than a grid. */
 export const seedVenueObjects: FloorObject[] = [

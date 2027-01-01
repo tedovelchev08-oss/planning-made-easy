@@ -40,6 +40,15 @@ own clone of this repo. Chats don't share history; this file and git are the sha
 
 As of 2026-12-28:
 
+- **2027-01-01 (Windows, night): the seating room as a real place** (owner: "build it into the planner now"). Three rooms by day (lawn, stone barn, manor hall) whose floor, tables, chairs and dance floor can be mixed, or the plain plan.
+  **Real measures everywhere:** `M` = 68 px to a metre at 100% (`floor.ts`: `tableForm`, `chairSpots`, `tableSpan`), the same for both looks, so changing the room moves nothing. `looks.ts` (small, in the first download), `things.ts` (the 31 things: how each grows),
+  `pulling.ts` (dots, the arrow, what a pull makes of it), `roomArt.ts` (the drawing), `roomPieces.ts` (written by `pack_planner.py`: never by hand). Screen: `RoomItem.tsx` (picture, dots), `RoomTable.tsx`, `RoomPanel.tsx`, `RoomBar.tsx`.
+  What is being pulled lives in `useDraft`, outside React's state, so only that table is drawn again: keep it so. Everything done in the room goes through `apply()` in `Seating.tsx`, which is what makes Undo work.
+  **Plan:** the real rooms are Luxe (`premiumSkins`); anyone can try them for a visit (`trying`), the choice is saved in `weddings.room` and shown once the plan has it. Things, shapes, pulling and turning are for every plan.
+  Migration 0030: `weddings.room`, `angle` and `look` on tables and things, square tables, more kinds; the columns are named only once the database is known to have them. Guests are never sent the room.
+  Pictures `public/room` (5 MB in 123 files; only what stands in the room is loaded). To make them again: `art/blender/invitations` on `feat/chateau-film` (`room_pieces.py`, `pack_rooms.py`, `pack_planner.py`, 5 min).
+  In a room `tf-keep` keeps the labels light in the dark planner. Not checked on a real phone or in Safari. The first download is at 229 of 230 KB: the next thing added there needs something else taken out.
+
 - **Owner's rule, 2026-12-28: "always give me atleast 3 options before starting to do something".** Show at least three
   options with pictures and wait for the choice before building any design. The owner wants honest disagreement.
   Feedback on the last six: openings are great, then the pages go flat (one colour, only text); no plus/minus buttons in

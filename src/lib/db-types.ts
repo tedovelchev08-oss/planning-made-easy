@@ -7,7 +7,8 @@
  *   supabase gen types typescript --local > src/lib/db-types.ts
  * ============================================================ */
 
-import type { RunStep } from "./data";
+import type { FloorObjectKind, RunStep, TableShape } from "./data";
+import type { RoomLook } from "./looks";
 
 export type Json =
   | string
@@ -38,6 +39,8 @@ export interface WeddingRow {
   plan: PlanDb;
   /** 0029 */
   run_sheet?: RunStep[] | null;
+  /** 0030 */
+  room?: RoomLook | null;
   created_at: string;
 }
 
@@ -63,26 +66,32 @@ export interface GuestRow {
 export interface VenueObjectRow {
   id: string;
   wedding_id: string;
-  kind: "dance" | "stage" | "bar" | "entrance" | "cake" | "photo";
+  kind: FloorObjectKind;
   label: string;
   x: number;
   y: number;
   w: number;
   h: number;
   sort: number;
+  /** 0030 */
+  angle?: number;
+  look?: string | null;
 }
 
 export interface TableRow {
   id: string;
   wedding_id: string;
   name: string;
-  shape: "round" | "rect" | "head" | "sweetheart";
+  shape: TableShape;
   capacity: number;
   x: number;
   y: number;
   /** Added in 0006; rows written before it default to 'linen'. */
   skin: "linen" | "marble" | "oak" | "noir";
   sort: number;
+  /** 0030 */
+  angle?: number;
+  look?: string | null;
 }
 
 export interface BudgetRow {

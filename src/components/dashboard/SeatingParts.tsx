@@ -3,13 +3,16 @@
  * they settle on the floor, and the table and furniture on the plan.
  */
 import React, { useRef } from "react";
-import { motion, useMotionValue } from "framer-motion";
+import { motion, useMotionValue, type MotionValue } from "framer-motion";
 import { FloorObject, SeatTable, TableShape, TableSkin, initials } from "../../lib/data";
-import type { Size } from "../../lib/floor";
+import { M, pushApart, tableReach, tableSpan, thingForm, turned } from "../../lib/floor";
+import type { RoomLook } from "../../lib/looks";
+import { THINGS, roundDance } from "../../lib/things";
+import { Picture, useDrafted, type Draft } from "./RoomItem";
 import { useT } from "../../lib/i18n";
 
 /** Shapes in the order the menus offer them; names are se.shape.<id>. */
-export const SHAPES: TableShape[] = ["round", "rect", "head", "sweetheart"];
+export const SHAPES: TableShape[] = ["round", "rect", "square", "head", "sweetheart"];
 
 /**
  * How each surface paints. Pure CSS gradients: the floor can hold twenty
@@ -91,124 +94,119 @@ function useDropNotClick() {
 
 /* ------------------------------ the room's furniture ------------------------------ */
 
-/**
- * A room object (dance floor, bar…), drawn like an architect's plan: a
- * hairline outline and its name in italic, under the tables.
- */
-export function VenueNode({ obj, size, zoom, pinching, canvasRef, onMove, onOpen, announce }: {
-  obj: FloorObject;
-  /** its share of this room, in % */
-  size: Size;
-  zoom: number;
+/** both offsets of what is being dragged, for the frame that goes along with it */
+type Carry = { x: MotionValue<number>; y: MotionValue<number> };
+interface Carried {
   /** two fingers are zooming the room: what they started on stays put */
   pinching: React.RefObject<boolean>;
   canvasRef: React.RefObject<HTMLDivElement | null>;
-  onMove: (x: number, y: number) => void;
-  onOpen: () => void;
+  carry: Carry;
+  /** taken hold of: it becomes the chosen one */
+  onGrab: () => void;
+  /** `exact` with the arrow keys; a hand's drop may slide into line with a neighbour */
+  onMove: (x: number, y: number, exact?: boolean) => void;
+  /** bigger, smaller or turned, with the keyboard */
+  onKey: (key: "+" | "-" | "r") => void;
   announce: (msg: string) => void;
-}) {
+}
+
+/** What tables and things share: dragging, and the same with the arrow keys. The drop commits the element's measured centre, never the pointer, so where it was grabbed doesn't matter. */
+function useCarried({ pinching, canvasRef, carry, onGrab, onMove, onKey, announce }: Carried, at: { x: number; y: number }, name: string) {
   const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const drop = useDropNotClick();
+  const rest = () => { x.set(0); y.set(0); carry.x.set(0); carry.y.set(0); };
+  return {
+    ref, x, y,
+    props: {
+      ...drop,
+      drag: true, dragMomentum: false, tabIndex: 0, role: "group", "aria-label": t("se.moveHint", { name }),
+      onDragStart: () => { drop.onDragStart(); if (!pinching.current) onGrab(); },
+      onDrag: () => { if (pinching.current) rest(); else { carry.x.set(x.get()); carry.y.set(y.get()); } },
+      onDragEnd: () => {
+        const canvas = canvasRef.current, el = ref.current;
+        if (canvas && el) {
+          const c = canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
+          const next = clampToFloor(el, canvas, ((r.left + r.width / 2 - c.left) / c.width) * 100, ((r.top + r.height / 2 - c.top) / c.height) * 100);
+          if (next) onMove(next.x, next.y);
+        }
+        rest();
+      },
+      onKeyDown: (e: React.KeyboardEvent) => {
+        if (e.target !== e.currentTarget) return; // a seat inside has its own keys
+        const key = e.key === "=" ? "+" : e.key.toLowerCase();
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && (key === "+" || key === "-" || key === "r")) { e.preventDefault(); onKey(key); return; }
+        const d = arrowDelta(e.key, e.shiftKey);
+        if (!d) return;
+        e.preventDefault();
+        const next = clampToFloor(ref.current, canvasRef.current, at.x + d.dx, at.y + d.dy);
+        if (!next) return;
+        onMove(next.x, next.y, true);
+        announce(t("se.moved", { name, x: Math.round(next.x), y: Math.round(next.y) }));
+      },
+    },
+  };
+}
+
+/**
+ * A thing in the room (dance floor, bar…). In the plain plan it is drawn like
+ * an architect would: a hairline outline and its name in italic, under the
+ * tables. In a real room it is its own picture.
+ */
+export function VenueNode({ obj: saved, zoom, room, letters, faint, draft, onOpen, ...carried }: Carried & {
+  obj: FloorObject;
+  zoom: number;
+  room: RoomLook | undefined;
+  /** the couple's initials, for the dance floor */
+  letters: string;
+  /** it hangs over a table: seen through, so the table can be read */
+  faint: boolean;
+  draft: Draft;
+  onOpen: (byKey: boolean) => void;
+}) {
+  const { t } = useT();
+  const obj = useDrafted(draft, saved.id)?.thing ?? saved;
+  const k = THINGS[obj.kind], f = thingForm(obj), s = M * zoom, round = roundDance(obj, room) || !!k.hug;
   const name = obj.label || t(`se.obj.${obj.kind}`);
-
-  const commit = () => {
-    const canvas = canvasRef.current;
-    const el = ref.current;
-    if (!canvas || !el) return;
-    const c = canvas.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const next = clampToFloor(el, canvas, ((r.left + r.width / 2 - c.left) / c.width) * 100, ((r.top + r.height / 2 - c.top) / c.height) * 100);
-    if (next) onMove(next.x, next.y);
-    x.set(0);
-    y.set(0);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    const d = arrowDelta(e.key, e.shiftKey);
-    if (!d) return;
-    e.preventDefault();
-    const next = clampToFloor(ref.current, canvasRef.current, obj.x + d.dx, obj.y + d.dy);
-    if (!next) return;
-    onMove(next.x, next.y);
-    announce(t("se.moved", { name, x: Math.round(next.x), y: Math.round(next.y) }));
-  };
-
+  const { ref, x, y, props } = useCarried(carried, obj, name);
+  const art = !!room && obj.kind !== "entrance", side = roundDance(obj, room) ? Math.min(f.w, f.h) : 0;
+  const w = (side || f.w) * s, h = (side || f.h) * s;
+  const [ax, ay] = turned(w, h, obj.angle), [bx, by] = turned(w, -h, obj.angle);
+  const box = { w: round ? w : Math.max(Math.abs(ax), Math.abs(bx)), h: round ? w : Math.max(Math.abs(ay), Math.abs(by)) };
+  // what hangs over the tables is taken by its middle, so the seats under it can still be reached
+  const hit = art && k.z === 3 ? { w: Math.min(w, Math.max(30, 0.9 * s)), h: Math.min(h, Math.max(30, 0.9 * s)) } : { w, h };
   return (
     <motion.div
-      {...drop} drag dragMomentum={false} dragElastic={0.06} onDrag={() => { if (pinching.current) { x.set(0); y.set(0); } }} onDragEnd={commit} onKeyDown={onKeyDown}
-      tabIndex={0} role="group" aria-label={t("se.moveHint", { name })}
-      style={{ left: `${obj.x}%`, top: `${obj.y}%`, width: `${size.w}%`, height: `${size.h}%`, x, y }}
-      className="absolute z-0 cursor-grab focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze active:cursor-grabbing"
+      {...props} dragElastic={0.06}
+      style={{ left: `${obj.x}%`, top: `${obj.y}%`, x, y }}
+      className={`absolute ${art && k.z === 3 ? "pointer-events-none z-20" : k.z === 0 ? "z-0" : "z-[5]"} cursor-grab focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze active:cursor-grabbing`}
     >
-      <div ref={ref} className="h-full w-full -translate-x-1/2 -translate-y-1/2">
+      <div ref={ref} className="relative -translate-x-1/2 -translate-y-1/2" style={{ width: box.w, height: box.h }}>
+        {art && <Picture item={{ thing: obj }} room={room} letters={letters} s={s} faint={faint} />}
         <button
-          onClick={onOpen}
-          aria-label={t("se.editOrRemove", { name })}
-          className={`flex h-full w-full items-center justify-center rounded-[3px] border text-center transition hover:bg-lit/40 ${obj.kind === "entrance" ? "border-dashed" : ""} ${obj.kind === "dance" ? "bg-[repeating-linear-gradient(45deg,rgb(122_92_40/.06)_0_12px,transparent_12px_24px)]" : "bg-lit/25"}`}
-          style={{ borderColor: "color-mix(in srgb, var(--color-bronze) 40%, transparent)" }}
+          type="button" data-thing={obj.id} onClick={(e) => onOpen(e.detail === 0)}
+          aria-label={t("se.editOrRemove", { name })} title={art ? name : undefined}
+          className={`pointer-events-auto absolute left-1/2 top-1/2 flex cursor-pointer items-center justify-center text-center transition ${round ? "rounded-full" : "rounded-[3px]"} ${art ? "" : `border hover:bg-lit/40 ${obj.kind === "entrance" ? "border-dashed" : ""} ${obj.kind === "entrance" && room ? "bg-lit/50" : obj.kind === "dance" ? "bg-[repeating-linear-gradient(45deg,rgb(122_92_40/.06)_0_12px,transparent_12px_24px)]" : "bg-lit/25"}`}`}
+          style={{ width: hit.w, height: hit.h, transform: `translate(-50%,-50%) rotate(${obj.angle ?? 0}deg)`, borderColor: "color-mix(in srgb, var(--color-bronze) 40%, transparent)" }}
         >
-          <span className="px-2 font-accent italic text-patch-ink" style={{ fontSize: Math.max(12, Math.min(20, 19 * zoom)) }}>{name}</span>
+          {!art && <span className="px-1 font-accent italic leading-tight text-patch-ink" style={{ fontSize: Math.max(11, Math.min(20, 19 * zoom, (w / Math.max(...name.split(" ").map((z) => z.length))) * 2)), transform: `rotate(${-(obj.angle ?? 0)}deg)` }}>{name}</span>}
         </button>
+        {art && obj.label && <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[var(--pl-card)]/90 px-2.5 py-0.5 font-accent text-[14px] italic">{obj.label}</span>}
       </div>
     </motion.div>
   );
 }
 
-/**
- * One draggable table. Its own component so each table owns its motion
- * values; the drop commits the element's measured centre, never the
- * pointer, so where it was grabbed doesn't matter.
- */
-export function TableNode({ table, pinching, canvasRef, onMove, announce, children }: {
-  table: SeatTable;
-  /** two fingers are zooming the room: what they started on stays put */
-  pinching: React.RefObject<boolean>;
-  canvasRef: React.RefObject<HTMLDivElement | null>;
-  onMove: (x: number, y: number) => void;
-  announce: (msg: string) => void;
-  children: React.ReactNode;
-}) {
-  const { t } = useT();
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const drop = useDropNotClick();
-
-  const commit = () => {
-    const canvas = canvasRef.current;
-    const el = ref.current;
-    if (!canvas || !el) return;
-    const c = canvas.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const halfW = r.width / 2;
-    const halfH = r.height / 2;
-    const px = Math.min(c.width - halfW, Math.max(halfW, r.left + halfW - c.left));
-    const py = Math.min(c.height - halfH, Math.max(halfH, r.top + halfH - c.top));
-    onMove(snapPct((px / c.width) * 100), snapPct((py / c.height) * 100));
-    x.set(0);
-    y.set(0);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.target !== e.currentTarget) return; // a seat inside has its own keys
-    const d = arrowDelta(e.key, e.shiftKey);
-    if (!d) return;
-    e.preventDefault();
-    const next = clampToFloor(ref.current, canvasRef.current, table.x + d.dx, table.y + d.dy);
-    if (!next) return;
-    onMove(next.x, next.y);
-    announce(t("se.moved", { name: table.name, x: Math.round(next.x), y: Math.round(next.y) }));
-  };
-
+/** One table to drag about. Its own component so each table owns its motion values. */
+export function TableNode({ table, chosen, children, ...carried }: Carried & { table: SeatTable; chosen: boolean; children: React.ReactNode }) {
+  const { ref, x, y, props } = useCarried(carried, table, table.name);
   return (
     <motion.div
-      {...drop} drag dragMomentum={false} dragElastic={0.08} onDrag={() => { if (pinching.current) { x.set(0); y.set(0); } }} onDragEnd={commit} onKeyDown={onKeyDown}
-      tabIndex={0} role="group" aria-label={t("se.moveHint", { name: table.name })}
+      {...props} dragElastic={0.08}
       style={{ left: `${table.x}%`, top: `${table.y}%`, x, y }}
-      className="absolute z-10 cursor-grab rounded-full focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-bronze active:z-30 active:cursor-grabbing"
+      className={`absolute ${chosen ? "z-[15]" : "z-10"} cursor-grab rounded-full focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-bronze active:z-30 active:cursor-grabbing`}
     >
       <div ref={ref} className="-translate-x-1/2 -translate-y-1/2">{children}</div>
     </motion.div>
@@ -220,7 +218,15 @@ export function TableNode({ table, pinching, canvasRef, onMove, announce, childr
  * two tables' chairs touch, and kept on the floor. Positions in %, sizes
  * as half-extents in px; a few rounds of pushing overlapping pairs apart.
  */
-export type Footprint = { id: string; x: number; y: number; hw: number; hh: number; round?: boolean };
+export type Footprint = { id: string; x: number; y: number; hw: number; hh: number; round?: boolean; /** turned to neither side: then hw and hh are as it stands straight */ angle?: number };
+
+/** the place a table takes with its chairs, in px */
+export function footprint(t: SeatTable, sc: number): Footprint {
+  const base = { id: t.id, x: t.x, y: t.y, round: t.shape === "round" };
+  if (base.round || !((t.angle ?? 0) % 90)) { const r = tableReach(t); return { ...base, hw: r.hw * sc, hh: r.hh * sc }; }
+  const s = tableSpan(t);
+  return { ...base, hw: s.side * M * sc, hh: Math.max(s.up, s.down) * M * sc, angle: t.angle };
+}
 
 export function layoutTables(tables: Footprint[], floor: { w: number; h: number }): Map<string, { x: number; y: number }> {
   return settle(tables, floor).at;
@@ -249,10 +255,11 @@ export function roomLayout(footprints: (scale: number) => Footprint[], floor: { 
 }
 
 export function settle(tables: Footprint[], floor: { w: number; h: number }, held?: string, rounds = 40): { at: Map<string, { x: number; y: number }>; clear: boolean } {
-  const pts = tables.map((t) => ({ id: t.id, x: (t.x / 100) * floor.w, y: (t.y / 100) * floor.h, hw: t.hw, hh: t.hh, round: !!t.round }));
+  const pts = tables.map((t) => ({ id: t.id, x: (t.x / 100) * floor.w, y: (t.y / 100) * floor.h, hw: t.hw, hh: t.hh, round: !!t.round, angle: t.angle }));
   type P = (typeof pts)[number];
   /** how far two tables' chairs are inside each other's room, and the way out; round ones pack like coins */
   const clash = (a: P, b: P, gap: number): { x: number; y: number } | null => {
+    if (a.angle || b.angle) return pushApart(a, b, gap);
     const dx = b.x - a.x, dy = b.y - a.y;
     if (a.round && b.round) {
       const d = Math.hypot(dx, dy), over = a.hw + b.hw + gap - d;
@@ -264,8 +271,9 @@ export function settle(tables: Footprint[], floor: { w: number; h: number }, hel
     return ox < oy ? { x: dx >= 0 ? ox : -ox, y: 0 } : { x: 0, y: dy >= 0 ? oy : -oy };
   };
   const keepIn = (p: (typeof pts)[number]) => {
-    p.x = Math.min(floor.w - p.hw, Math.max(p.hw, p.x));
-    p.y = Math.min(floor.h - p.hh, Math.max(p.hh, p.y));
+    const r = ((p.angle ?? 0) * Math.PI) / 180, c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)), hw = p.hw * c + p.hh * n, hh = p.hw * n + p.hh * c;
+    p.x = Math.min(floor.w - hw, Math.max(hw, p.x));
+    p.y = Math.min(floor.h - hh, Math.max(hh, p.y));
   };
   pts.forEach(keepIn);
   for (let round = 0; round < rounds; round++) {
