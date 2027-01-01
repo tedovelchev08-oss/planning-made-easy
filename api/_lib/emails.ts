@@ -39,6 +39,7 @@ export interface Letter {
 const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`).replace(/ (?=[:;!?](\s|$))/g, "&#160;");
 
 /** the page of an email; every word is escaped here, and nowhere else */
+// left said on every line: abv.bg centres a heading whose cell alone says so
 export function letter(raw: Letter): string {
   const l = { ...raw, lang: safe(raw.lang), line: safe(raw.line), title: safe(raw.title), body: safe(raw.body), foot: safe(raw.foot), site: safe(raw.site) };
   const table = `role="presentation" cellpadding="0" cellspacing="0" border="0"`;
@@ -69,9 +70,9 @@ export function letter(raw: Letter): string {
   <tr><td align="center" style="font:400 24px/2 ${SERIF};letter-spacing:8px;color:#0f0e0d;"><img src="${l.site}/mail/letter.jpg" width="600" alt="TWOFOLD" style="display:block;width:100%;height:auto;border:0;"></td></tr>
   <tr><td align="center">
     <table ${table} width="82%" bgcolor="${CARD}" style="width:82%;background:${CARD};border-bottom:1px solid #dccfb8;"><tr><td class="in" align="left" style="padding:0 26px 40px;">
-      <p style="margin:0;font:italic 400 19px/1.3 ${SERIF};color:#7a5a20;">${l.line}</p>
-      <h1 style="margin:8px 0 16px;font:300 38px/1.08 ${SERIF};text-wrap:balance;color:#1c1a17;">${l.title}</h1>
-      <p style="margin:0 0 24px;font:400 16px/1.6 ${SANS};color:#3d382f;">${l.body}</p>
+      <p style="margin:0;text-align:left;font:italic 400 19px/1.3 ${SERIF};color:#7a5a20;">${l.line}</p>
+      <h1 style="margin:8px 0 16px;text-align:left;font:300 38px/1.08 ${SERIF};text-wrap:balance;color:#1c1a17;">${l.title}</h1>
+      <p style="margin:0 0 24px;text-align:left;font:400 16px/1.6 ${SANS};color:#3d382f;">${l.body}</p>
 ${rows.length ? `      <table ${table} width="100%" style="margin:0 0 26px;">${rows.join("")}</table>\n` : ""}${raw.button ? `      <table ${table} align="center" style="margin:0 auto;"><tr><td align="center" bgcolor="#0f0e0d" style="background:#0f0e0d;border-radius:2px;"><a href="${href}" style="display:block;padding:17px 28px;font:400 15px/1.2 ${SANS};color:#f4ecdd;text-decoration:none;">${safe(raw.button.text)}</a></td></tr></table>\n` : ""}${raw.fallback ? `      <p style="margin:28px 0 0;font:400 13px/1.55 ${SANS};color:#6a6252;">${safe(raw.fallback)}<br><a href="${href}" style="color:#7a5a20;word-break:break-all;">${href}</a></p>\n` : ""}${raw.small ? `      <p style="margin:22px 0 0;padding:18px 0 0;border-top:1px solid #e6dcc8;font:400 13px/1.55 ${SANS};color:#6a6252;">${safe(raw.small)}</p>\n` : ""}    </td></tr></table>
   </td></tr>
   <tr><td align="center" style="padding:28px 24px 40px;font:400 13px/1.6 ${SANS};color:#6a6252;">${l.foot}</td></tr>
