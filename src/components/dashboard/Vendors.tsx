@@ -188,7 +188,7 @@ export default function Vendors() {
         </ul>
       )}
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} label={isNew ? t("vn.addModal") : t("vn.editModal")}>
+      <Modal guard unsaved={!!editing && !isNew && JSON.stringify(editing) !== JSON.stringify(db.vendors.find((v) => v.id === editing.id))} open={!!editing} onClose={() => setEditing(null)} label={isNew ? t("vn.addModal") : t("vn.editModal")}>
         {editing && (
           <div className="p-7 sm:p-8">
             <h2 className="font-display text-2xl text-ink">{isNew ? t("vn.add") : t("vn.edit", { name: editing.company })}</h2>

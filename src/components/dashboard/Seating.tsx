@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ChevronDown, Lock, Plus, Printer, Search, Trash2, X } from "lucide-react";
-import { FloorObject, FloorObjectKind, Guest, SeatTable, TableShape, MEALS, TABLE_SKINS, VENUE_KINDS, initials, venueKind } from "../../lib/data";
+import { FloorObject, FloorObjectKind, Guest, SeatTable, TableShape, TABLE_SKINS, VENUE_KINDS, initials, venueKind } from "../../lib/data";
+import { mealName as nameOfMeal } from "../../lib/menu";
 import { useApp } from "../../lib/store";
 import { useT } from "../../lib/i18n";
 import { PLANS, can } from "../../lib/plans";
 import { playChime } from "../../lib/sound";
-import { chairs, freeChairs, sitsAt } from "../../lib/seating";
+import { chairs, companions, familyOf, freeChairs, keptApart, seatGuests, seatingNotes, sitsAt } from "../../lib/seating";
 import { putBack } from "../../lib/storeData";
 import { SEAT, newTables, freeSpot, objectIn, roomSize, tableReach, tableSize, ROOM } from "../../lib/floor";
 import { Field, Modal, inputCls, selectCls } from "../ui";
@@ -82,8 +83,15 @@ export default function Seating() {
   const toPlace = useMemo(() => confirmed.filter((g) => !g.table || !db.tables.some((x) => x.id === g.table)), [confirmed, db.tables]);
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return toPlace.filter((g) => !needle || g.name.toLowerCase().includes(needle));
-  }, [toPlace, q]);
+    const family = new Map(toPlace.map((g) => [g.id, familyOf(g, db.guests)]));
+    // a family stands together in the list, and is found by its name
+    return toPlace.filter((g) => !needle || g.name.toLowerCase().includes(needle) || family.get(g.id)!.toLowerCase().includes(needle))
+      .map((g, i) => ({ g, i })).sort((a, b) => {
+        const fa = family.get(a.g.id)!, fb = family.get(b.g.id)!;
+        return fa && fb ? fa.localeCompare(fb) || a.i - b.i : fa ? -1 : fb ? 1 : a.i - b.i;
+      }).map((x) => x.g);
+  }, [toPlace, q, db.guests]);
+  const notes = useMemo(() => seatingNotes(db.tables, db.guests), [db.tables, db.guests]);
   const seatedCount = confirmed.length - toPlace.length;
   /** guests coming who would find no empty chair, and the round tables that would seat them */
   const short = Math.max(0, toPlace.length - db.tables.reduce((n, x) => n + freeChairs(x, db.guests).length, 0));
@@ -91,6 +99,20 @@ export default function Seating() {
   const pickedGuest = picked ? db.guests.find((g) => g.id === picked) ?? null : null;
   const guestsAt = (tableId: string) => db.guests.filter((g) => sitsAt(g, tableId));
   const isSweet = (t: SeatTable) => t.shape === "sweetheart";
+
+  /** said once a guest sits down: who they were to be kept from, or who they came with and isn't seated yet */
+  const sayOfSeat = (g: Guest, tb: SeatTable, seat: number) => {
+    const near = keptApart(g, db.guests).find((x) => sitsAt(x, tb.id));
+    if (near) { toast(t("se.apart.warn", { a: g.name, b: near.name }), t("se.apart.warn.body"), "warn"); return; }
+    const mine = companions(g, db.guests).map((x) => x.id);
+    const rest = toPlace.filter((x) => mine.includes(x.id));
+    const after = db.guests.map((x) => (x.id === g.id ? { ...x, table: tb.id, seat } : x));
+    if (!rest.length || freeChairs(tb, after).length < rest.length) { toast(`${g.name} → ${tb.name}`, t("se.seatN", { n: seat + 1 })); return; }
+    toast(`${g.name} → ${tb.name}`, rest.length === 1 ? t("se.family.one", { name: rest[0].name }) : t("se.family.rest", { n: rest.length }), "success", {
+      label: t("se.family.seat"),
+      run: () => setDb((d) => ({ ...d, guests: seatGuests(d.guests, d.tables, d.guests.filter((x) => !x.table && x.rsvp === "confirmed" && companions(d.guests.find((y) => y.id === g.id || (y.name === g.name && y.table === tb.id)) ?? g, d.guests).some((y) => y.id === x.id)).map((x) => x.id), d.tables.find((x) => x.id === tb.id || x.name === tb.name)?.id ?? tb.id).guests })),
+    });
+  };
 
   /** seat a guest: at a given seat if it's free, otherwise the lowest free one */
   const assign = (guestId: string, tableId: string, seat?: number) => {
@@ -106,7 +128,7 @@ export default function Seating() {
     setPicked(null);
     setJustSeated(guestId);
     setLiveMsg(t("se.seatedLive", { name: guest.name, table: tb.name, n: next + 1 }));
-    toast(`${guest.name} → ${tb.name}`, t("se.seatN", { n: next + 1 }));
+    sayOfSeat(guest, tb, next);
   };
 
   const unassign = (guestId: string) => {
@@ -255,7 +277,7 @@ export default function Seating() {
     }));
     playChime("place");
     setJustSeated(g.id);
-    toast(`${g.name} → ${tb.name}`, t("se.seatN", { n: seat + 1 }));
+    sayOfSeat(g, tb, seat);
     setSeatPicker(null);
     setPicked(null);
   };
@@ -270,7 +292,7 @@ export default function Seating() {
   const quiet = "inline-flex h-10 items-center gap-2 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3.5 text-[13.5px] transition hover:border-tint/30 cursor-pointer";
   const sideName = (p: Guest["party"]) => (p === "A" ? t("se.side", { name: partnerA }) : p === "B" ? t("se.side", { name: partnerB }) : t("se.bothSides"));
   const sideOf = (g: Guest) => sideName(g.party);
-  const mealName = (m: string | null | undefined) => (m && MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m ?? "");
+  const mealName = (m: string | null | undefined) => nameOfMeal(m, t);
   const everyone = confirmed.length > 0 && toPlace.length === 0;
 
   /* ------------------------------ pieces ------------------------------ */
@@ -295,7 +317,7 @@ export default function Seating() {
             {g.plusOneOf ? "+1" : initials(g.name)}
           </span>
         )}
-        <span className="min-w-0 flex-1 truncate">{g.name}</span>
+        <span className="min-w-0 flex-1 truncate">{g.name}{!compact && g.household && <span className={`block truncate text-[12.5px] ${on ? "text-count" : "text-[var(--pl-ink-2)]"}`}>{g.household}</span>}</span>
         {!compact && g.dietary && <span className={`shrink-0 font-accent text-[14px] italic ${on ? "text-count" : "text-patch-ink-2"}`}>{g.dietary.toLowerCase()}</span>}
       </button>
     );
@@ -626,6 +648,19 @@ export default function Seating() {
         </div>
       )}
 
+      {/* what was asked for and the room doesn't show yet */}
+      {(notes.clashes.length > 0 || notes.split.length > 0) && (
+        <section className="pl-card px-5 py-4" aria-label={t("se.notes")}>
+          <ul className="space-y-1.5 text-[14.5px]">
+            {notes.clashes.map((c) => (
+              <li key={`${c.a.id}-${c.b.id}`} className="flex gap-2.5"><AlertTriangle size={15} strokeWidth={1.6} className="mt-1 shrink-0 text-no" aria-hidden="true" />
+                <span>{t("se.note.clash", { a: c.a.name, b: c.b.name, table: c.table.name })} <button type="button" onClick={() => setTableOpen(c.table.id)} className="text-bronze underline underline-offset-4 cursor-pointer">{t("se.note.open")}</button></span></li>
+            ))}
+            {notes.split.map((f) => <li key={f.family} className="flex gap-2.5 text-[var(--pl-ink-2)]"><span className="w-[15px] shrink-0 text-center" aria-hidden="true">·</span><span>{t("se.note.split", { family: f.family, tables: f.tables.map((x) => x.name).join(", ") })}</span></li>)}
+          </ul>
+        </section>
+      )}
+
       {view === "room" ? room : view === "tables" ? tables : board}
 
       {/* phone: who's still to place, always at hand above the tabs */}
@@ -701,7 +736,7 @@ export default function Seating() {
                 {list.slice(0, 50).map((g) => (
                   <button key={g.id} onClick={() => seatHere(g, pickerTable.id, seatPicker.seat)}
                     className="flex w-full items-center gap-3 border-b border-ink/8 px-1 py-2.5 text-left transition hover:bg-ink/[.03] cursor-pointer">
-                    <span className="min-w-0 flex-1"><span className="block text-[15px] text-ink">{g.name}</span><span className="block text-[12.5px] text-ink-2">{[sideOf(g), g.dietary].filter(Boolean).join(" · ")}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block text-[15px] text-ink">{g.name}</span><span className="block text-[12.5px] text-ink-2">{[sideOf(g), g.household, g.dietary].filter(Boolean).join(" · ")}</span></span>
                     {g.table === pickerTable.id && <span className="text-[12.5px] text-ink-2">{t("se.picker.here")}</span>}
                   </button>
                 ))}
@@ -713,7 +748,7 @@ export default function Seating() {
       </Modal>
 
       {/* edit a table */}
-      <Modal open={!!settings} onClose={() => setSettings(null)} label={t("se.editTable")}>
+      <Modal unsaved={!!settings && JSON.stringify(settings) !== JSON.stringify(db.tables.find((x) => x.id === settings.id))} open={!!settings} onClose={() => setSettings(null)} label={t("se.editTable")}>
         {settings && (
           <div className="p-7 sm:p-8">
             <h2 className="font-display text-[28px] leading-none text-ink"><TableName name={t("se.editing", { name: settings.name })} /></h2>
@@ -780,7 +815,7 @@ export default function Seating() {
       </Modal>
 
       {/* edit something in the room. It used to sit inside the table modal, so it never opened */}
-      <Modal open={!!venueEdit} onClose={() => setVenueEdit(null)} label={t("se.object")}>
+      <Modal guard open={!!venueEdit} onClose={() => setVenueEdit(null)} label={t("se.object")}>
         {venueEdit && (
           <div className="p-7 sm:p-8">
             <h2 className="font-display text-[28px] leading-none text-ink">{venueEdit.label || t(`se.obj.${venueEdit.kind}`)}</h2>

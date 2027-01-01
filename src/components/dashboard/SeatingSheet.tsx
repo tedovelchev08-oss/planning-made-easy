@@ -1,8 +1,10 @@
 import { useMemo } from "react";
-import { MEALS, fmtDate } from "../../lib/data";
+import { fmtDate } from "../../lib/data";
+import { mealName as nameOfMeal } from "../../lib/menu";
 import { useApp } from "../../lib/store";
 import { NO_MEAL, seatingManifest } from "../../lib/seating";
 import { useT } from "../../lib/i18n";
+import { RoomPlan } from "./RoomPlan";
 
 /**
  * The printable seating chart.
@@ -20,7 +22,7 @@ export default function SeatingSheet() {
   const { t, locale } = useT();
   const m = useMemo(() => seatingManifest(db.tables, db.guests), [db.tables, db.guests]);
   // meals are stored in English and printed in the couple's language
-  const mealName = (x: string) => (MEALS.includes(x) ? t(`meal.${MEALS.indexOf(x)}`) : x === NO_MEAL ? t("se.sheet.noMeal") : x);
+  const mealName = (x: string) => (x === NO_MEAL ? t("se.sheet.noMeal") : nameOfMeal(x, t));
   const printedOn = new Date().toLocaleDateString(locale, {
     year: "numeric", month: "long", day: "numeric",
   });
@@ -40,7 +42,15 @@ export default function SeatingSheet() {
         </p>
       </header>
 
-      {/* The kitchen sheet first: it is the page a caterer actually keeps. */}
+      {/* where the tables stand: what the venue sets the room by */}
+      {db.tables.length > 0 && (
+        <section className="sheet-block">
+          <h2>{t("se.sheet.room")}</h2>
+          <RoomPlan tables={db.tables} objects={db.venueObjects ?? []} guests={db.guests} />
+        </section>
+      )}
+
+      {/* Then the kitchen sheet: it is the page a caterer actually keeps. */}
       {(m.meals.length > 0 || m.dietary.length > 0) && (
         <section className="sheet-block">
           <h2>{t("se.sheet.kitchen")}</h2>

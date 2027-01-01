@@ -3,7 +3,8 @@
  */
 import { useCallback, useState } from "react";
 import { Check, Copy, Instagram, Link2, Loader2, Mail, MessageCircle, Send } from "lucide-react";
-import { Guest, MEALS, RsvpEntry, bestGuestMatch, fmtDate, timeAgo } from "../../lib/data";
+import { Guest, RsvpEntry, bestGuestMatch, fmtDate, timeAgo } from "../../lib/data";
+import { mealName as nameOfMeal } from "../../lib/menu";
 import { useApp } from "../../lib/store";
 import { can, guestLimit } from "../../lib/plans";
 import { guestLink } from "../../lib/links";
@@ -57,7 +58,7 @@ function PersonalLinkButton({ guest, token }: { guest: string; token: string }) 
 export function RsvpTracker() {
   const { db, patch, toast, openUpgrade, booting } = useApp();
   const { t } = useT();
-  const mealName = (m: string) => (MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m);
+  const mealName = (m: string | null | undefined) => nameOfMeal(m, t);
   /** an RSVP that would push the list past the plan's guest limit waits, unsynced */
   const fits = (next: Guest[]) => {
     if (next.length <= db.guests.length || next.length <= guestLimit(db.plan)) return true;

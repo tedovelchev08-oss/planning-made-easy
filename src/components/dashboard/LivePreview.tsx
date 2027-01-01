@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Heart, Monitor, Play, Smartphone, Sparkles, StopCircle, Tablet, X } from "lucide-react";
-import { MEALS, fmtDate, seedTemplates } from "../../lib/data";
+import { mealName } from "../../lib/menu";
+import { fmtDate, seedTemplates } from "../../lib/data";
 import { IMAGES } from "../../lib/images";
 import { useApp } from "../../lib/store";
 import { usePrefersReducedMotion } from "../../lib/hooks";
@@ -13,7 +14,7 @@ import { DesignFrame, Pill, SafeImg } from "../ui";
 import type { CustomTemplate } from "../../lib/data";
 import { useT } from "../../lib/i18n";
 import { resolveColors } from "./InviteArt";
-import { goodToKnowOf, questionsOf } from "../../../api/_lib/guestDetails";
+import { goodToKnowOf, menuOf, questionsOf } from "../../../api/_lib/guestDetails";
 import { GoodToKnow, NO_ANSWERS, ReplyQuestions, type AskState } from "../GuestDetails";
 import { can } from "../../lib/plans";
 
@@ -22,7 +23,7 @@ import { can } from "../../lib/plans";
 export function LivePreview({ onClose }: { onClose: () => void }) {
   const { db } = useApp();
   const { t } = useT();
-  const mealName = (m: string) => (MEALS.includes(m) ? t(`meal.${MEALS.indexOf(m)}`) : m);
+  const menu = menuOf(db.invitation.designData?.menu);
   const template = seedTemplates.find((x) => x.id === db.invitation.templateId) ?? seedTemplates[0];
   const colors = resolveColors(template, db.invitation.colors);
   const serif = db.invitation.fontSerif ?? template.serif;
@@ -31,7 +32,7 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
   const [device, setDevice] = useState<"mobile" | "tablet" | "desktop">("desktop");
   const [rsvpState, setRsvpState] = useState<"idle" | "done">("idle");
   const [attending, setAttending] = useState<"yes" | "no" | null>(null);
-  const [meal, setMeal] = useState(MEALS[0]);
+  const [meal, setMeal] = useState<string | null>(null);
   const [asked, setAsked] = useState<AskState>(NO_ANSWERS);
   const asks = can(db.plan, "rsvpDetails") ? questionsOf(db.invitation.designData?.questions) : null;
   const know = goodToKnowOf(db.invitation.designData?.goodToKnow);
@@ -174,7 +175,7 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
                       <Heart size={34} style={{ color: colors.accent }} fill={colors.accent} />
                     </motion.span>
                     <p className="mt-3 font-display text-xl">{attending === "yes" ? t("guest.done.yes") : t("guest.done.no")}</p>
-                    <p className="mt-1 text-[0.8rem] opacity-70">{attending === "yes" ? t("inv.live.saved", { meal: mealName(meal) }) : t("inv.live.thanks")}</p>
+                    <p className="mt-1 text-[0.8rem] opacity-70">{attending === "yes" && meal ? t("inv.live.saved", { meal: mealName(meal, t) }) : t("inv.live.thanks")}</p>
                   </motion.div>
                 ) : (
                   <div className="mt-4 rounded-2xl border px-6 py-6 text-left" style={{ borderColor: `${colors.accent}44`, background: `${colors.accent}0A` }}>
@@ -186,13 +187,13 @@ export function LivePreview({ onClose }: { onClose: () => void }) {
                         </button>
                       ))}
                     </div>
-                    {db.invitation.meal && attending === "yes" && (
+                    {db.invitation.meal && can(db.plan, "rsvpDetails") && menu.length > 0 && attending === "yes" && (
                       <div className="mt-3">
                         <p className="text-[0.74rem] font-bold opacity-80">{t("guest.meal")}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {MEALS.map((m) => (
+                          {menu.map((m) => (
                             <button key={m} onClick={() => setMeal(m)} className={`rounded-full border px-3 py-1 text-[0.7rem] font-bold transition cursor-pointer ${meal === m ? "" : "opacity-55 hover:opacity-90"}`} style={meal === m ? { background: colors.accent, color: colors.bg, borderColor: colors.accent } : { borderColor: `${colors.accent}55` }}>
-                              {mealName(m)}
+                              {mealName(m, t)}
                             </button>
                           ))}
                         </div>

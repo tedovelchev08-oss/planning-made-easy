@@ -456,6 +456,32 @@ describe("luma-bridge", () => {
       expect(rsvpBodies[0]).toMatchObject({ details: { allergies: "shellfish" }, note: "See you" });
     });
 
+    it("asks for a dish for each person coming, from the couple's own menu", async () => {
+      await open({ questions: null, menu: ["Lamb", "<b>Bass</b>"] }, FIELDS + '<select name="guest_count"><option>1</option><option>2</option><option>3</option></select><input name="plusone_name">');
+      const rows = () => document.querySelectorAll("#tf-asks .tf-chips");
+      expect(rows()).toHaveLength(1);
+      expect(chip("<b>Bass</b>")).toBeTruthy(); // as written, never as HTML
+      const count = form().querySelector<HTMLSelectElement>('[name="guest_count"]')!;
+      const other = form().querySelector<HTMLInputElement>('[name="plusone_name"]')!;
+      const pick = (row: number, n: number) => rows()[row].querySelectorAll<HTMLButtonElement>(".tf-chip")[n].click();
+      const people = async (n: string) => { count.value = n; count.dispatchEvent(new Event("change", { bubbles: true })); await new Promise((r) => setTimeout(r, 5)); };
+      other.value = "Raj Shah";
+      await people("2");
+      expect(rows()).toHaveLength(2);
+      pick(0, 0); pick(1, 1);
+      await send("attending=yes&guest_count=2&plusone_name=Raj+Shah");
+      expect(rsvpBodies[0]).toMatchObject({ meal: "Lamb", plusOneMeal: "<b>Bass</b>", plusOne: "Raj Shah" });
+      expect(String(rsvpBodies[0].note ?? "")).not.toContain("Menu");
+      // a third person has no place of their own in the reply: the note has the count
+      await people("3");
+      pick(2, 0);
+      await send("attending=yes&guest_count=3&plusone_name=Raj+Shah");
+      expect(rsvpBodies[1]).toMatchObject({ meal: "Lamb", plusOneMeal: "<b>Bass</b>" });
+      expect(rsvpBodies[1].note).toContain("Menu: 2 × Lamb, 1 × <b>Bass</b>");
+      await send("attending=no");
+      expect(rsvpBodies[2]).toMatchObject({ meal: null, plusOneMeal: null });
+    });
+
     it("asks nothing when the couple asks nothing", async () => {
       await open({ questions: null, goodToKnow: null });
       expect(document.getElementById("tf-asks")).toBeNull();

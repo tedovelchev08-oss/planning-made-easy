@@ -857,5 +857,8 @@ window.TWOFOLD_DESIGN_TEXT = {
   "Pull the lever": "Tirez le levier",
   "Jackpot": "Jackpot",
   "You’re in. See you there.": "Vous en êtes. À très vite.",
-  "Turn a coin first, or tell us you can’t be there.": "Retournez d’abord une pièce, ou dites-nous que vous ne pourrez pas être là."
+  "Turn a coin first, or tell us you can’t be there.": "Retournez d’abord une pièce, ou dites-nous que vous ne pourrez pas être là.",
+  // --- The menu ---
+  "What would you like to eat?": "Qu’aimeriez-vous manger ?",
+  "And for guest {n}?": "Et pour l’invité {n} ?"
 };

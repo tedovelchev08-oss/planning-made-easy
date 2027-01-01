@@ -66,7 +66,7 @@
     if (lang === 'en') return Promise.resolve(null);
     return new Promise(function (resolve) {
       var el = document.createElement('script');
-      el.src = new URL('i18n/' + lang + '.js?v=22', BRIDGE_SRC).href;
+      el.src = new URL('i18n/' + lang + '.js?v=23', BRIDGE_SRC).href;
       el.onload = function () { resolve(window.TWOFOLD_DESIGN_TEXT || null); };
       el.onerror = function () { resolve(null); }; // English, rather than no invitation
       document.head.appendChild(el);
@@ -458,7 +458,7 @@
     renderRegistry(d.registry);
     renderGoodToKnow(d.goodToKnow, d.faq);
     putNotesAway(d);
-    renderQuestions(d.questions);
+    renderQuestions(d.questions, d.menu);
     renderPlace(d);
     renderCredit();
 
@@ -663,7 +663,14 @@
       if (el) found.push(el);
     });
     found.forEach(function (el) { el.classList.add('tf-guide'); });
-    if (found[0]) found[0].scrollIntoView({ block: 'center', behavior: smooth && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'instant' });
+    if (!found[0]) return;
+    var behavior = smooth && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'instant';
+    var page = document.scrollingElement;
+    // scrollIntoView would also scroll the planner around this frame, and hide its title
+    if (page && page.scrollHeight > window.innerHeight + 1) {
+      var at = found[0].getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + at.top + at.height / 2 - window.innerHeight / 2, behavior: behavior });
+    } else found[0].scrollIntoView({ block: 'center', behavior: behavior });
   }
   if (editing) {
     window.addEventListener('message', function (e) {
@@ -915,14 +922,17 @@
     if (notes) hide(fieldOf(notes, form) || notes.closest('label') || notes);
   }
 
-  function renderQuestions(asks) {
+  function renderQuestions(asks, menu) {
     var form = document.getElementById('rsvp-form');
+    menu = menu || [];
+    if (!asks && menu.length) asks = {};
     if (!form || !asks || document.getElementById('tf-asks')) return;
     var notes = form.querySelector('[name="notes"]');
     var own = form.querySelector('[name="dietary"]');
     var textField = fieldOf(notes, form);
     var choiceField = fieldOf(form.querySelector('[name="attending"]'), form) || textField;
-    asked = { asks: asks, drinks: [], transfer: null, allergies: null };
+    asked = { asks: asks, drinks: [], transfer: null, allergies: null, meals: [], party: 1 };
+    var ids = 0;
 
     if (!document.getElementById('tf-asks-style')) {
       var css = document.createElement('style');
@@ -945,7 +955,7 @@
     // some designs drop the space above a form's first field; ours never is the first
     box.appendChild(document.createElement('div')).hidden = true;
 
-    function field(like, title, forId) {
+    function field(like, title, forId, into) {
       var f = document.createElement('div');
       f.className = like ? like.className : '';
       f.classList.remove('two');
@@ -957,14 +967,17 @@
       if (!forId && model && model.tagName === 'LABEL') l = document.createElement('label');
       if (model) l.className = model.className;
       if (forId) l.setAttribute('for', forId);
-      else l.id = 'tf-ask-' + box.childNodes.length;
-      l.textContent = t(title);
+      else l.id = 'tf-ask-' + (++ids);
+      l.textContent = title;
       f.appendChild(l);
-      box.appendChild(f);
+      (into || box).appendChild(f);
       return f;
     }
-    function chips(title, options, pick) {
-      var f = field(choiceField, title);
+    function centre(row) {
+      if (window.getComputedStyle(row).textAlign === 'center') row.style.justifyContent = 'center';
+    }
+    function chips(title, options, pick, into) {
+      var f = field(choiceField, title, null, into);
       f.classList.add('tf-ask');
       var row = document.createElement('div');
       row.className = 'tf-chips';
@@ -974,7 +987,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'tf-chip';
-        b.textContent = t(o[1]);
+        b.textContent = o[1];
         b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', function () {
           var on = pick(o[0]);
@@ -984,21 +997,51 @@
         return b;
       });
       f.appendChild(row);
+      return row;
     }
 
-    if (asks.drinks) chips('What would you like to drink?', DRINKS, function (d) {
+    /* a dish for each person coming: a row more or less as the design's own
+       count changes. The dishes are the couple's words, never translated. */
+    if (menu.length) {
+      var plates = document.createElement('div');
+      plates.style.display = 'contents';
+      box.appendChild(plates);
+      var dishes = menu.map(function (m) { return [m, m]; });
+      var plate = function (i) {
+        var row = chips(i ? t('And for guest {n}?', { n: i + 1 }) : t('What would you like to eat?'), dishes, function (m) {
+          asked.meals[i] = asked.meals[i] === m ? null : m;
+          return function (x) { return asked.meals[i] === x; };
+        }, plates);
+        if (box.parentNode) centre(row);
+      };
+      var lay = function () {
+        var count = form.querySelector('[name="guest_count"]'), other = form.querySelector('[name="plusone_name"]');
+        var n = parseInt(form.dataset.party || (count && count.value) || '1', 10) || 1;
+        if (other && other.value.trim()) n = Math.max(n, 2);
+        n = Math.min(Math.max(n, 1), 10);
+        asked.party = n;
+        while (plates.childNodes.length > n) plates.removeChild(plates.lastChild);
+        while (plates.childNodes.length < n) { asked.meals.length = plates.childNodes.length; plate(plates.childNodes.length); }
+        asked.meals.length = Math.min(asked.meals.length, n);
+      };
+      lay();
+      // a design may change the count from a tap anywhere on the page, without an event of its own
+      var soon = function () { setTimeout(lay, 0); };
+      ['click', 'change', 'input'].forEach(function (e) { document.addEventListener(e, soon); });
+    }
+    if (asks.drinks) chips(t('What would you like to drink?'), DRINKS.map(function (d) { return [d[0], t(d[1])]; }), function (d) {
       var at = asked.drinks.indexOf(d);
       if (at >= 0) asked.drinks.splice(at, 1);
       else asked.drinks = d === 'none' ? ['none'] : asked.drinks.filter(function (x) { return x !== 'none'; }).concat(d);
       return function (x) { return asked.drinks.indexOf(x) >= 0; };
     });
-    if (asks.transfer) chips('Would you like a seat on the transfer?', [[true, 'Yes, please'], [false, 'No, thank you']], function (v) {
+    if (asks.transfer) chips(t('Would you like a seat on the transfer?'), [[true, t('Yes, please')], [false, t('No, thank you')]], function (v) {
       asked.transfer = v;
       return function (x) { return asked.transfer === x; };
     });
     // a design with its own dietary line already asks this one
     if (asks.allergies && !own) {
-      var f = field(textField, 'Any allergies?', 'tf-allergies');
+      var f = field(textField, t('Any allergies?'), 'tf-allergies');
       var input = document.createElement('input');
       input.type = 'text';
       input.id = 'tf-allergies';
@@ -1014,12 +1057,11 @@
     }
 
     var before = textField || form.querySelector('button[type="submit"]');
-    while (before && before.parentNode !== form && !(before.parentNode && before.parentNode.id === 'rsvp-attending-extra-fields')) before = before.parentNode;
+    // a design whose fields lie on something of their own (a paper, a card) marks it data-tf-asks
+    while (before && before.parentNode !== form && !(before.parentNode && (before.parentNode.id === 'rsvp-attending-extra-fields' || before.parentNode.hasAttribute('data-tf-asks')))) before = before.parentNode;
     if (before) before.parentNode.insertBefore(box, before); else form.appendChild(box);
 
-    Array.prototype.forEach.call(box.querySelectorAll('.tf-chips'), function (row) {
-      if (window.getComputedStyle(row).textAlign === 'center') row.style.justifyContent = 'center';
-    });
+    Array.prototype.forEach.call(box.querySelectorAll('.tf-chips'), centre);
 
     var follow = function () {
       var no = form.querySelector('input[name="attending"]:checked');
@@ -1038,6 +1080,19 @@
     var allergies = asked.allergies ? clip(asked.allergies.value, 200) : asked.asks.allergies ? dietary : null;
     if (allergies) { out.allergies = allergies; some = true; }
     return some ? out : null;
+  }
+
+  /* The guest's dish and their plus-one's have a place of their own in the
+     reply. With more people, or one without a name, the couple also gets the
+     whole count in the note: "Menu: 2 × Lamb, 1 × Sea bass". */
+  function dishesChosen(plusOne) {
+    var meals = asked ? asked.meals.slice(0, asked.party) : [], count = {}, order = [];
+    meals.forEach(function (m) { if (m) { if (!count[m]) { count[m] = 0; order.push(m); } count[m]++; } });
+    var named = !asked || asked.party <= (plusOne ? 2 : 1);
+    return {
+      meal: meals[0] || null, plusOne: plusOne && meals[1] || null,
+      note: named || !order.length ? '' : 'Menu: ' + order.map(function (m) { return count[m] + ' × ' + m; }).join(', ')
+    };
   }
 
   /* ------------------------------ RSVPs ------------------------------ */
@@ -1116,7 +1171,8 @@
     var details = answer === 'yes' ? questionAnswers(Math.min(Math.max(seats, plusOne ? 2 : 1), 12), dietary) : null;
     // counted with the other answers, so not repeated in the note
     if (details && details.allergies === dietary) dietary = null;
-    var note = [answer === 'yes' && seats > 1 ? 'Party of ' + seats : '', dietary ? 'Dietary: ' + dietary : '', notes || '']
+    var dishes = answer === 'yes' ? dishesChosen(plusOne) : { meal: null, plusOne: null, note: '' };
+    var note = [answer === 'yes' && seats > 1 ? 'Party of ' + seats : '', dishes.note, dietary ? 'Dietary: ' + dietary : '', notes || '']
       .filter(Boolean).join(' · ');
     var name = clip(form.get('guest_names'), 120);
     if (!name || name.length < 2) return Promise.resolve(fail('Please write your name.'));
@@ -1131,7 +1187,7 @@
           token: token, slug: state.slug, name: name, answer: answer,
           note: note || null,
           plusOne: plusOne,
-          meal: null, plusOneMeal: null, details: details || undefined,
+          meal: dishes.meal, plusOneMeal: dishes.plusOne, details: details || undefined,
           source: source, turnstile: human
         })
       }).then(function (res) {

@@ -126,11 +126,27 @@ As of 2026-12-28:
   held Palm Springs' up for two seconds. Draw them once it is over. The gates' corner object lifts away while words
   or something to tap are under it (`G.busy`). On this PC a full `vitest run` sometimes loses a process: use `--maxWorkers=4`. Nothing here has been checked on a real phone or in Safari.
 
+- **2027-01-01 (Windows): the castle cut shorter, and five envelopes pictured.** The owner found the walk too long for an invitation and chose: **the orangery goes** (drinks move to the banquet) **and the front door is no stop of its own** (the gates film ends there and
+  the doors open into the hall). Seven stops: hall, gallery (only with photos or a story), suite, chapel, banquet, ballroom, garden. Legs of about 5 s, half of today's; Reply and Details always on the screen (they jump to the garden and the hall); the gates film can be skipped
+  and doesn't play again on a return. A room is left out with `skip-<room>` (`chateau_walk.py`, its first lines); pictures of the whole walk that still fit are linked in, so only the new doorway is rendered. Never delete the orangery's pictures.
+  The gates film is rendered whole: `renders\opening\gates-film.mp4` (names for show; join again without `names` for the page).
+  **Five envelopes for the Celebration plan, the owner chooses which is built first, and sees it whole before the other four** (`envelopes.py`, `renders\envelopes\sheet-full.jpg`): olive, vellum, royal blue, airmail, lace.
+  **Luxe ideas** for the planner (real floors, dance floors, tables, chairs, day and evening): `docs/PLANNER-REVIEW.md`; three pictured rooms first, then the owner chooses.
+
+- **2027-01-01 (Windows): seven planner fixes** (owner's pick from a full test of the planner). **The menu is the couple's own**: `design_data.menu`, written in `MenuWindow.tsx` (Guests, and the Replies sheet), read with
+  `menuOf()`; `src/lib/menu.ts` names a dish (the demo's four are the only translated ones). **Every studio design asks for a dish per person** (`renderQuestions` in the bridge; Celebration and up, only once a menu is written): guest and
+  plus-one go to `meal` / `plus_one_meal`, three or more people are counted in the note. A design that keeps its own count sets `form.dataset.party`; one whose fields lie on a paper marks it `data-tf-asks`. The bridge's style comes last, so a
+  design's chosen chip needs `#rsvp-form .tf-chips .tf-chip[aria-pressed=true]` or `button.tf-chip`, or its words vanish. Bridge v=40, dictionaries v=23.
+  **Families and who sits apart**: migration 0028 (`guests.household`, `guests.apart`), rules in `seating.ts`; `guestToRow` names the columns only once the database is known to have them. **Printed sheet**: `RoomPlan.tsx`, the room from above.
+  **Phone bar**: Dashboard, Guests, +, Seating, Invitation; the rest under the +. **`<Modal guard>`** asks before closing once something was typed (`unsaved` for a window that knows). Arriving on the Invitation page scrolls nothing.
+  Waiting: another kind of vendor, a list of payments due, a shorter guest list on a phone, a running order. Not checked on a real phone or in Safari.
+
 - **2026-12-31 (Windows, evening): merged, and the whole castle walk as a film.** The owner asked Claude to **merge finished pull requests itself from now on** (green, no conflicts,
   a merge commit; never a push to main, never the drafts #131, #170, #199). #207 (with #206) and #205 (In Bloom, 26 studio designs now) are merged. Work goes on in `feat/chateau-film` (#208).
   `chateau_walk.py -- <room>-tall <out> front p1296 s20`: the seven rooms before the ballroom, 2,204 pictures, one stop a room (`STOPS`, `legs()`), ending where `film` begins.
   The ballroom film looked soft on a phone: it was 810 across and a phone shows about 1,400. Films are now `p1296 s20` (`layers-film-tall-p1296`, `layers-front-tall-p1296`; `join tall <out> front p1296`).
   One Blender at a time at this size: two are no faster and fill the memory. If the run stopped, start the same commands again; finished pictures are skipped.
+
 - **2026-12-31 (Windows, last): the invitation's design page is a wall and a showroom** (owner's choice of three). `DesignWall.tsx`: every design as a picture under five moods (`src/lib/designMoods.ts`), a tap
   opens it live over the whole screen with the couple's own names; it has its own preview copy (`?preview=1&try=1`, `luma.designTry`), so the planner's stage is left alone. **The 24 classic designs are no longer offered**;
   a couple who has one keeps it (`seedTemplates` and `tp13` stay for them). **The Red Thread is free** (`FREE_STUDIO`, plan "essential") and every new wedding starts on it; the demo shows Art Deco. Guests of a couple trying

@@ -43,6 +43,10 @@ export interface Guest {
   plusOneOf: string | null;
   dietary: string | null;
   notes: string;
+  /** the family or group they come with, in the couple's words (0028) */
+  household?: string | null;
+  /** ids of guests to keep at another table; written on one of the two, read both ways */
+  apart?: string[];
   /** per-guest RSVP link token · present once the guest lives in the cloud */
   token?: string;
 }

@@ -18,7 +18,8 @@ import { DesignFrame, Field, PlanTag, inputCls } from "../ui";
 import { FREE_STUDIO, designPath, studioDesignOf, tracksOf } from "../../../api/_lib/studioDesigns";
 import { StudioDetails, openStudioPreview, writePreview } from "./StudioDesigns";
 import { useT } from "../../lib/i18n";
-import type { GuestQuestions } from "../../../api/_lib/guestDetails";
+import { menuOf, type GuestQuestions } from "../../../api/_lib/guestDetails";
+import { MenuWindow } from "./MenuWindow";
 import { GuestInfo } from "./GuestInfo";
 import { InviteArt, resolveColors, type InviteEdit } from "./InviteArt";
 import { LivePreview } from "./LivePreview";
@@ -83,6 +84,7 @@ export default function Invitations() {
   const setPaid = (feature: Feature, p: Partial<typeof cfg>) => (can(db.plan, feature) ? setCfg(p) : openUpgrade(feature));
 
   const [sheet, setSheet] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const closeSheet = useCallback(() => setSheet(null), []);
 
   /* a studio design on the stage is edited on the design itself: luma-bridge.js
@@ -123,6 +125,7 @@ export default function Invitations() {
   const [guiding, setGuiding] = useState(() => guidable && !guideSeen(weddingId));
   const stageFloor = useRef<HTMLDivElement>(null);
   const pointing = useRef<string[]>([]);
+  const shown = useRef("");
   const closeGuide = useCallback(() => {
     markGuideSeen(weddingId);
     setGuiding(false);
@@ -142,10 +145,15 @@ export default function Invitations() {
       if (here && !firstHere) firstHere = el;
     });
     const target = isStudio ? floor : firstHere;
-    if (target && keys.length) {
+    // arriving on the page moves nothing, so its title and tools stay in view: only another step does
+    const another = shown.current !== "" && shown.current !== keys.join("|");
+    if (keys.length) shown.current = keys.join("|");
+    if (target && keys.length && another) {
       const narrow = window.innerWidth < 1024;
       // already in full view under the top bar: leave the page where it is
       const at = (target as HTMLElement).getBoundingClientRect();
+      // a whole design is taller than the window: in view once its top is
+      if (isStudio && at.top > 60 && at.top < window.innerHeight * 0.45) return;
       if (!narrow && at.top > 72 && at.bottom < window.innerHeight - 90) return;
       (target as HTMLElement).scrollIntoView({ block: narrow || isStudio ? "start" : "center", behavior: smooth && !reduced ? "smooth" : "auto" });
     }
@@ -255,6 +263,7 @@ export default function Invitations() {
   // every design, the couple's own included, can say where to stay and how to get there
   const wordingBody = <>{wordsBody}<GuestInfo cfg={cfg} setCfg={setCfg} /></>;
   const questions: GuestQuestions = cfg.designData?.questions ?? {};
+  const hasMenu = menuOf(cfg.designData?.menu).length > 0;
   const coloursBody = studio || isHtmlDesign ? null : (
           <Panel title={tr("inv.colours.title")} aside={!can(db.plan, "customize") ? <PlanTag plan="celebration" /> : undefined}>
             <div className="flex flex-wrap gap-3">
@@ -281,13 +290,14 @@ export default function Invitations() {
           <Panel title={tr("inv.replies")}>
             <div className="-my-1.5">
               {/* studio designs ask for names, party size and notes in their own form */}
-              {(studio ? [["rsvp", tr("inv.replyForm")]] as const : [["rsvp", tr("inv.replyButton")], ["meal", tr("inv.mealChoice")], ["notes", tr("inv.noteToYou")]] as const).map(([key, label]) => {
+              {(studio ? [["rsvp", tr("inv.replyForm")], ...(cfg.rsvp ? [["meal", tr("inv.mealChoice")] as const] : [])] as const : [["rsvp", tr("inv.replyButton")], ["meal", tr("inv.mealChoice")], ["notes", tr("inv.noteToYou")]] as const).map(([key, label]) => {
                 // what guests will actually see: meal and notes need Celebration
                 const paid = key !== "rsvp";
-                const on = cfg[key] && (!paid || can(db.plan, "rsvpDetails"));
+                // and a choice of meal needs something to choose from
+                const on = cfg[key] && (!paid || can(db.plan, "rsvpDetails")) && (key !== "meal" || hasMenu);
                 return (
                   <button key={key}
-                    onClick={() => (paid ? setPaid("rsvpDetails", { [key]: !on } as Partial<typeof cfg>) : setCfg({ rsvp: !cfg.rsvp }))}
+                    onClick={() => (key === "meal" && !hasMenu && can(db.plan, "rsvpDetails") ? setMenuOpen(true) : paid ? setPaid("rsvpDetails", { [key]: !on } as Partial<typeof cfg>) : setCfg({ rsvp: !cfg.rsvp }))}
                     aria-pressed={on}
                     className="pl-row flex min-h-[48px] w-full items-center justify-between gap-3 py-2 text-left text-[14.5px] cursor-pointer">
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{label} {paid && !can(db.plan, "rsvpDetails") && <PlanTag plan="celebration" />}</span>
@@ -310,6 +320,12 @@ export default function Invitations() {
                 );
               })}
             </div>
+            {cfg.rsvp && (
+              <button type="button" onClick={() => setMenuOpen(true)} className="pl-row flex min-h-[48px] w-full items-center justify-between gap-3 py-2 text-left text-[14.5px] cursor-pointer">
+                <span>{tr("mn.title")}</span>
+                <span className="min-w-0 truncate text-[13px] text-bronze underline underline-offset-4">{tr(hasMenu ? "gu.menu.edit" : "gu.menu.write")}</span>
+              </button>
+            )}
             {cfg.rsvp && <p className="mt-4 text-[13px] text-[var(--pl-ink-2)]">{tr("inv.ask.help")}</p>}
           </Panel>
   );
@@ -502,6 +518,7 @@ export default function Invitations() {
           </Sheet>
         )}
       </AnimatePresence>
+      <MenuWindow open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <ImportDesignsModal open={importOpen} onClose={() => setImportOpen(false)} />
       <AnimatePresence>{live && <LivePreview onClose={() => setLive(false)} />}</AnimatePresence>
@@ -518,7 +535,8 @@ function Sheet({ label, onClose, reduced, children }: {
   const { t } = useT();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Esc belongs to a window open over the sheet first
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("[data-window]") && onClose();
     document.addEventListener("keydown", onKey);
     panel.current?.focus();
     return () => document.removeEventListener("keydown", onKey);

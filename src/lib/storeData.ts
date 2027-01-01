@@ -5,7 +5,7 @@
 import { FREE_STUDIO } from "../../api/_lib/studioDesigns";
 import type { DesignData } from "../../api/_lib/studioDesigns";
 import {
-  BudgetCategory, CustomTemplate, Guest, Plan, RegistryItem, RsvpEntry, SeatTable, Task, Vendor, Wedding, FloorObject,
+  BudgetCategory, CustomTemplate, Guest, MEALS, Plan, RegistryItem, RsvpEntry, SeatTable, Task, Vendor, Wedding, FloorObject,
   seedBudget, seedGuests, seedRegistry, seedRsvpLog, seedTables, seedTasks, seedVendors, seedWedding, seedVenueObjects,
 } from "./data";
 import { isSupabaseConfigured } from "./supabase";
@@ -97,6 +97,7 @@ export const seedDb: Db = {
         { time: "19:00", icon: "fa-utensils", title: "Dinner", venue: "The glass hall" },
         { time: "21:00", icon: "fa-music", title: "The band", venue: "Until late" },
       ],
+      menu: [...MEALS],
       faq: [{ question: "Where can we stay?", answer: "There are hotels on every side of Hudson Yards; most are ten minutes on foot." }],
     },
     line1: "Together with their families",

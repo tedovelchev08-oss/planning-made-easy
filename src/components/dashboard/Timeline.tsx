@@ -208,7 +208,7 @@ export default function Timeline() {
 
       <p className="text-[13px] text-[var(--pl-ink-2)]">{tr("tl.help")}</p>
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} onEnter={saveTask} label={editing ? tr("tl.edit", { task: editing.title }) : ""}>
+      <Modal guard open={!!editing} onClose={() => setEditing(null)} onEnter={saveTask} label={editing ? tr("tl.edit", { task: editing.title }) : ""}>
         {editing && (
           <div className="p-7 sm:p-8">
             <h2 className="pr-8 font-display text-2xl text-ink">{tr("tl.modal")}</h2>

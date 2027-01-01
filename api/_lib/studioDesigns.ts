@@ -10,7 +10,7 @@
  * Files starting with "_" under api/ are not routes.
  */
 
-import { goodToKnowOf, questionsOf, type GoodToKnow, type GuestQuestions } from "./guestDetails";
+import { goodToKnowOf, menuOf, questionsOf, type GoodToKnow, type GuestQuestions } from "./guestDetails";
 
 /** "essential" is the free plan: one design is on it (FREE_STUDIO) */
 export type StudioPlan = "essential" | "celebration" | "luxe";
@@ -571,6 +571,8 @@ export interface PublicWedding {
     template_id?: string | null;
     photo?: string | null;
     collect_rsvp?: boolean | null;
+    /** whether guests are asked to choose a dish; only once the couple has written a menu */
+    collect_meal?: boolean | null;
     music?: { track?: string | null; uploadName?: string | null; url?: string | null } | null;
     design_data?: DesignData | null;
   } | null;
@@ -602,6 +604,8 @@ export interface DesignData {
   /** on every design, not only the studio ones: extra questions on the reply, and what guests should know */
   questions?: GuestQuestions;
   goodToKnow?: GoodToKnow;
+  /** the couple's own dishes, in their words */
+  menu?: string[];
 }
 
 /** the designs' own music (public domain / CC0, see public/designs/_shared/audio/CREDITS.txt) */
@@ -711,6 +715,7 @@ export function toInvitationData(w: PublicWedding, design: StudioDesign): Record
     })),
     // asked on the reply form and shown under it by luma-bridge.js
     questions: w.plan === "essential" ? null : questionsOf(dd.questions),
+    menu: w.plan === "essential" || w.invitation?.collect_meal === false ? [] : menuOf(dd.menu),
     // a note with the reply is part of Celebration: luma-bridge.js puts the field away
     notes: w.plan !== "essential",
     goodToKnow: goodToKnowOf(dd.goodToKnow),
