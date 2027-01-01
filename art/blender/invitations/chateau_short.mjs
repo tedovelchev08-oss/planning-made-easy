@@ -1,6 +1,6 @@
 // The short walk: every rendered picture shown once, 60 a second, so twice as fast as it was made and nothing made up in between.
 // node short.mjs [name ...]; done films are skipped. The last one (ballroom to garden) keeps its own pace: the dance and the fireworks are what it is for.
-import {spawn} from "child_process";import fs from "fs";const R="C:/Users/tedov/Desktop/Work/renders/",D=R+"walk-film/",FF=R+"pylib/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe",P=D+"short/";fs.mkdirSync(P,{recursive:true});
+import process from "node:process";import {spawn} from "child_process";import fs from "fs";const R="C:/Users/tedov/Desktop/Work/renders/",D=R+"walk-film/",FF=R+"pylib/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe",P=D+"short/";fs.mkdirSync(P,{recursive:true});
 const seq=(dir,a,b)=>Array.from({length:b-a+1},(_,i)=>`${R}${dir}/${String(a+i).padStart(4,"0")}.jpg`),F="chateau/walk-front-tall-p1296";
 // where two stretches meet the camera stands still; those pictures are hurried over so it never stops: every 4th, 3rd, 2nd ...
 const hurry=(l,at,n)=>l.filter((_,i)=>{const d=Math.abs(i-at);return d>n||i===at||d%(d<n*.35?4:d<n*.65?3:2)===0});
