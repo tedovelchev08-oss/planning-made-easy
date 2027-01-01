@@ -4,7 +4,7 @@
  * fingers, or by the wheel with Ctrl held (a trackpad's pinch).
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Maximize2, Minus, Plus } from "lucide-react";
+import { Maximize2, Minus, Plus, Scan } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import type { Size } from "../../lib/floor";
 
@@ -12,7 +12,7 @@ import type { Size } from "../../lib/floor";
 export const FAR = 0.56;
 const NEAREST = 1.6;
 
-export function useFloorView(room: Size, phone: boolean, open: boolean) {
+export function useFloorView(room: Size, phone: boolean, open: boolean, full = false) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<Size>({ w: 1000, h: 640 });
   /** null: as it suits this screen; "fit": the whole room, also as it grows */
@@ -33,13 +33,15 @@ export function useFloorView(room: Size, phone: boolean, open: boolean) {
   const fit = Math.min(view.w / room.w, view.h / room.h) * 0.995;
   const least = Math.min(fit, 0.5);
   const zoom = chosen === null ? (phone ? 1 : fit >= 0.62 ? Math.min(fit, 1) : 0.8) : chosen === "fit" ? Math.min(fit, 1.2) : Math.min(NEAREST, Math.max(least, chosen));
-  const now = useRef({ zoom, room, view, least, phone });
-  now.current = { zoom, room, view, least, phone };
+  /** a small room stands at the top of a phone's window, above the buttons; over the full screen in the middle */
+  const top = phone && !full;
+  const now = useRef({ zoom, room, view, least, top });
+  now.current = { zoom, room, view, least, top };
 
-  /** where a point of the window is in the room; a small room stands in the middle, on a phone at the top, above the buttons */
+  /** where a point of the window is in the room; see `top` */
   const under = useCallback((px: number, py: number) => {
-    const el = frameRef.current, { zoom, room, view, phone } = now.current, w = room.w * zoom, h = room.h * zoom;
-    return { fx: ((el?.scrollLeft ?? 0) + px - Math.max(0, (view.w - w) / 2)) / w, fy: ((el?.scrollTop ?? 0) + py - (phone ? 0 : Math.max(0, (view.h - h) / 2))) / h };
+    const el = frameRef.current, { zoom, room, view, top } = now.current, w = room.w * zoom, h = room.h * zoom;
+    return { fx: ((el?.scrollLeft ?? 0) + px - Math.max(0, (view.w - w) / 2)) / w, fy: ((el?.scrollTop ?? 0) + py - (top ? 0 : Math.max(0, (view.h - h) / 2))) / h };
   }, []);
   const zoomTo = useCallback((next: number | "fit", px?: number, py?: number) => {
     if (px !== undefined && py !== undefined) hold.current = { ...under(px, py), px, py };
@@ -118,23 +120,27 @@ export function useFloorView(room: Size, phone: boolean, open: boolean) {
   };
 
   const larger = room.w * zoom > view.w + 1 || room.h * zoom > view.h + 1;
-  return { frameRef, zoom, zoomTo, lookAt, larger, whole: !larger, atMost: zoom >= NEAREST - 0.001, atLeast: zoom <= least + 0.001, onPointerDown, pinching };
+  /** how it was before the full screen, to go back to */
+  const back = () => { const was = chosen; return () => setChosen(was); };
+  return { back, top, frameRef, zoom, zoomTo, lookAt, larger, whole: !larger, atMost: zoom >= NEAREST - 0.001, atLeast: zoom <= least + 0.001, onPointerDown, pinching };
 }
 
-/** closer, further, and the whole room */
-export function FloorControls({ view, floating }: { view: ReturnType<typeof useFloorView>; floating: boolean }) {
+/** closer, further, and the whole room: over the full screen, or back into view once it is there */
+export function FloorControls({ view, floating, short, onFull }: { view: ReturnType<typeof useFloorView>; floating: boolean; short?: boolean; onFull?: () => void }) {
   const { t } = useT();
   const round = "flex h-11 w-11 items-center justify-center rounded-full transition enabled:hover:bg-tint/6 disabled:opacity-35 enabled:cursor-pointer";
   const el = view.frameRef;
   const step = (by: number) => view.zoomTo(view.zoom * by, (el.current?.clientWidth ?? 0) / 2, (el.current?.clientHeight ?? 0) / 2);
   return (
-    <div role="group" aria-label={t("se.zoom")} className={`${floating ? "absolute bottom-3 left-3 z-40" : "shrink-0"} flex items-center rounded-full bg-[var(--pl-card)] p-0.5 text-[var(--pl-ink)] shadow-[0_12px_26px_-14px_rgb(60_40_15/.7)] ring-1 ring-[var(--pl-line)]`}>
+    <div role="group" aria-label={t("se.zoom")} className={`${floating ? "absolute bottom-full left-3 mb-3" : "shrink-0"} flex items-center rounded-full bg-[var(--pl-card)] p-0.5 text-[var(--pl-ink)] shadow-[0_12px_26px_-14px_rgb(60_40_15/.7)] ring-1 ring-[var(--pl-line)]`}>
       <button type="button" className={round} onClick={() => step(1 / 1.25)} disabled={view.atLeast} aria-label={t("se.zoom.out")}><Minus size={16} strokeWidth={1.6} /></button>
-      <span className="w-11 text-center text-[13px] tabular-nums" aria-live="polite">{Math.round(view.zoom * 100)}%</span>
+      <span className={`${short ? "sr-only" : ""} w-11 text-center text-[13px] tabular-nums`} aria-live="polite">{Math.round(view.zoom * 100)}%</span>
       <button type="button" className={round} onClick={() => step(1.25)} disabled={view.atMost} aria-label={t("se.zoom.in")}><Plus size={16} strokeWidth={1.6} /></button>
-      <button type="button" onClick={() => view.zoomTo("fit")} disabled={view.whole} className="ml-0.5 flex h-11 items-center gap-2 rounded-full border-l border-[var(--pl-line)] pl-3 pr-4 text-[13.5px] transition enabled:hover:bg-tint/6 disabled:opacity-35 enabled:cursor-pointer">
-        <Maximize2 size={14} strokeWidth={1.6} aria-hidden="true" /> {t("se.zoom.fit")}
-      </button>
+      {onFull ? (
+        <button type="button" data-full="" onClick={onFull} className="ml-0.5 flex h-11 items-center gap-2 rounded-full border-l border-[var(--pl-line)] pl-3 pr-4 text-[13.5px] transition hover:bg-tint/6 cursor-pointer">
+          <Maximize2 size={14} strokeWidth={1.6} aria-hidden="true" /> {t("se.zoom.fit")}
+        </button>
+      ) : <button type="button" onClick={() => view.zoomTo("fit")} disabled={view.whole} aria-label={t("se.zoom.fit")} title={t("se.zoom.fit")} className={round}><Scan size={17} strokeWidth={1.6} /></button>}
     </div>
   );
 }
