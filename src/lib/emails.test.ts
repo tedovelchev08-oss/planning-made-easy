@@ -47,13 +47,13 @@ describe.each(["confirmation", "recovery"])("the %s email", (name) => {
     expect(render(file(`${name}.subject.txt`), undefined)).toBe(subjects[english]);
   });
 
-  it("carries the link twice, loads only our own picture and lettering, and repeats nothing typed at sign-up", () => {
+  it("carries the link twice, loads only our own pictures and lettering, and repeats nothing typed at sign-up", () => {
     const html = file(`${name}.html`);
     expect(html.match(/href="\{\{ \.ConfirmationURL \}\}"/g)).toHaveLength(2);
     expect(html).not.toMatch(/<link|<script/);
     const loaded = [...html.matchAll(/(?:src="|url\(")([^"]+)"/g)].map((m) => m[1]);
-    expect(loaded).toHaveLength(3);
-    for (const from of loaded) expect(existsSync(`public${from.replace("{{ .SiteURL }}", "")}`)).toBe(true);
+    expect(loaded).toHaveLength(4);
+    for (const from of loaded) for (const lang of ["en", "fr", "de", "es", "it"]) expect(existsSync(`public${from.replace("{{ .SiteURL }}", "").replace("{{ $lang }}", lang)}`)).toBe(true);
     // names typed by a stranger would let them write to anyone, in our name
     expect((html + file(`${name}.subject.txt`)).match(/\.Data\.\w+/g)).toEqual([".Data.locale", ".Data.locale"]);
   });
@@ -91,6 +91,10 @@ describe.each(kinds)("our own %s email", (kind) => {
 });
 
 describe("what goes into an email", () => {
+  it("no space in it is padding, which abv.bg's phone app takes away", () => {
+    for (const html of [supabaseLetter(), ...kinds.map((k) => write(k).html)]) expect(html).not.toMatch(/padding(?!="0")/);
+  });
+
   it("nobody can put their own page into one through a name", () => {
     const evil = '<a href="https://bad.example">x</a>"';
     const html = email("welcome", "en-GB", { you: evil, partner: evil }, SITE).html + email("reply", "en-GB", { ...DATA.reply, guest: evil }, SITE).html;
