@@ -148,7 +148,9 @@ As of 2026-12-28:
   fill and touch, a cake builds itself. **Owner: too long; "two rings that load and when finish loading the diamond shine", about a second.** Four of those in real gold: `ring_loader.py`
   (drawn, meet, turn, and the logo's O's), on nothing, so they lie on cream or black. **The owner chose the logo; built in #213.**
   **Emails, three looks shown (2027-01-01):** the letter (sliding out of an envelope: `art/blender/home/letter.py`), gold on black (the rings), a room in the castle (one a mail, in its colour). Pictures, words and the page
-  that lays them out: `renders\mail` (`pics.py`, `mails.mjs`). **The owner: "none are my type".** Three more shown (`pics2.py`, `mails2.mjs`): only the logo, the couple's own invitation on top, a jar with a flower for every yes. **Build none before the owner's choice.** Gmail shows Georgia instead of our lettering; Apple Mail shows ours.
+  that lays them out: `renders\mail` (`pics.py`, `mails.mjs`). **The owner chose the letter; built in #214:** `api/_lib/emails.ts` (`letter()` is the one page, `email()` the words of six, five languages),
+  `supabase/templates` written from it by `node scripts/mail-templates.mjs`, picture `public/mail/letter.jpg` (`letter.py`, then `mail_picture.py`).
+  Nothing sends the six yet (domain and provider first). Never put a guest's note, meal or allergies in one. Tried for real from abv.bg: it arrives whole, in Georgia. Gmail shows Georgia instead of our lettering; Apple Mail shows ours.
 
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:
