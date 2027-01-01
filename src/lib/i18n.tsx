@@ -124,7 +124,7 @@ const it: Dict = {
   "nav.budget": "Budget",
   "nav.timeline": "Calendario",
   "nav.vendors": "Fornitori",
-  "nav.seating": "Pianta dei tavoli",
+  "nav.seating": "Tavoli",
   "nav.registry": "Lista nozze",
   "nav.page": "Invito",
   "greeting.morning": "Buongiorno",
