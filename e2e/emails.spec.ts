@@ -51,7 +51,8 @@ for (const [locale, lang, confirm, reset] of EXPECTED) {
     const first = await mailTo(email, 1);
     expect(first.Subject).toBe(confirm);
     expect(first.HTML).toContain(`<html lang="${lang}">`);
-    expect(first.HTML).not.toContain("{{");
+    expect(first.HTML).not.toMatch(/\{\{|ZgotmplZ/); // what Go writes where it refuses an address
+    expect(first.HTML).toContain('src="http://localhost:3000/mail/letter.jpg"');
 
     // the link confirms the address
     const res = await request.get(linkIn(first), { maxRedirects: 0 });

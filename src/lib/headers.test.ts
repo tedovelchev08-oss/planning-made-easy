@@ -34,3 +34,7 @@ describe("framing headers", () => {
     expect(header("/((?!designs/).*)", "Content-Security-Policy")).toContain("frame-ancestors 'none'");
   });
 });
+
+it("the lettering can be used from a mail app, which is another origin", () => {
+  expect(header("/fonts/(.*)", "Access-Control-Allow-Origin")).toBe("*");
+});

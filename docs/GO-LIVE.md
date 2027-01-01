@@ -39,8 +39,15 @@ won't get confirmation or reset emails until this is done.
   | Confirm signup | `supabase/templates/confirmation.subject.txt` | `supabase/templates/confirmation.html` |
   | Reset password | `supabase/templates/recovery.subject.txt` | `supabase/templates/recovery.html` |
 
+  Both show the envelope from `<Site URL>/mail/letter.jpg`, so **Authentication → URL Configuration → Site URL**
+  must be the live address without a slash at the end. To change how they look, edit `letter()` in
+  `api/_lib/emails.ts`, run `node scripts/mail-templates.mjs` and paste them again.
+
   The dashboard's preview may not show the language choice; the real email does. When a file changes in
   the repo, paste it again: nothing copies it over for you.
+- [ ] **The other six emails** (welcome, partner invitation, new reply, reply-by reminder, receipt, account deleted) are
+  written in `api/_lib/emails.ts`, but nothing sends them yet. Once the provider is chosen: its key in Vercel, the
+  sending code, and the provider named in the privacy policy (lawyer).
 - [ ] **Authentication → Rate Limits:** raise "emails per hour" to suit (the provider's limit applies anyway).
 - [ ] **Check:** sign up with a new address you own on the live site; the email arrives within a minute
   and the link signs you in. Then try "Forgot password?". Do it once more with the browser set to

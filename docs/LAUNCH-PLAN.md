@@ -8,7 +8,7 @@ The owner's own steps are in [GO-LIVE.md](GO-LIVE.md); the marketing groundwork 
 |---|---|---|---|---|
 | 1 | **Help for customers** | An email address in the legal pages | A help page with real answers, then a helper on it that answers only from those answers, says it is an assistant and not a person, and hands over to email when unsure | Owner: choose the look; an AI account with a monthly limit for the helper |
 | 2 | **Cookies and privacy** | The note is honest. Both policies still say "no analytics", but `report.ts` counts five steps (`luma:funnel` on the device) | Decide: stop counting, or say so. List everything stored on a device. Draft in `legal-drafts/`; add the helper (1) and the email provider (3) | Lawyer's yes |
-| 3 | **Emails** | Confirm your address, new password (`supabase/templates/`, five languages) | One look for all: welcome, partner invitation, new reply, reply-by reminder for the couple, receipt with what the plan includes, account deleted | Domain, email provider |
+| 3 | **Emails** | All eight as a letter in five languages (`api/_lib/emails.ts`, `supabase/templates/`) | Paste the two into Supabase; the code that sends the other six, once the provider is chosen | Domain, email provider |
 | 4 | **Loading screen** | None: pages open on an empty screen | One short, light moment; never makes anyone wait longer; still for people who turn motion off | Owner: choose |
 | 5 | **404** | A plain page with petals, translated | A better one from the world of the invitations | Owner: choose |
 | 6 | **Dark mode** | Nothing | Plan first, see below | Owner: choose the look |
