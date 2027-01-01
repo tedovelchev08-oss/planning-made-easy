@@ -159,7 +159,11 @@ As of 2026-12-28:
   An artifact holds 256 MiB in all, so the films back are smaller (crf 23, 9.4 Mbit; the big ones are in `page\big-back`). One picture missed in over 10,000 at a quarter of the speed. Phone shape only.
   Not tried on a real phone or in Safari. The owner said yes.
   **Gates, three pictured, waiting for the owner's choice** (`chateau_gates.py -- royal|roses|sun <renders\gate-ideas> [test] [open<degrees>]`, 1 to 4 min each; `choose-gates.jpg`): A golden gates on the drive, B a round gate in roses,
-  C gates of golden rays standing in the lake, whose reflection makes the sun whole (recommended). Leaves are drawn from their hinge, so `open` swings them. Build the film only once one is chosen, then the page.
+  C gates of golden rays standing in the lake, whose reflection makes the sun whole (recommended). Leaves are drawn from their hinge, so `open` swings them. **The owner chose A.**
+  **The opening film** is `chateau_opening.py` (how to run it: its first lines; output `renders\opening`): 9 s from the gates to the last fountain, every drop on its own throw (`Water`), then spray laid over the change (`spray`)
+  and 2.5 s up to the front door (`chateau_walk.py -- porch-tall <out> arrive`), ending on the walk's first picture. 60 rendered pictures a second, nothing in between. A rough one is made; the full one (`p1296 s20`, about 2 hours) waits for the owner's yes.
+  One Blender at a time here too: three at once took ten times as long a picture. Gold over water turns green and polished slabs mirror a small castle: see `pale` and `paving`. The film adds about 20 MB, and the walk's page is 2 MB under its limit: make room first.
+  The front door's roof railing hung in the air (the owner saw its shadows as dashes): it stands on stone now, and the walk's first 58 pictures, `on-0` and `back-0` are made again.
 
 - **2026-12-31 (Windows, late): the dark planner ("black silk", the owner's choice of three) is built.** Colours live in `src/theme.css`, named by job, light and dark; `src/lib/theme.ts` puts `data-theme="dark"` on
   `<html>` on `/planner` and `/demo` only; `public/theme.js` does the same before the first paint (change both together). Switch in the account menu, light until chosen. No hand-written colours in the planner:

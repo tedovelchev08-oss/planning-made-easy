@@ -14,6 +14,14 @@ GOLDEN = [(0, (1.0, .66, .26)), (.12, (1.0, .70, .36)), (.24, (1.0, .70, .54)), 
 CLOUDS = ((-190, 700, 95, 330, 0, "a"), (210, 760, 130, 340, 1, "a"), (0, 900, 60, 760, 1, "d"))
 F0 = far(0); ring = lambda x, z, r, t, m, y=0, n=64: tube("ring", [(x + r * math.cos(a), y, z + r * math.sin(a)) for a in RING(n)], t, m, True)
 def line(x0, z0, x1, z1, r, m): return tube("bar", [(x0, 0, z0), (x1, 0, z1)], r, m)
+LEAVES = []  # the two golden leaves and which way each turns, for the film (chateau_opening.py)
+def paving(y0, y1, q, M):
+    """pale slabs down the middle of the drive"""
+    m = M.marble.copy(); m.name = "flags"; b = m.node_tree.nodes["Principled BSDF"]   # matt and flat, or every slab mirrors a small castle upside down
+    for n_, v in (("Roughness", .85), ("Specular IOR Level", .12), ("Coat Weight", 0)): [m.node_tree.links.remove(l) for l in list(b.inputs[n_].links)]; b.inputs[n_].default_value = v
+    b.inputs["Emission Color"].default_value = (1, .82, .60, 1); b.inputs["Emission Strength"].default_value = .13
+    L = [box("flag", (w_ - .016, .824, .08), (x, y, .025 + q.uniform(-.002, .002)), m, .010) for j, y in enumerate(np.arange(y0, y1, .84)) for x, w_ in (((-1.14, 1.14), (0, 1.14), (1.14, 1.14)) if j % 2 else ((-.57, 1.14), (.57, 1.14), (-1.425, .57), (1.425, .57)))]
+    for o in L: o.data.polygons.foreach_set("use_smooth", np.zeros(len(o.data.polygons), bool))
 def spear(x, z, m, s=1.0): o = lathe("spear", [(0, -.02), (.030, -.02), (.016, .02), (.030, .05), (.046, .10), (.030, .17), (.010, .27), (0, .30)], m, 14); o.location = (x, 0, z); o.scale = (s, s * .6, s); return o
 def volute(x, z, r, s, m, t=.022, up=1): return taper("v", [(x + s * p[0], 0, z + up * p[2]) for p in spiral((0, 0), r, r * .14, -math.pi / 2, math.pi * 2.7)], np.linspace(t, t * .45, 44), m)
 def hung(L, x, y, z, deg, s): """a leaf drawn from its hinge (x = 0) towards the middle; s: which side""" ; me = joined(L); return again(me, (x, y, z), (0, 0, math.radians(deg) * (1 if s < 0 else -1)), 1) if s < 0 else again(me, (x, y, z), (0, 0, -math.radians(deg)), (-1, 1, 1))
@@ -63,7 +71,8 @@ def royal_leaf(M, R, w, h0, h1):
 def royal(M, R):
     """noon on the drive, golden gates twice as tall as a door, just opening"""
     B.day(az=-52, el=42, k=5.0, cloud=CLOUDS); Y = 74; q = castle(M, Y, y0=9); gv = scanned("gravel", "gravel_floor_02", 2.5, (1.26, 1.02, .74), .6, 1, 1.0, (.9, 1), .8, .01); mesh("ground", [(-300, -60, 0), (300, -60, 0), (300, 500, 0), (-300, 500, 0)], [(0, 1, 2, 3)], gv, None, False); W = 2.3; a = 24 if OPEN is None else OPEN; g = M.gold
-    me = whole(royal_leaf(M, R, W, 4.9, 6.0)); again(me, (-W, 0, .04), (0, 0, math.radians(a))); again(me, (W, 0, .04), (0, 0, -math.radians(a)), (-1, 1, 1))
+    me = whole(royal_leaf(M, R, W, 4.9, 6.0)); LEAVES[:] = [(again(me, (-W, 0, .04), (0, 0, math.radians(a))), 1), (again(me, (W, 0, .04), (0, 0, -math.radians(a)), (-1, 1, 1)), -1)]; paving(-14, 8.5, q, M)
+    panes((-3, -15, 9), (0, 0, 3.5), (16, 7), 900, (1, .74, .40))  # something warm for the gold to mirror, or it goes green with the hedges
     for s in (-1, 1): pier(M, R, q, s * 2.95, 0, 1.15, 6.1); railing(M, s * 3.6, s * 9, 0, 3.4, .7, g); pier(M, R, q, s * 6.3, 0, .9, 4.0)
     # over the gates: an arch of scrolls carrying two linked rings under a crown
     A = [(x, 0, 6.30 + 1.15 * math.cos(x / 2.42 * math.pi / 2) ** .8) for x in np.linspace(-2.42, 2.42, 60)]; tube("arch", A, .050, g); tube("arch", [(x * .94, 0, z - .30) for x, _, z in A], .028, g)
@@ -71,7 +80,7 @@ def royal(M, R):
     fix(_P["S"]["crest"], F0, 0, 7.45, 1.15, .06); ring(-.20, 8.28, .36, .050, g, -.05); ring(.20, 8.28, .36, .050, g, .05); cr = 8.86; tube("crown", [(.30 * math.cos(a_), .30 * math.sin(a_), cr) for a_ in RING(48)], .035, g, True)
     for a_ in RING(8): tube("hoop", [(.30 * math.cos(a_) * k, .30 * math.sin(a_) * k, cr + z) for k, z in ((1, 0), (1.22, .18), (.95, .36), (.35, .42), (0, .36))], .020, g); ball((.31 * math.cos(a_), .31 * math.sin(a_), cr + .05), .035, g, 12)
     ball((0, 0, cr + .47), .075, g, 20); spear(0, cr + .52, g, .9)
-    flowers(M, q, [(s * (3.75 + .42 * i), -.55 + q.normal(0, .06), .26, .36) for s in (-1, 1) for i in range(9)]); [(box("hedge", (.55, 9.4, .34), (s * 3.15, -6.1, .17), bpy.data.materials["lawn"], .06), flowers(M, q, [(s * (3.15 + q.normal(0, .05)), y, .46, .34) for y in np.arange(-10.6, -1.4, .42)], green=5)) for s in (-1, 1)]; pm = translucent("lp", (.98, .42, .54), (1.0, .70, .76), .5, .3, 9); feathers("pet", [((q.normal(0, 1.5), q.uniform(-10, 6), .015), (*q.normal(0, 1, 2), 0), (0, 0, 1), .075, .034, .4) for _ in range(360)], pm, 5)
+    flowers(M, q, [(s * (3.75 + .42 * i), -.55 + q.normal(0, .06), .26, .36) for s in (-1, 1) for i in range(9)]); [(box("hedge", (.55, 9.4, .34), (s * 3.15, -6.1, .17), bpy.data.materials["lawn"], .06), flowers(M, q, [(s * (3.15 + q.normal(0, .05)), y, .46, .34) for y in np.arange(-10.6, -1.4, .42)], green=5)) for s in (-1, 1)]; pm = translucent("lp", (.98, .42, .54), (1.0, .70, .76), .5, .3, 9); feathers("pet", [((q.normal(0, 1.5), q.uniform(-10, 6), .078), (*q.normal(0, 1, 2), 0), (0, 0, 1), .075, .034, .4) for _ in range(360)], pm, 5)
     return camera((0, -12.0, 1.45), (0, 0, 5.9), 25)
 
 
