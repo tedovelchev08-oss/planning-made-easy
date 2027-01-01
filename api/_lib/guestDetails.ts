@@ -20,6 +20,9 @@ export interface ReplyDetails { drinks?: Drink[]; seats?: number; allergies?: st
 
 export const DETAIL_LIMITS = { stays: 6, stayName: 80, stayNote: 160, url: 300, text: 400, allergies: 200, seats: 12 } as const;
 
+/** a menu is a handful of dishes; the database keeps a guest's choice to 80 characters */
+export const MENU_LIMITS = { dishes: 8, dish: 60 } as const;
+
 const line = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /** A web address as people type it ("hotel-lago.it" counts), or "" when it isn't one. */
@@ -39,6 +42,16 @@ export function webLink(v: unknown): string {
 export function questionsOf(q: GuestQuestions | null | undefined): Required<GuestQuestions> | null {
   const out = { drinks: q?.drinks === true, transfer: q?.transfer === true, allergies: q?.allergies === true };
   return out.drinks || out.transfer || out.allergies ? out : null;
+}
+
+/** The dishes guests choose from, as the couple wrote them (design_data.menu): blanks and repeats dropped. */
+export function menuOf(menu: unknown): string[] {
+  const out: string[] = [];
+  for (const d of Array.isArray(menu) ? menu : []) {
+    const dish = line(d, MENU_LIMITS.dish);
+    if (dish && !out.some((x) => x.toLowerCase() === dish.toLowerCase())) out.push(dish);
+  }
+  return out.slice(0, MENU_LIMITS.dishes);
 }
 
 export interface GoodToKnowShown { stays: Required<Stay>[]; travel: string; children: string; gifts: string }

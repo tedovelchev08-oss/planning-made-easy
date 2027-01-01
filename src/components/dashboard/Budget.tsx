@@ -175,7 +175,7 @@ export default function Budget() {
       </p>
 
       {/* edit modal — manual amounts only; vendor money is edited in Vendors */}
-      <Modal open={!!editing} onClose={() => setEditing(null)} onEnter={saveEditing} label={t("bu.adjust")}>
+      <Modal guard open={!!editing} onClose={() => setEditing(null)} onEnter={saveEditing} label={t("bu.adjust")}>
         {editing && (() => {
           const fromVendorsC = vendorCommittedFor(editing, db.vendors);
           const fromVendorsP = vendorPaidFor(editing, db.vendors);
@@ -200,7 +200,7 @@ export default function Budget() {
       </Modal>
 
       {/* add modal */}
-      <Modal open={adding} onClose={() => setAdding(false)} onEnter={addCategory} label={t("bu.addCat")}>
+      <Modal guard open={adding} onClose={() => setAdding(false)} onEnter={addCategory} label={t("bu.addCat")}>
         <div className="p-7 sm:p-8">
           <h2 className="font-display text-2xl text-ink">{t("bu.new")}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

@@ -39,16 +39,25 @@ export const weddingToRow = (w: Wedding) => ({
   locale: w.locale, currency: w.currency, slug: w.slug,
 });
 
-export const rowToGuest = (r: GuestRow): Guest => ({
+/**
+ * Whether the database has 0028's columns. The app and the migration go live
+ * a moment apart, and naming a column that isn't there yet would refuse the
+ * whole guest. Once a guest was read with them, or given one, they're sent.
+ */
+let groupColumns = false;
+
+export const rowToGuest = (r: GuestRow): Guest => (groupColumns ||= "household" in r, {
   id: r.id, name: r.name, party: r.party, rsvp: r.rsvp, meal: r.meal,
   table: r.table_id, seat: r.seat, plusOneOf: r.plus_one_of, dietary: r.dietary,
   notes: r.notes, token: r.rsvp_token,
+  ...(r.household ? { household: r.household } : {}), ...(r.apart?.length ? { apart: r.apart } : {}),
 });
 
-export const guestToRow = (g: Guest, weddingId: string, sort: number): GuestRow => ({
+export const guestToRow = (g: Guest, weddingId: string, sort: number): GuestRow => (groupColumns ||= !!(g.household || g.apart?.length), {
   id: g.id, wedding_id: weddingId, name: g.name, party: g.party, rsvp: g.rsvp,
   meal: g.meal, table_id: g.table, seat: g.seat, plus_one_of: g.plusOneOf,
   dietary: g.dietary, notes: g.notes, rsvp_token: g.token ?? newId(), sort,
+  ...(groupColumns ? { household: g.household || null, apart: g.apart ?? [] } : {}),
 });
 
 export const rowToTable = (r: { id: string; name: string; shape: SeatTable["shape"]; capacity: number; x: number; y: number; skin?: string | null }): SeatTable => ({

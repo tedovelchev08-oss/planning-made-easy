@@ -115,7 +115,7 @@ export default function Registry() {
         </section>
       )}
 
-      <Modal open={formOpen} onClose={() => setOpen(false)} onEnter={save} label={editing ? t("rg.edit", { name: form.name }) : t("rg.add")}>
+      <Modal guard open={formOpen} onClose={() => setOpen(false)} onEnter={save} label={editing ? t("rg.edit", { name: form.name }) : t("rg.add")}>
         <div className="p-7 sm:p-8">
           <h2 className="font-display text-[28px] leading-none">{t("rg.modal")}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

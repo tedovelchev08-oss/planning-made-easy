@@ -325,7 +325,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const id = fix(g.id);
       const token = g.token && isUuid(g.token) ? g.token : newId();
       const plusOneOf = g.plusOneOf ? fix(g.plusOneOf) : null;
-      if (id !== g.id || token !== g.token || plusOneOf !== g.plusOneOf) { changed = true; return { ...g, id, token, plusOneOf }; }
+      const apart = g.apart?.some((x) => !isUuid(x)) ? g.apart.map(fix) : g.apart;
+      if (id !== g.id || token !== g.token || plusOneOf !== g.plusOneOf || apart !== g.apart) { changed = true; return { ...g, id, token, plusOneOf, ...(apart ? { apart } : {}) }; }
       return g;
     });
     const mapIds = <T extends { id: string }>(rows: T[]) =>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { goodToKnowOf, parseDetails, questionsOf, toggleDrink, webLink } from "../../api/_lib/guestDetails";
+import { goodToKnowOf, menuOf, parseDetails, questionsOf, toggleDrink, webLink } from "../../api/_lib/guestDetails";
 import { replyTotals, withAllergies } from "./replyDetails";
 import type { RsvpEntry } from "./data";
 
@@ -23,6 +23,16 @@ describe("the couple's extra questions", () => {
     for (const bad of [[], "x", { drinks: ["absinthe"] }, { drinks: "red" }, { seats: 13 }, { seats: -1 }, { seats: 1.5 }, { allergies: "x".repeat(201) }]) {
       expect(parseDetails(bad), JSON.stringify(bad)).toBeUndefined();
     }
+  });
+});
+
+describe("the couple's menu", () => {
+  it("drops blanks and repeats, and keeps eight dishes of sixty letters", () => {
+    expect(menuOf(undefined)).toEqual([]);
+    expect(menuOf("lamb")).toEqual([]);
+    expect(menuOf([" Lamb ", "", "lamb", null, "Sea bass"])).toEqual(["Lamb", "Sea bass"]);
+    expect(menuOf(Array.from({ length: 12 }, (_, i) => `${i}`.repeat(70)))).toHaveLength(8);
+    expect(menuOf(["x".repeat(70)])[0]).toHaveLength(60);
   });
 });
 

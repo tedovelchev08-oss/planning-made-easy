@@ -33,6 +33,9 @@ const MODULES = [
   { path: "invitation", key: "nav.page", icon: Mail },
 ];
 
+/** the phone's bar: the pages opened most, two on each side of the + */
+const BAR = ["", "guests", "seating", "invitation"];
+
 /**
  * saving / saved / offline — the write-behind pulse, on every screen size.
  * It used to be desktop-only, so phones showed no save status at all, and
@@ -189,7 +192,8 @@ export default function Shell() {
     { label: t("pl.dock.guestPage"), icon: <ExternalLink size={19} />, run: () => { go("/invite"); setDockOpen(false); } },
     { label: t("pl.dock.rsvps"), icon: <BellRing size={19} />, run: () => setDrawerLike("/planner/invitation?tab=replies") },
     { label: t("pl.dock.task"), icon: <Clock3 size={19} />, run: () => setDrawerLike("/planner/timeline") },
-    { label: t("pl.dock.seating"), icon: <Armchair size={19} />, run: () => setDrawerLike("/planner/seating") },
+    // the pages that aren't in the bar
+    ...MODULES.filter((m) => !BAR.includes(m.path)).map((m) => ({ label: t(m.key), icon: <m.icon size={19} />, run: () => setDrawerLike(`/planner/${m.path}`) })),
   ];
   const setDrawerLike = (to: string) => { setDockOpen(false); go(to); };
 
@@ -425,17 +429,6 @@ export default function Shell() {
         </main>
       </div>
 
-      {/* mobile quick-action dock (not on seating or the invitation, whose own tools sit there) */}
-      {!/^\/planner\/(seating|invitation)/.test(location.pathname) && <motion.button
-        onClick={() => setDockOpen(true)}
-        aria-label={t("pl.quick")}
-        whileTap={{ scale: 0.9 }}
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pl-gold)] text-[var(--pl-onyx)] shadow-[0_14px_30px_-12px_rgb(0_0_0/.6)] transition hover:brightness-105 lg:hidden cursor-pointer"
-        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
-      >
-        <Plus size={22} />
-      </motion.button>}
-
       <AnimatePresence>
         {dockOpen && (
           <motion.div className="fixed inset-0 z-[72] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }}>
@@ -473,9 +466,9 @@ export default function Shell() {
         aria-label={t("pl.nav.primary")}
       >
         <div className="mx-auto grid max-w-xl grid-cols-5 px-2 pb-1 pt-1.5">
-          {MODULES.slice(0, 5).map((m) => (
+          {BAR.map((path) => MODULES.find((m) => m.path === path)!).map((m, i) => (
             <NavLink
-              key={m.path}
+              key={m.path} style={{ order: i < 2 ? i : i + 1 }}
               to={m.path ? `/planner/${m.path}` : "/planner"}
               end={m.end}
               className={({ isActive }) =>
@@ -492,6 +485,11 @@ export default function Shell() {
               )}
             </NavLink>
           ))}
+          {/* in the bar, so it never lies over an answer or a price */}
+          <motion.button onClick={() => setDockOpen(true)} aria-label={t("pl.quick")} whileTap={{ scale: 0.9 }} style={{ order: 2 }}
+            className="m-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pl-gold)] text-[var(--pl-onyx)] transition hover:brightness-105 cursor-pointer">
+            <Plus size={22} />
+          </motion.button>
         </div>
       </nav>
     </div>
