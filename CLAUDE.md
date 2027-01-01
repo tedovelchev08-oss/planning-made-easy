@@ -137,6 +137,10 @@ As of 2026-12-28:
   a design their plan lacks get The Red Thread (`guestDesign`), without photos, own song, questions or the note field on the free plan (`asSent`). A design's page says which one it is (`&design=`); a mismatch sends the guest to `/invite`.
   A new design also needs `wall-<id>.webp` in `public/landing` (480x800, the top of `inv-`) and a place in `designMoods.ts`. Bridge v=39.
 
+- **2027-01-01 (Windows): the loading screen is the logo, its two O's filling with real gold, then the diamond shines** (owner's choice of four). It is `#boot` in `index.html`, up before any script and unseen
+  for the first half second, so a fast page never shows it. `src/lib/loading.ts` (`busy`, `ready`) counts what is waited for; `lazyPage` calls it for every page, so a new page needs nothing. Black before the home page and
+  in the dark planner; never on a guest's link (`theme.js` marks both). The two rings are `public/brand/ring-*.webp`, 20 KB together. Not checked on a real phone or in Safari.
+
 - **2026-12-31 (Windows, last): the 404 page is an empty place at a set table** (owner's choice of three; on a phone the buttons stand on the card, in the middle). `NotFound.tsx` + `not-found.css`: `--sw`/`--sh` are the
   picture's drawn size, so the card's words and buttons stay on the card at any size. Pictures `public/images/empty-place-*.webp`, from Dinner on the Shore's renders. **The three loading screens shown (rings, knot, castle
   doors) were turned down: build none of them.**
