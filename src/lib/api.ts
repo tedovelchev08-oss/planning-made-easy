@@ -27,16 +27,21 @@ export const newId = () =>
 
 /* ------------------------------ mappers ------------------------------ */
 
-export const rowToWedding = (r: WeddingRow): Wedding => ({
+/** whether the database has 0029's column yet: see groupColumns below */
+let runColumn = false;
+
+export const rowToWedding = (r: WeddingRow): Wedding => (runColumn ||= "run_sheet" in r, {
   names: r.names, partnerA: r.partner_a, partnerB: r.partner_b, date: r.date,
   venue: r.venue, location: r.location, timezone: r.timezone,
   locale: r.locale ?? "en-US", currency: r.currency ?? "USD", slug: r.slug,
+  ...(r.run_sheet?.length ? { runSheet: r.run_sheet } : {}),
 });
 
-export const weddingToRow = (w: Wedding) => ({
+export const weddingToRow = (w: Wedding) => (runColumn ||= !!w.runSheet?.length, {
   names: w.names, partner_a: w.partnerA, partner_b: w.partnerB, date: w.date,
   venue: w.venue, location: w.location, timezone: w.timezone,
   locale: w.locale, currency: w.currency, slug: w.slug,
+  ...(runColumn ? { run_sheet: w.runSheet ?? [] } : {}),
 });
 
 /**

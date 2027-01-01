@@ -132,7 +132,13 @@ As of 2026-12-28:
   design's chosen chip needs `#rsvp-form .tf-chips .tf-chip[aria-pressed=true]` or `button.tf-chip`, or its words vanish. Bridge v=40, dictionaries v=23.
   **Families and who sits apart**: migration 0028 (`guests.household`, `guests.apart`), rules in `seating.ts`; `guestToRow` names the columns only once the database is known to have them. **Printed sheet**: `RoomPlan.tsx`, the room from above.
   **Phone bar**: Dashboard, Guests, +, Seating, Invitation; the rest under the +. **`<Modal guard>`** asks before closing once something was typed (`unsaved` for a window that knows). Arriving on the Invitation page scrolls nothing.
-  Waiting: another kind of vendor, a list of payments due, a shorter guest list on a phone, a running order. Not checked on a real phone or in Safari.
+  Not checked on a real phone or in Safari.
+
+- **2027-01-01 (Windows, evening): the four smaller planner points.** **Vendors:** four more kinds (cake, celebrant, jewellery, furniture hire) and "Something else…"; a kind is free text in the database, ours show translated (`vendorKinds`).
+  **Payments** (`Payments.tsx`, on the Budget page): booked vendors' payments only, the next due first. **Guests on a phone:** the first 30, then "Show all".
+  **The day, hour by hour** (`DayPlan.tsx`, Timeline's second tab; `src/lib/runSheet.ts`): who does what, for the couple and their vendors; send as a message or print with who to call (printing needs `exports`).
+  Lives in `weddings.run_sheet` (migration 0029), **never in `design_data`: guests are sent all of that**. `weddingToRow` names the column only once the database is known to have it.
+  A wedding's row is saved whole, so two people changing the day at the same moment: the last one wins. Not checked on a real phone or in Safari.
 
 - **2026-12-31 (Windows, last): the invitation's design page is a wall and a showroom** (owner's choice of three). `DesignWall.tsx`: every design as a picture under five moods (`src/lib/designMoods.ts`), a tap
   opens it live over the whole screen with the couple's own names; it has its own preview copy (`?preview=1&try=1`, `luma.designTry`), so the planner's stage is left alone. **The 24 classic designs are no longer offered**;

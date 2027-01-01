@@ -7,6 +7,8 @@
  *   supabase gen types typescript --local > src/lib/db-types.ts
  * ============================================================ */
 
+import type { RunStep } from "./data";
+
 export type Json =
   | string
   | number
@@ -34,6 +36,8 @@ export interface WeddingRow {
   locale: string;
   currency: string;
   plan: PlanDb;
+  /** 0029 */
+  run_sheet?: RunStep[] | null;
   created_at: string;
 }
 

@@ -28,6 +28,18 @@ export interface Wedding {
   currency: string;
   /** public address of the wedding page · unique per deployment */
   slug: string;
+  /** the day hour by hour, for the couple and who works that day (0029); never sent to guests */
+  runSheet?: RunStep[];
+}
+
+export interface RunStep {
+  id: string;
+  /** "16:30", or "" while nobody knows */
+  time: string;
+  title: string;
+  place: string;
+  /** who does it, as the couple writes it: a vendor's name, one of them, an aunt */
+  who: string;
 }
 
 export interface Guest {
@@ -210,7 +222,22 @@ export const MEALS = ["Herb Chicken", "Sea Bass", "Garden Risotto", "Vegan Welli
 export const VENDOR_CATEGORIES = [
   "Venue", "Photographer", "Videographer", "Catering", "Florist",
   "DJ / Band", "Planner", "Transportation", "Beauty", "Attire",
+  "Cake", "Celebrant", "Jewellery", "Furniture hire",
 ];
+
+/** every kind of vendor to choose from: ours, then the couple's own */
+export const vendorKinds = (vendors: Vendor[]): string[] => [
+  ...VENDOR_CATEGORIES,
+  ...[...new Set(vendors.map((v) => v.category))].filter((c) => c && !VENDOR_CATEGORIES.includes(c)).sort((a, b) => a.localeCompare(b)),
+];
+
+/** every booked vendor's payments in one list (a proposal is not owed yet): what's due first, then what has been paid (the latest first) */
+export const allPayments = (vendors: Vendor[]): { vendor: Vendor; index: number; payment: VendorPayment }[] =>
+  vendors
+    .filter((v) => v.status === "Booked")
+    .flatMap((vendor) => vendor.payments.map((payment, index) => ({ vendor, index, payment })))
+    .sort((a, b) => Number(a.payment.paid) - Number(b.payment.paid)
+      || (a.payment.paid ? b.payment.due.localeCompare(a.payment.due) : (a.payment.due || "9999").localeCompare(b.payment.due || "9999")));
 
 export const PHASES: { id: PhaseId; label: string; hint: string }[] = [
   { id: "p12", label: "12+ months", hint: "Dream it, date it, book the big rocks" },
@@ -255,6 +282,17 @@ export const seedWedding: Wedding = {
   locale: "en-US",
   currency: "USD",
   slug: "maya-theo",
+  runSheet: [
+    { id: "r1", time: "10:30", title: "Hair and make-up", place: "The Glasshouse, suite 4", who: "Atelier Blond" },
+    { id: "r2", time: "13:00", title: "Flowers and chairs in place", place: "The palm court", who: "Peony & Stem" },
+    { id: "r3", time: "14:00", title: "Photographer arrives", place: "Suite 4", who: "Aria Studio" },
+    { id: "r4", time: "16:00", title: "Guests take their seats", place: "The palm court", who: "Liam" },
+    { id: "r5", time: "16:30", title: "The ceremony", place: "The palm court", who: "The Marlowe Quartet" },
+    { id: "r6", time: "17:30", title: "Cocktails", place: "The terrace", who: "Maison Verte" },
+    { id: "r7", time: "19:00", title: "Dinner and speeches", place: "The glass hall", who: "Maison Verte" },
+    { id: "r8", time: "21:00", title: "First dance", place: "The glass hall", who: "The Marlowe Quartet" },
+    { id: "r9", time: "01:30", title: "Last coach leaves", place: "Front door", who: "Velvet Coach Co." },
+  ],
 };
 
 /* ------------------------------ guests ---------------------------- */

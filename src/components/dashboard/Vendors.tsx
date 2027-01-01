@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, FileText, Mail, Phone, Plus, X } from "lucide-react";
-import { Vendor, VendorStatus, VENDOR_CATEGORIES, fmtDate, fmtMoney, toDayKey } from "../../lib/data";
+import { Vendor, VendorStatus, VENDOR_CATEGORIES, fmtDate, fmtMoney, toDayKey, vendorKinds } from "../../lib/data";
 import { useApp } from "../../lib/store";
 import { Field, Modal, btn, inputCls, selectCls } from "../ui";
 import { useT } from "../../lib/i18n";
 import { putBack } from "../../lib/storeData";
 
 const STATUSES: VendorStatus[] = ["Inquiry", "Proposal", "Booked", "Declined"];
+
+/** the choice that opens a line to type a kind in */
+const OWN = "\u0000own";
 
 const blank = (): Vendor => ({
   id: "", category: VENDOR_CATEGORIES[0], company: "", contact: "", email: "", phone: "",
@@ -24,6 +27,10 @@ export default function Vendors() {
   const [catFilter, setCatFilter] = useState("all");
   const [editing, setEditing] = useState<Vendor | null>(null);
   const [isNew, setIsNew] = useState(false);
+  /** the couple is typing a kind of their own */
+  const [ownKind, setOwnKind] = useState(false);
+  const kinds = vendorKinds(db.vendors);
+  const edit = (v: Vendor, fresh: boolean) => { setIsNew(fresh); setOwnKind(false); setEditing(v); };
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -56,11 +63,15 @@ export default function Vendors() {
   const save = () => {
     if (!editing) return;
     if (!editing.company.trim()) { toast(t("vn.needCompany"), t("vn.needCompany.body"), "warn"); return; }
+    const typed = editing.category.trim();
+    if (!typed) { toast(t("vn.needKind"), undefined, "warn"); return; }
+    // typed by hand, but one we know: keep ours, so it reads in any language
+    const next = { ...editing, category: kinds.find((c) => [c, catName(c)].some((x) => x.toLowerCase() === typed.toLowerCase())) ?? typed };
     if (isNew) {
-      setDb((d) => ({ ...d, vendors: [{ ...editing, id: `v-${Date.now()}` }, ...d.vendors] }));
+      setDb((d) => ({ ...d, vendors: [{ ...next, id: `v-${Date.now()}` }, ...d.vendors] }));
       toast(t("vn.added", { name: editing.company }), t("vn.added.body"));
     } else {
-      update(editing);
+      update(next);
       toast(t("vn.updated"));
     }
     setEditing(null);
@@ -83,7 +94,7 @@ export default function Vendors() {
             {t("vn.sub", { amount: fmtMoney(bookedSpend) })}{proposals > 0 && <> · {proposals === 1 ? t("vn.waitOne") : t("vn.wait", { n: proposals })}</>}
           </p>
         </div>
-        <button onClick={() => { setIsNew(true); setEditing(blank()); }} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-on-act transition hover:bg-act-2 cursor-pointer">
+        <button onClick={() => edit(blank(), true)} className="inline-flex h-10 items-center gap-2 rounded-[2px] bg-act px-4 text-[12px] font-medium uppercase tracking-[0.14em] text-on-act transition hover:bg-act-2 cursor-pointer">
           <Plus size={15} strokeWidth={1.8} /> {t("vn.add")}
         </button>
       </header>
@@ -99,7 +110,7 @@ export default function Vendors() {
         </div>
         <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="h-10 rounded-[2px] border border-[var(--pl-line)] bg-[var(--pl-card)] px-3 text-[13.5px] sm:ml-auto cursor-pointer" aria-label={t("vn.cat.filter")}>
           <option value="all">{t("vn.cat.all")}</option>
-          {VENDOR_CATEGORIES.map((c) => <option key={c} value={c}>{catName(c)}</option>)}
+          {kinds.map((c) => <option key={c} value={c}>{catName(c)}</option>)}
         </select>
       </div>
 
@@ -118,7 +129,7 @@ export default function Vendors() {
                 <div className="grid gap-x-6 gap-y-2 md:grid-cols-[minmax(0,1.5fr)_150px_minmax(0,1.4fr)_220px] md:items-center">
                   {/* who */}
                   <div className="min-w-0">
-                    <button onClick={() => { setIsNew(false); setEditing({ ...v }); }} className="block max-w-full truncate text-left font-display text-[22px] leading-tight hover:underline hover:decoration-tint/30 hover:underline-offset-4 cursor-pointer" aria-label={t("vn.edit", { name: v.company })}>
+                    <button onClick={() => edit({ ...v }, false)} className="block max-w-full truncate text-left font-display text-[22px] leading-tight hover:underline hover:decoration-tint/30 hover:underline-offset-4 cursor-pointer" aria-label={t("vn.edit", { name: v.company })}>
                       {v.company}
                     </button>
                     <p className="mt-0.5 truncate text-[13px] text-[var(--pl-ink-2)]">{[catName(v.category), v.contact].filter(Boolean).join(" · ")}</p>
@@ -127,7 +138,7 @@ export default function Vendors() {
                   {/* where it stands */}
                   <div className="relative">
                     <button onClick={() => setMenuFor(menuFor === v.id ? null : v.id)} aria-label={t("vn.status", { name: v.company })} aria-expanded={menuFor === v.id}
-                      className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-tint/30 cursor-pointer">
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--pl-line)] px-3.5 md:h-9 md:px-3 text-[13px] transition hover:border-tint/30 cursor-pointer">
                       <span className={`h-[7px] w-[7px] rounded-full ${STATUS_DOT[v.status]}`} aria-hidden="true" />
                       {statusName(v.status)}
                       <ChevronDown size={13} strokeWidth={1.6} className="text-[var(--pl-ink-2)]" />
@@ -173,13 +184,13 @@ export default function Vendors() {
                     <button
                       onClick={() => { update({ ...v, contract: !v.contract }); toast(v.contract ? t("vn.unsigned") : t("vn.signed"), v.contract ? undefined : t("vn.signed.body")); }}
                       aria-pressed={v.contract}
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] transition cursor-pointer ${v.contract ? "text-yes" : "border border-dashed border-tint/25 text-[var(--pl-ink-2)] hover:border-bronze"}`}
+                      className={`inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] transition md:h-9 cursor-pointer ${v.contract ? "text-yes" : "border border-dashed border-tint/25 text-[var(--pl-ink-2)] hover:border-bronze"}`}
                     >
                       {v.contract ? <Check size={14} strokeWidth={2} /> : <FileText size={14} strokeWidth={1.6} />}
                       {v.contract ? t("vn.signedShort") : t("vn.noContract")}
                     </button>
-                    {v.email && <a href={`mailto:${v.email}`} aria-label={t("vn.email", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)]"><Mail size={15} strokeWidth={1.6} /></a>}
-                    {v.phone && <a href={`tel:${v.phone}`} aria-label={t("vn.call", { name: v.company })} className="rounded-full p-2.5 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)]"><Phone size={15} strokeWidth={1.6} /></a>}
+                    {v.email && <a href={`mailto:${v.email}`} aria-label={t("vn.email", { name: v.company })} className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)]"><Mail size={15} strokeWidth={1.6} /></a>}
+                    {v.phone && <a href={`tel:${v.phone}`} aria-label={t("vn.call", { name: v.company })} className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)]"><Phone size={15} strokeWidth={1.6} /></a>}
                   </div>
                 </div>
               </li>
@@ -194,10 +205,12 @@ export default function Vendors() {
             <h2 className="font-display text-2xl text-ink">{isNew ? t("vn.add") : t("vn.edit", { name: editing.company })}</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <Field label={t("vn.category")}>
-                <select className={`${selectCls} w-full`} value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-                  {VENDOR_CATEGORIES.map((c) => <option key={c} value={c}>{catName(c)}</option>)}
+                <select className={`${selectCls} w-full`} value={ownKind ? OWN : editing.category} onChange={(e) => { const own = e.target.value === OWN; setOwnKind(own); setEditing({ ...editing, category: own ? "" : e.target.value }); }}>
+                  {kinds.map((c) => <option key={c} value={c}>{catName(c)}</option>)}
+                  <option value={OWN}>{t("vn.ownKind")}</option>
                 </select>
               </Field>
+              {ownKind && <Field label={t("vn.kind")}><input className={inputCls} maxLength={60} value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} placeholder={t("vn.kind.ph")} autoFocus /></Field>}
               <Field label={t("vn.company")}><input className={inputCls} value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} placeholder="Aria Studio" autoFocus /></Field>
               <Field label={t("vn.contact")}><input className={inputCls} value={editing.contact} onChange={(e) => setEditing({ ...editing, contact: e.target.value })} placeholder="June Park" /></Field>
               <Field label={t("vn.price")}><input type="number" min={0} className={inputCls} value={editing.price || ""} onChange={(e) => setEditing({ ...editing, price: Math.max(0, Number(e.target.value) || 0) })} placeholder="4800" /></Field>
@@ -232,7 +245,7 @@ export default function Vendors() {
                   <span className="mb-1.5 block text-[0.85rem] font-medium text-ink-2">{t("vn.schedule")}</span>
                   <button
                     onClick={() => setEditing({ ...editing, payments: [...editing.payments, { label: editing.payments.length === 0 ? t("vn.deposit") : t("vn.paymentN", { n: editing.payments.length + 1 }), amount: 0, due: toDayKey(new Date().toISOString()), paid: false }] })}
-                    className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 text-[0.7rem] font-medium text-ink-2 transition hover:border-gold hover:text-gold-deep cursor-pointer"
+                    className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-ink/15 min-h-10 px-3.5 text-[13px] font-medium md:min-h-8 text-ink-2 transition hover:border-gold hover:text-gold-deep cursor-pointer"
                   >
                     <Plus size={11} /> {t("vn.addPayment")}
                   </button>
@@ -253,7 +266,7 @@ export default function Vendors() {
                             aria-pressed={p.paid}
                             aria-label={t(p.paid ? "vn.markUnpaid" : "vn.markPaid", { name: p.label })}
                             title={p.paid ? t("vn.paidUndo") : t("vn.markPaidShort")}
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition cursor-pointer ${p.paid ? "border-sage-deep bg-sage-deep text-cream" : "border-ink/25 bg-lit text-transparent hover:border-gold"}`}
+                            className={`flex h-10 w-10 shrink-0 items-center md:h-7 md:w-7 justify-center rounded-full border-2 transition cursor-pointer ${p.paid ? "border-sage-deep bg-sage-deep text-cream" : "border-ink/25 bg-lit text-transparent hover:border-gold"}`}
                           >
                             <Check size={13} strokeWidth={3.5} />
                           </button>
@@ -263,7 +276,7 @@ export default function Vendors() {
                           <button
                             onClick={() => setEditing({ ...editing, payments: editing.payments.filter((_, xi) => xi !== i) })}
                             aria-label={t("vn.payDelete", { name: p.label })}
-                            className="ml-auto rounded-full p-1.5 text-ink-mute transition hover:bg-blush-soft hover:text-blush-deep cursor-pointer"
+                            className="ml-auto flex h-10 w-10 items-center justify-center rounded-full text-ink-mute md:h-7 md:w-7 transition hover:bg-blush-soft hover:text-blush-deep cursor-pointer"
                           >
                             <X size={13} />
                           </button>

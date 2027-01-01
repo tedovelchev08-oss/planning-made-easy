@@ -7,6 +7,7 @@ import { playChime } from "../../lib/sound";
 import { useT } from "../../lib/i18n";
 import { putBack } from "../../lib/storeData";
 import { Field, Modal, btn, inputCls, selectCls } from "../ui";
+import { DayPlan } from "./DayPlan";
 
 /**
  * One step, moved by its handle only. The whole row used to drag, which on a
@@ -31,6 +32,7 @@ export default function Timeline() {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [drafts, setDrafts] = useState<Record<string, { title: string; assignee: Assignee; due?: string }>>({});
   const [editing, setEditing] = useState<Task | null>(null);
+  const [view, setView] = useState<"steps" | "day">("steps");
 
   const byPhase = (p: PhaseId) => db.tasks.filter((t) => t.phase === p);
 
@@ -92,7 +94,8 @@ export default function Timeline() {
 
   return (
     <div className="space-y-6">
-      <header>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-[300px]">
         <h1 className="font-display text-[40px] leading-none sm:text-[46px]">{tr("tl.title")}</h1>
         <p className="mt-2 text-[15px] text-[var(--pl-ink-2)]">
           {tr("tl.sub", { done: stats.tasksDone, n: stats.tasksTotal })}{nextUp && <> · {tr("tl.next")} <span className="text-[var(--pl-ink)]">{nextUp.title}</span>, {tr("tl.by", { date: fmtDateShort(nextUp.due!) })}</>}
@@ -100,8 +103,18 @@ export default function Timeline() {
         <div className="mt-4 flex h-[3px] max-w-md overflow-hidden rounded-full bg-tint/10" aria-hidden="true">
           <motion.span initial={{ width: 0 }} animate={{ width: `${stats.progressPct}%` }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="bg-bronze" />
         </div>
+        </div>
+        <div className="inline-flex rounded-full bg-[var(--pl-card)] p-1 ring-1 ring-[var(--pl-line)]" role="tablist" aria-label={tr("dy.view")}>
+          {(["steps", "day"] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+              className={`h-10 rounded-full px-4 text-[13.5px] transition cursor-pointer ${view === v ? "bg-act text-on-act" : "hover:bg-tint/5"}`}>
+              {tr(`dy.view.${v}`)}
+            </button>
+          ))}
+        </div>
       </header>
 
+      {view === "day" ? <DayPlan /> : <>
       {PHASES.map((phase) => {
         const tasks = byPhase(phase.id);
         const done = tasks.filter((t) => t.done).length;
@@ -207,6 +220,7 @@ export default function Timeline() {
       })}
 
       <p className="text-[13px] text-[var(--pl-ink-2)]">{tr("tl.help")}</p>
+      </>}
 
       <Modal guard open={!!editing} onClose={() => setEditing(null)} onEnter={saveTask} label={editing ? tr("tl.edit", { task: editing.title }) : ""}>
         {editing && (
