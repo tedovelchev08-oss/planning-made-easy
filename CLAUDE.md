@@ -142,7 +142,8 @@ As of 2026-12-28:
   How: `room_pieces.py -- <room> day <out> floor|set|things|surfaces` (a set is a room's tables in every size, 2 to 4 min a sheet) lays everything out on one sheet a room; `pack_rooms.py` writes the sheets, blurred copies for the
   shadows (drawn by the page, so a piece can be turned on any floor) and `pieces.js` (where each lies). `rooms_play.html#test` opens `window.tf` for tests. A canvas one drags on needs `touchstart`/`touchmove` with `preventDefault`,
   or the browser swallows the tap after a quick flick. Rooms saved by the first version still open (`OLD`). The still room is kept as a ready picture (`layer`) and only what is held
-  is drawn anew: 55 ms a frame became 7. Wait for what the owner says works before building it into the planner. Plan and prices: `docs/PLANNER-REVIEW.md`.
+  is drawn anew: 55 ms a frame became 7. A chosen table can become round, long, square or a top table
+  (owner's wish): it keeps its guests, and chairs that find no place come back when it is changed back (`want`). Wait for what the owner says works before building it into the planner. Plan and prices: `docs/PLANNER-REVIEW.md`.
   **The short castle walk has its last doorway** (hall to suite, for couples without photos: `on-/back-hall-suite.mp4`, not on the private page yet). With the processor at a quarter of its speed: no picture dropped, either way.
 
 - **2027-01-01 (Windows): seven planner fixes** (owner's pick from a full test of the planner). **The menu is the couple's own**: `design_data.menu`, written in `MenuWindow.tsx` (Guests, and the Replies sheet), read with
