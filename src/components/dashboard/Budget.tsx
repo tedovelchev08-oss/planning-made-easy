@@ -7,6 +7,7 @@ import { useCountUp } from "../../lib/hooks";
 import { Field, Modal, btn, inputCls } from "../ui";
 import { useT } from "../../lib/i18n";
 import { putBack } from "../../lib/storeData";
+import { Payments } from "./Payments";
 
 const PALETTE = ["#c9a86a", "#b8964f", "#8c826f", "#66704f", "#e3cfa5", "#cfc6b4", "#b4b99f", "#4a443b"];
 
@@ -99,7 +100,7 @@ export default function Budget() {
             [t("bu.toPay"), shownCommitted - shownPaid, "bg-[var(--pl-gold)]"],
             [t("bu.toCommit"), shownRemaining, "bg-tint/12"],
           ].map(([label, value, dot]) => (
-            <div key={label as string}>
+            <div key={label as string} className="flex flex-col justify-between">
               <p className="flex items-center gap-2 text-[13px] text-[var(--pl-ink-2)]"><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{label}</p>
               <p className={`mt-1.5 font-display text-[24px] leading-none tabular-nums sm:text-[34px] ${(value as number) < 0 ? "text-no" : ""}`}>{fmtMoney(value as number)}</p>
             </div>
@@ -111,6 +112,8 @@ export default function Budget() {
         </div>
         {remaining < 0 && <p className="mt-3 text-[14px] text-no">{t("bu.over", { amount: fmtMoney(-remaining) })}</p>}
       </section>
+
+      <Payments />
 
       {/* categories */}
       <section className="pl-card" aria-labelledby="cats-h">
@@ -150,10 +153,10 @@ export default function Budget() {
                       {over ? t("bu.overBy", { amount: fmtMoney(cCommitted - c.budget) }) : t("bu.leftAmt", { amount: fmtMoney(c.budget - cCommitted) })}
                     </span>
                     <span className="flex justify-end gap-0.5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-within:opacity-100">
-                      <button onClick={() => setEditing({ ...c })} aria-label={t("bu.adjustX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)] cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
+                      <button onClick={() => setEditing({ ...c })} aria-label={t("bu.adjustX", { name: c.name })} className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-tint/6 hover:text-[var(--pl-ink)] md:h-9 md:w-9 cursor-pointer"><Pencil size={15} strokeWidth={1.6} /></button>
                       <button
                         onClick={() => removeCategory(c)}
-                        aria-label={t("bu.removeX", { name: c.name })} className="rounded-full p-2 text-[var(--pl-ink-2)] transition hover:bg-no-dot/12 hover:text-no cursor-pointer"
+                        aria-label={t("bu.removeX", { name: c.name })} className="hidden h-9 w-9 items-center justify-center rounded-full text-[var(--pl-ink-2)] transition hover:bg-no-dot/12 hover:text-no md:flex cursor-pointer"
                       >
                         <Trash2 size={15} strokeWidth={1.6} />
                       </button>
@@ -190,7 +193,8 @@ export default function Budget() {
               <p className="mt-4 rounded-[3px] border border-ink/10 px-4 py-3 text-[0.82rem] leading-relaxed text-ink-2">
                 {t("bu.fromVendors", { committed: fmtMoney(fromVendorsC), paid: fmtMoney(fromVendorsP) })}
               </p>
-              <div className="mt-7 flex justify-end gap-3">
+              <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
+                <button onClick={() => { removeCategory(editing); setEditing(null); }} className="mr-auto inline-flex min-h-11 items-center gap-1.5 text-[14px] text-no underline underline-offset-4 cursor-pointer"><Trash2 size={15} strokeWidth={1.6} /> {t("bu.remove")}</button>
                 <button onClick={() => setEditing(null)} className={btn.ghost}>{t("pl.cancel")}</button>
                 <button onClick={saveEditing} className={btn.ink}>{t("bu.save")}</button>
               </div>

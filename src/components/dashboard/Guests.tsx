@@ -15,6 +15,8 @@ import { track } from "../../lib/report";
 import { useT } from "../../lib/i18n";
 import { MenuWindow } from "./MenuWindow";
 
+/** how many guests a phone shows before "Show all" */
+const SHORT = 30;
 const RSVPS: Rsvp[] = ["confirmed", "pending", "declined"];
 
 const emptyForm = (): Guest => ({
@@ -27,6 +29,7 @@ export default function Guests() {
   const mealName = (m: string | null) => nameOfMeal(m, t);
   const menu = useMemo(() => dishes(db), [db]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [longList, setLongList] = useState(false);
   /** the families already named, to choose from as you type */
   const families = useMemo(() => [...new Map(db.guests.flatMap((g) => (g.household?.trim() ? [[g.household.trim().toLowerCase(), g.household.trim()] as const] : []))).values()].sort((a, b) => a.localeCompare(b)), [db.guests]);
   const [groupName, setGroupName] = useState("");
@@ -268,7 +271,7 @@ export default function Guests() {
   const answerChip = (g: Guest) => (
     // the three answers to choose from: a tap used to step to the next one, so
     // brushing the list while scrolling could turn a yes into a waiting
-    <span className="relative inline-flex min-h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-tint/30 focus-within:ring-2 focus-within:ring-bronze">
+    <span className="relative inline-flex min-h-11 shrink-0 md:min-h-9 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--pl-line)] px-3 text-[13px] transition hover:border-tint/30 focus-within:ring-2 focus-within:ring-bronze">
       <span className={`h-[7px] w-[7px] rounded-full ${ANSWER[g.rsvp].dot}`} aria-hidden="true" />
       <span aria-hidden="true">{ANSWER[g.rsvp].word}</span>
       <select
@@ -391,7 +394,7 @@ export default function Guests() {
         <>
         {/* phone: one line per guest. Tap the name to edit, the answer to change it */}
         <ul className="pl-card overflow-hidden md:hidden" aria-label={t("gu.list")}>
-          {rows.map((g) => {
+          {(longList ? rows : rows.slice(0, SHORT)).map((g) => {
             const isPlusOne = !!g.plusOneOf;
             const host = hostOf(g);
             const table = g.rsvp === "declined" ? null : tableName(g.table);
@@ -407,6 +410,11 @@ export default function Guests() {
               </li>
             );
           })}
+          {rows.length > SHORT && (
+            <li className="border-t border-[var(--pl-line)]">
+              <button onClick={() => setLongList(!longList)} className="min-h-[52px] w-full text-[14.5px] text-bronze underline underline-offset-4 cursor-pointer">{longList ? t("gu.fewer") : t("gu.allOf", { n: rows.length })}</button>
+            </li>
+          )}
         </ul>
 
         <div className="pl-card hidden overflow-x-auto md:block">
@@ -471,7 +479,7 @@ export default function Guests() {
         </>
       )}
 
-      <p className="text-[13px] text-[var(--pl-ink-2)]">{t("gu.showing", { shown: rows.length, n: db.guests.length })}</p>
+      <p className={`text-[13px] text-[var(--pl-ink-2)] ${rows.length > SHORT ? "max-md:hidden" : ""}`}>{t("gu.showing", { shown: rows.length, n: db.guests.length })}</p>
 
       <datalist id="guest-families">{families.map((f) => <option key={f} value={f} />)}</datalist>
       <MenuWindow open={menuOpen} onClose={() => setMenuOpen(false)} />
